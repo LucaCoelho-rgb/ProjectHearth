@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.1.0",
-    "tag": "v0.1.0",
+    "current": "0.1.1",
+    "tag": "v0.1.1",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-10",
@@ -16,7 +16,7 @@
     "name": "Greybox matemático",
     "goal": "Validar loop por deltaTime, ciclo Dia/Noite, geração/conversão de recursos e Save/Load numa UI minimalista.",
     "status": "in_progress",
-    "nextStep": "ui-greybox"
+    "nextStep": "phase1-acceptance"
   },
   "steps": [
     {
@@ -40,14 +40,14 @@
     {
       "id": "versioning",
       "title": "Versionamento: CHANGELOG, versão 0.1.0 e tag automática",
-      "status": "in_review",
+      "status": "done",
       "pr": 6
     },
     {
       "id": "ui-greybox",
-      "title": "UI greybox: useGame + App ligando engine ao localStorage e beforeunload",
-      "status": "todo",
-      "pr": null
+      "title": "UI greybox: recursos, Caçador/Garçom com compra, indicador Dia/Noite, save/export/import/reset",
+      "status": "in_review",
+      "pr": 7
     },
     {
       "id": "phase1-acceptance",
@@ -90,8 +90,14 @@
     {
       "number": 6,
       "title": "Versionamento: CHANGELOG, versão 0.1.0 e tag automática",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6"
+    },
+    {
+      "number": 7,
+      "title": "Fase 1, passo 3: UI greybox (v0.1.1)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/7"
     }
   ],
   "decisions": [
@@ -142,6 +148,14 @@
     {
       "id": "versioning",
       "decision": "SemVer 0.FASE.PASSO; versão no package.json, CHANGELOG.md e tag vX.Y.Z criada automaticamente por GitHub Action ao mergear na main."
+    },
+    {
+      "id": "ui-selectors",
+      "decision": "Valores derivados exibidos na UI (próximo custo, se dá para comprar, segundos restantes, progresso da fase) vêm de seletores em src/core/selectors.ts; a UI só formata."
+    },
+    {
+      "id": "ui-save-events",
+      "decision": "A UI salva também em beforeunload/pagehide, além do autosave de 10s; hard reset pede um segundo clique de confirmação (sem diálogo do navegador)."
     }
   ],
   "outOfScopePhase1": [

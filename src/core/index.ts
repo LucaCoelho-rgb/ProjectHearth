@@ -4,3 +4,4 @@ export * from './generators';
 export * from './actions';
 export * from './save';
 export * from './loop';
+export * from './selectors';

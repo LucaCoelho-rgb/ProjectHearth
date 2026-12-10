@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Nada ainda.
 
+## [0.1.1] - 2026-12-10 — UI greybox da Fase 1
+- Tela única com ouro e ingredientes, Caçadores e Garçons (quantidade, próximo custo e botão de compra desabilitado sem ouro) (#7).
+- Indicador de Dia/Noite com número do dia, segundos restantes e barra de progresso; o painel muda de cor na troca de fase (#7).
+- Botões de Salvar agora, Exportar/Importar (Base64) e Hard reset com confirmação (#7).
+- Save também ao fechar/recarregar a página (`beforeunload`/`pagehide`) (#7).
+- Seletores no core (`selectGenerators`, `selectClock`) para a UI não fazer contas (#7).
+
 ## [0.1.0] - 2026-12-10 — Core da Fase 1
 Ponto de restauração antes da UI.
 - Scaffold Vite + React + TypeScript + Tailwind + Vitest e interfaces do core (#1).
