@@ -4,8 +4,8 @@
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
 **Atualizado em:** 2026-12-10
-**Fase atual:** 1, Greybox matemático (em andamento)
-**Próximo passo:** Validar critério de aceite da Fase 1 no navegador
+**Fase atual:** 1, Greybox matemático (concluída em 2026-12-10, aceite validado no site ao vivo)
+**Próximo passo:** Definir escopo e especificação da Fase 2
 **Versão:** 0.1.1 (tag `v0.1.1`, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
@@ -21,8 +21,9 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 | Motor do core: loop, relógio, geradores, ações, save | Concluído | [#3](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3) |
 | Versionamento: CHANGELOG, versão 0.1.0 e tag automática | Concluído | [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) |
 | UI greybox: recursos, Caçador/Garçom com compra, Dia/Noite, save/export/import/reset | Concluído | [#7](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/7) |
-| Deploy automático da `main` no GitHub Pages | Em revisão | [#8](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8) |
-| Validar critério de aceite da Fase 1 no navegador | A fazer | |
+| Deploy automático da `main` no GitHub Pages | Concluído | [#8](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8) |
+| Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
+| Definir escopo e especificação da Fase 2 | A fazer | |
 
 ## Decisões
 
@@ -46,6 +47,10 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
 - [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: mergeado
 - [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) Versionamento: mergeado
+- [#9](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9) Status: Fase 1 concluída: aberto
+
+## Sincronização do status
+A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).
 
 ## Fora do escopo da Fase 1
 Combate, receitas/sinergias, heróis, cartas/relíquias, prestígio, offline multi-hora, loja e bibliotecas externas de estado.

@@ -5,6 +5,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 - Deploy automático da `main` no GitHub Pages: https://lucacoelho-rgb.github.io/ProjectHearth/ (#8).
+- Fase 1 concluída: critério de aceite validado no site ao vivo com a v0.1.1 (#9).
 
 ## [0.1.1] - 2026-12-10 — UI greybox da Fase 1
 - Tela única com ouro e ingredientes, Caçadores e Garçons (quantidade, próximo custo e botão de compra desabilitado sem ouro) (#7).

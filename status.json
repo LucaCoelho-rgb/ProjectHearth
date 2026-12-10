@@ -15,8 +15,9 @@
     "id": 1,
     "name": "Greybox matemático",
     "goal": "Validar loop por deltaTime, ciclo Dia/Noite, geração/conversão de recursos e Save/Load numa UI minimalista.",
-    "status": "in_progress",
-    "nextStep": "phase1-acceptance"
+    "status": "done",
+    "nextStep": "phase2-planning",
+    "completedAt": "2026-12-10"
   },
   "steps": [
     {
@@ -52,12 +53,19 @@
     {
       "id": "github-pages",
       "title": "Deploy automático da main no GitHub Pages",
-      "status": "in_review",
+      "status": "done",
       "pr": 8
     },
     {
       "id": "phase1-acceptance",
       "title": "Validar critério de aceite da Fase 1 no navegador",
+      "status": "done",
+      "pr": null,
+      "note": "Validado por Luca no site ao vivo em 2026-12-10 (v0.1.1)."
+    },
+    {
+      "id": "phase2-planning",
+      "title": "Definir escopo e especificação da Fase 2",
       "status": "todo",
       "pr": null
     }
@@ -108,8 +116,14 @@
     {
       "number": 8,
       "title": "Deploy automático no GitHub Pages",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8"
+    },
+    {
+      "number": 9,
+      "title": "Status: Fase 1 concluída",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9"
     }
   ],
   "decisions": [
@@ -181,5 +195,10 @@
     "offline multi-hora, loja, microtransações, anúncios",
     "bibliotecas externas de estado"
   ],
-  "site": "https://lucacoelho-rgb.github.io/ProjectHearth/"
+  "site": "https://lucacoelho-rgb.github.io/ProjectHearth/",
+  "statusSync": {
+    "dailyTask": "Atualizar status do Hearth",
+    "schedule": "todo dia 7:33 America/Sao_Paulo",
+    "sheet": "https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit"
+  }
 }
