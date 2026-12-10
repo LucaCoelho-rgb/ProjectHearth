@@ -1,0 +1,72 @@
+{
+  "$comment": "Fonte de verdade do status do projeto para ferramentas e LLMs. STATUS.md é a versão legível. Atualize os dois juntos.",
+  "schemaVersion": 1,
+  "project": "Hearth",
+  "description": "Jogo idle de taverna medieval (Idle / Roguelike / Manager) para browser.",
+  "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
+  "defaultBranch": "main",
+  "updatedAt": "2026-12-10",
+  "currentPhase": {
+    "id": 1,
+    "name": "Greybox matemático",
+    "goal": "Validar loop por deltaTime, ciclo Dia/Noite, geração/conversão de recursos e Save/Load numa UI minimalista.",
+    "status": "in_progress",
+    "nextStep": "ui-greybox"
+  },
+  "steps": [
+    {
+      "id": "scaffold",
+      "title": "Scaffold Vite + React + TS + Tailwind + Vitest e interfaces do core (stubs)",
+      "status": "done",
+      "pr": 1
+    },
+    {
+      "id": "balance",
+      "title": "Balanceamento inicial: Garçom 10g, ouro inicial 20g",
+      "status": "done",
+      "pr": 2
+    },
+    {
+      "id": "core-engine",
+      "title": "Motor do core: loop, relógio Dia/Noite, geradores, ações, save/export",
+      "status": "in_review",
+      "pr": 3
+    },
+    {
+      "id": "ui-greybox",
+      "title": "UI greybox: useGame + App ligando engine ao localStorage e beforeunload",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase1-acceptance",
+      "title": "Validar critério de aceite da Fase 1 no navegador",
+      "status": "todo",
+      "pr": null
+    }
+  ],
+  "pullRequests": [
+    { "number": 1, "title": "Fase 1: scaffold e interfaces TypeScript", "state": "merged", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/1" },
+    { "number": 2, "title": "Balanceamento: Garçom 10g e ouro inicial 20g", "state": "merged", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/2" },
+    { "number": 3, "title": "Fase 1, passo 2: motor do loop, relógio Dia/Noite, geradores e save", "state": "open", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3" }
+  ],
+  "decisions": [
+    { "id": "stack", "decision": "Vite + React + TypeScript + Tailwind + Vitest" },
+    { "id": "core-pure", "decision": "src/core é TypeScript puro; step(state, dt) é função pura. UI só lê snapshots e dispara ações." },
+    { "id": "data-shape", "decision": "Recursos e geradores como Record indexado por id; balanceamento declarativo em src/data/balance.ts." },
+    { "id": "starting-gold", "decision": "Ouro inicial 20g (era 10g)." },
+    { "id": "waiter-cost", "decision": "Garçom custa 10g de base, igual ao Caçador." },
+    { "id": "cost-formula", "decision": "Custo = floor(base × 1.15^quantidade)." },
+    { "id": "day-night", "decision": "Dia 30s com produção ativa, Noite 15s sem produção." },
+    { "id": "tick", "decision": "Tick de 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s." },
+    { "id": "autosave", "decision": "Autosave a cada 10s no localStorage." },
+    { "id": "save-format", "decision": "Save em JSON com schemaVersion + migrate(); export/import = Base64 de JSON." }
+  ],
+  "outOfScopePhase1": [
+    "combate, monstros, HP, defesa noturna",
+    "cardápio, receitas, sinergias, heróis/clientes",
+    "cartas/relíquias, prestígio, árvores de talentos",
+    "offline multi-hora, loja, microtransações, anúncios",
+    "bibliotecas externas de estado"
+  ]
+}

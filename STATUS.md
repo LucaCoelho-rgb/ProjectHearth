@@ -1,0 +1,40 @@
+# Status do projeto Hearth
+
+> Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
+> Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
+
+**Atualizado em:** 2026-12-10
+**Fase atual:** 1, Greybox matemático (em andamento)
+**Próximo passo:** UI greybox
+
+## Objetivo da Fase 1
+Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de recursos e o Save/Load numa UI minimalista. Especificação completa em `PHASE_1_SPEC.md` (arquivos do projeto).
+
+## Passos
+
+| Passo | Status | PR |
+|---|---|---|
+| Scaffold Vite + React + TS + Tailwind + Vitest e interfaces do core | Concluído | [#1](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/1) |
+| Balanceamento: Garçom 10g, ouro inicial 20g | Concluído | [#2](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/2) |
+| Motor do core: loop, relógio, geradores, ações, save | Em revisão | [#3](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3) |
+| UI greybox: `useGame` + `App`, localStorage e `beforeunload` | A fazer | |
+| Validar critério de aceite da Fase 1 no navegador | A fazer | |
+
+## Decisões
+
+- **Stack:** Vite + React + TypeScript + Tailwind + Vitest.
+- **Core puro:** `src/core` sem React/DOM; `step(state, dt)` é função pura. A UI só lê snapshots e dispara ações.
+- **Dados:** recursos e geradores como `Record` por id; balanceamento declarativo em `src/data/balance.ts`.
+- **Ouro inicial:** 20g (era 10g).
+- **Garçom:** custo base 10g, igual ao Caçador.
+- **Custo de gerador:** `floor(base × 1.15^quantidade)`.
+- **Ciclo:** Dia 30s com produção, Noite 15s sem produção.
+- **Tick:** 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s.
+- **Autosave:** a cada 10s no `localStorage`.
+- **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
+
+## Fora do escopo da Fase 1
+Combate, receitas/sinergias, heróis, cartas/relíquias, prestígio, offline multi-hora, loja e bibliotecas externas de estado.
+
+## Convenção de status (`status.json`)
+`steps[].status` usa: `todo`, `in_progress`, `in_review`, `done`, `blocked`. `pullRequests[].state` usa: `open`, `merged`, `closed`.
