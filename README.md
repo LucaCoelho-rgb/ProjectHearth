@@ -2,6 +2,8 @@
 
 Jogo idle de taverna medieval (Idle / Roguelike / Manager) para browser.
 
+**Jogar:** https://lucacoelho-rgb.github.io/ProjectHearth/ (versão da `main`, publicada a cada merge pelo workflow `deploy-pages.yml`).
+
 ## Stack
 Vite + React + TypeScript + Tailwind CSS + Vitest.
 

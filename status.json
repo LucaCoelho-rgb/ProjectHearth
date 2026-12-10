@@ -46,8 +46,14 @@
     {
       "id": "ui-greybox",
       "title": "UI greybox: recursos, Caçador/Garçom com compra, indicador Dia/Noite, save/export/import/reset",
-      "status": "in_review",
+      "status": "done",
       "pr": 7
+    },
+    {
+      "id": "github-pages",
+      "title": "Deploy automático da main no GitHub Pages",
+      "status": "in_review",
+      "pr": 8
     },
     {
       "id": "phase1-acceptance",
@@ -96,8 +102,14 @@
     {
       "number": 7,
       "title": "Fase 1, passo 3: UI greybox (v0.1.1)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/7"
+    },
+    {
+      "number": 8,
+      "title": "Deploy automático no GitHub Pages",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8"
     }
   ],
   "decisions": [
@@ -156,6 +168,10 @@
     {
       "id": "ui-save-events",
       "decision": "A UI salva também em beforeunload/pagehide, além do autosave de 10s; hard reset pede um segundo clique de confirmação (sem diálogo do navegador)."
+    },
+    {
+      "id": "github-pages",
+      "decision": "A main é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ por GitHub Action a cada merge; a base /ProjectHearth/ é passada só no build do workflow. PRs de infraestrutura não sobem a versão."
     }
   ],
   "outOfScopePhase1": [
@@ -164,5 +180,6 @@
     "cartas/relíquias, prestígio, árvores de talentos",
     "offline multi-hora, loja, microtransações, anúncios",
     "bibliotecas externas de estado"
-  ]
+  ],
+  "site": "https://lucacoelho-rgb.github.io/ProjectHearth/"
 }
