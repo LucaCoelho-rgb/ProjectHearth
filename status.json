@@ -50,6 +50,12 @@
       "pr": null
     },
     {
+      "id": "github-pages",
+      "title": "Deploy automático da main no GitHub Pages",
+      "status": "in_review",
+      "pr": 8
+    },
+    {
       "id": "phase1-acceptance",
       "title": "Validar critério de aceite da Fase 1 no navegador",
       "status": "todo",
@@ -92,6 +98,12 @@
       "title": "Versionamento: CHANGELOG, versão 0.1.0 e tag automática",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6"
+    },
+    {
+      "number": 8,
+      "title": "Deploy automático no GitHub Pages",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8"
     }
   ],
   "decisions": [
@@ -142,6 +154,10 @@
     {
       "id": "versioning",
       "decision": "SemVer 0.FASE.PASSO; versão no package.json, CHANGELOG.md e tag vX.Y.Z criada automaticamente por GitHub Action ao mergear na main."
+    },
+    {
+      "id": "github-pages",
+      "decision": "A main é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ por GitHub Action a cada merge; a base /ProjectHearth/ é passada só no build do workflow. PRs de infraestrutura não sobem a versão."
     }
   ],
   "outOfScopePhase1": [
@@ -150,5 +166,6 @@
     "cartas/relíquias, prestígio, árvores de talentos",
     "offline multi-hora, loja, microtransações, anúncios",
     "bibliotecas externas de estado"
-  ]
+  ],
+  "site": "https://lucacoelho-rgb.github.io/ProjectHearth/"
 }

@@ -4,7 +4,7 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
-- Nada ainda.
+- Deploy automático da `main` no GitHub Pages: https://lucacoelho-rgb.github.io/ProjectHearth/ (#8).
 
 ## [0.1.0] - 2026-12-10 — Core da Fase 1
 Ponto de restauração antes da UI.

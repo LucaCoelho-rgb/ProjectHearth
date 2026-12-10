@@ -7,6 +7,7 @@
 **Fase atual:** 1, Greybox matemático (em andamento)
 **Próximo passo:** UI greybox
 **Versão:** 0.1.0 (tag `v0.1.0`, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 1
 Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de recursos e o Save/Load numa UI minimalista. Especificação completa em `PHASE_1_SPEC.md` (arquivos do projeto).
@@ -20,6 +21,7 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 | Motor do core: loop, relógio, geradores, ações, save | Concluído | [#3](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3) |
 | Versionamento: CHANGELOG, versão 0.1.0 e tag automática | Em revisão | [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) |
 | UI greybox: `useGame` + `App`, localStorage e `beforeunload` | A fazer | |
+| Deploy automático da `main` no GitHub Pages | Em revisão | [#8](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8) |
 | Validar critério de aceite da Fase 1 no navegador | A fazer | |
 
 ## Decisões
@@ -36,6 +38,7 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
 - **Status:** atualizado em cada PR e conferido por uma tarefa diária, que também atualiza a planilha Google Sheets.
 - **Versionamento:** SemVer `0.FASE.PASSO`; versão no `package.json`, `CHANGELOG.md` e tag `vX.Y.Z` criada automaticamente ao mergear na `main`.
+- **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
