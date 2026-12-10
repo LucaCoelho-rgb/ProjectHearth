@@ -1,0 +1,34 @@
+# Cria a tag v<versão> automaticamente quando a "version" do package.json
+# muda na main. Assim cada versão vira um ponto de restauração no GitHub.
+name: Tag da versão
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Criar tag se ainda não existir
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          if [ "$VERSION" = "0.0.0" ]; then
+            echo "Versão 0.0.0, nada a fazer."; exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG já existe."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Versão $VERSION (ver CHANGELOG.md)"
+          git push origin "$TAG"
+          echo "Tag $TAG criada."
