@@ -1,4 +1,4 @@
-# Status do projeto Hearth
+# Status do Projeto Hearth
 
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
