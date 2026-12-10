@@ -44,11 +44,9 @@ export interface GeneratorConfig {
 
 export type GeneratorConfigMap = Record<GeneratorId, GeneratorConfig>;
 
-/** Custo da próxima unidade, dada a quantidade já possuída. */
+/** Custo da próxima unidade, dada a quantidade já possuída. Arredondado para baixo. */
 export function getGeneratorCost(config: GeneratorConfig, owned: number): number {
-  void config;
-  void owned;
-  throw new Error('Not implemented: getGeneratorCost');
+  return Math.floor(config.baseCost * Math.pow(config.costMultiplier, owned));
 }
 
 /** Aplica a produção/conversão de todos os geradores por `dtSeconds` dentro de uma única fase. */
@@ -59,10 +57,23 @@ export function applyProduction(
   dtSeconds: number,
   configs: GeneratorConfigMap,
 ): ResourceMap {
-  void resources;
-  void generators;
-  void phase;
-  void dtSeconds;
-  void configs;
-  throw new Error('Not implemented: applyProduction');
+  const next: ResourceMap = { ...resources };
+  if (dtSeconds <= 0) return next;
+
+  const ordered = Object.values(configs).sort((a, b) => a.order - b.order);
+  for (const config of ordered) {
+    const owned = generators[config.id].owned;
+    if (owned <= 0 || !config.activePhases.includes(phase)) continue;
+
+    const effect = config.effect;
+    if (effect.kind === 'produce') {
+      next[effect.output] += effect.ratePerSecond * owned * dtSeconds;
+    } else {
+      const capacity = effect.inputPerSecond * owned * dtSeconds;
+      const used = Math.min(capacity, Math.max(0, next[effect.input]));
+      next[effect.input] -= used;
+      next[effect.output] += used * effect.outputPerInput;
+    }
+  }
+  return next;
 }

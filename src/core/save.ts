@@ -2,7 +2,14 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
-import type { GameState, SchemaVersion } from './state';
+import {
+  GENERATOR_IDS,
+  PHASE_IDS,
+  RESOURCE_IDS,
+  SCHEMA_VERSION,
+  type GameState,
+  type SchemaVersion,
+} from './state';
 
 /** Chave usada no localStorage. */
 export const SAVE_STORAGE_KEY = 'hearth.save';
@@ -36,36 +43,147 @@ export interface SaveStorage {
   remove(key: string): void;
 }
 
+/** Armazenamento em memória (testes e fallback quando não há localStorage). */
+export function createMemoryStorage(initial: Record<string, string> = {}): SaveStorage {
+  const data = new Map(Object.entries(initial));
+  return {
+    read: (key) => data.get(key) ?? null,
+    write: (key, value) => void data.set(key, value),
+    remove: (key) => void data.delete(key),
+  };
+}
+
+export function createSaveFile(state: GameState, savedAt: number): SaveFile {
+  return { schemaVersion: SCHEMA_VERSION, savedAt, state };
+}
+
 export function serialize(state: GameState, savedAt: number): string {
-  void state;
-  void savedAt;
-  throw new Error('Not implemented: serialize');
+  return JSON.stringify(createSaveFile(state, savedAt));
 }
 
 /** Faz parse, migra para o schema atual e valida a forma. */
 export function deserialize(raw: string): LoadResult {
-  void raw;
-  throw new Error('Not implemented: deserialize');
+  if (raw.trim() === '') return { ok: false, error: 'empty' };
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'invalid-json' };
+  }
+  return migrate(data);
 }
+
+/**
+ * Migrações por versão de origem: cada uma leva um save da versão N para N+1.
+ * Vazio enquanto só existe a versão 1.
+ */
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
 
 /** Converte um save de qualquer versão conhecida para a atual. */
 export function migrate(data: unknown): LoadResult {
-  void data;
-  throw new Error('Not implemented: migrate');
+  if (!isRecord(data)) return { ok: false, error: 'invalid-shape' };
+  let current = data;
+  let version = current.schemaVersion;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    return { ok: false, error: 'invalid-shape' };
+  }
+  if (version > SCHEMA_VERSION) return { ok: false, error: 'unsupported-version' };
+
+  while (version < SCHEMA_VERSION) {
+    const migration = MIGRATIONS[version];
+    if (!migration) return { ok: false, error: 'unsupported-version' };
+    current = migration(current);
+    version += 1;
+  }
+
+  if (!isSaveFile(current)) return { ok: false, error: 'invalid-shape' };
+  return { ok: true, save: pickSaveFile(current) };
 }
 
 /** Valida a forma de um objeto desconhecido como SaveFile da versão atual. */
 export function isSaveFile(data: unknown): data is SaveFile {
-  void data;
-  throw new Error('Not implemented: isSaveFile');
+  if (!isRecord(data)) return false;
+  if (data.schemaVersion !== SCHEMA_VERSION || !isNonNegative(data.savedAt)) return false;
+
+  const state = data.state;
+  if (!isRecord(state) || state.schemaVersion !== SCHEMA_VERSION) return false;
+  if (!isNonNegative(state.elapsedSeconds)) return false;
+
+  const { resources, generators, clock } = state;
+  if (!isRecord(resources) || !RESOURCE_IDS.every((id) => isNonNegative(resources[id]))) {
+    return false;
+  }
+  if (
+    !isRecord(generators) ||
+    !GENERATOR_IDS.every((id) => {
+      const g = generators[id];
+      return isRecord(g) && isNonNegative(g.owned) && Number.isInteger(g.owned);
+    })
+  ) {
+    return false;
+  }
+  return (
+    isRecord(clock) &&
+    (PHASE_IDS as readonly unknown[]).includes(clock.phase) &&
+    isNonNegative(clock.phaseRemaining) &&
+    typeof clock.dayNumber === 'number' &&
+    Number.isInteger(clock.dayNumber) &&
+    clock.dayNumber >= 1
+  );
 }
 
 export function encodeExport(save: SaveFile): ExportString {
-  void save;
-  throw new Error('Not implemented: encodeExport');
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary) as ExportString;
 }
 
 export function decodeExport(payload: string): LoadResult {
-  void payload;
-  throw new Error('Not implemented: decodeExport');
+  const clean = payload.replace(/\s+/g, '');
+  if (clean === '') return { ok: false, error: 'empty' };
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean) || clean.length % 4 !== 0) {
+    return { ok: false, error: 'invalid-base64' };
+  }
+  let json: string;
+  try {
+    const binary = atob(clean);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    json = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return { ok: false, error: 'invalid-base64' };
+  }
+  return deserialize(json);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonNegative(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+/** Copia só os campos conhecidos, descartando lixo extra vindo de import. */
+function pickSaveFile(save: SaveFile): SaveFile {
+  const { state } = save;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    savedAt: save.savedAt,
+    state: {
+      schemaVersion: SCHEMA_VERSION,
+      resources: Object.fromEntries(
+        RESOURCE_IDS.map((id) => [id, state.resources[id]]),
+      ) as GameState['resources'],
+      generators: Object.fromEntries(
+        GENERATOR_IDS.map((id) => [id, { owned: state.generators[id].owned }]),
+      ) as GameState['generators'],
+      clock: {
+        phase: state.clock.phase,
+        phaseRemaining: state.clock.phaseRemaining,
+        dayNumber: state.clock.dayNumber,
+      },
+      elapsedSeconds: state.elapsedSeconds,
+    },
+  };
 }
