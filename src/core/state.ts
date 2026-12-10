@@ -1,3 +1,5 @@
+import { CLOCK, STARTING_RESOURCES } from '../data/balance';
+
 /**
  * Estado do jogo (GameState) e identificadores básicos.
  *
@@ -56,7 +58,18 @@ export type GameSnapshot = Readonly<{
   [K in keyof GameState]: Readonly<GameState[K]>;
 }>;
 
-/** Cria o estado inicial a partir do balanceamento (ouro inicial = 10). */
+/** Cria o estado inicial a partir do balanceamento (`src/data/balance.ts`). */
 export function createInitialState(): GameState {
-  throw new Error('Not implemented: createInitialState');
+  const firstPhase = CLOCK.order[0] ?? 'day';
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    resources: { ...STARTING_RESOURCES },
+    generators: Object.fromEntries(GENERATOR_IDS.map((id) => [id, { owned: 0 }])) as GeneratorMap,
+    clock: {
+      phase: firstPhase,
+      phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,
+      dayNumber: 1,
+    },
+    elapsedSeconds: 0,
+  };
 }

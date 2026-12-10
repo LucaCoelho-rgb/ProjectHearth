@@ -36,8 +36,15 @@ export interface ClockAdvanceResult {
 
 /** Segundos até a próxima fronteira de fase. */
 export function secondsUntilPhaseEnd(clock: ClockState): number {
-  void clock;
-  throw new Error('Not implemented: secondsUntilPhaseEnd');
+  return Math.max(0, clock.phaseRemaining);
+}
+
+/** Próxima fase na ordem cíclica. */
+export function nextPhase(phase: PhaseId, config: ClockConfig): PhaseId {
+  const index = config.order.indexOf(phase);
+  const next = config.order[(index + 1) % config.order.length];
+  if (next === undefined) throw new Error(`Fase desconhecida no ciclo: ${phase}`);
+  return next;
 }
 
 /** Avança o relógio no máximo até a próxima fronteira de fase. */
@@ -46,8 +53,27 @@ export function advanceClock(
   dtSeconds: number,
   config: ClockConfig,
 ): ClockAdvanceResult {
-  void clock;
-  void dtSeconds;
-  void config;
-  throw new Error('Not implemented: advanceClock');
+  const dt = Math.max(0, dtSeconds);
+  const remaining = secondsUntilPhaseEnd(clock);
+
+  if (dt < remaining) {
+    return {
+      clock: { ...clock, phaseRemaining: remaining - dt },
+      consumedSeconds: dt,
+      phaseChanged: false,
+    };
+  }
+
+  // O passo alcança (ou passa) a fronteira: consome só até ela e troca de fase.
+  const phase = nextPhase(clock.phase, config);
+  const startsNewCycle = phase === config.order[0];
+  return {
+    clock: {
+      phase,
+      phaseRemaining: config.phases[phase].durationSeconds,
+      dayNumber: startsNewCycle ? clock.dayNumber + 1 : clock.dayNumber,
+    },
+    consumedSeconds: remaining,
+    phaseChanged: true,
+  };
 }

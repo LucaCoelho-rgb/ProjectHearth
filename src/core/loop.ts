@@ -2,11 +2,21 @@
  * Loop temporal. `step` é a função pura de simulação; o engine só mede tempo real
  * (performance.now) e chama `step`.
  */
-import type { EngineCommand, GameAction } from './actions';
-import type { ClockConfig } from './clock';
-import type { GeneratorConfigMap } from './generators';
-import type { GameSnapshot, GameState } from './state';
-import type { ExportString, LoadResult, SaveStorage } from './save';
+import { applyAction, type EngineCommand, type GameAction } from './actions';
+import { advanceClock, type ClockConfig } from './clock';
+import { applyProduction, type GeneratorConfigMap } from './generators';
+import { createInitialState, type GameSnapshot, type GameState } from './state';
+import {
+  SAVE_STORAGE_KEY,
+  createSaveFile,
+  decodeExport,
+  deserialize,
+  encodeExport,
+  serialize,
+  type ExportString,
+  type LoadResult,
+  type SaveStorage,
+} from './save';
 
 /** Tudo que a simulação precisa de configuração (montado a partir de `src/data`). */
 export interface SimulationConfig {
@@ -30,10 +40,46 @@ export interface LoopConfig {
  * Divide o passo nas fronteiras de fase; Caçador produz antes do Garçom converter.
  */
 export function step(state: GameState, dtSeconds: number, config: SimulationConfig): GameState {
-  void state;
-  void dtSeconds;
-  void config;
-  throw new Error('Not implemented: step');
+  if (!(dtSeconds > 0)) return state;
+
+  let { resources, clock } = state;
+  let remaining = dtSeconds;
+  // Limite de segurança: cada volta consome até a próxima fronteira de fase.
+  for (let guard = 0; remaining > 1e-9 && guard < 10_000; guard++) {
+    const phase = clock.phase;
+    const advanced = advanceClock(clock, remaining, config.clock);
+    resources = applyProduction(
+      resources,
+      state.generators,
+      phase,
+      advanced.consumedSeconds,
+      config.generators,
+    );
+    clock = advanced.clock;
+    remaining -= advanced.consumedSeconds;
+  }
+
+  return { ...state, resources, clock, elapsedSeconds: state.elapsedSeconds + dtSeconds };
+}
+
+/**
+ * Avança a simulação a partir de um dt real medido: limita o dt (troca de aba)
+ * e o quebra em sub-passos, chamando `step` para cada um.
+ */
+export function advance(
+  state: GameState,
+  rawDtSeconds: number,
+  simulation: SimulationConfig,
+  loop: Pick<LoopConfig, 'maxDtSeconds' | 'maxSubstepSeconds'>,
+): GameState {
+  let remaining = Math.min(Math.max(0, rawDtSeconds), loop.maxDtSeconds);
+  let next = state;
+  while (remaining > 1e-9) {
+    const dt = Math.min(remaining, loop.maxSubstepSeconds);
+    next = step(next, dt, simulation);
+    remaining -= dt;
+  }
+  return next;
 }
 
 /** Fonte de tempo em ms (performance.now em produção, falsa nos testes). */
@@ -60,10 +106,95 @@ export interface EngineOptions {
   simulation: SimulationConfig;
   loop: LoopConfig;
   storage: SaveStorage;
+  /** Relógio monotônico em ms para medir dt (padrão: performance.now). */
   now?: TimeSource;
+  /** Relógio de parede em ms para carimbar saves (padrão: Date.now). */
+  wallClock?: TimeSource;
 }
 
 export function createEngine(options: EngineOptions): GameEngine {
-  void options;
-  throw new Error('Not implemented: createEngine');
+  const { simulation, loop, storage } = options;
+  const now = options.now ?? (() => performance.now());
+  const wallClock = options.wallClock ?? (() => Date.now());
+
+  let state: GameState = loadFromStorage(storage) ?? createInitialState();
+  const listeners = new Set<EngineListener>();
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let lastTime = 0;
+  let sinceAutosave = 0;
+
+  const notify = () => {
+    for (const listener of listeners) listener(state);
+  };
+
+  const save = (): number => {
+    const savedAt = wallClock();
+    storage.write(SAVE_STORAGE_KEY, serialize(state, savedAt));
+    sinceAutosave = 0;
+    return savedAt;
+  };
+
+  const tick = () => {
+    const t = now();
+    const rawDt = (t - lastTime) / 1000;
+    lastTime = t;
+    state = advance(state, rawDt, simulation, loop);
+    sinceAutosave += Math.min(Math.max(0, rawDt), loop.maxDtSeconds);
+    if (sinceAutosave + 1e-9 >= loop.autosaveSeconds) save();
+    notify();
+  };
+
+  return {
+    start() {
+      if (timer !== null) return;
+      lastTime = now();
+      timer = setInterval(tick, loop.tickMs);
+    },
+    stop() {
+      if (timer === null) return;
+      clearInterval(timer);
+      timer = null;
+      save();
+    },
+    getSnapshot: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    dispatch(action) {
+      const result = applyAction(state, action, simulation.generators);
+      if (!result.ok) return;
+      state = result.state;
+      if (action.type === 'hardReset') {
+        storage.remove(SAVE_STORAGE_KEY);
+        save();
+      }
+      notify();
+    },
+    command(command): EngineCommandResult {
+      switch (command.type) {
+        case 'saveNow':
+          return { type: 'saved', savedAt: save() };
+        case 'exportSave':
+          return { type: 'exported', payload: encodeExport(createSaveFile(state, wallClock())) };
+        case 'importSave': {
+          const result = decodeExport(command.payload);
+          if (result.ok) {
+            state = result.save.state;
+            save();
+            notify();
+          }
+          return { type: 'imported', result };
+        }
+      }
+    },
+  };
+}
+
+/** Lê o save do armazenamento; save ausente ou corrompido vira `null` (começa do zero). */
+export function loadFromStorage(storage: SaveStorage): GameState | null {
+  const raw = storage.read(SAVE_STORAGE_KEY);
+  if (raw === null) return null;
+  const result: LoadResult = deserialize(raw);
+  return result.ok ? result.save.state : null;
 }
