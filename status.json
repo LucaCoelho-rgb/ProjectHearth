@@ -46,21 +46,82 @@
     }
   ],
   "pullRequests": [
-    { "number": 1, "title": "Fase 1: scaffold e interfaces TypeScript", "state": "merged", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/1" },
-    { "number": 2, "title": "Balanceamento: Garçom 10g e ouro inicial 20g", "state": "merged", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/2" },
-    { "number": 3, "title": "Fase 1, passo 2: motor do loop, relógio Dia/Noite, geradores e save", "state": "open", "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3" }
+    {
+      "number": 1,
+      "title": "Fase 1: scaffold e interfaces TypeScript",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/1"
+    },
+    {
+      "number": 2,
+      "title": "Balanceamento: Garçom 10g e ouro inicial 20g",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/2"
+    },
+    {
+      "number": 3,
+      "title": "Fase 1, passo 2: motor do loop, relógio Dia/Noite, geradores e save",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3"
+    },
+    {
+      "number": 4,
+      "title": "Status do projeto: STATUS.md e status.json",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4"
+    },
+    {
+      "number": 5,
+      "title": "Regra de atualização do status a cada PR",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5"
+    }
   ],
   "decisions": [
-    { "id": "stack", "decision": "Vite + React + TypeScript + Tailwind + Vitest" },
-    { "id": "core-pure", "decision": "src/core é TypeScript puro; step(state, dt) é função pura. UI só lê snapshots e dispara ações." },
-    { "id": "data-shape", "decision": "Recursos e geradores como Record indexado por id; balanceamento declarativo em src/data/balance.ts." },
-    { "id": "starting-gold", "decision": "Ouro inicial 20g (era 10g)." },
-    { "id": "waiter-cost", "decision": "Garçom custa 10g de base, igual ao Caçador." },
-    { "id": "cost-formula", "decision": "Custo = floor(base × 1.15^quantidade)." },
-    { "id": "day-night", "decision": "Dia 30s com produção ativa, Noite 15s sem produção." },
-    { "id": "tick", "decision": "Tick de 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s." },
-    { "id": "autosave", "decision": "Autosave a cada 10s no localStorage." },
-    { "id": "save-format", "decision": "Save em JSON com schemaVersion + migrate(); export/import = Base64 de JSON." }
+    {
+      "id": "stack",
+      "decision": "Vite + React + TypeScript + Tailwind + Vitest"
+    },
+    {
+      "id": "core-pure",
+      "decision": "src/core é TypeScript puro; step(state, dt) é função pura. UI só lê snapshots e dispara ações."
+    },
+    {
+      "id": "data-shape",
+      "decision": "Recursos e geradores como Record indexado por id; balanceamento declarativo em src/data/balance.ts."
+    },
+    {
+      "id": "starting-gold",
+      "decision": "Ouro inicial 20g (era 10g)."
+    },
+    {
+      "id": "waiter-cost",
+      "decision": "Garçom custa 10g de base, igual ao Caçador."
+    },
+    {
+      "id": "cost-formula",
+      "decision": "Custo = floor(base × 1.15^quantidade)."
+    },
+    {
+      "id": "day-night",
+      "decision": "Dia 30s com produção ativa, Noite 15s sem produção."
+    },
+    {
+      "id": "tick",
+      "decision": "Tick de 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s."
+    },
+    {
+      "id": "autosave",
+      "decision": "Autosave a cada 10s no localStorage."
+    },
+    {
+      "id": "save-format",
+      "decision": "Save em JSON com schemaVersion + migrate(); export/import = Base64 de JSON."
+    },
+    {
+      "id": "status-updates",
+      "decision": "Status atualizado em cada PR (status.json + STATUS.md) e conferido por uma tarefa diária que também atualiza a planilha Google Sheets."
+    }
   ],
   "outOfScopePhase1": [
     "combate, monstros, HP, defesa noturna",

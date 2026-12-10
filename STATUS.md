@@ -32,6 +32,11 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 - **Tick:** 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s.
 - **Autosave:** a cada 10s no `localStorage`.
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
+- **Status:** atualizado em cada PR e conferido por uma tarefa diária, que também atualiza a planilha Google Sheets.
+
+## Outros PRs
+- [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
+- [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: aberto
 
 ## Fora do escopo da Fase 1
 Combate, receitas/sinergias, heróis, cartas/relíquias, prestígio, offline multi-hora, loja e bibliotecas externas de estado.
