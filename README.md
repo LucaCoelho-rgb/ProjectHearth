@@ -18,3 +18,6 @@ npm test           # testes (Vitest)
 npm run typecheck  # checagem de tipos
 npm run build      # build de produção
 ```
+
+## Status
+O andamento do projeto fica em [`STATUS.md`](STATUS.md) (leitura humana) e [`status.json`](status.json) (para ferramentas e LLMs). Ao mergear um PR ou mudar uma decisão, atualize os dois.
