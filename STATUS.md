@@ -6,6 +6,7 @@
 **Atualizado em:** 2026-12-10
 **Fase atual:** 1, Greybox matemático (em andamento)
 **Próximo passo:** UI greybox
+**Versão:** 0.1.0 (tag `v0.1.0`, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 
 ## Objetivo da Fase 1
 Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de recursos e o Save/Load numa UI minimalista. Especificação completa em `PHASE_1_SPEC.md` (arquivos do projeto).
@@ -16,7 +17,8 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 |---|---|---|
 | Scaffold Vite + React + TS + Tailwind + Vitest e interfaces do core | Concluído | [#1](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/1) |
 | Balanceamento: Garçom 10g, ouro inicial 20g | Concluído | [#2](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/2) |
-| Motor do core: loop, relógio, geradores, ações, save | Em revisão | [#3](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3) |
+| Motor do core: loop, relógio, geradores, ações, save | Concluído | [#3](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3) |
+| Versionamento: CHANGELOG, versão 0.1.0 e tag automática | Em revisão | [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) |
 | UI greybox: `useGame` + `App`, localStorage e `beforeunload` | A fazer | |
 | Validar critério de aceite da Fase 1 no navegador | A fazer | |
 
@@ -33,10 +35,11 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 - **Autosave:** a cada 10s no `localStorage`.
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
 - **Status:** atualizado em cada PR e conferido por uma tarefa diária, que também atualiza a planilha Google Sheets.
+- **Versionamento:** SemVer `0.FASE.PASSO`; versão no `package.json`, `CHANGELOG.md` e tag `vX.Y.Z` criada automaticamente ao mergear na `main`.
 
 ## Outros PRs
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
-- [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: aberto
+- [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: mergeado
 
 ## Fora do escopo da Fase 1
 Combate, receitas/sinergias, heróis, cartas/relíquias, prestígio, offline multi-hora, loja e bibliotecas externas de estado.

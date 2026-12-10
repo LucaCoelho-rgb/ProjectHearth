@@ -5,6 +5,11 @@
   "description": "Jogo idle de taverna medieval (Idle / Roguelike / Manager) para browser.",
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
+  "version": {
+    "current": "0.1.0",
+    "tag": "v0.1.0",
+    "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
+  },
   "updatedAt": "2026-12-10",
   "currentPhase": {
     "id": 1,
@@ -29,8 +34,14 @@
     {
       "id": "core-engine",
       "title": "Motor do core: loop, relógio Dia/Noite, geradores, ações, save/export",
-      "status": "in_review",
+      "status": "done",
       "pr": 3
+    },
+    {
+      "id": "versioning",
+      "title": "Versionamento: CHANGELOG, versão 0.1.0 e tag automática",
+      "status": "in_review",
+      "pr": 6
     },
     {
       "id": "ui-greybox",
@@ -61,7 +72,7 @@
     {
       "number": 3,
       "title": "Fase 1, passo 2: motor do loop, relógio Dia/Noite, geradores e save",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/3"
     },
     {
@@ -73,8 +84,14 @@
     {
       "number": 5,
       "title": "Regra de atualização do status a cada PR",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5"
+    },
+    {
+      "number": 6,
+      "title": "Versionamento: CHANGELOG, versão 0.1.0 e tag automática",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6"
     }
   ],
   "decisions": [
@@ -121,6 +138,10 @@
     {
       "id": "status-updates",
       "decision": "Status atualizado em cada PR (status.json + STATUS.md) e conferido por uma tarefa diária que também atualiza a planilha Google Sheets."
+    },
+    {
+      "id": "versioning",
+      "decision": "SemVer 0.FASE.PASSO; versão no package.json, CHANGELOG.md e tag vX.Y.Z criada automaticamente por GitHub Action ao mergear na main."
     }
   ],
   "outOfScopePhase1": [

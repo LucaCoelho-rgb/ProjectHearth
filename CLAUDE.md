@@ -6,3 +6,9 @@
 - Ao abrir o PR, marque o passo como `in_review`; o passo vira `done` e o PR vira `merged` no PR seguinte, ou na conferência diária automática.
 - Valores de `status`: `todo`, `in_progress`, `in_review`, `done`, `blocked`. Estado de PR: `open`, `merged`, `closed`.
 - Existe uma planilha Google Sheets espelhando o mesmo status (controle secundário, mantido fora do repositório).
+
+## Versionamento
+- Formato `0.FASE.PASSO` (SemVer 0.x): o número do meio é a fase; o último sobe a cada passo concluído. Ex.: `0.1.0` = core da Fase 1, `0.1.1` = UI greybox, `0.2.0` = início da Fase 2. `1.0.0` = primeira versão jogável pública.
+- PR que conclui um passo (código do jogo) sobe a versão em `package.json` (e `package-lock.json`), adiciona a entrada em `CHANGELOG.md` e atualiza `version` em `status.json`/`STATUS.md`. PRs só de documentação não sobem a versão; registram em "Não lançado" do `CHANGELOG.md`, se relevante.
+- Ao mergear na `main`, o workflow `.github/workflows/tag-release.yml` cria a tag `v<versão>`. Não crie tags à mão.
+- Para voltar atrás, use o botão "Revert" do PR no GitHub, ou compare/baixe o código de uma tag em Releases/Tags. Não reescreva o histórico da `main`.
