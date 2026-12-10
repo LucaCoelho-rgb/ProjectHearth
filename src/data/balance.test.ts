@@ -4,8 +4,13 @@ import { CLOCK, GENERATORS, STARTING_RESOURCES } from './balance';
 
 // Testes de sanidade dos dados. Os testes de lógica entram junto com a implementação.
 describe('balance', () => {
-  it('começa com 10 de ouro', () => {
-    expect(STARTING_RESOURCES.gold).toBe(10);
+  it('começa com 20 de ouro', () => {
+    expect(STARTING_RESOURCES.gold).toBe(20);
+  });
+
+  it('ouro inicial compra o primeiro Caçador e o primeiro Garçom', () => {
+    const firstPurchases = GENERATORS.hunter.baseCost + GENERATORS.waiter.baseCost;
+    expect(STARTING_RESOURCES.gold).toBeGreaterThanOrEqual(firstPurchases);
   });
 
   it('tem config para cada gerador e fase, com ids consistentes', () => {

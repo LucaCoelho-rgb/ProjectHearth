@@ -8,7 +8,7 @@ import type { ResourceMap } from '../core/state';
 
 export const STARTING_RESOURCES: ResourceMap = {
   ingredients: 0,
-  gold: 10,
+  gold: 20,
 };
 
 export const CLOCK: ClockConfig = {
@@ -34,8 +34,7 @@ export const GENERATORS: GeneratorConfigMap = {
     id: 'waiter',
     name: 'Garçom',
     costResource: 'gold',
-    // TODO(balance): preço do Garçom ainda não decidido; 25 é provisório.
-    baseCost: 25,
+    baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
     effect: {
