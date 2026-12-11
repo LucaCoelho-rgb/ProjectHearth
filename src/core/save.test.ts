@@ -67,6 +67,15 @@ describe('save', () => {
     expect(decodeExport(payload)).toEqual({ ok: false, error });
   });
 
+  it('salva e carrega heróis com modificadores', () => {
+    const state = createInitialState();
+    state.heroes.team = [
+      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true },
+    ];
+    const r = deserialize(serialize(state, 1));
+    expect(r.ok && r.save.state.heroes.team).toEqual(state.heroes.team);
+  });
+
   it('migra save da v0.2.0 (schema 2) mantendo o progresso', () => {
     const current = played();
     const v2 = {
@@ -86,7 +95,8 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(4);
+    expect(r.save.schemaVersion).toBe(5);
+    expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
     expect(r.save.state.inventory).toEqual(current.inventory);
     expect(r.save.state.generators).toEqual(current.generators);
@@ -119,6 +129,9 @@ describe('save', () => {
       { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, null] },
       { ...st, tavern: { nextCustomerIn: -1, diners: [] } },
       { ...st, kitchen: { queue: [], timeMultiplier: 0 } },
+      { ...st, heroes: { ...st.heroes, team: [{ id: 1, classId: 'mago', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }] } },
+      { ...st, heroes: { ...st.heroes, visitors: [{ hero: { id: 1, classId: 'druida', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }, status: 'dançando', timeLeft: 1, price: 0, dishId: null }] } },
+      { ...st, heroes: { ...st.heroes, guaranteedDone: 'sim' } },
       { ...st, kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 } },
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
     ];

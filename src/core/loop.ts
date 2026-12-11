@@ -15,6 +15,9 @@ import { createSeededRng, type Rng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState, type PhaseId } from './state';
 import { deliverReady, elapseKitchen, type CookingConfig } from './kitchen';
 import type { ScarcityConfig } from './scarcity';
+import type { HeroTables } from './heroes';
+import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroVisits';
+import { onPhaseStart } from './phases';
 import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -32,7 +35,7 @@ import {
 } from './save';
 
 /** Tudo que a simulação precisa de configuração (montado a partir de `src/data`). */
-export interface SimulationConfig {
+export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes' | 'items'> {
   clock: ClockConfig;
   generators: GeneratorConfigMap;
   inventory: InventoryConfig;
@@ -74,13 +77,14 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
     const advanced = advanceClock(s.clock, remaining, config.clock);
     s = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
     s = { ...s, clock: advanced.clock };
+    if (advanced.phaseChanged) s = onPhaseStart(s, advanced.clock.phase, config);
     remaining -= advanced.consumedSeconds;
   }
 
   return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
 }
 
-type EventKind = 'diner' | 'kitchen' | 'collection' | 'customer';
+type EventKind = 'diner' | 'kitchen' | 'hero' | 'collection' | 'customer' | 'heroArrival';
 
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
 function simulatePhase(
@@ -91,7 +95,7 @@ function simulatePhase(
   rng: Rng,
 ): GameState {
   const customersActive = phase === 'day';
-  let s = deliver(state, config);
+  let s = seatHeroes(deliver(state, config), config);
   let left = dt;
 
   for (let guard = 0; guard < 100_000; guard++) {
@@ -108,6 +112,9 @@ function simulatePhase(
     if (cooking && cooking.remaining > 1e-9) candidates.push({ kind: 'kitchen', t: cooking.remaining });
     if (collection) candidates.push({ kind: 'collection', t: collection.t });
     if (customersActive) candidates.push({ kind: 'customer', t: s.tavern.nextCustomerIn });
+    const heroEvent = nextHeroEvent(s.heroes);
+    if (heroEvent) candidates.push({ kind: 'hero', t: heroEvent.t });
+    if (customersActive) candidates.push({ kind: 'heroArrival', t: s.heroes.nextHeroIn });
     let next: { kind: EventKind; t: number } | null = null;
     for (const c of candidates) if (next === null || c.t < next.t - 1e-9) next = c;
 
@@ -130,6 +137,8 @@ function simulatePhase(
           goldEarned: s.stats.goldEarned + done.price,
         },
       };
+    } else if (next.kind === 'hero' || next.kind === 'heroArrival') {
+      s = resolveHeroEvent(s, next.kind === 'heroArrival' ? 'arrival' : heroEvent!.index, config, rng);
     } else if (next.kind === 'kitchen') {
       // O tempo já zerou o pedido; a entrega acontece logo abaixo.
     } else if (next.kind === 'collection' && collection) {
@@ -163,8 +172,8 @@ function simulatePhase(
         stats: { ...s.stats, customersPassed: s.stats.customersPassed + 1 },
       };
     }
-    // Qualquer evento pode liberar espaço (ou terminar um prato): tenta entregar.
-    s = deliver(s, config);
+    // Qualquer evento pode liberar espaço ou trazer prato: tenta entregar e servir heróis.
+    s = seatHeroes(deliver(s, config), config);
   }
   return s;
 }
@@ -193,6 +202,7 @@ function elapse(
   return {
     ...s,
     kitchen: elapseKitchen(s.kitchen, t),
+    heroes: elapseHeroes(s.heroes, t, customersActive),
     generators: elapseCollection(s.generators, phase, t, config.generators),
     tavern: {
       nextCustomerIn: customersActive

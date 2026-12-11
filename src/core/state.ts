@@ -1,6 +1,7 @@
 import {
   CLOCK,
   CUSTOMERS,
+  HEROES,
   INVENTORY,
   MENU,
   STARTING_RECIPES,
@@ -10,6 +11,7 @@ import {
 import type { RecipeId } from '../data/recipes';
 import { createInventory, type Inventory } from './inventory';
 import { createKitchen, type KitchenState } from './kitchen';
+import { createHeroes, type HeroesState } from './heroes';
 import { normalizeSeed } from './rng';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 
@@ -23,8 +25,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * v2 (Fase 2, Bloco 1): estoque, Caçador/Coletor com temporizadores, pausa e RNG.
  * v3 (Fase 2, Bloco 2): receitas conhecidas, cardápio, clientes e estatísticas de venda.
  * v4 (v0.2.2): fila da cozinha com tempo de preparo e contador de pratos.
+ * v5 (Bloco 3): heróis (equipe, visitantes, garantia do Dia 1).
  */
-export const SCHEMA_VERSION = 4 as const;
+export const SCHEMA_VERSION = 5 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -91,6 +94,8 @@ export interface GameState {
   tavern: TavernState;
   /** Fila de preparo da cozinha. */
   kitchen: KitchenState;
+  /** Equipe de heróis e heróis visitando a taverna. */
+  heroes: HeroesState;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -126,6 +131,7 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     menu: createMenu(MENU),
     tavern: createTavern(CUSTOMERS),
     kitchen: createKitchen(),
+    heroes: createHeroes(HEROES),
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,

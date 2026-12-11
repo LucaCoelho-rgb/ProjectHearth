@@ -5,6 +5,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.3] - 2026-12-11 — Fase 2, Bloco 3: heróis
+- Classes Bárbaro, Druída, Sacerdote e Paladino, com stats base e raridade. Stats finais = base + modificadores (raridade, fome; raças e equipamentos depois) (#13).
+- Heróis aparecem de Dia (chances aos 15s, 35s e 55s). As tags dos pratos prontos no cardápio aumentam a chance das classes que gostam delas; o painel mostra as chances atuais (#13).
+- O herói espera um prato que goste, come, paga e fica disponível para recrutar até a noite. A primeira chance da partida traz um Druída garantido, que gosta do Bife Temperado (#13).
+- Equipe de até 4 heróis, com taxa de recrutamento por raridade e opção de dispensar (#13).
+- Upkeep na virada para a noite: 1 prato com a tag do herói e ouro de manutenção por raridade; sem isso, o herói fica com fome (−50% de ataque) naquela noite (#13).
+- Save `schemaVersion` 5 com migração: o progresso da v0.2.2 é mantido (#13).
+
 ## [0.2.2] - 2026-12-11 — Cozinha e coleta
 - **Tempo de preparo:** pedir um prato consome os ingredientes e põe o pedido na fila da cozinha ("No fogo"). Comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s. A cozinha trabalha também à noite e tem um multiplicador de tempo pronto para upgrades futuros. Pedidos podem ser cancelados, devolvendo os ingredientes (#12).
 - **Lotes 5x e 10x:** os botões aparecem só quando há ingredientes para o lote todo (#12).
