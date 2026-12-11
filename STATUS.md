@@ -85,6 +85,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Ícones na UI (v0.2.6):** componente `Icon` (máscara CSS com `currentColor`) usando `public/icons/`.
 - **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo.
 - **Coleta (v0.2.7):** aba própria; cada Caçador/Coletor trabalha numa área (dropdown por unidade, mais "Enviar todos para…", que também vale para os novos). Hoje só a Floresta, com os mesmos itens e probabilidades.
+- **Rolagem de combate (v0.2.7):** golpes, habilidades, cura, Escudo Sagrado e Regeneração de heróis e inimigos variam ±15% (média igual); a UI mostra a faixa de ATQ. O registro de combate guarda a noite inteira, com rolagem.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs

@@ -113,7 +113,7 @@
     },
     {
       "id": "phase2-recruit-meal",
-      "title": "Fase 2: refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7)",
+      "title": "Fase 2: refeição do recrutamento, números com 1 casa, aba Coleta e áreas, coleta 5–7s, rolagem de combate ±15% e registro completo (v0.2.7)",
       "status": "in_review",
       "pr": 19
     },
@@ -241,7 +241,7 @@
     },
     {
       "number": 19,
-      "title": "v0.2.7: refeição do recrutamento, números com 1 casa, aba Coleta e áreas de coleta",
+      "title": "v0.2.7: refeição do recrutamento, aba Coleta, rolagem de combate e ajustes",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19"
     }
@@ -482,6 +482,10 @@
     {
       "id": "collection-time",
       "decision": "Cada ação de Caçador/Coletor dura 5–7s (antes 3–6s), desde a v0.2.7."
+    },
+    {
+      "id": "combat-variance",
+      "decision": "Rolagem ±15% (fator 0,85–1,15, média igual) em todo golpe e habilidade de dano de heróis e inimigos e também em cura, reviver, Escudo Sagrado e Regeneração. A UI mostra a faixa de ATQ (ex.: 12–16). Registro de combate guarda a noite inteira, com rolagem."
     }
   ],
   "outOfScopePhase1": [

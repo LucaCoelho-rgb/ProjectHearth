@@ -13,7 +13,7 @@ import { dishRarities, maxCookTimes } from './kitchen';
 import { classWeights, heroStats, menuTags, recruitFee, type Hero } from './heroes';
 import type { HeroStats } from '../data/heroes';
 import { dishPrice, entryChance } from './tavern';
-import { effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
+import { damageRange, effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
 import { UPGRADE_IDS, type UpgradeId } from '../data/upgrades';
 import { damagePenalty, repairAmount, repairCost, tavernDamageFactor, upgradeCost } from './upgrades';
 import type { SimulationConfig } from './loop';
@@ -383,6 +383,8 @@ export interface HeroCardView {
   likes: string[];
   /** Stats finais (base + modificadores). */
   stats: HeroStats;
+  /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
+  attackRange: { min: number; max: number };
 }
 
 export interface TeamHeroView extends HeroCardView {
@@ -421,6 +423,7 @@ export interface HeroesView {
 
 function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
   const cls = config.classes[hero.classId];
+  const stats = heroStats(hero, config);
   return {
     id: hero.id,
     classId: hero.classId,
@@ -430,7 +433,8 @@ function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
     rarity: hero.rarity,
     rarityName: config.rarities[hero.rarity].name,
     likes: cls.likes.map((t) => config.tags[t].name),
-    stats: heroStats(hero, config),
+    stats,
+    attackRange: damageRange(stats.attack, config.combat.variance),
   };
 }
 
@@ -496,6 +500,8 @@ export interface CombatantView {
   /** Forma do Druída ("Urso"/"Tigre"). */
   form: string | null;
   attack: number;
+  /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
+  attackRange: { min: number; max: number };
   defense: number;
   /** Habilidade especial e carga (null quando não usa carga). `id` = id da habilidade nos dados. */
   special: { id: string; name: string; charge: number; every: number } | null;
@@ -601,6 +607,7 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
     alive: u.hp > 0,
     form: u.form === 'urso' ? 'Urso' : u.form === 'tigre' ? 'Tigre' : null,
     attack: Math.round(eff.attack),
+    attackRange: damageRange(eff.attack, config.combat.variance),
     defense: Math.round(eff.defense),
     special,
     typeId: u.classId ?? u.enemyId ?? '',

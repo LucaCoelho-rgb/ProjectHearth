@@ -44,7 +44,7 @@ function Unit({ u }: { u: CombatantView }) {
       </div>
       <div className="mt-0.5 flex justify-between opacity-70">
         <span className="tabular-nums">
-          <Icon name="status/ataque" size={12} title="Ataque" /> {u.attack} ·{' '}
+          <Icon name="status/ataque" size={12} title="Ataque" /> {u.attackRange.min}–{u.attackRange.max} ·{' '}
           <Icon name="status/defesa" size={12} title="Defesa" /> {u.defense}
         </span>
         {u.special && (

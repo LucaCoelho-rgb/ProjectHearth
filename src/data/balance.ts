@@ -131,6 +131,8 @@ export const HEROES: HeroConfig = {
 export const COMBAT: CombatConfig = {
   actionSeconds: 2.5,
   armor: 30,
+  // Cada golpe, cura, escudo e Regeneração varia ±15% (média igual ao valor base).
+  variance: 0.15,
   tavernMaxHp: 400,
   waveBudget: { base: 1, perNight: 1 },
   firstSpawnSeconds: 1,

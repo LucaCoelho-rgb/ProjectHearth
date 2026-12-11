@@ -5,12 +5,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
-## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento, números e aba Coleta
+## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento, aba Coleta, rolagem de combate
 - **Upkeep da 1ª noite:** o prato que o herói comeu como visitante paga o upkeep (prato e ouro) da primeira noite depois de recrutado. Antes, ele precisava de outro prato da sua tag no estoque e podia lutar com fome logo na 1ª noite. Das noites seguintes em diante, vale a regra normal (#19).
 - O painel da equipe mostra "Comeu na visita: a 1ª noite já está paga" e não conta esse herói no upkeep previsto (#19).
 - **Aba Coleta:** a Equipe de coleta saiu da Cozinha e ganhou aba própria (Taverna, Cozinha, Coleta, Balcão, Melhorias) (#19).
 - **Áreas de coleta:** cada Caçador e Coletor trabalha numa área escolhida no seu próprio dropdown; "Enviar todos para…" muda todos de uma vez e define onde começam os novos contratados. Por enquanto só a **Floresta**, que traz o mesmo de antes (Caçador: Carne; Coletor: Ervas, Ervas Finas, Especiarias e Frutas). Áreas novas entram em `src/data/areas.ts` (#19).
 - **Coleta mais lenta:** cada ação de Caçador e Coletor dura 5–7s (antes 3–6s) (#19).
+- **Rolagem de combate ±15%:** cada golpe e habilidade de dano (heróis e inimigos), cada cura/reviver, o Escudo Sagrado e a Regeneração variam entre 85% e 115% do valor base, antes da defesa. A média não muda. A UI mostra a faixa de ataque (ex.: ATQ 14 → 12–16) (#19).
+- **Registro de combate da noite inteira**, numa caixa com rolagem que acompanha as linhas novas (#19).
 - **Ícones novos:** aba Coleta e Floresta (#19).
 - Save `schemaVersion` 10 com migração: heróis já na equipe seguem a regra normal e toda a equipe de coleta começa na Floresta (#19).
 - **Números na UI:** tempos, stats, preços e custos aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, upgrades de tempo mostravam coisas como 2,5500000001s) (#19).

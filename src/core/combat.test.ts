@@ -4,6 +4,7 @@ import type { HeroClassId } from '../data/heroes';
 import type { RarityId } from '../data/rarities';
 import { applyAction } from './actions';
 import {
+  damageRange,
   elapseCombat,
   enemyStats,
   mitigate,
@@ -116,11 +117,31 @@ describe('dano', () => {
     expect(s.defense.tavernHp).toBeCloseTo(C.tavernMaxHp - (dmg * 30) / (30 + pal.defense));
   });
 
+  it('cada golpe varia ±15% antes da defesa; a faixa exibida é arredondada', () => {
+    const base = () => {
+      let s = startCombat({ ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } }, SIMULATION);
+      const c = s.defense.combat!;
+      s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 40, bar: 1 })] } } };
+      return s;
+    };
+    const s0 = base();
+    const pal = s0.defense.combat!.heroes[0]!;
+    const low = resolveCombatEvent(base(), SIMULATION, fixedRng(0));
+    const high = resolveCombatEvent(base(), SIMULATION, fixedRng(0.999999));
+    expect(pal.hp - low.defense.combat!.heroes[0]!.hp).toBe(mitigate(40 * 0.85, pal.defense, 30));
+    expect(pal.hp - high.defense.combat!.heroes[0]!.hp).toBe(mitigate(40 * 1.15, pal.defense, 30));
+    expect(damageRange(14, 0.15)).toEqual({ min: 12, max: 16 });
+  });
+
   it('sem heróis de pé, o golpe acerta a taverna em cheio', () => {
     let s = night(setup([], skeletons(1)));
     s = run(s, C.firstSpawnSeconds + C.actionSeconds + 0.05);
-    expect(s.defense.tavernHp).toBe(C.tavernMaxHp - SIMULATION.enemies.esqueleto.base.attack);
-    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'tavern', actor: 'Esqueleto', amount: 5 });
+    // Golpe inteiro na taverna, com a variação de ±15%.
+    const atk = SIMULATION.enemies.esqueleto.base.attack;
+    const lost = C.tavernMaxHp - s.defense.tavernHp;
+    expect(lost).toBeGreaterThanOrEqual(atk * 0.85 - 1e-9);
+    expect(lost).toBeLessThanOrEqual(atk * 1.15 + 1e-9);
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'tavern', actor: 'Esqueleto', amount: Math.round(lost) });
   });
 });
 
@@ -225,7 +246,7 @@ describe('habilidades', () => {
   it('Bárbaro: a 4ª ação é o Golpe Brutal (2,5× ataque)', () => {
     let s = arena([['barbaro', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     s = withHero(s, 0, { bar: 1, charge: 3 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'special', ability: 'Golpe Brutal', amount: mitigate(14 * 2.5, 2, 30) });
     expect(s.defense.combat!.heroes[0]!.charge).toBe(0);
   });
@@ -233,12 +254,12 @@ describe('habilidades', () => {
   it('Paladino: Escudo Sagrado protege todos e os inimigos miram nele', () => {
     let s = arena([['barbaro', 'comum'], ['paladino', 'comum']], [unit({ uid: 9, speed: 0.001 })]);
     s = withHero(s, 1, { bar: 1, charge: 3 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const amount = Math.round(130 * 0.2);
     expect(s.defense.combat!.heroes.map((h) => h.shield)).toEqual([amount, amount]);
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [{ ...c.enemies[0]!, bar: 1 }] } } };
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[1]!.name });
     expect(s.defense.combat!.heroes[1]!.hp).toBe(130);
   });
@@ -247,11 +268,11 @@ describe('habilidades', () => {
     let s = arena([['barbaro', 'comum'], ['sacerdote', 'comum']], [unit({ uid: 9, speed: 0.001 })]);
     s = withHero(s, 0, { hp: 0 });
     s = withHero(s, 1, { bar: 1, charge: 2 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[0]!.hp).toBe(Math.round(90 * 0.35));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'revive', ability: 'Luz Restauradora' });
     s = withHero(s, 1, { bar: 1, charge: 2 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[0]!.hp).toBe(Math.round(90 * 0.35) + Math.round(90 * 0.3));
   });
 
@@ -259,7 +280,7 @@ describe('habilidades', () => {
     let s = arena([['paladino', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     expect(s.defense.combat!.heroes[1]!.form).toBe('tigre');
     s = withHero(s, 1, { bar: 1, hp: 30 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
     expect(s.defense.combat!.log.some((e) => e.kind === 'form' && e.ability === 'Urso')).toBe(true);
   });
@@ -268,32 +289,32 @@ describe('habilidades', () => {
     // Sem Paladino: o 1º Druída é o Urso tanque, o 2º fica Tigre.
     let s = arena([['druida', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })]);
     expect(s.defense.combat!.heroes.map((h) => h.form)).toEqual(['urso', 'tigre']);
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[0]!.name });
 
     // Com Paladino: Druída ferido (na frente da equipe) vira Urso só pela defesa; o Paladino segue sendo o alvo.
     s = arena([['druida', 'comum'], ['paladino', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     expect(s.defense.combat!.heroes[0]!.form).toBe('tigre');
     s = withHero(s, 0, { bar: 1, hp: 30 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[0]!.form).toBe('urso');
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [{ ...c.enemies[0]!, bar: 1 }] } } };
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[1]!.name });
 
     // Urso tanque caiu: o próximo Druída assume na próxima ação.
     s = arena([['druida', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     s = withHero(s, 0, { hp: 0 });
     s = withHero(s, 1, { bar: 1 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
   });
 
   it('Druída Urso: Regeneração cura 1% do HP máximo por segundo por 10s, renovando sem acumular', () => {
     let s = arena([['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     s = withHero(s, 0, { bar: 1, charge: 3, hp: 50 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const d = s.defense.combat!.heroes[0]!;
     expect(d.regen).toEqual({ perSecond: 1, left: 10 });
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'regen', ability: 'Regeneração', amount: 10 });
@@ -308,7 +329,7 @@ describe('habilidades', () => {
     let s = arena([['paladino', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, defense: 0, speed: 0.001 })]);
     s = withHero(s, 0, { speed: 0.001 });
     s = withHero(s, 1, { bar: 1, charge: 3 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const dmg = Math.round(10 * 1.5); // Tigre: +50% de ataque, inimigo sem defesa
     const e = s.defense.combat!.enemies[0]!;
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'special', ability: 'Garras', amount: dmg });
@@ -322,7 +343,7 @@ describe('habilidades', () => {
     const t = nextCombatEvent(s.defense.combat, SIMULATION)!;
     expect(t).toBeCloseTo(3 / e.bleed!.perSecond);
     s = { ...s, defense: { ...s.defense, combat: elapseCombat(s.defense.combat, t, SIMULATION) } };
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.enemies).toEqual([]);
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'bleed-down', actor: 'Esqueleto' });
     expect(s.resources.gold).toBe(gold + SIMULATION.enemies.esqueleto.gold);
@@ -331,7 +352,7 @@ describe('habilidades', () => {
   it('Necromante invoca Esqueletos; inimigo invocado não dá ouro', () => {
     let s = arena([['paladino', 'comum']], [unit({ uid: 9, enemyId: 'necromante', name: 'Necromante', rarity: 'incomum', bar: 1, charge: 2 })]);
     s = withHero(s, 0, { speed: 0.001 });
-    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.9));
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const c = s.defense.combat!;
     expect(c.enemies.map((e) => [e.enemyId, e.summoned])).toEqual([
       ['necromante', false],
