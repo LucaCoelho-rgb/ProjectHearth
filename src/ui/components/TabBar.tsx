@@ -1,6 +1,10 @@
+import { Icon } from '../Icon';
+
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  /** Ícone em public/icons (ex.: "basicos/taverna"). */
+  icon: string;
 }
 
 interface Props<T extends string> {
@@ -27,7 +31,7 @@ export function TabBar<T extends string>({ tabs, active, onSelect }: Props<T>) {
               selected ? 'border-neutral-400 border-b-white bg-white font-bold' : 'border-transparent opacity-70 hover:opacity-100'
             }`}
           >
-            {tab.label}
+            <Icon name={tab.icon} size={16} /> {tab.label}
           </button>
         );
       })}

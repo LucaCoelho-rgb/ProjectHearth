@@ -1,5 +1,7 @@
 import type { MenuView, TavernView } from '../../core';
 import type { RecipeId } from '../../data/recipes';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 interface Props {
   menu: MenuView;
@@ -15,28 +17,37 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
     'rounded border border-neutral-600 px-2 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40';
   return (
     <section className="rounded border border-neutral-400 p-4">
-      <h2 className="mb-2 font-bold">Cardápio e salão</h2>
+      <h2 className="mb-2 font-bold">
+        <Icon name="basicos/cardapio" /> Cardápio e salão
+      </h2>
       <ul className="space-y-3">
         {menu.slots.map((slot) => {
           const taken = new Set(menu.slots.filter((s) => s.index !== slot.index).map((s) => s.recipeId));
           return (
             <li key={slot.index} data-menu-slot={slot.index} className="rounded border border-neutral-300 p-2 text-sm">
-              <select
-                aria-label={`Prato do slot ${slot.index + 1}`}
-                value={slot.recipeId ?? ''}
-                onChange={(e) => onSetSlot(slot.index, (e.target.value || null) as RecipeId | null)}
-                className="w-full rounded border border-neutral-400 p-1"
-              >
-                <option value="">— slot {slot.index + 1} vazio —</option>
-                {menu.choices
-                  // Só pratos prontos podem entrar; o prato atual do slot fica na lista mesmo sem estoque.
-                  .filter((c) => !taken.has(c.recipeId) && (c.inStock > 0 || c.recipeId === slot.recipeId))
-                  .map((c) => (
-                    <option key={c.recipeId} value={c.recipeId}>
-                      {c.name} ({c.inStock} prontos)
-                    </option>
-                  ))}
-              </select>
+              <div className="flex items-center gap-2">
+                <Icon
+                  name={slot.recipeId ? icon.recipe(slot.recipeId) : 'basicos/cardapio'}
+                  size={20}
+                  className={slot.recipeId ? '' : 'opacity-30'}
+                />
+                <select
+                  aria-label={`Prato do slot ${slot.index + 1}`}
+                  value={slot.recipeId ?? ''}
+                  onChange={(e) => onSetSlot(slot.index, (e.target.value || null) as RecipeId | null)}
+                  className="w-full rounded border border-neutral-400 p-1"
+                >
+                  <option value="">— slot {slot.index + 1} vazio —</option>
+                  {menu.choices
+                    // Só pratos prontos podem entrar; o prato atual do slot fica na lista mesmo sem estoque.
+                    .filter((c) => !taken.has(c.recipeId) && (c.inStock > 0 || c.recipeId === slot.recipeId))
+                    .map((c) => (
+                      <option key={c.recipeId} value={c.recipeId}>
+                        {c.name} ({c.inStock} prontos)
+                      </option>
+                    ))}
+                </select>
+              </div>
               {slot.recipeId && (
                 <div className="mt-1 space-y-1">
                   <div className="flex items-center gap-2">
@@ -85,7 +96,7 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
         </div>
         {tavern.diners.map((d, i) => (
           <div key={i} className="text-xs">
-            🍽 Cliente comendo {d.name} ({d.rarityName}) · paga {d.price}g em {d.secondsLeft}s
+            <Icon name="basicos/cliente" size={12} /> Cliente comendo {d.name} ({d.rarityName}) · paga {d.price}g em {d.secondsLeft}s
           </div>
         ))}
         <div className="text-xs opacity-70">

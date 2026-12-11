@@ -1,5 +1,7 @@
 import type { KitchenQueueView } from '../../core';
 import { RARITY_TEXT } from '../format';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 interface Props {
   queue: KitchenQueueView;
@@ -10,7 +12,9 @@ export function KitchenQueuePanel({ queue, onCancel }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-kitchen-queue>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="font-bold">No fogo</h2>
+        <h2 className="font-bold">
+          <Icon name="upgrades/fogao" /> No fogo
+        </h2>
         <span className="text-sm tabular-nums opacity-70">
           {queue.orders.length}/{queue.limit} pedidos
           {queue.orders.length > 0 && <> · tudo pronto em {queue.totalSecondsLeft}s</>}
@@ -23,7 +27,8 @@ export function KitchenQueuePanel({ queue, onCancel }: Props) {
           {queue.orders.map((o) => (
             <li key={o.index} className="flex items-center justify-between gap-2" data-order={o.index}>
               <span>
-                {o.cooking ? '🔥' : '⏳'} {o.name} <span className={RARITY_TEXT[o.rarity]}>({o.rarityName})</span>
+                {o.cooking ? '🔥' : '⏳'} <Icon name={icon.recipe(o.recipeId)} className={RARITY_TEXT[o.rarity]} /> {o.name}{' '}
+                <span className={RARITY_TEXT[o.rarity]}>({o.rarityName})</span>
                 <span className="ml-2 tabular-nums opacity-70">
                   {o.waitingSpace ? 'pronto, sem espaço no estoque' : `${o.secondsLeft}s`}
                 </span>

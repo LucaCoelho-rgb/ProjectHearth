@@ -33,10 +33,10 @@ import { useEffect, useState } from 'react';
 type TabId = 'taverna' | 'cozinha' | 'balcao' | 'melhorias';
 
 const TABS: readonly TabItem<TabId>[] = [
-  { id: 'taverna', label: 'Taverna' },
-  { id: 'cozinha', label: 'Cozinha' },
-  { id: 'balcao', label: 'Balcão' },
-  { id: 'melhorias', label: 'Melhorias' },
+  { id: 'taverna', icon: 'basicos/taverna', label: 'Taverna' },
+  { id: 'cozinha', icon: 'basicos/cozinha', label: 'Cozinha' },
+  { id: 'balcao', icon: 'basicos/balcao', label: 'Balcão' },
+  { id: 'melhorias', icon: 'basicos/melhorias', label: 'Melhorias' },
 ];
 
 export function App({ engine }: { engine: GameEngine }) {

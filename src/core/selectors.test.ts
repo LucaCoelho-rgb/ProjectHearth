@@ -99,8 +99,8 @@ describe('cozinha, cardápio e salão', () => {
     expect(bife).toMatchObject({ recipeId: 'bife_temperado', name: 'Bife Temperado', tags: ['Terroso'] });
     expect(bife!.options[0]).toMatchObject({ rarity: 'comum', canCook: true, blocker: null, inStock: 0 });
     expect(bife!.options[0]!.requirements).toEqual([
-      { name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },
-      { name: 'Ervas', quantity: 1, rarityNames: ['Comum'], have: 2 },
+      { itemId: 'carne', name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },
+      { itemId: 'ervas', name: 'Ervas', quantity: 1, rarityNames: ['Comum'], have: 2 },
     ]);
     expect(file!.options.map((o) => [o.rarity, o.canCook, o.blocker])).toEqual([
       ['raro', false, 'missing-ingredients'],
@@ -198,7 +198,7 @@ describe('defesa', () => {
     const state = createInitialState();
     const v = selectDefense(state, SIMULATION);
     expect(v).toMatchObject({ tavernHp: 400, tavernMaxHp: 400, nightsSurvived: 0, defeated: false, night: 1, combat: null });
-    expect(v.nextWave).toEqual([{ name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false }]);
+    expect(v.nextWave).toEqual([{ enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false }]);
     expect(v.nextUnlock).toEqual({ night: 1, recipeName: 'Salada de Frutas' });
   });
 

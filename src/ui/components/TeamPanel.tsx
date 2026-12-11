@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { HeroesView } from '../../core';
 import { HeroCard } from './HeroCard';
+import { Icon } from '../Icon';
 
 interface Props {
   heroes: HeroesView;
@@ -13,7 +14,9 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-team>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="font-bold">Equipe de defesa</h2>
+        <h2 className="font-bold">
+          <Icon name="funcoes/tank" /> Equipe de defesa
+        </h2>
         <span className="text-sm tabular-nums opacity-70">
           {heroes.team.length}/{heroes.teamLimit} heróis
         </span>
@@ -50,7 +53,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                       onClick={() => onRevive(h.id)}
                       className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      Reviver ({h.reviveCost} Ouro)
+                      <Icon name="basicos/reviver" size={12} /> Reviver ({h.reviveCost} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
                     </button>
                   )}
                   <button

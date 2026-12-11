@@ -1,5 +1,6 @@
 import type { ClockView } from '../../core';
 import { PHASE_LABELS, formatAmount } from '../format';
+import { Icon } from '../Icon';
 
 interface Props {
   clock: ClockView;
@@ -25,14 +26,14 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
-          {isDay ? '☀' : '☾'} {PHASE_LABELS[clock.phase]} {clock.dayNumber}
+          <Icon name={isDay ? 'basicos/dia' : 'basicos/noite'} size={20} /> {PHASE_LABELS[clock.phase]} {clock.dayNumber}
           <span className="ml-2 text-base font-normal tabular-nums">
             {clock.isPaused && <span className="mr-1 text-xs font-bold">PAUSADO</span>}
-            {clock.secondsRemaining}s
+            <Icon name="basicos/tempo" size={14} /> {clock.secondsRemaining}s
           </span>
         </h2>
         <span className="text-lg font-bold tabular-nums" data-resource="gold" title="Ouro">
-          {formatAmount(gold)} ouro
+          <Icon name="basicos/ouro" size={20} className="text-yellow-600" /> {formatAmount(gold)}
         </span>
       </div>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-black/15">
@@ -43,11 +44,12 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={button} onClick={onTogglePause}>
-          {clock.isPaused ? '▶ Continuar' : '⏸ Pausar'}
+          <Icon name={clock.isPaused ? 'basicos/continuar' : 'basicos/pausar'} size={14} />{' '}
+          {clock.isPaused ? 'Continuar' : 'Pausar'}
         </button>
         {isDay ? (
           <button type="button" className={button} onClick={onSkipToNight} disabled={!clock.canSkipToNight}>
-            ☾ Pular para a Noite
+            <Icon name="basicos/pular_noite" size={14} /> Pular para a Noite
           </button>
         ) : (
           <button
@@ -57,7 +59,7 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
             disabled={!clock.canSkipToDay}
             title={clock.canSkipToDay ? undefined : 'Derrote a onda toda para amanhecer'}
           >
-            ☀ Pular para o Dia
+            <Icon name="basicos/pular_dia" size={14} /> Pular para o Dia
           </button>
         )}
       </div>

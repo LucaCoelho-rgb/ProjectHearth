@@ -1,5 +1,7 @@
 import type { InventoryView } from '../../core';
 import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 interface Props {
   inventory: InventoryView;
@@ -12,7 +14,9 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="font-bold">Estoque</h2>
+        <h2 className="font-bold">
+          <Icon name="basicos/estoque" /> Estoque
+        </h2>
         <span className={`text-sm tabular-nums ${full ? 'font-bold text-red-700' : 'opacity-70'}`}>
           {inventory.used}/{inventory.capacity} slots
           {inventory.itemsLost > 0 && <> · {inventory.itemsLost} perdidos</>}
@@ -29,6 +33,9 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
               className={`flex min-h-20 flex-col justify-between rounded border-2 p-1 text-xs ${RARITY_CLASSES[slot.rarity]}`}
             >
               <div>
+                <div className={`flex items-center gap-1 font-bold ${RARITY_TEXT[slot.rarity]}`}>
+                  <Icon name={icon.item(slot.itemId)} size={20} />
+                </div>
                 <div className="font-bold">{slot.name}</div>
                 <div className={RARITY_TEXT[slot.rarity]}>{slot.rarityName}</div>
                 {slot.tags.length > 0 && <div className="opacity-60">{slot.tags.join(', ')}</div>}

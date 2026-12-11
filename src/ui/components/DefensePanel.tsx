@@ -1,5 +1,7 @@
 import type { DefenseView } from '../../core';
 import { RARITY_TEXT } from '../format';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 interface Props {
   defense: DefenseView;
@@ -15,11 +17,13 @@ export function DefensePanel({ defense, onRepair }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-defense>
       <div className="mb-1 flex items-baseline justify-between">
-        <h2 className="font-bold">Defesa da taverna</h2>
+        <h2 className="font-bold">
+          <Icon name="basicos/taverna" /> Defesa da taverna
+        </h2>
         <span className="text-sm opacity-70">{defense.nightsSurvived} noite(s) sobrevivida(s)</span>
       </div>
       <div className="flex items-center gap-2 text-sm tabular-nums">
-        <span>HP</span>
+        <Icon name="status/vida" className="text-red-600" title="HP" />
         <div className="h-3 flex-1 overflow-hidden rounded bg-neutral-200">
           <div
             className={`h-full ${pct > 0.5 ? 'bg-green-600' : pct > 0.25 ? 'bg-amber-500' : 'bg-red-600'}`}
@@ -40,7 +44,7 @@ export function DefensePanel({ defense, onRepair }: Props) {
             title={r.blocker ? REPAIR_BLOCKERS[r.blocker] : undefined}
             className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {r.fraction >= 1 ? 'Reparar tudo' : `Reparar ${Math.round(r.fraction * 100)}%`}
+            <Icon name="basicos/reparar" size={12} /> {r.fraction >= 1 ? 'Reparar tudo' : `Reparar ${Math.round(r.fraction * 100)}%`}
             {r.amount > 0 && ` (+${r.amount} HP, ${r.cost} Ouro)`}
           </button>
         ))}
@@ -60,13 +64,16 @@ export function DefensePanel({ defense, onRepair }: Props) {
       </p>
       {!defense.combat && (
         <p className="mt-2 text-sm" data-next-wave>
-          <b>Noite {defense.night}:</b>{' '}
+          <Icon name="basicos/noite" /> <b>Noite {defense.night}:</b>{' '}
           {defense.nextWave.length === 0
             ? 'ninguém à vista.'
             : defense.nextWave.map((g, i) => (
                 <span key={`${g.name}-${g.rarity}`}>
                   {i > 0 && ', '}
-                  {g.count}× <span className={RARITY_TEXT[g.rarity]}>{g.name}</span>
+                  {g.count}×{' '}
+                  <span className={RARITY_TEXT[g.rarity]}>
+                    <Icon name={icon.enemy(g.enemyId)} /> {g.name}
+                  </span>
                   {g.boss && ' (chefe)'}
                 </span>
               ))}
