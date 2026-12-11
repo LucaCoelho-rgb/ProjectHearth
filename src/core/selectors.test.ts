@@ -215,5 +215,19 @@ describe('defesa', () => {
     expect(formatCombatLog({ kind: 'tavern', actor: 'Lich', amount: 14, ability: 'Nova Sombria' })).toBe(
       'Lich usa Nova Sombria na taverna (14)',
     );
+    // A duração da Regeneração vem dos dados (entrada antiga, sem duração, só omite).
+    expect(formatCombatLog({ kind: 'regen', actor: 'Iara', amount: 30, ability: 'Regeneração', seconds: 8 })).toBe(
+      'Iara usa Regeneração: +30 HP em 8s',
+    );
+    expect(formatCombatLog({ kind: 'regen', actor: 'Iara', amount: 30, ability: 'Regeneração' })).toBe(
+      'Iara usa Regeneração: +30 HP',
+    );
+  });
+
+  it('formata cada linha do registro uma vez só (mesmo objeto, mesmo texto)', () => {
+    const entry = { kind: 'down' as const, actor: 'Zumbi' };
+    const first = formatCombatLog(entry);
+    entry.actor = 'Outro'; // entradas não mudam no jogo; aqui só prova que o texto veio do cache
+    expect(formatCombatLog(entry)).toBe(first);
   });
 });

@@ -164,6 +164,8 @@ describe('save', () => {
       { ...st, heroes: { ...st.heroes, guaranteedDone: 'sim' } },
       { ...st, kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 } },
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
+      { ...st, upgrades: { ...st.upgrades, muralhas: 99 } },
+      { ...st, defense: { ...st.defense, tavernHp: st.defense.tavernMaxHp + 1 } },
     ];
     for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });
   });

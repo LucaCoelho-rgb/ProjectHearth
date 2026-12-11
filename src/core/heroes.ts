@@ -33,9 +33,9 @@ export interface StatModifier {
   source: string;
   stat: HeroStatId;
   /** Soma ao base. */
-  flat?: number;
+  flat?: number | undefined;
   /** Fração somada ao multiplicador (0.15 = +15%; -0.5 = −50%). */
-  percent?: number;
+  percent?: number | undefined;
 }
 
 export interface Hero {

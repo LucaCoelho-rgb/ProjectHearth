@@ -1,0 +1,237 @@
+/**
+ * Forma do save, validada com zod. O `parse` também descarta campos desconhecidos
+ * (lixo vindo de um import), então não é preciso copiar campo a campo.
+ * Regras que cruzam campos (ex.: tamanho do cardápio × upgrade Cardápio) ficam nos `refine`.
+ */
+import { z } from 'zod';
+import { AREA_IDS } from '../../data/areas';
+import { HEROES, INVENTORY, MENU } from '../../data/balance';
+import { ENEMY_IDS } from '../../data/enemies';
+import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
+import { ITEMS, ITEM_IDS } from '../../data/items';
+import { RARITY_IDS } from '../../data/rarities';
+import { RECIPE_IDS } from '../../data/recipes';
+import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
+import { COMBAT_LOG_KINDS } from '../combat';
+import { GENERATOR_IDS, PHASE_IDS, RESOURCE_IDS, SCHEMA_VERSION } from '../state';
+
+const nonNegative = z.number().min(0);
+const nonNegativeInt = z.int().min(0);
+const rarity = z.enum(RARITY_IDS);
+const itemId = z.enum(ITEM_IDS);
+const recipeId = z.enum(RECIPE_IDS);
+
+/** Objeto com uma chave por id, todas obrigatórias. */
+function recordOf<const K extends readonly [string, ...string[]], T extends z.ZodType>(ids: K, value: T) {
+  return z.object(Object.fromEntries(ids.map((id) => [id, value])) as { [P in K[number]]: T });
+}
+
+// --- Estoque, cozinha, cardápio e salão ---
+
+const itemStack = z
+  .object({ itemId, rarity, quantity: z.int().min(1).max(INVENTORY.maxStack) })
+  .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem');
+
+const kitchen = z.object({
+  timeMultiplier: z.number().positive(),
+  queue: z.array(
+    z.object({
+      recipeId,
+      rarity,
+      ingredients: z.array(z.object({ itemId, rarity, quantity: nonNegativeInt })),
+      remaining: nonNegative,
+    }),
+  ),
+});
+
+const menuEntry = z.object({
+  recipeId,
+  priceFactor: z.number().min(MENU.priceFactor.min).max(MENU.priceFactor.max),
+});
+
+const tavern = z.object({
+  nextCustomerIn: nonNegative,
+  diners: z.array(z.object({ dishId: itemId, rarity, price: nonNegative, remaining: nonNegative })),
+});
+
+const generator = z
+  .object({
+    owned: nonNegativeInt,
+    firstActionDone: z.boolean(),
+    timers: z.array(nonNegative),
+    areas: z.array(z.enum(AREA_IDS)),
+  })
+  .refine((g) => g.timers.length === g.owned && g.areas.length === g.owned, 'uma área e um tempo por unidade');
+
+// --- Heróis ---
+
+const hero = z.object({
+  id: nonNegativeInt,
+  classId: z.enum(HERO_CLASS_IDS),
+  gender: z.enum(['m', 'f']),
+  name: z.string(),
+  rarity,
+  modifiers: z.array(
+    z.object({
+      source: z.string(),
+      stat: z.enum(HERO_STAT_IDS),
+      flat: z.number().optional(),
+      percent: z.number().optional(),
+    }),
+  ),
+  hungry: z.boolean(),
+  dead: z.boolean(),
+  mealCredit: z.boolean(),
+});
+
+const heroes = z.object({
+  team: z.array(hero).max(HEROES.teamLimit),
+  visitors: z.array(
+    z.object({
+      hero,
+      status: z.enum(['waiting', 'eating', 'ready']),
+      timeLeft: nonNegative,
+      price: nonNegative,
+      dishId: itemId.nullable(),
+    }),
+  ),
+  nextHeroIn: nonNegative,
+  nextId: nonNegativeInt,
+  guaranteedDone: z.boolean(),
+});
+
+// --- Combate e defesa ---
+
+const waveEntry = z.object({ enemyId: z.enum(ENEMY_IDS), rarity });
+const effect = z.object({ perSecond: nonNegative, left: nonNegative }).nullable();
+
+const combatant = z
+  .object({
+    uid: nonNegativeInt,
+    side: z.enum(['hero', 'enemy']),
+    heroId: nonNegativeInt.nullable(),
+    classId: z.enum(HERO_CLASS_IDS).nullable(),
+    enemyId: z.enum(ENEMY_IDS).nullable(),
+    name: z.string(),
+    rarity,
+    maxHp: nonNegative,
+    hp: nonNegative,
+    attack: nonNegative,
+    defense: nonNegative,
+    speed: nonNegative,
+    bar: nonNegative,
+    charge: nonNegativeInt,
+    shield: nonNegative,
+    form: z.enum(['urso', 'tigre']).nullable(),
+    summoned: z.boolean(),
+    regen: effect,
+    bleed: effect,
+  })
+  .refine(
+    (u) => (u.side === 'hero' ? u.classId !== null && u.heroId !== null : u.enemyId !== null),
+    'herói precisa de classe; inimigo, de id',
+  );
+
+const combat = z.object({
+  night: nonNegativeInt,
+  heroes: z.array(combatant),
+  enemies: z.array(combatant),
+  pending: z.array(waveEntry.extend({ in: nonNegative })),
+  nextUid: nonNegativeInt,
+  log: z.array(
+    z.object({
+      kind: z.enum(COMBAT_LOG_KINDS),
+      actor: z.string(),
+      target: z.string().optional(),
+      amount: z.number().optional(),
+      ability: z.string().optional(),
+      seconds: z.number().optional(),
+    }),
+  ),
+  kills: nonNegativeInt,
+  gold: nonNegative,
+  drops: nonNegativeInt,
+  tavernDamage: nonNegative,
+});
+
+const report = z.object({
+  night: nonNegativeInt,
+  won: z.boolean(),
+  kills: nonNegativeInt,
+  gold: nonNegative,
+  drops: nonNegativeInt,
+  tavernDamage: nonNegative,
+  fallen: z.array(z.string()),
+  unlocked: z.array(recipeId),
+});
+
+const defense = z
+  .object({
+    tavernHp: nonNegative,
+    tavernMaxHp: z.number().positive(),
+    nightsSurvived: nonNegativeInt,
+    nextWave: z.array(waveEntry),
+    combat: combat.nullable(),
+    lastReport: report.nullable(),
+    defeated: z.boolean(),
+  })
+  .refine((d) => d.tavernHp <= d.tavernMaxHp, 'HP da taverna acima do máximo');
+
+// --- Estado completo ---
+
+const stats = z.object({
+  itemsCollected: nonNegativeInt,
+  itemsLost: nonNegativeInt,
+  customersPassed: nonNegativeInt,
+  customersServed: nonNegativeInt,
+  goldEarned: nonNegativeInt,
+  dishesCooked: nonNegativeInt,
+  totalGold: nonNegativeInt,
+  enemiesDefeated: nonNegativeInt,
+  heroesRecruited: nonNegativeInt,
+});
+
+const upgrades = z
+  .object(Object.fromEntries(UPGRADE_IDS.map((id) => [id, nonNegativeInt.max(UPGRADES[id].maxLevel)])) as {
+    [K in (typeof UPGRADE_IDS)[number]]: typeof nonNegativeInt;
+  });
+
+const gameState = z
+  .object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    resources: recordOf(RESOURCE_IDS, nonNegative),
+    generators: recordOf(GENERATOR_IDS, generator),
+    collectionArea: z.enum(AREA_IDS),
+    inventory: z.array(itemStack.nullable()).length(INVENTORY.slotCount),
+    knownRecipes: z.array(recipeId),
+    menu: z.array(menuEntry.nullable()),
+    tavern,
+    kitchen,
+    heroes,
+    defense,
+    upgrades,
+    clock: z.object({ phase: z.enum(PHASE_IDS), phaseRemaining: nonNegative, dayNumber: z.int().min(1) }),
+    isPaused: z.boolean(),
+    rngSeed: nonNegativeInt.max(0xffffffff),
+    stats,
+    elapsedSeconds: nonNegative,
+  })
+  .superRefine((s, ctx) => {
+    if (new Set(s.knownRecipes).size !== s.knownRecipes.length) {
+      ctx.addIssue({ code: 'custom', path: ['knownRecipes'], message: 'receita repetida' });
+    }
+    // O cardápio tem os slots da base mais os comprados com o upgrade Cardápio.
+    if (s.menu.length !== MENU.slots + s.upgrades.cardapio * UPGRADES.cardapio.perLevel) {
+      ctx.addIssue({ code: 'custom', path: ['menu'], message: 'número de slots não bate com o upgrade' });
+    }
+    const onMenu = s.menu.filter((e) => e !== null).map((e) => e.recipeId);
+    if (onMenu.some((id) => !s.knownRecipes.includes(id)) || new Set(onMenu).size !== onMenu.length) {
+      ctx.addIssue({ code: 'custom', path: ['menu'], message: 'receita desconhecida ou repetida no cardápio' });
+    }
+  });
+
+export const saveFileSchema = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  savedAt: nonNegative,
+  state: gameState,
+});

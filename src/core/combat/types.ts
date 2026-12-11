@@ -87,18 +87,22 @@ export interface PendingSpawn extends WaveEntry {
   in: number;
 }
 
-export type CombatLogKind =
-  | 'hit'
-  | 'special'
-  | 'down'
-  | 'heal'
-  | 'revive'
-  | 'shield'
-  | 'summon'
-  | 'form'
-  | 'tavern'
-  | 'regen'
-  | 'bleed-down';
+/** Tipos de linha do registro de combate (lista usada também para validar o save). */
+export const COMBAT_LOG_KINDS = [
+  'hit',
+  'special',
+  'down',
+  'heal',
+  'revive',
+  'shield',
+  'summon',
+  'form',
+  'tavern',
+  'regen',
+  'bleed-down',
+] as const;
+
+export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];
 
 export interface CombatLogEntry {
   kind: CombatLogKind;
