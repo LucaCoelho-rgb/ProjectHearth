@@ -5,6 +5,7 @@ import { rollHeroArrival, seatWaitingHeroes, type HeroesState } from './heroes';
 import type { SimulationConfig } from './loop';
 import type { Rng } from './rng';
 import type { GameState } from './state';
+import { penalizedPrice } from './upgrades';
 
 /** Próximo fim de espera/refeição entre os visitantes. */
 export function nextHeroEvent(heroes: HeroesState): { index: number; t: number } | null {
@@ -47,14 +48,16 @@ export function resolveHeroEvent(
     // Cansou de esperar e foi embora.
     return { ...s, heroes: { ...s.heroes, visitors: s.heroes.visitors.filter((_, i) => i !== which) } };
   }
-  // Terminou de comer: paga e fica disponível para recrutar até a noite.
+  // Terminou de comer: paga (menos, se a taverna está danificada) e fica disponível para
+  // recrutar até a noite.
+  const paid = penalizedPrice(v.price, s.defense, config.tavern);
   const visitors = s.heroes.visitors.slice();
   visitors[which] = { ...v, status: 'ready', timeLeft: 0 };
   return {
     ...s,
-    resources: { ...s.resources, gold: s.resources.gold + v.price },
+    resources: { ...s.resources, gold: s.resources.gold + paid },
     heroes: { ...s.heroes, visitors },
-    stats: { ...s.stats, goldEarned: s.stats.goldEarned + v.price },
+    stats: { ...s.stats, goldEarned: s.stats.goldEarned + paid, totalGold: s.stats.totalGold + paid },
   };
 }
 

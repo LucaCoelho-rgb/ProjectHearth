@@ -14,6 +14,8 @@ import {
   type NightReport,
 } from './combat';
 import { createSeededRng } from './rng';
+import { createUpgrades } from './upgrades';
+import { UPGRADES, UPGRADE_IDS } from '../data/upgrades';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../data/heroes';
 import { createHeroes, type Hero, type HeroVisitor } from './heroes';
 import { ITEMS, ITEM_IDS } from '../data/items';
@@ -102,6 +104,8 @@ export function deserialize(raw: string): LoadResult {
  * O herói garantido só vem para quem ainda está no Dia 1. 5 → 6 (Bloco 4): taverna com HP
  * cheio, heróis de pé e onda sorteada para a noite atual; quem está no meio da noite
  * termina a noite sem combate. As receitas já conhecidas continuam conhecidas.
+ * 6 → 7 (Bloco 5): upgrades no nível 0; ouro total da partida começa no ouro de vendas já
+ * registrado, inimigos derrotados em 0 e recrutas igual ao tamanho da equipe.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -154,6 +158,26 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  6: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    return {
+      ...data,
+      schemaVersion: 7,
+      state: {
+        ...state,
+        schemaVersion: 7,
+        upgrades: createUpgrades(),
+        stats: {
+          ...stats,
+          totalGold: isNonNegativeInt(stats.goldEarned) ? stats.goldEarned : 0,
+          enemiesDefeated: 0,
+          heroesRecruited: Array.isArray(heroes.team) ? heroes.team.length : 0,
+        },
+      },
+    };
+  },
   3: (data) => {
     const state = isRecord(data.state) ? data.state : {};
     const stats = isRecord(state.stats) ? state.stats : {};
@@ -197,8 +221,15 @@ export function isSaveFile(data: unknown): data is SaveFile {
   if (typeof state.isPaused !== 'boolean') return false;
   if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes, defense } = state;
+  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes, defense, upgrades } =
+    state;
   if (!isDefense(defense)) return false;
+  if (
+    !isRecord(upgrades) ||
+    !UPGRADE_IDS.every((id) => isNonNegativeInt(upgrades[id]) && upgrades[id] <= UPGRADES[id].maxLevel)
+  ) {
+    return false;
+  }
   if (
     !isRecord(heroes) ||
     !Array.isArray(heroes.team) ||
@@ -252,7 +283,7 @@ export function isSaveFile(data: unknown): data is SaveFile {
   }
   if (
     !Array.isArray(menu) ||
-    menu.length !== MENU.slots ||
+    menu.length !== MENU.slots + (upgrades.cardapio as number) * UPGRADES.cardapio.perLevel ||
     !menu.every(
       (e) =>
         e === null ||
@@ -309,7 +340,17 @@ export function isSaveFile(data: unknown): data is SaveFile {
   }
   if (
     !isRecord(stats) ||
-    !['itemsCollected', 'itemsLost', 'customersPassed', 'customersServed', 'goldEarned', 'dishesCooked'].every((k) =>
+    ![
+      'itemsCollected',
+      'itemsLost',
+      'customersPassed',
+      'customersServed',
+      'goldEarned',
+      'dishesCooked',
+      'totalGold',
+      'enemiesDefeated',
+      'heroesRecruited',
+    ].every((k) =>
       isNonNegativeInt(stats[k]),
     )
   ) {
@@ -607,7 +648,11 @@ function pickSaveFile(save: SaveFile): SaveFile {
         customersServed: state.stats.customersServed,
         goldEarned: state.stats.goldEarned,
         dishesCooked: state.stats.dishesCooked,
+        totalGold: state.stats.totalGold,
+        enemiesDefeated: state.stats.enemiesDefeated,
+        heroesRecruited: state.stats.heroesRecruited,
       },
+      upgrades: Object.fromEntries(UPGRADE_IDS.map((id) => [id, state.upgrades[id]])) as GameState['upgrades'],
       heroes: {
         team: state.heroes.team.map(pickHero),
         visitors: state.heroes.visitors.map(pickVisitor),

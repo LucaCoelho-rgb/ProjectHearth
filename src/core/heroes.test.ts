@@ -149,6 +149,7 @@ describe('recrutamento', () => {
     const s = act(withReady(hero({ rarity: 'raro' })), { type: 'recruitHero', heroId: 1 });
     expect(s.resources.gold).toBe(75);
     expect(s.heroes.team.map((h) => h.id)).toEqual([1]);
+    expect(s.stats.heroesRecruited).toBe(1);
   });
 
   it('recusa herói que ainda não comeu, sem ouro ou com equipe cheia', () => {

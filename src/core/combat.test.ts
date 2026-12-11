@@ -133,6 +133,7 @@ describe('noite completa', () => {
     expect(r).toMatchObject({ night: 1, won: true, kills: 2, fallen: [], unlocked: ['salada_frutas'] });
     expect(r.gold).toBe(2 * SIMULATION.enemies.esqueleto.gold + C.victoryGold.base + C.victoryGold.perNight);
     expect(s.resources.gold).toBe(gold + r.gold);
+    expect(s.stats).toMatchObject({ totalGold: r.gold, enemiesDefeated: 2 });
     expect(s.defense.tavernHp).toBeCloseTo(C.tavernMaxHp - r.tavernDamage);
     expect(r.tavernDamage).toBeGreaterThan(0);
     expect(s.defense.nightsSurvived).toBe(1);

@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota
-**Versão:** 0.2.4 (tag `v0.2.4` ao mergear o #16, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** menu inicial e transições Dia/Noite (v0.2.6) e validação do aceite da Fase 2
+**Versão:** 0.2.5 (tag `v0.2.5` ao mergear o #17, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -21,8 +21,10 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Concluído | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
 | Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Concluído | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
 | Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Concluído | [#14](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14) |
-| Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | Em revisão | [#16](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16) |
-| Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
+| Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | Concluído | [#16](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16) |
+| Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Em revisão | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
+| Menu inicial e transições Dia/Noite (v0.2.6) | A fazer | |
+| Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
 ## Passos da Fase 1 (concluída)
@@ -70,6 +72,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Heróis (Bloco 3):** stats = (base + flat) × (1 + %), com raridade (+0/15/30/50%) e fome (−50% ataque) como modificadores; raças/equipamentos entram igual. Base HP/ATQ/DEF/VEL: Bárbaro 90/14/4/1.1, Druída 100/10/8/1, Sacerdote 70/6/4/1, Paladino 130/8/12/0.9.
 - **Combate (Bloco 4):** ação a cada 2,5s/velocidade; dano = ataque × 30/(30+defesa). Habilidades: Golpe Brutal (Bárbaro), Escudo Sagrado (Paladino), Luz Restauradora (Sacerdote, cura/revive), Urso/Tigre automático (Druída). Inimigos Esqueleto, Zumbi, Necromante (invoca), Lich (chefe nas noites 5, 10...); onda = 1 + noite pontos, +8%/noite.
 - **Taverna e morte (Bloco 4):** 400 HP; HP 0 = derrota. Herói caído revive com ouro de Dia (30/60/100/160) ou pelo Sacerdote. Ouro por inimigo, 50% de ingrediente, vitória = 3 + 2×noite.
+- **Upgrades (Bloco 5):** de Dia, custo base × 1,6^nível. Muralhas +100 HP (5×, 40), Reforço −10% dano na taverna (5×, 50), Cardápio +1 slot (2×, 60), Fogão −15% preparo (4×, 35), Garçom comer 20% mais rápido (3×, 30).
+- **Reparo e penalidade (Bloco 5):** reparo de Dia em 25% ou tudo, 0,15 × (1 + % perdido) ouro/HP. Danificada: vendas e chance de herói até −50%, proporcional ao HP perdido.
+- **Derrota (Bloco 5):** pontuação = noites × 100 + inimigos × 10 + ouro total da partida ÷ 10; Nova partida zera tudo.
 - **Chegada de heróis:** de Dia aos 15s, 35s e 55s (50% cada); classe com peso 1 + 3 × tags que gosta nos pratos prontos do cardápio; espera 20s por prato, come 5s, paga e fica recrutável até a noite. A primeira chance da partida traz um Druída comum garantido.
 - **Equipe e upkeep:** até 4 heróis; taxa 0/10/25/50 ouro por raridade. Na virada para a noite cada um come 1 prato com sua tag e paga 0/2/5/10 ouro; sem isso, fome (−50% ataque) até o dia seguinte.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.

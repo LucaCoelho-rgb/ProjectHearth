@@ -1,6 +1,8 @@
 import {
   selectClock,
   selectDefense,
+  selectRunSummary,
+  selectUpgrades,
   selectGenerators,
   selectHeroes,
   selectInventory,
@@ -18,7 +20,8 @@ import { KitchenQueuePanel } from './components/KitchenQueuePanel';
 import { MenuPanel } from './components/MenuPanel';
 import { TeamPanel } from './components/TeamPanel';
 import { CombatPanel } from './components/CombatPanel';
-import { DefeatBanner } from './components/DefeatBanner';
+import { DefeatScreen } from './components/DefeatScreen';
+import { UpgradesPanel } from './components/UpgradesPanel';
 import { DefensePanel } from './components/DefensePanel';
 import { VisitorsPanel } from './components/VisitorsPanel';
 import { PhasePanel } from './components/PhasePanel';
@@ -37,6 +40,18 @@ export function App({ engine }: { engine: GameEngine }) {
   const tavern = selectTavern(snapshot, SIMULATION);
   const heroes = selectHeroes(snapshot, SIMULATION);
   const defense = selectDefense(snapshot, SIMULATION);
+  const upgrades = selectUpgrades(snapshot, SIMULATION);
+
+  if (defense.defeated) {
+    return (
+      <main className="mx-auto min-h-screen max-w-2xl space-y-4 p-6 font-mono">
+        <header>
+          <h1 className="text-xl font-bold">Hearth</h1>
+        </header>
+        <DefeatScreen summary={selectRunSummary(snapshot)} onRestart={() => dispatch({ type: 'hardReset' })} />
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl space-y-4 p-6 font-mono">
@@ -44,7 +59,6 @@ export function App({ engine }: { engine: GameEngine }) {
         <h1 className="text-xl font-bold">Hearth</h1>
         <p className="text-sm opacity-70">Greybox da Fase 2 · v{__APP_VERSION__}</p>
       </header>
-      <DefeatBanner defense={defense} onRestart={() => dispatch({ type: 'hardReset' })} />
       <PhasePanel
         clock={clock}
         onTogglePause={() => dispatch({ type: 'setPaused', paused: !clock.isPaused })}
@@ -52,7 +66,8 @@ export function App({ engine }: { engine: GameEngine }) {
       />
       <ResourcesPanel resources={snapshot.resources} />
       <CombatPanel defense={defense} />
-      <DefensePanel defense={defense} />
+      <DefensePanel defense={defense} onRepair={(fraction) => dispatch({ type: 'repairTavern', fraction })} />
+      <UpgradesPanel upgrades={upgrades} onBuy={(upgradeId) => dispatch({ type: 'buyUpgrade', upgradeId })} />
       <GeneratorsPanel
         generators={generators}
         onBuy={(generatorId) => dispatch({ type: 'buyGenerator', generatorId })}

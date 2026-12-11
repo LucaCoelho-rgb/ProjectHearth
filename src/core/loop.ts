@@ -20,6 +20,8 @@ import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './her
 import { onPhaseStart } from './phases';
 import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';
 import type { EnemyDef, EnemyId } from '../data/enemies';
+import type { UpgradeDef, UpgradeId } from '../data/upgrades';
+import { effectiveConfig, penalizedPrice, type TavernUpgradeConfig } from './upgrades';
 import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -50,6 +52,8 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   cooking: CookingConfig;
   scarcity: ScarcityConfig;
   combat: CombatConfig;
+  upgrades: Record<UpgradeId, UpgradeDef>;
+  tavern: TavernUpgradeConfig;
   enemies: Record<EnemyId, EnemyDef>;
 }
 
@@ -96,9 +100,12 @@ function simulatePhase(
   state: GameState,
   phase: PhaseId,
   dt: number,
-  config: SimulationConfig,
+  baseConfig: SimulationConfig,
   rng: Rng,
 ): GameState {
+  // Upgrades (Garçom) e penalidade por dano mexem em tempos e chances; HP da taverna e
+  // upgrades não mudam de Dia, quando essas regras valem.
+  const config = effectiveConfig(baseConfig, state);
   const customersActive = phase === 'day';
   let s = seatHeroes(deliver(state, config), config);
   let left = dt;
@@ -134,14 +141,17 @@ function simulatePhase(
 
     if (next.kind === 'diner') {
       const done = s.tavern.diners[diner]!;
+      // Taverna danificada vende por menos.
+      const paid = penalizedPrice(done.price, s.defense, config.tavern);
       s = {
         ...s,
-        resources: { ...s.resources, gold: s.resources.gold + done.price },
+        resources: { ...s.resources, gold: s.resources.gold + paid },
         tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== diner) },
         stats: {
           ...s.stats,
           customersServed: s.stats.customersServed + 1,
-          goldEarned: s.stats.goldEarned + done.price,
+          goldEarned: s.stats.goldEarned + paid,
+          totalGold: s.stats.totalGold + paid,
         },
       };
     } else if (next.kind === 'hero' || next.kind === 'heroArrival') {

@@ -3,10 +3,13 @@ import { RARITY_TEXT } from '../format';
 
 interface Props {
   defense: DefenseView;
+  onRepair: (fraction: number) => void;
 }
 
+const REPAIR_BLOCKERS = { night: 'só de Dia', gold: 'ouro insuficiente', full: 'taverna inteira' } as const;
+
 /** HP da taverna, quem vem na próxima noite e o relatório da última. */
-export function DefensePanel({ defense }: Props) {
+export function DefensePanel({ defense, onRepair }: Props) {
   const pct = defense.tavernMaxHp > 0 ? defense.tavernHp / defense.tavernMaxHp : 0;
   const r = defense.lastReport;
   return (
@@ -27,6 +30,30 @@ export function DefensePanel({ defense }: Props) {
           {defense.tavernHp}/{defense.tavernMaxHp}
         </span>
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        {defense.repair.map((r) => (
+          <button
+            key={r.fraction}
+            type="button"
+            disabled={!r.canRepair}
+            onClick={() => onRepair(r.fraction)}
+            title={r.blocker ? REPAIR_BLOCKERS[r.blocker] : undefined}
+            className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {r.fraction >= 1 ? 'Reparar tudo' : `Reparar ${Math.round(r.fraction * 100)}%`}
+            {r.amount > 0 && ` (+${r.amount} HP, ${r.cost} Ouro)`}
+          </button>
+        ))}
+        {defense.repair[0]?.blocker === 'night' && <span className="text-xs opacity-60">reparo só de Dia</span>}
+      </div>
+      {defense.penalty > 0.005 && (
+        <p className="mt-1 text-xs text-red-700" data-penalty>
+          Taverna danificada: vendas e chance de herói −{Math.round(defense.penalty * 100)}%.
+        </p>
+      )}
+      {defense.damageReduction > 0 && (
+        <p className="text-xs opacity-70">Reforço: −{Math.round(defense.damageReduction * 100)}% do dano na taverna.</p>
+      )}
       <p className="mt-1 text-xs opacity-70">
         Golpe em herói vaza para a taverna (menos quanto maior a defesa dele). Sem heróis de pé, a taverna leva o golpe
         inteiro. HP em 0 = derrota.

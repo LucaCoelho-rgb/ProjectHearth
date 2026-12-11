@@ -8,6 +8,8 @@ import { skipToNight } from './clock';
 import { cancelOrder, orderCook } from './kitchen';
 import { recruitFee } from './heroes';
 import { reviveCost } from './combat';
+import type { UpgradeId } from '../data/upgrades';
+import { applyUpgrade, repairAmount, repairCost, upgradeCost } from './upgrades';
 import { onPhaseStart } from './phases';
 import { countItem } from './inventory';
 import { discardFromSlot } from './inventory';
@@ -33,6 +35,10 @@ export type GameAction =
   | { type: 'dismissHero'; heroId: number }
   /** Revive com ouro um herói caído em combate (só de Dia). */
   | { type: 'reviveHero'; heroId: number }
+  /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
+  | { type: 'buyUpgrade'; upgradeId: UpgradeId }
+  /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */
+  | { type: 'repairTavern'; fraction: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
@@ -60,6 +66,9 @@ export type ActionErrorCode =
   | 'team-full'
   | 'unknown-hero'
   | 'hero-not-dead'
+  | 'unknown-upgrade'
+  | 'max-level'
+  | 'nothing-to-repair'
   | 'defeated'
   | 'invalid-menu-slot'
   | 'already-on-menu';
@@ -139,6 +148,7 @@ export function applyAction(
         state: {
           ...state,
           resources: { ...state.resources, gold: state.resources.gold - fee },
+          stats: { ...state.stats, heroesRecruited: state.stats.heroesRecruited + 1 },
           heroes: {
             ...state.heroes,
             team: [...state.heroes.team, visitor.hero],
@@ -172,6 +182,34 @@ export function applyAction(
             ...state.heroes,
             team: state.heroes.team.map((h) => (h.id === hero.id ? { ...h, dead: false } : h)),
           },
+        },
+      };
+    }
+
+    case 'buyUpgrade': {
+      const def = config.upgrades[action.upgradeId];
+      if (!def) return { ok: false, error: 'unknown-upgrade', state };
+      if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+      const cost = upgradeCost(def, state.upgrades[def.id], config.tavern);
+      if (cost === null) return { ok: false, error: 'max-level', state };
+      if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+      const paid = { ...state, resources: { ...state.resources, gold: state.resources.gold - cost } };
+      return { ok: true, state: applyUpgrade(paid, def.id, config) };
+    }
+
+    case 'repairTavern': {
+      if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+      const fraction = Math.min(1, Math.max(0, action.fraction));
+      const amount = repairAmount(state.defense, fraction);
+      if (!(amount > 1e-9)) return { ok: false, error: 'nothing-to-repair', state };
+      const cost = repairCost(state.defense, amount, config.tavern);
+      if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, gold: state.resources.gold - cost },
+          defense: { ...state.defense, tavernHp: Math.min(state.defense.tavernMaxHp, state.defense.tavernHp + amount) },
         },
       };
     }

@@ -13,6 +13,8 @@ import { classWeights, heroStats, menuTags, recruitFee, type Hero } from './hero
 import type { HeroStats } from '../data/heroes';
 import { dishPrice, entryChance } from './tavern';
 import { effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
+import { UPGRADE_IDS, type UpgradeId } from '../data/upgrades';
+import { damagePenalty, repairAmount, repairCost, tavernDamageFactor, upgradeCost } from './upgrades';
 import type { SimulationConfig } from './loop';
 import {
   GENERATOR_IDS,
@@ -464,9 +466,24 @@ export interface NightReportView {
   unlocked: string[];
 }
 
+export interface RepairOptionView {
+  /** Fração do HP máximo (1 = tudo). */
+  fraction: number;
+  amount: number;
+  cost: number;
+  canRepair: boolean;
+  blocker: 'night' | 'gold' | 'full' | null;
+}
+
 export interface DefenseView {
   tavernHp: number;
   tavernMaxHp: number;
+  /** Botões de reparo. */
+  repair: RepairOptionView[];
+  /** Queda atual de vendas e chance de herói por dano (0 a 1). */
+  penalty: number;
+  /** Fração do dano que o Reforço barra (0 a 1). */
+  damageReduction: number;
   nightsSurvived: number;
   defeated: boolean;
   /** Número da próxima noite (ou da atual, durante o combate). */
@@ -561,9 +578,18 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
   );
   const c = d.combat;
   const r = d.lastReport;
+  const isDay = state.clock.phase === 'day';
   return {
     tavernHp: Math.ceil(d.tavernHp - 1e-9),
     tavernMaxHp: d.tavernMaxHp,
+    repair: config.tavern.repair.steps.map((fraction) => {
+      const amount = repairAmount(d, fraction);
+      const cost = repairCost(d, amount, config.tavern);
+      const blocker = !(amount > 1e-9) ? 'full' : !isDay ? 'night' : state.resources.gold < cost ? 'gold' : null;
+      return { fraction, amount: Math.ceil(amount - 1e-9), cost, canRepair: blocker === null, blocker };
+    }),
+    penalty: 1 - damagePenalty(d, config.tavern),
+    damageReduction: 1 - tavernDamageFactor(state.upgrades, config),
     nightsSurvived: d.nightsSurvived,
     defeated: d.defeated,
     night: state.clock.dayNumber,
@@ -593,5 +619,52 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
           unlocked: r.unlocked.map((id) => config.recipes[id].name),
         }
       : null,
+  };
+}
+
+export interface UpgradeView {
+  id: UpgradeId;
+  name: string;
+  text: string;
+  level: number;
+  maxLevel: number;
+  /** Custo do próximo nível (null no máximo). */
+  cost: number | null;
+  canBuy: boolean;
+  blocker: 'max' | 'night' | 'gold' | null;
+}
+
+export function selectUpgrades(state: GameSnapshot, config: SimulationConfig): UpgradeView[] {
+  return UPGRADE_IDS.map((id) => {
+    const def = config.upgrades[id];
+    const level = state.upgrades[id];
+    const cost = upgradeCost(def, level, config.tavern);
+    const blocker =
+      cost === null ? 'max' : state.clock.phase !== 'day' ? 'night' : state.resources.gold < cost ? 'gold' : null;
+    return { id, name: def.name, text: def.text, level, maxLevel: def.maxLevel, cost, canBuy: blocker === null, blocker };
+  });
+}
+
+export interface RunSummaryView {
+  nightsSurvived: number;
+  enemiesDefeated: number;
+  /** Todo o ouro recebido na partida. */
+  totalGold: number;
+  customersServed: number;
+  heroesRecruited: number;
+  score: number;
+}
+
+/** Resumo da partida e pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10. */
+export function selectRunSummary(state: GameSnapshot): RunSummaryView {
+  const nights = state.defense.nightsSurvived;
+  const { enemiesDefeated, totalGold, customersServed, heroesRecruited } = state.stats;
+  return {
+    nightsSurvived: nights,
+    enemiesDefeated,
+    totalGold,
+    customersServed,
+    heroesRecruited,
+    score: nights * 100 + enemiesDefeated * 10 + Math.floor(totalGold / 10),
   };
 }

@@ -16,6 +16,7 @@ import { createHeroes, type HeroesState } from './heroes';
 import { createSeededRng, normalizeSeed } from './rng';
 import { createDefense, rollWave, type DefenseState } from './combat';
 import { ENEMIES } from '../data/enemies';
+import { createUpgrades, type UpgradeLevels } from './upgrades';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 
 /**
@@ -30,8 +31,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * v4 (v0.2.2): fila da cozinha com tempo de preparo e contador de pratos.
  * v5 (Bloco 3): heróis (equipe, visitantes, garantia do Dia 1).
  * v6 (Bloco 4): defesa (HP da taverna, onda da noite, combate, relatório) e heróis caídos.
+ * v7 (Bloco 5): upgrades da taverna e estatísticas da partida (ouro total, inimigos, recrutas).
  */
-export const SCHEMA_VERSION = 6 as const;
+export const SCHEMA_VERSION = 7 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -82,6 +84,10 @@ export interface StatsState {
   goldEarned: number;
   /** Pratos que saíram da cozinha para o estoque. */
   dishesCooked: number;
+  /** Todo o ouro recebido na partida (vendas, heróis, combate), não o saldo. */
+  totalGold: number;
+  enemiesDefeated: number;
+  heroesRecruited: number;
 }
 
 /** Estado completo e serializável do jogo. Deve ser JSON puro (sem classes, Map, Date). */
@@ -102,6 +108,8 @@ export interface GameState {
   heroes: HeroesState;
   /** HP da taverna, onda da próxima noite e combate em andamento. */
   defense: DefenseState;
+  /** Nível de cada upgrade da taverna. */
+  upgrades: UpgradeLevels;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -141,6 +149,7 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     kitchen: createKitchen(),
     heroes: createHeroes(HEROES),
     defense,
+    upgrades: createUpgrades(),
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,
@@ -154,5 +163,15 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
 }
 
 export function createStats(): StatsState {
-  return { itemsCollected: 0, itemsLost: 0, customersPassed: 0, customersServed: 0, goldEarned: 0, dishesCooked: 0 };
+  return {
+    itemsCollected: 0,
+    itemsLost: 0,
+    customersPassed: 0,
+    customersServed: 0,
+    goldEarned: 0,
+    dishesCooked: 0,
+    totalGold: 0,
+    enemiesDefeated: 0,
+    heroesRecruited: 0,
+  };
 }
