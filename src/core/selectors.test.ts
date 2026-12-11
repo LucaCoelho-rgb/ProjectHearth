@@ -152,7 +152,7 @@ describe('cozinha, cardápio e salão', () => {
     state.inventory = addItem(state.inventory, 'salada_frutas', 'comum', 3, SIMULATION.inventory).inventory;
     const view = selectMenu(state, SIMULATION);
     expect(view.slots[0]).toMatchObject({ name: 'Salada de Frutas', priceFactor: 2, inStock: 3 });
-    expect(view.slots[0]!.entryChance).toBeCloseTo(0.15);
+    expect(view.slots[0]!.entryChance).toBeCloseTo(0.6 * Math.exp(-1));
     expect(view.slots[0]!.prices.map((p) => p.price)).toEqual([10, 20]);
     expect(view.slots[1]).toMatchObject({ recipeId: null, inStock: 0 });
     expect(view.choices).toHaveLength(4);
@@ -292,7 +292,7 @@ describe('defesa', () => {
     expect(v.nextWave).toEqual([
       { enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false },
     ]);
-    expect(v.nextUnlock).toEqual({ night: 1, recipeName: 'Salada de Frutas' });
+    expect(v.nextUnlock).toEqual({ night: 2, recipeName: 'Salada de Frutas' });
   });
 
   it('formata o registro de combate', () => {
@@ -308,6 +308,19 @@ describe('defesa', () => {
     );
     expect(formatCombatLog({ kind: 'regen', actor: 'Iara', amount: 30, ability: 'Regeneração' })).toBe(
       'Iara usa Regeneração: +30 HP',
+    );
+    // Valores com resto de ponto flutuante aparecem arredondados (no máximo 1 casa).
+    expect(
+      formatCombatLog({
+        kind: 'heal',
+        actor: 'Gaia',
+        target: 'Bran',
+        amount: 20.00000007,
+        ability: 'Luz Restauradora',
+      }),
+    ).toBe('Gaia usa Luz Restauradora: Bran +20 HP');
+    expect(formatCombatLog({ kind: 'shield', actor: 'Bran', amount: 25.46, ability: 'Escudo Sagrado' })).toBe(
+      'Bran usa Escudo Sagrado: escudo de 25,5 na equipe',
     );
   });
 

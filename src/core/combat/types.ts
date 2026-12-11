@@ -20,8 +20,11 @@ export interface CombatConfig {
   spawnIntervalSeconds: number;
   /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
   scalingPerNight: number;
-  /** Noites de chefe: múltiplos deste número. */
+  /** Primeira noite de chefe; depois, a cada `bossEvery` noites. */
+  firstBossNight: number;
   bossEvery: number;
+  /** A noite acaba assim que a onda inteira cai (a duração da Noite vira o teto). */
+  endNightWhenWaveCleared: boolean;
   /** Máximo de inimigos de pé ao mesmo tempo (limita invocações). */
   maxEnemies: number;
   /** Ouro por vencer a noite = base + porNoite × noite. */

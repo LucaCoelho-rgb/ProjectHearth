@@ -2,7 +2,7 @@
  * Balanceamento. Apenas dados: nenhuma lógica aqui.
  */
 import type { ClockConfig } from '../core/clock';
-import type { GeneratorConfigMap } from '../core/generators';
+import type { CollectionRules, GeneratorConfigMap } from '../core/generators';
 import type { InventoryConfig } from '../core/inventory';
 import type { CookingConfig } from '../core/kitchen';
 import type { HeroConfig } from '../core/heroes';
@@ -27,7 +27,8 @@ export const STARTING_RESOURCES: ResourceMap = {
 export const CLOCK: ClockConfig = {
   phases: {
     day: { id: 'day', durationSeconds: 60, productionActive: true },
-    night: { id: 'night', durationSeconds: 30, productionActive: false },
+    // Teto da Noite: ela acaba antes, quando a onda cai (COMBAT.endNightWhenWaveCleared).
+    night: { id: 'night', durationSeconds: 45, productionActive: false },
   },
   order: ['day', 'night'],
 };
@@ -64,6 +65,14 @@ export const GENERATORS: GeneratorConfigMap = {
 };
 
 /**
+ * Coleta só de ingredientes úteis: Caçador/Coletor trazem apenas itens (e raridades) que
+ * alguma receita conhecida usa. Para voltar ao sorteio livre, `false`.
+ */
+export const COLLECTION: CollectionRules = {
+  onlyKnownRecipeIngredients: true,
+};
+
+/**
  * Receitas conhecidas no início da partida. As outras chegam por marcos de noites
  * sobrevividas (`COMBAT.recipeUnlocks`).
  */
@@ -78,9 +87,11 @@ export const MENU: MenuConfig = {
 export const CUSTOMERS: CustomerConfig = {
   arrivalSeconds: 8,
   eatingSeconds: 5,
-  // Chance de entrar = 60% × (recomendado / escolhido)^2, limitada a 5–95%.
-  baseChance: 0.6,
-  exponent: 2,
+  // Escolha do prato com peso pelo preço recomendado (antes: { kind: 'uniform' }).
+  choice: { kind: 'byPrice', exponent: 1 },
+  // Chance de entrar = 60% × e^−(fator − 1), limitada a 5–95%: o ouro por cliente é máximo
+  // no preço recomendado. Fórmula antiga: { kind: 'power', base: 0.6, exponent: 2 }.
+  chance: { kind: 'exponential', base: 0.6, k: 1 },
   minChance: 0.05,
   maxChance: 0.95,
 };
@@ -118,7 +129,8 @@ export const HEROES: HeroConfig = {
   arrivalChance: 0.5,
   waitSeconds: 20,
   eatingSeconds: 5,
-  tagWeightBonus: 3,
+  // Reduzido de 3 para 1,5 após o playtest (v0.2.9): times saíam quase de uma classe só.
+  tagWeightBonus: 1.5,
   teamLimit: 4,
   hungryAttackPercent: -0.5,
   guaranteed: { classId: 'druida', rarity: 'comum' },
@@ -126,7 +138,8 @@ export const HEROES: HeroConfig = {
 
 /**
  * Combate noturno (Bloco 4). Ver src/core/combat.ts e src/data/enemies.ts.
- * Noite 1 = 2 Esqueletos; o orçamento cresce 1 por noite; Lich nas noites 5, 10, 15...
+ * Noite 1 = 2 Esqueletos; o orçamento cresce 1 por noite; Lich na noite que libera a última
+ * receita (7) e depois a cada 5 (12, 17...). A Noite acaba quando a onda inteira cai.
  */
 export const COMBAT: CombatConfig = {
   actionSeconds: 2.5,
@@ -138,17 +151,21 @@ export const COMBAT: CombatConfig = {
   firstSpawnSeconds: 1,
   spawnIntervalSeconds: 2,
   scalingPerNight: 0.08,
+  // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.
+  firstBossNight: 7,
   bossEvery: 5,
+  endNightWhenWaveCleared: true,
   maxEnemies: 8,
   victoryGold: { base: 3, perNight: 2 },
   dropChance: 0.5,
   // Registro da noite inteira (limite só de segurança para o save).
   logSize: 400,
   forms: { urso: { defense: 0.5 }, tigre: { attack: 0.5, speed: 0.2 }, bearBelow: 0.4 },
+  // Antes (até a v0.2.8): noites 1, 2 e 5.
   recipeUnlocks: [
-    { night: 1, recipeId: 'salada_frutas' },
-    { night: 2, recipeId: 'carne_cozida_fina' },
-    { night: 5, recipeId: 'file_especiarias' },
+    { night: 2, recipeId: 'salada_frutas' },
+    { night: 4, recipeId: 'carne_cozida_fina' },
+    { night: 7, recipeId: 'file_especiarias' },
   ],
 };
 
@@ -172,6 +189,7 @@ export const LOOP: LoopConfig = {
 export const SIMULATION: SimulationConfig = {
   clock: CLOCK,
   generators: GENERATORS,
+  collection: COLLECTION,
   areas: AREAS,
   inventory: INVENTORY,
   items: ITEMS,

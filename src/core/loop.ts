@@ -4,8 +4,14 @@
  */
 import type { AreaDef, AreaId } from '../data/areas';
 import { applyAction, type EngineCommand, type GameAction } from './actions';
-import { advanceClock, type ClockConfig } from './clock';
-import { completeCollection, elapseCollection, nextCollection, type GeneratorConfigMap } from './generators';
+import { advanceClock, skipToDay, type ClockConfig } from './clock';
+import {
+  completeCollection,
+  elapseCollection,
+  nextCollection,
+  type CollectionRules,
+  type GeneratorConfigMap,
+} from './generators';
 import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState, type GeneratorId, type PhaseId } from './state';
@@ -14,6 +20,7 @@ import type { ScarcityConfig } from './scarcity';
 import type { HeroTables } from './heroes';
 import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroVisits';
 import { onPhaseStart } from './phases';
+import { recordSale } from './reputation';
 import { EPS, LOOP_GUARDS, guardExceeded } from './guards';
 import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';
 import type { EnemyDef, EnemyId } from '../data/enemies';
@@ -39,6 +46,7 @@ import {
 export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes' | 'items'> {
   clock: ClockConfig;
   generators: GeneratorConfigMap;
+  collection: CollectionRules;
   areas: Record<AreaId, AreaDef>;
   inventory: InventoryConfig;
   items: Record<ItemId, ItemDef>;
@@ -85,8 +93,16 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
       break;
     }
     const advanced = advanceClock(s.clock, remaining, config.clock);
-    s = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
+    const sim = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
+    s = sim.state;
     if (s.defense.defeated) break;
+    if (sim.waveCleared) {
+      // Onda inteira derrotada: a Noite acaba aqui e o Dia começa (como "Pular para o Dia").
+      s = { ...s, clock: skipToDay(s.clock, config.clock) ?? advanced.clock };
+      s = onPhaseStart(s, 'day', config, rng.next);
+      remaining -= sim.consumed;
+      continue;
+    }
     s = { ...s, clock: advanced.clock };
     if (advanced.phaseChanged) s = onPhaseStart(s, advanced.clock.phase, config, rng.next);
     remaining -= advanced.consumedSeconds;
@@ -133,6 +149,27 @@ function upcomingEvents(s: GameState, phase: PhaseId, config: SimulationConfig, 
   return events;
 }
 
+/** Resultado de simular um trecho de fase. */
+interface PhaseResult {
+  state: GameState;
+  /** Segundos simulados (menos que o pedido se a onda acabou antes). */
+  consumed: number;
+  /** A onda da noite acabou: o `step` encerra a Noite neste ponto. */
+  waveCleared: boolean;
+}
+
+/** A Noite acaba antes do teto: combate em andamento sem inimigos de pé nem por entrar. */
+function nightOver(s: GameState, phase: PhaseId, config: SimulationConfig): boolean {
+  const c = s.defense.combat;
+  return (
+    phase === 'night' &&
+    config.combat.endNightWhenWaveCleared &&
+    c !== null &&
+    c.enemies.length === 0 &&
+    c.pending.length === 0
+  );
+}
+
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
 function simulatePhase(
   state: GameState,
@@ -140,29 +177,34 @@ function simulatePhase(
   dt: number,
   baseConfig: SimulationConfig,
   rng: Rng,
-): GameState {
+): PhaseResult {
   // Upgrades (Garçom) e penalidade por dano mexem em tempos e chances; HP da taverna e
   // upgrades não mudam de Dia, quando essas regras valem.
   const config = effectiveConfig(baseConfig, state);
   const customersActive = phase === 'day';
   let s = seatHeroes(deliver(state, config), config);
   let left = dt;
+  const done = (x: GameState, waveCleared = false): PhaseResult => ({ state: x, consumed: dt - left, waveCleared });
+  if (nightOver(s, phase, config)) return done(s, true);
 
   for (let guard = 0; guard < LOOP_GUARDS.eventsPerPhaseStep; guard++) {
     let next: PhaseEvent | null = null;
     for (const e of upcomingEvents(s, phase, config, rng)) if (next === null || e.t < next.t - EPS) next = e;
 
     if (next === null || next.t > left + EPS) {
-      return deliver(elapse(s, phase, left, customersActive, config), config);
+      const end = deliver(elapse(s, phase, left, customersActive, config), config);
+      left = 0;
+      return done(end);
     }
     const t = Math.max(0, next.t);
     s = next.resolve(elapse(s, phase, t, customersActive, config));
     left -= t;
-    if (s.defense.defeated) return s;
+    if (s.defense.defeated) return done(s);
     // Qualquer evento pode liberar espaço ou trazer prato: tenta entregar e servir heróis.
     s = seatHeroes(deliver(s, config), config);
+    if (nightOver(s, phase, config)) return done(s, true);
   }
-  return guardExceeded('simulatePhase', LOOP_GUARDS.eventsPerPhaseStep, s);
+  return done(guardExceeded('simulatePhase', LOOP_GUARDS.eventsPerPhaseStep, s));
 }
 
 /** Índice do cliente que termina de comer primeiro (-1 sem clientes). */
@@ -181,6 +223,7 @@ function finishMeal(s: GameState, index: number, config: SimulationConfig): Game
     ...s,
     resources: { ...s.resources, gold: s.resources.gold + paid },
     tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== index) },
+    reputation: recordSale(s.reputation),
     stats: {
       ...s.stats,
       customersServed: s.stats.customersServed + 1,
@@ -195,6 +238,7 @@ function collect(s: GameState, id: GeneratorId, index: number, config: Simulatio
   const c = completeCollection(
     {
       generators: s.generators,
+      knownRecipes: s.knownRecipes,
       inventory: s.inventory,
       itemsCollected: s.stats.itemsCollected,
       itemsLost: s.stats.itemsLost,

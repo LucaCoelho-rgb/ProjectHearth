@@ -11,6 +11,7 @@ export * from './phases';
 export * from './combat';
 export * from './upgrades';
 export * from './tavern';
+export * from './reputation';
 export * from './actions';
 export * from './save';
 export * from './loop';

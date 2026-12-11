@@ -1,5 +1,6 @@
 /** Texto do registro de combate em português (com cache: cada linha é formatada uma vez só). */
 import type { CombatLogEntry } from '../combat';
+import { formatNumber } from './number';
 
 /**
  * As entradas do registro nunca mudam depois de criadas, então o texto de cada uma é
@@ -18,7 +19,8 @@ export function formatCombatLog(e: CombatLogEntry): string {
 }
 
 function describe(e: CombatLogEntry): string {
-  const n = e.amount ?? 0;
+  // Valores do combate podem ter casas decimais (cura, sangramento, rolagem): 1 casa no máximo.
+  const n = formatNumber(e.amount ?? 0);
   switch (e.kind) {
     case 'hit':
       return `${e.actor} acerta ${e.target} (${n})`;

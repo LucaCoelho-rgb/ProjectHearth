@@ -5,12 +5,12 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.8 (#20, qualidade de código), depois menu inicial e transições Dia/Noite (v0.2.9) e validação do aceite da Fase 2
-**Versão:** 0.2.8 (tag `v0.2.7` criada no merge do #19; `v0.2.8` ao mergear o #20, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.9 (#21, ajustes de QoL e Longevidade), depois menu inicial e transições Dia/Noite (v0.2.10) e validação do aceite da Fase 2
+**Versão:** 0.2.9 (tag `v0.2.8` criada no merge do #20; `v0.2.9` ao mergear o #21, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
-Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8 e o menu da 0.2.9.
+Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
 
 ## Passos da Fase 2
 
@@ -25,8 +25,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Concluído | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
 | Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Concluído | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
-| Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Em revisão | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
-| Menu inicial e transições Dia/Noite (v0.2.9) | A fazer | |
+| Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
+| Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Em revisão | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
+| Menu inicial e transições Dia/Noite (v0.2.10) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -50,7 +51,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Ouro inicial:** 20g (era 10g).
 - **Garçom:** na Fase 2 deixou de ser gerador (sem conversão automática); volta depois como upgrade que acelera o consumo dos clientes.
 - **Custo de gerador:** `floor(base × 1.15^quantidade)`.
-- **Ciclo (Fase 2):** Dia 60s com coleta, Noite 30s sem coleta. O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia).
+- **Ciclo (Fase 2):** Dia 60s com coleta, Noite sem coleta (30s até a v0.2.8; desde a v0.2.9 acaba quando a onda cai, teto de 45s). O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia).
 - **Tick:** 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s.
 - **Autosave:** a cada 10s no `localStorage`.
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
@@ -63,9 +64,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Caçador e Coletor:** comprados com ouro, custo `floor(10 × 1.15^n)`, cada unidade trabalha em paralelo com ações de 5–7s (3–6s até a v0.2.6); a 1ª ação garante Carne Comum / Ervas.
 - **Estoque:** 20 slots, pilhas de até 10 do mesmo item e raridade; com estoque cheio o item coletado se perde. Descarte de 1 unidade ou da pilha.
 - **RNG:** determinístico (mulberry32), com estado salvo em `rngSeed`; sorteios recebem um RNG injetável nos testes.
-- **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
+- **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × e^−(fator − 1), limitada a 5–95% (até a v0.2.8: 60% × (recomendado / escolhido)²); o prato é sorteado com peso pelo preço recomendado (v0.2.9).
 - **Taverna (Bloco 4):** o dano vaza para a taverna em `30/(30+defesa)` do golpe no herói, 100% sem heróis de pé; herói sem prato da sua tag no upkeep luta com −50% de ataque. Bloco 5: reparo, upgrades e derrota.
-- **Receitas conhecidas (Bloco 4):** partida nova começa só com o Bife Temperado; Salada de Frutas ao sobreviver à noite 1, Carne Cozida Fina à 2, Filé à Especiarias à 5 (primeiro chefe; v0.2.6).
+- **Receitas conhecidas (Bloco 4):** partida nova começa só com o Bife Temperado; Salada de Frutas ao sobreviver à noite 2, Carne Cozida Fina à 4, Filé à Especiarias à 7 (primeiro chefe; v0.2.9, antes 1/2/5).
 - **Cozinha (v0.2.2):** pedir consome os ingredientes e põe na fila (até 20); um prato por vez, também à noite. Tempo por raridade: comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s, vezes o multiplicador da cozinha (upgrades futuros). Pronto sem espaço, espera. Cancelar devolve os ingredientes. Botões 5x/10x só com ingredientes para o lote todo.
 - **Escassez da coleta:** depois da raridade, o item sai com peso (1/valor)^1, com valor = menor preço por ingrediente entre os pratos que o usam. Hoje: Ervas 45% / Frutas 55% na raridade comum; Ervas Finas 45% / Frutas 55% na incomum.
 - **Cardápio:** só aceita prato pronto; depois de entrar, fica mesmo se o estoque zerar.
@@ -73,18 +74,19 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Clientes:** de Dia, 1 a cada 8s sorteia um prato do cardápio com estoque e entra com chance 60% × (1/fator)², de 5% a 95%; sem prato pronto, passa direto. Serve a raridade mais baixa, come 5s e paga ao terminar (termina mesmo se a noite chegar).
 - **Save v3:** migra o save da v0.2.0 mantendo o progresso.
 - **Heróis (Bloco 3):** stats = (base + flat) × (1 + %), com raridade (+0/15/30/50%) e fome (−50% ataque) como modificadores; raças/equipamentos entram igual. Base HP/ATQ/DEF/VEL: Bárbaro 90/14/4/1.1, Druída 100/10/8/1, Sacerdote 70/6/4/1, Paladino 130/8/12/0.9.
-- **Combate (Bloco 4):** ação a cada 2,5s/velocidade; dano = ataque × 30/(30+defesa). Habilidades: Golpe Brutal (Bárbaro), Escudo Sagrado (Paladino), Luz Restauradora (Sacerdote, cura/revive), Urso/Tigre automático (Druída). Inimigos Esqueleto, Zumbi, Necromante (invoca), Lich (chefe nas noites 5, 10...); onda = 1 + noite pontos, +8%/noite.
+- **Combate (Bloco 4):** ação a cada 2,5s/velocidade; dano = ataque × 30/(30+defesa). Habilidades: Golpe Brutal (Bárbaro), Escudo Sagrado (Paladino), Luz Restauradora (Sacerdote, cura/revive), Urso/Tigre automático (Druída). Inimigos Esqueleto, Zumbi, Necromante (invoca), Lich (chefe na noite 7, depois a cada 5; antes 5, 10...); onda = 1 + noite pontos, +8%/noite.
 - **Taverna e morte (Bloco 4):** 400 HP; HP 0 = derrota. Herói caído revive com ouro de Dia (30/60/100/160) ou pelo Sacerdote. Ouro por inimigo, 50% de ingrediente, vitória = 3 + 2×noite.
 - **Upgrades (Bloco 5):** de Dia, custo base × 1,6^nível. Muralhas +100 HP (5×, 40), Reforço −10% dano na taverna (5×, 50), Cardápio +1 slot (2×, 60), Fogão −15% preparo (4×, 35), Garçom comer 20% mais rápido (3×, 30).
 - **Reparo e penalidade (Bloco 5):** reparo de Dia em 25% ou tudo, 0,15 × (1 + % perdido) ouro/HP. Danificada: vendas e chance de herói até −50%, proporcional ao HP perdido.
 - **Derrota (Bloco 5):** pontuação = noites × 100 + inimigos × 10 + ouro total da partida ÷ 10; Nova partida zera tudo.
-- **Chegada de heróis:** de Dia aos 15s, 35s e 55s (50% cada); classe com peso 1 + 3 × tags que gosta nos pratos prontos do cardápio; espera 20s por prato, come 5s, paga e fica recrutável até a noite. A primeira chance da partida traz um Druída comum garantido.
+- **Chegada de heróis:** de Dia aos 15s, 35s e 55s (50% cada); classe com peso 1 + 1,5 × tags (3 até a v0.2.8) que gosta nos pratos prontos do cardápio; espera 20s por prato, come 5s, paga e fica recrutável até a noite. A primeira chance da partida traz um Druída comum garantido.
 - **Equipe e upkeep:** até 4 heróis; taxa 0/10/25/50 ouro por raridade. Na virada para a noite cada um come 1 prato com sua tag e paga 0/2/5/10 ouro; sem isso, fome (−50% ataque) até o dia seguinte. Desde a v0.2.7, a refeição da visita paga o upkeep (prato e ouro) da 1ª noite do recém-recrutado.
 - **UI em abas (v0.2.6):** barra fixa no topo (fase, tempo, pausa, pular, ouro) e abas Taverna (combate à noite, defesa, cardápio), Cozinha (fila, receitas, estoque, coleta), Balcão (heróis) e Melhorias; Save no rodapé; ao anoitecer a aba Taverna abre sozinha.
 - **Druídas (v0.2.6):** só 1 Urso tanque atrai ataques (sem Paladino de pé, o 1º Druída vivo); outros abaixo de 40% de HP viram Urso defensivo (+50% DEF, sem atrair); os demais são Tigre. Carga a cada 4 ações: Urso Regeneração 1% do HP máx./s por 10s (renova); Tigre Garras = ataque + sangramento de 50% do dano em 5s (soma e renova). Morte por sangramento dá ouro e drop.
-- **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha.
+- **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha. Desde a v0.2.9 a Noite já acaba sozinha quando a onda cai (teto de 45s).
+- **QoL e Longevidade (v0.2.9, playtest com bot):** reputação conta as vendas (sem efeito ainda); cliente escolhe o prato com peso pelo preço recomendado; chance de entrar = 60% × e^−(fator − 1) (ótimo no preço recomendado; regras com `kind` para estilos de clientes); receitas nas noites 2/4/7; coleta só de ingredientes de receitas conhecidas (`COLLECTION`); primeiro chefe na noite 7, depois a cada 5. Leveling fica para o início da Fase 3.
 - **Ícones na UI (v0.2.6):** componente `Icon` (máscara CSS com `currentColor`) usando `public/icons/`.
-- **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo.
+- **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo. Desde a v0.2.9, também no registro de combate.
 - **Coleta (v0.2.7):** aba própria; cada Caçador/Coletor trabalha numa área (dropdown por unidade, mais "Enviar todos para…", que também vale para os novos). Hoje só a Floresta, com os mesmos itens e probabilidades.
 - **Rolagem de combate (v0.2.7):** golpes, habilidades, cura, Escudo Sagrado e Regeneração de heróis e inimigos variam ±15% (média igual); a UI mostra a faixa de ATQ. O registro de combate guarda a noite inteira, com rolagem.
 - **Save validado com zod (v0.2.8):** escolha do Luca; a forma do save fica em `src/core/save/schema.ts`. O formato não mudou.

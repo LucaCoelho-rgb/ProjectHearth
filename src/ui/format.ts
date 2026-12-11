@@ -8,12 +8,8 @@ export function formatAmount(value: number): string {
   return integer.format(Math.floor(value));
 }
 
-const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-/** Número para exibição: no máximo 1 casa decimal, arredondado para o mais próximo (ex.: 2,55 → 2,6). */
-export function formatNumber(value: number): string {
-  return oneDecimal.format(value);
-}
+/** Número para exibição: no máximo 1 casa decimal (mesmo formatador do registro de combate). */
+export { formatNumber } from '../core/selectors/number';
 
 export const RESOURCE_LABELS = {
   gold: 'Ouro',

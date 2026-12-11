@@ -6,6 +6,7 @@ import type { SimulationConfig } from './loop';
 import type { Rng } from './rng';
 import type { GameState } from './state';
 import { penalizedPrice } from './upgrades';
+import { recordSale } from './reputation';
 
 /** Próximo fim de espera/refeição entre os visitantes. */
 export function nextHeroEvent(heroes: HeroesState): { index: number; t: number } | null {
@@ -55,6 +56,7 @@ export function resolveHeroEvent(
     ...s,
     resources: { ...s.resources, gold: s.resources.gold + paid },
     heroes: { ...s.heroes, visitors },
+    reputation: recordSale(s.reputation),
     stats: { ...s.stats, goldEarned: s.stats.goldEarned + paid, totalGold: s.stats.totalGold + paid },
   };
 }

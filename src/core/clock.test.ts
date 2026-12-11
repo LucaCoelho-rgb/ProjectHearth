@@ -18,11 +18,11 @@ describe('relógio Dia/Noite', () => {
     });
   });
 
-  it('para na fronteira e passa para a Noite (30s)', () => {
+  it('para na fronteira e passa para a Noite (45s, teto)', () => {
     const r = advanceClock(createInitialState().clock, 75, CLOCK);
     expect(r.consumedSeconds).toBe(60);
     expect(r.phaseChanged).toBe(true);
-    expect(r.clock).toEqual({ phase: 'night', phaseRemaining: 30, dayNumber: 1 });
+    expect(r.clock).toEqual({ phase: 'night', phaseRemaining: 45, dayNumber: 1 });
   });
 
   it('a Noite volta para o Dia e incrementa o contador', () => {
@@ -32,7 +32,7 @@ describe('relógio Dia/Noite', () => {
 
   it('skipToNight leva ao início da Noite; de Noite não faz nada', () => {
     const day = { phase: 'day' as const, phaseRemaining: 42, dayNumber: 3 };
-    expect(skipToNight(day, CLOCK)).toEqual({ phase: 'night', phaseRemaining: 30, dayNumber: 3 });
+    expect(skipToNight(day, CLOCK)).toEqual({ phase: 'night', phaseRemaining: 45, dayNumber: 3 });
     expect(skipToNight({ ...day, phase: 'night' }, CLOCK)).toBeNull();
   });
 });

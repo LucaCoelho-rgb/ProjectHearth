@@ -39,12 +39,20 @@ export function enemyStats(
   return computeStats(tables.enemies[enemyId].base, mods);
 }
 
+/** Noite de chefe: `firstBossNight` e depois a cada `bossEvery` noites. */
+export function isBossNight(night: number, combat: Pick<CombatConfig, 'firstBossNight' | 'bossEvery'>): boolean {
+  if (night < combat.firstBossNight) return false;
+  return combat.bossEvery > 0
+    ? (night - combat.firstBossNight) % combat.bossEvery === 0
+    : night === combat.firstBossNight;
+}
+
 /**
- * Sorteia a onda da noite `night`: chefe nas noites múltiplas de `bossEvery` (no fim) e
+ * Sorteia a onda da noite `night`: chefe nas noites de chefe (no fim, ver `isBossNight`) e
  * inimigos liberados até gastar o orçamento. Com uma só opção, não consome RNG.
  */
 export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | 'combat'>, rng: Rng): WaveEntry[] {
-  const { waveBudget, bossEvery } = tables.combat;
+  const { waveBudget } = tables.combat;
   const defs = ENEMY_IDS.map((id) => tables.enemies[id]);
   let budget = waveBudget.base + waveBudget.perNight * night;
   const wave: WaveEntry[] = [];
@@ -59,7 +67,7 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
     wave.push({ enemyId: def.id, rarity: enemyRarity(def, night) });
     budget -= def.cost;
   }
-  if (bossEvery > 0 && night % bossEvery === 0) {
+  if (isBossNight(night, tables.combat)) {
     for (const d of defs)
       if (d.boss && d.unlockNight <= night) wave.push({ enemyId: d.id, rarity: enemyRarity(d, night) });
   }
