@@ -6,6 +6,8 @@ import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
 import { skipToNight } from './clock';
 import { cancelOrder, orderCook } from './kitchen';
+import { recruitFee } from './heroes';
+import { onPhaseStart } from './phases';
 import { countItem } from './inventory';
 import { discardFromSlot } from './inventory';
 import { getGeneratorCost, rollActionSeconds } from './generators';
@@ -24,6 +26,10 @@ export type GameAction =
   | { type: 'cook'; recipeId: RecipeId; rarity: RarityId; times?: number | undefined }
   /** Cancela o pedido na posição `index` da fila e devolve os ingredientes. */
   | { type: 'cancelCook'; index: number }
+  /** Recruta o herói visitante `heroId` (precisa estar pronto, com vaga e taxa paga). */
+  | { type: 'recruitHero'; heroId: number }
+  /** Dispensa um herói da equipe. */
+  | { type: 'dismissHero'; heroId: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
@@ -47,6 +53,9 @@ export type ActionErrorCode =
   | 'inventory-full'
   | 'invalid-order'
   | 'no-stock'
+  | 'hero-not-ready'
+  | 'team-full'
+  | 'unknown-hero'
   | 'invalid-menu-slot'
   | 'already-on-menu';
 
@@ -72,7 +81,8 @@ export function applyAction(
     case 'skipToNight': {
       const clock = skipToNight(state.clock, config.clock);
       if (!clock) return { ok: false, error: 'not-day', state };
-      return { ok: true, state: { ...state, clock } };
+      // A virada pulada também cobra o upkeep e manda os visitantes embora.
+      return { ok: true, state: onPhaseStart({ ...state, clock }, 'night', config) };
     }
 
     case 'discardSlot': {
@@ -105,6 +115,34 @@ export function applyAction(
       const result = cancelOrder(state.inventory, state.kitchen, action.index, config.inventory);
       if (!result) return { ok: false, error: 'inventory-full', state };
       return { ok: true, state: { ...state, inventory: result.inventory, kitchen: result.kitchen } };
+    }
+
+    case 'recruitHero': {
+      const visitor = state.heroes.visitors.find((v) => v.hero.id === action.heroId);
+      if (!visitor || visitor.status !== 'ready') return { ok: false, error: 'hero-not-ready', state };
+      if (state.heroes.team.length >= config.heroes.teamLimit) return { ok: false, error: 'team-full', state };
+      const fee = recruitFee(visitor.hero, config);
+      if (state.resources.gold < fee) return { ok: false, error: 'insufficient-resources', state };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, gold: state.resources.gold - fee },
+          heroes: {
+            ...state.heroes,
+            team: [...state.heroes.team, visitor.hero],
+            visitors: state.heroes.visitors.filter((v) => v !== visitor),
+          },
+        },
+      };
+    }
+
+    case 'dismissHero': {
+      if (!state.heroes.team.some((h) => h.id === action.heroId)) return { ok: false, error: 'unknown-hero', state };
+      return {
+        ok: true,
+        state: { ...state, heroes: { ...state.heroes, team: state.heroes.team.filter((h) => h.id !== action.heroId) } },
+      };
     }
 
     case 'setMenuSlot': {

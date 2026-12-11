@@ -2,7 +2,9 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
-import { CUSTOMERS, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
+import { CUSTOMERS, HEROES, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
+import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../data/heroes';
+import { createHeroes, type Hero, type HeroVisitor } from './heroes';
 import { ITEMS, ITEM_IDS } from '../data/items';
 import { RARITY_IDS } from '../data/rarities';
 import { RECIPE_IDS } from '../data/recipes';
@@ -85,7 +87,8 @@ export function deserialize(raw: string): LoadResult {
  * Não há migração 1 → 2: por decisão do Luca, saves da Fase 1 são descartados
  * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
  * 2 → 3 (Bloco 2): mantém o progresso e acrescenta receitas, cardápio vazio, clientes e
- * contadores de venda. 3 → 4 (v0.2.2): cozinha com fila vazia.
+ * contadores de venda. 3 → 4 (v0.2.2): cozinha com fila vazia. 4 → 5 (Bloco 3): heróis.
+ * O herói garantido só vem para quem ainda está no Dia 1.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -103,6 +106,13 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         stats: { ...stats, customersPassed: 0, customersServed: 0, goldEarned: 0 },
       },
     };
+  },
+  4: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const clock = isRecord(state.clock) ? state.clock : {};
+    // Quem já passou do Dia 1 não recebe o herói garantido do começo.
+    const heroes = { ...createHeroes(HEROES), guaranteedDone: Number(clock.dayNumber) > 1 };
+    return { ...data, schemaVersion: 5, state: { ...state, schemaVersion: 5, heroes } };
   },
   3: (data) => {
     const state = isRecord(data.state) ? data.state : {};
@@ -147,7 +157,28 @@ export function isSaveFile(data: unknown): data is SaveFile {
   if (typeof state.isPaused !== 'boolean') return false;
   if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen } = state;
+  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes } = state;
+  if (
+    !isRecord(heroes) ||
+    !Array.isArray(heroes.team) ||
+    heroes.team.length > HEROES.teamLimit ||
+    !heroes.team.every(isHero) ||
+    !Array.isArray(heroes.visitors) ||
+    !heroes.visitors.every(
+      (v) =>
+        isRecord(v) &&
+        isHero(v.hero) &&
+        ['waiting', 'eating', 'ready'].includes(v.status as string) &&
+        isNonNegative(v.timeLeft) &&
+        isNonNegative(v.price) &&
+        (v.dishId === null || (ITEM_IDS as readonly unknown[]).includes(v.dishId)),
+    ) ||
+    !isNonNegative(heroes.nextHeroIn) ||
+    !isNonNegativeInt(heroes.nextId) ||
+    typeof heroes.guaranteedDone !== 'boolean'
+  ) {
+    return false;
+  }
   if (
     !isRecord(kitchen) ||
     !isNonNegative(kitchen.timeMultiplier) ||
@@ -253,6 +284,48 @@ export function isSaveFile(data: unknown): data is SaveFile {
   );
 }
 
+function isHero(value: unknown): value is Hero {
+  if (!isRecord(value)) return false;
+  return (
+    isNonNegativeInt(value.id) &&
+    (HERO_CLASS_IDS as readonly unknown[]).includes(value.classId) &&
+    (value.gender === 'm' || value.gender === 'f') &&
+    typeof value.name === 'string' &&
+    (RARITY_IDS as readonly unknown[]).includes(value.rarity) &&
+    typeof value.hungry === 'boolean' &&
+    Array.isArray(value.modifiers) &&
+    value.modifiers.every(
+      (m) =>
+        isRecord(m) &&
+        typeof m.source === 'string' &&
+        (HERO_STAT_IDS as readonly unknown[]).includes(m.stat) &&
+        (m.flat === undefined || (typeof m.flat === 'number' && Number.isFinite(m.flat))) &&
+        (m.percent === undefined || (typeof m.percent === 'number' && Number.isFinite(m.percent))),
+    )
+  );
+}
+
+function pickHero(h: Hero): Hero {
+  return {
+    id: h.id,
+    classId: h.classId,
+    gender: h.gender,
+    name: h.name,
+    rarity: h.rarity,
+    modifiers: h.modifiers.map((m) => ({
+      source: m.source,
+      stat: m.stat,
+      ...(m.flat !== undefined ? { flat: m.flat } : {}),
+      ...(m.percent !== undefined ? { percent: m.percent } : {}),
+    })),
+    hungry: h.hungry,
+  };
+}
+
+function pickVisitor(v: HeroVisitor): HeroVisitor {
+  return { hero: pickHero(v.hero), status: v.status, timeLeft: v.timeLeft, price: v.price, dishId: v.dishId };
+}
+
 function isItemStack(value: unknown): value is ItemStack {
   if (!isRecord(value)) return false;
   const { itemId, rarity, quantity } = value;
@@ -347,6 +420,13 @@ function pickSaveFile(save: SaveFile): SaveFile {
         customersServed: state.stats.customersServed,
         goldEarned: state.stats.goldEarned,
         dishesCooked: state.stats.dishesCooked,
+      },
+      heroes: {
+        team: state.heroes.team.map(pickHero),
+        visitors: state.heroes.visitors.map(pickVisitor),
+        nextHeroIn: state.heroes.nextHeroIn,
+        nextId: state.heroes.nextId,
+        guaranteedDone: state.heroes.guaranteedDone,
       },
       kitchen: {
         timeMultiplier: state.kitchen.timeMultiplier,

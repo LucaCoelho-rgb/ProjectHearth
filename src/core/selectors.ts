@@ -9,6 +9,8 @@ import { getGeneratorCost } from './generators';
 import type { ClockConfig } from './clock';
 import { countItem, countUsedSlots, type Inventory } from './inventory';
 import { dishRarities, maxCookTimes } from './kitchen';
+import { classWeights, heroStats, menuTags, recruitFee, type Hero } from './heroes';
+import type { HeroStats } from '../data/heroes';
 import { dishPrice, entryChance } from './tavern';
 import type { SimulationConfig } from './loop';
 import {
@@ -315,5 +317,96 @@ export function selectKitchenQueue(state: GameSnapshot, config: SimulationConfig
     orders,
     limit: config.cooking.queueLimit,
     totalSecondsLeft: Math.ceil(state.kitchen.queue.reduce((n, o) => n + o.remaining, 0) - 1e-9),
+  };
+}
+
+export interface HeroCardView {
+  id: number;
+  name: string;
+  className: string;
+  roleText: string;
+  rarity: RarityId;
+  rarityName: string;
+  /** Tags que a classe gosta, por nome. */
+  likes: string[];
+  /** Stats finais (base + modificadores). */
+  stats: HeroStats;
+}
+
+export interface TeamHeroView extends HeroCardView {
+  hungry: boolean;
+  goldUpkeep: number;
+}
+
+export interface VisitorView extends HeroCardView {
+  status: 'waiting' | 'eating' | 'ready';
+  /** Segundos de espera ou refeição restantes (null quando pronto). */
+  secondsLeft: number | null;
+  dishName: string | null;
+  fee: number;
+  canRecruit: boolean;
+  blocker: 'team-full' | 'gold' | null;
+}
+
+export interface HeroesView {
+  team: TeamHeroView[];
+  teamLimit: number;
+  visitors: VisitorView[];
+  /** Segundos até a próxima chance de herói; null à noite. */
+  nextHeroIn: number | null;
+  /** Chance de cada classe se um herói aparecer agora (guiada pelas tags do cardápio). */
+  classOdds: { className: string; chance: number }[];
+  /** Upkeep da próxima noite: pratos e ouro necessários. */
+  upkeep: { dishes: number; gold: number };
+}
+
+function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
+  const cls = config.classes[hero.classId];
+  return {
+    id: hero.id,
+    name: hero.name,
+    className: cls.names[hero.gender],
+    roleText: cls.roleText,
+    rarity: hero.rarity,
+    rarityName: config.rarities[hero.rarity].name,
+    likes: cls.likes.map((t) => config.tags[t].name),
+    stats: heroStats(hero, config),
+  };
+}
+
+export function selectHeroes(state: GameSnapshot, config: SimulationConfig): HeroesView {
+  const { team, visitors } = state.heroes;
+  const full = team.length >= config.heroes.teamLimit;
+  const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
+  const total = weights.reduce((n, w) => n + w.weight, 0);
+  return {
+    team: team.map((h) => ({
+      ...heroCard(h, config),
+      hungry: h.hungry,
+      goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
+    })),
+    teamLimit: config.heroes.teamLimit,
+    visitors: visitors.map((v) => {
+      const fee = recruitFee(v.hero, config);
+      const blocker = full ? 'team-full' : state.resources.gold < fee ? 'gold' : null;
+      return {
+        ...heroCard(v.hero, config),
+        status: v.status,
+        secondsLeft: v.status === 'ready' ? null : Math.max(0, Math.ceil(v.timeLeft - 1e-9)),
+        dishName: v.dishId ? config.items[v.dishId].name : null,
+        fee,
+        canRecruit: v.status === 'ready' && blocker === null,
+        blocker: v.status === 'ready' ? blocker : null,
+      };
+    }),
+    nextHeroIn: state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.heroes.nextHeroIn - 1e-9)) : null,
+    classOdds: weights.map((w) => ({
+      className: config.classes[w.value].names.m,
+      chance: total > 0 ? w.weight / total : 0,
+    })),
+    upkeep: {
+      dishes: team.length,
+      gold: team.reduce((n, h) => n + config.heroRarities[h.rarity].goldUpkeep, 0),
+    },
   };
 }

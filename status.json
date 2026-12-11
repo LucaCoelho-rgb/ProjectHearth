@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.2",
-    "tag": "v0.2.2",
+    "current": "0.2.3",
+    "tag": "v0.2.3",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-block3"
+    "nextStep": "phase2-block4"
   },
   "steps": [
     {
@@ -84,14 +84,14 @@
     {
       "id": "phase2-kitchen-qol",
       "title": "Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2)",
-      "status": "in_review",
+      "status": "done",
       "pr": 12
     },
     {
       "id": "phase2-block3",
       "title": "Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3)",
-      "status": "todo",
-      "pr": null
+      "status": "in_review",
+      "pr": 14
     },
     {
       "id": "phase2-block4",
@@ -176,8 +176,14 @@
     {
       "number": 12,
       "title": "Cozinha e coleta: escassez, tempo de preparo, lotes e cardápio (v0.2.2)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12"
+    },
+    {
+      "number": 14,
+      "title": "Fase 2, Bloco 3: heróis, recrutamento e upkeep (v0.2.3)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14"
     },
     {
       "number": 13,
@@ -306,6 +312,30 @@
     {
       "id": "version-shift",
       "decision": "A v0.2.2 virou um passo extra (cozinha e coleta). Os blocos seguintes andaram uma casa: Bloco 3 = v0.2.3, Bloco 4 = v0.2.4, Bloco 5 = v0.2.5."
+    },
+    {
+      "id": "hero-stats",
+      "decision": "Stats do herói = (base da classe + modificadores flat) × (1 + soma dos modificadores %). Raridade é um modificador (+0/15/30/50% em HP, ataque e defesa); fome é outro (−50% ataque). Raças, equipamentos e upgrades entram como novas fontes de modificador (adendo §7)."
+    },
+    {
+      "id": "hero-classes",
+      "decision": "Stats base (HP/ATQ/DEF/VEL): Bárbaro 90/14/4/1.1; Druída 100/10/8/1; Sacerdote 70/6/4/1; Paladino 130/8/12/0.9. Habilidades entram no Bloco 4. Nome da classe por gênero (Bárbaro/Bárbara, Sacerdote/Sacerdotisa, Paladino/Paladina)."
+    },
+    {
+      "id": "hero-arrival",
+      "decision": "De Dia, chance de herói aos 15s, 35s e 55s (50% cada). A classe é sorteada com peso 1 + 3 × (tags que ela gosta presentes nos pratos prontos do cardápio); a raridade com 50/25/15/10. O herói espera 20s por um prato do cardápio com tag que gosta, come 5s, paga como cliente e fica recrutável até a noite."
+    },
+    {
+      "id": "hero-guarantee",
+      "decision": "A primeira chance de herói da partida traz um Druída comum (gosta de terroso, ou seja, do Bife Temperado) que espera até a noite. Saves migrados que já passaram do Dia 1 não recebem."
+    },
+    {
+      "id": "hero-recruit",
+      "decision": "Equipe de até 4. Taxa de recrutamento por raridade: 0/10/25/50 ouro. Herói pode ser dispensado."
+    },
+    {
+      "id": "hero-upkeep",
+      "decision": "Na virada para a Noite (também ao pular), cada herói come 1 prato com uma tag que gosta (raridade mais baixa primeiro) e paga manutenção de 0/2/5/10 ouro por raridade. Sem prato ou ouro, passa a noite com fome (−50% ataque); a fome passa no Dia seguinte. Visitantes vão embora à noite."
     },
     {
       "id": "icons",

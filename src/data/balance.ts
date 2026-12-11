@@ -5,6 +5,8 @@ import type { ClockConfig } from '../core/clock';
 import type { GeneratorConfigMap } from '../core/generators';
 import type { InventoryConfig } from '../core/inventory';
 import type { CookingConfig } from '../core/kitchen';
+import type { HeroConfig } from '../core/heroes';
+import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
 import type { ScarcityConfig } from '../core/scarcity';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
@@ -105,6 +107,22 @@ export const SCARCITY: ScarcityConfig = {
   exponent: 1,
 };
 
+/**
+ * Heróis (Bloco 3). Chances de herói a cada 20s de Dia (15s, 35s, 55s), 50% de aparecer.
+ * O primeiro é garantido: Druída comum, que gosta de terroso (Bife Temperado) e espera até a noite.
+ */
+export const HEROES: HeroConfig = {
+  firstArrivalSeconds: 15,
+  arrivalSeconds: 20,
+  arrivalChance: 0.5,
+  waitSeconds: 20,
+  eatingSeconds: 5,
+  tagWeightBonus: 3,
+  teamLimit: 4,
+  hungryAttackPercent: -0.5,
+  guaranteed: { classId: 'druida', rarity: 'comum' },
+};
+
 export const LOOP: LoopConfig = {
   tickMs: 100,
   maxDtSeconds: 1,
@@ -124,4 +142,8 @@ export const SIMULATION: SimulationConfig = {
   customers: CUSTOMERS,
   cooking: COOKING,
   scarcity: SCARCITY,
+  classes: HERO_CLASSES,
+  heroRarities: HERO_RARITIES,
+  heroNames: HERO_NAMES,
+  heroes: HEROES,
 };

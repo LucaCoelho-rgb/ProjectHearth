@@ -208,7 +208,7 @@ describe('engine', () => {
 describe('clientes', () => {
 
 
-  it('critério de aceite: Dia 1 coleta, cozinha o Bife, põe no cardápio e um cliente paga', () => {
+  it('critério de aceite: Dia 1 coleta, cozinha o Bife, põe no cardápio e recruta o herói garantido', () => {
     let s = createInitialState(3);
     s = act(s, { type: 'buyGenerator', generatorId: 'hunter' });
     s = act(s, { type: 'buyGenerator', generatorId: 'gatherer' });
@@ -222,11 +222,15 @@ describe('clientes', () => {
     expect(s.stats.dishesCooked).toBe(1);
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
     s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 }); // 95% de chance
+    // O herói garantido (Druída, gosta de terroso) chega aos 15s e come o Bife.
     let guard = 0;
-    while (s.stats.customersServed === 0 && guard++ < 200) s = step(s, 1, SIMULATION);
-    expect(s.stats.customersServed).toBe(1);
-    expect(s.resources.gold).toBe(3); // 6g × 50%
-    expect(s.stats.goldEarned).toBe(3);
+    while (!s.heroes.visitors.some((v) => v.status === 'ready') && guard++ < 60) s = step(s, 1, SIMULATION);
+    const ready = s.heroes.visitors.find((v) => v.status === 'ready')!;
+    expect(ready.hero).toMatchObject({ classId: 'druida', rarity: 'comum' });
+    expect(s.resources.gold).toBe(3); // pagou o Bife a 50% do preço
+    s = act(s, { type: 'recruitHero', heroId: ready.hero.id });
+    expect(s.heroes.team).toHaveLength(1);
+    expect(s.heroes.visitors).toHaveLength(0);
   });
 
   it('cliente passa a cada 8s de Dia e come por 5s antes de pagar', () => {
