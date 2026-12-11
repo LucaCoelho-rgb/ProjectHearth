@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.10",
-    "tag": "v0.2.10",
+    "current": "0.2.11",
+    "tag": "v0.2.11",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-menu-transitions"
+    "nextStep": "pre-acceptance-fixes"
   },
   "steps": [
     {
@@ -132,8 +132,14 @@
     {
       "id": "phase2-menu-transitions",
       "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.10)",
-      "status": "in_review",
+      "status": "done",
       "pr": 23
+    },
+    {
+      "id": "pre-acceptance-fixes",
+      "title": "Ajustes pré-aceite da Fase 2 (v0.2.11): coleta lista só os ingredientes possíveis",
+      "status": "in_review",
+      "pr": 24
     },
     {
       "id": "phase2-acceptance",
@@ -278,8 +284,14 @@
     {
       "number": 23,
       "title": "v0.2.10: menu inicial e transições Dia/Noite",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23"
+    },
+    {
+      "number": 24,
+      "title": "v0.2.11: ajustes pré-aceite da Fase 2",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24"
     }
   ],
   "decisions": [

@@ -70,6 +70,30 @@ export function knownRecipeDropFilter(
   return allowed.size > 0 ? allowed : null;
 }
 
+/**
+ * Filtro da coleta para uma área: só o que as receitas conhecidas usam, quando a regra
+ * `onlyKnownRecipeIngredients` está ligada; `null` = sem filtro (traz tudo da área).
+ */
+export function collectionFilter(
+  outputs: readonly ItemId[],
+  knownRecipes: readonly RecipeId[] | undefined,
+  config: Pick<CollectionConfig, 'items' | 'recipes' | 'collection'>,
+): DropFilter | null {
+  return config.collection?.onlyKnownRecipeIngredients && knownRecipes
+    ? knownRecipeDropFilter(outputs, knownRecipes, config)
+    : null;
+}
+
+/** Itens que uma unidade pode trazer agora de `outputs` (mesma regra da coleta). */
+export function collectableOutputs(
+  outputs: readonly ItemId[],
+  knownRecipes: readonly RecipeId[] | undefined,
+  config: Pick<CollectionConfig, 'items' | 'recipes' | 'collection'>,
+): ItemId[] {
+  const filter = collectionFilter(outputs, knownRecipes, config);
+  return filter ? outputs.filter((id) => filter.has(id)) : [...outputs];
+}
+
 export interface Drop {
   itemId: ItemId;
   rarity: RarityId;
@@ -197,10 +221,7 @@ export function completeCollection(
   const gen = current.generators[id];
   const cfg = config.generators[id];
   const outputs = config.areas[gen.areas[index]!].outputs[id];
-  const filter =
-    config.collection?.onlyKnownRecipeIngredients && current.knownRecipes
-      ? knownRecipeDropFilter(outputs, current.knownRecipes, config)
-      : null;
+  const filter = collectionFilter(outputs, current.knownRecipes, config);
   const drop = gen.firstActionDone ? rollDrop(rng, outputs, config, filter) : cfg.firstAction;
   const added = addItem(current.inventory, drop.itemId, drop.rarity, 1, config.inventory);
   const timers = gen.timers.slice();

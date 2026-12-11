@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.10 (#23, menu inicial e transições Dia/Noite), depois validação do aceite da Fase 2
-**Versão:** 0.2.10 (tag `v0.2.9` criada no merge do #21; `v0.2.10` ao mergear o #23, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.11 (#24, ajustes pré-aceite, acumulando os pontos do Luca), depois validação do aceite da Fase 2
+**Versão:** 0.2.11 (tag `v0.2.10` criada no merge do #23; `v0.2.11` ao mergear o #24, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -27,7 +27,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Concluído | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
 | Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
 | Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Concluído | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
-| Menu inicial e transições Dia/Noite (v0.2.10) | Em revisão | [#23](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23) |
+| Menu inicial e transições Dia/Noite (v0.2.10) | Concluído | [#23](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23) |
+| Ajustes pré-aceite: coleta lista só os ingredientes possíveis (v0.2.11) | Em revisão | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
