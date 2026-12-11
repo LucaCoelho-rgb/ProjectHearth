@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.7 (#19) e a v0.2.8 (#20, qualidade de código), depois menu inicial e transições Dia/Noite (v0.2.9) e validação do aceite da Fase 2
-**Versão:** 0.2.8 (tags `v0.2.7` e `v0.2.8` ao mergear o #19 e o #20, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.8 (#20, qualidade de código), depois menu inicial e transições Dia/Noite (v0.2.9) e validação do aceite da Fase 2
+**Versão:** 0.2.8 (tag `v0.2.7` criada no merge do #19; `v0.2.8` ao mergear o #20, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -24,7 +24,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | Concluído | [#16](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16) |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Concluído | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
-| Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Em revisão | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
+| Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Concluído | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
 | Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Em revisão | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
 | Menu inicial e transições Dia/Noite (v0.2.9) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
