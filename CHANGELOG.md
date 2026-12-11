@@ -6,6 +6,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - **Ícones (rascunho v1):** 43 SVGs em `public/icons/` (ingredientes, pratos, tags, classes, funções, inimigos, geradores, atributos e básicos), com README e folha de preview. Ainda não usados na UI (#13).
 
+## [0.2.5] - 2026-12-11 — Fase 2, Bloco 5: upgrades, reparo e derrota
+- **Melhorias da taverna:** Muralhas (+100 HP máximo), Reforço (−10% de dano na taverna), Cardápio (+1 slot), Fogão (−15% no preparo) e Garçom (refeições 20% mais rápidas), compradas de Dia com custo crescente (#17).
+- **Reparo:** botões "Reparar 25%" e "Reparar tudo", de Dia; o preço por HP sobe com o estrago (#17).
+- **Penalidade por dano:** com a taverna danificada, vendas e chance de herói caem até −50% (#17).
+- **Tela de derrota:** noites, inimigos, ouro ganho na partida, clientes e heróis recrutados, pontuação e "Nova partida" (#17).
+- **Ícones novos:** melhorias, reparar e pontuação (#17).
+- Save `schemaVersion` 7 com migração: o progresso da v0.2.4 é mantido (#17).
+
 ## [0.2.4] - 2026-12-11 — Fase 2, Bloco 4: combate noturno
 - **Combate automático à noite:** a equipe viva enfrenta a onda da noite, ação a ação (barra de ação por velocidade). Dano = ataque × 30/(30+defesa) (#16).
 - **Habilidades:** Bárbaro Golpe Brutal, Paladino Escudo Sagrado (e provoca), Sacerdote Luz Restauradora (cura ou revive no combate), Druída alterna sozinho entre Urso e Tigre (#16).

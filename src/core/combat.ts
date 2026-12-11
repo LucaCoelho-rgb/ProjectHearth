@@ -6,7 +6,8 @@
  * - Cada unidade enche a barra de ação (`actionSeconds / speed`) e ataca ao completar.
  *   A cada `every` ações sai a habilidade especial da classe (ver src/data/heroes.ts).
  * - Dano = ataque × A/(A + defesa), mínimo 1 (A = `armor`).
- * - Golpe inimigo em herói vaza para a taverna: dano × A/(A + defesa do herói).
+ * - Golpe inimigo em herói vaza para a taverna: dano × A/(A + defesa do herói), reduzido
+ *   pelo upgrade Reforço.
  *   Sem heróis de pé, o golpe acerta a taverna em cheio. Taverna em 0 = derrota.
  * - No amanhecer: heróis caídos ficam caídos (reviver custa ouro), quem sobreviveu se recupera,
  *   e vencer a noite (todos os inimigos derrotados) dá ouro extra. Receitas novas por marco.
@@ -18,6 +19,7 @@ import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
 import { computeStats, heroStats, rarityModifiers, type StatModifier } from './heroes';
 import { addItem } from './inventory';
+import { tavernDamageFactor } from './upgrades';
 import type { SimulationConfig } from './loop';
 import { pickUniform, type Rng } from './rng';
 import type { GameState } from './state';
@@ -354,7 +356,9 @@ function log(ctx: Ctx, entry: CombatLogEntry) {
   if (ctx.c.log.length > ctx.tables.combat.logSize) ctx.c.log.shift();
 }
 
-function hitTavern(ctx: Ctx, amount: number) {
+function hitTavern(ctx: Ctx, raw: number) {
+  // Reforço (upgrade) reduz o que chega à taverna.
+  const amount = raw * tavernDamageFactor(ctx.s.upgrades, ctx.tables);
   if (!(amount > 0)) return;
   const hp = Math.max(0, ctx.s.defense.tavernHp - amount);
   ctx.c.tavernDamage += ctx.s.defense.tavernHp - hp;
@@ -387,11 +391,16 @@ function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numb
   if (alive(target)) return;
   ctx.c.enemies = ctx.c.enemies.filter((e) => e !== target);
   ctx.c.kills += 1;
+  ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };
   log(ctx, { kind: 'down', actor: target.name });
   if (target.summoned || target.enemyId === null) return;
   const gold = ctx.tables.enemies[target.enemyId].gold;
   ctx.c.gold += gold;
-  ctx.s = { ...ctx.s, resources: { ...ctx.s.resources, gold: ctx.s.resources.gold + gold } };
+  ctx.s = {
+    ...ctx.s,
+    resources: { ...ctx.s.resources, gold: ctx.s.resources.gold + gold },
+    stats: { ...ctx.s.stats, totalGold: ctx.s.stats.totalGold + gold },
+  };
   if (ctx.rng() < ctx.tables.combat.dropChance) {
     const options = Object.values(ctx.tables.items).filter(
       (i) => i.kind === 'ingredient' && i.rarities.includes(target.rarity),
@@ -554,6 +563,7 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
   return {
     ...s,
     resources: { ...s.resources, gold: s.resources.gold + bonus },
+    stats: { ...s.stats, totalGold: s.stats.totalGold + bonus },
     knownRecipes: [...s.knownRecipes, ...unlocked],
     heroes: {
       ...s.heroes,

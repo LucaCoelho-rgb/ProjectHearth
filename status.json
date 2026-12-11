@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.4",
-    "tag": "v0.2.4",
+    "current": "0.2.5",
+    "tag": "v0.2.5",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-block5"
+    "nextStep": "phase2-menu-transitions"
   },
   "steps": [
     {
@@ -96,12 +96,24 @@
     {
       "id": "phase2-block4",
       "title": "Fase 2, Bloco 4: combate noturno e HP/dano da taverna (v0.2.4)",
-      "status": "in_review",
+      "status": "done",
       "pr": 16
     },
     {
       "id": "phase2-block5",
       "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5)",
+      "status": "in_review",
+      "pr": 17
+    },
+    {
+      "id": "phase2-menu-transitions",
+      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.6)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase2-acceptance",
+      "title": "Validar aceite da Fase 2 no navegador",
       "status": "todo",
       "pr": null
     },
@@ -200,8 +212,14 @@
     {
       "number": 16,
       "title": "Fase 2, Bloco 4: combate noturno e HP da taverna (v0.2.4)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16"
+    },
+    {
+      "number": 17,
+      "title": "Fase 2, Bloco 5: upgrades, reparo e tela de derrota (v0.2.5)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17"
     }
   ],
   "decisions": [
@@ -376,6 +394,26 @@
     {
       "id": "recipe-unlocks",
       "decision": "Partida nova começa só com o Bife Temperado. Salada de Frutas ao sobreviver à noite 1, Carne Cozida Fina à noite 2, Filé à Especiarias à noite 3. Saves antigos mantêm as receitas."
+    },
+    {
+      "id": "tavern-upgrades",
+      "decision": "Upgrades de Dia, custo = base × 1,6^nível: Muralhas +100 HP máx. e cura 100 (5 níveis, base 40); Reforço −10% do dano na taverna (5, base 50); Cardápio +1 slot (2, base 60); Fogão −15% no preparo (4, base 35); Garçom clientes e heróis comem 20% mais rápido (3, base 30)."
+    },
+    {
+      "id": "tavern-repair",
+      "decision": "Reparo de Dia com botões 25% do HP máximo e tudo; custo por HP = 0,15 × (1 + fração de vida perdida), medido antes do reparo."
+    },
+    {
+      "id": "damage-penalty",
+      "decision": "Enquanto danificada, ouro das vendas (clientes e heróis) e chance de herói caem até −50%, proporcional ao HP perdido."
+    },
+    {
+      "id": "defeat-score",
+      "decision": "Tela de derrota com noites, inimigos, ouro total ganho na partida (todas as fontes, não o saldo), clientes e heróis recrutados. Pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10. Botão Nova partida."
+    },
+    {
+      "id": "phase2-extras",
+      "decision": "Consumíveis/buffs pré-noite ficam para depois; menu inicial e transições Dia/Noite viram passo próprio (v0.2.6) antes de fechar a Fase 2."
     }
   ],
   "outOfScopePhase1": [

@@ -9,6 +9,7 @@ export * from './heroes';
 export * from './heroVisits';
 export * from './phases';
 export * from './combat';
+export * from './upgrades';
 export * from './tavern';
 export * from './actions';
 export * from './save';

@@ -1,0 +1,42 @@
+import type { RunSummaryView } from '../../core';
+
+interface Props {
+  summary: RunSummaryView;
+  onRestart: () => void;
+}
+
+/** Tela de derrota: resumo da partida, pontuação e reinício. */
+export function DefeatScreen({ summary, onRestart }: Props) {
+  const rows: [string, number][] = [
+    ['Noites sobrevividas', summary.nightsSurvived],
+    ['Inimigos derrotados', summary.enemiesDefeated],
+    ['Ouro ganho na partida', summary.totalGold],
+    ['Clientes servidos', summary.customersServed],
+    ['Heróis recrutados', summary.heroesRecruited],
+  ];
+  return (
+    <section className="rounded border-2 border-red-600 bg-red-50 p-6 text-red-950" role="alert" data-defeat>
+      <h2 className="text-2xl font-bold">A taverna caiu</h2>
+      <p className="mt-1 text-sm">Os mortos tomaram o salão. Fim da partida.</p>
+      <dl className="mt-4 space-y-1 text-sm tabular-nums">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between border-b border-red-200 pb-1">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xl font-bold tabular-nums" data-score>
+        Pontuação: {summary.score}
+      </p>
+      <p className="text-xs opacity-70">Noites × 100 + inimigos × 10 + ouro ganho ÷ 10</p>
+      <button
+        type="button"
+        onClick={onRestart}
+        className="mt-4 rounded border border-red-700 bg-white px-4 py-2 font-bold hover:bg-red-100"
+      >
+        Nova partida
+      </button>
+    </section>
+  );
+}

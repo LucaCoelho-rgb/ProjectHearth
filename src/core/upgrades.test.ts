@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { SIMULATION } from '../data/balance';
+import { applyAction } from './actions';
+import { addItem } from './inventory';
+import { step } from './loop';
+import { deserialize, migrate, serialize } from './save';
+import { selectDefense, selectRunSummary, selectUpgrades } from './selectors';
+import { createInitialState, type GameState } from './state';
+import { damagePenalty, effectiveConfig, repairCost, upgradeCost } from './upgrades';
+
+const rich = (gold = 1000): GameState => ({ ...createInitialState(3), resources: { gold } });
+const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => applyAction(s, a, SIMULATION);
+
+describe('upgrades', () => {
+  it('custo = base × 1,6^nível; null no máximo', () => {
+    const def = SIMULATION.upgrades.muralhas;
+    expect([0, 1, 2].map((l) => upgradeCost(def, l, SIMULATION.tavern))).toEqual([40, 64, 102]);
+    expect(upgradeCost(def, def.maxLevel, SIMULATION.tavern)).toBeNull();
+  });
+
+  it('Muralhas: +100 HP máximo e cura 100; só de Dia; para no nível máximo', () => {
+    let s = rich();
+    s.defense.tavernHp = 250;
+    s = act(s, { type: 'buyUpgrade', upgradeId: 'muralhas' }).state;
+    expect(s.resources.gold).toBe(960);
+    expect(s.defense).toMatchObject({ tavernMaxHp: 500, tavernHp: 350 });
+    for (let i = 1; i < 5; i++) s = act(s, { type: 'buyUpgrade', upgradeId: 'muralhas' }).state;
+    expect(s.upgrades.muralhas).toBe(5);
+    const max = act(s, { type: 'buyUpgrade', upgradeId: 'muralhas' });
+    expect(max.ok === false && max.error).toBe('max-level');
+    const night = act({ ...rich(), clock: { ...s.clock, phase: 'night' } }, { type: 'buyUpgrade', upgradeId: 'reforco' });
+    expect(night.ok === false && night.error).toBe('not-day');
+    const poor = act(rich(10), { type: 'buyUpgrade', upgradeId: 'reforco' });
+    expect(poor.ok === false && poor.error).toBe('insufficient-resources');
+  });
+
+  it('Cardápio abre slot (e o save aceita), Fogão acelera a cozinha, Garçom acelera as refeições', () => {
+    let s = act(rich(), { type: 'buyUpgrade', upgradeId: 'cardapio' }).state;
+    expect(s.menu).toEqual([null, null, null]);
+    const loaded = deserialize(serialize(s, 1));
+    expect(loaded.ok && loaded.save.state.menu).toHaveLength(3);
+    s = act(s, { type: 'buyUpgrade', upgradeId: 'fogao' }).state;
+    expect(s.kitchen.timeMultiplier).toBeCloseTo(0.85);
+    s = act(s, { type: 'buyUpgrade', upgradeId: 'garcom' }).state;
+    const cfg = effectiveConfig(SIMULATION, s);
+    expect(cfg.customers.eatingSeconds).toBeCloseTo(4);
+    expect(cfg.heroes.eatingSeconds).toBeCloseTo(4);
+  });
+
+  it('Reforço reduz o dano que chega à taverna', () => {
+    let s = act(rich(), { type: 'buyUpgrade', upgradeId: 'reforco' }).state;
+    s = { ...s, isPaused: false, defense: { ...s.defense, nextWave: [{ enemyId: 'esqueleto', rarity: 'comum' }] } };
+    s = act(s, { type: 'skipToNight' }).state;
+    for (let i = 0; i < 36; i++) s = step(s, 0.1, SIMULATION);
+    expect(s.defense.tavernHp).toBeCloseTo(400 - 5 * 0.9);
+  });
+
+  it('selectUpgrades mostra nível, custo e bloqueio', () => {
+    const v = selectUpgrades(rich(45), SIMULATION);
+    expect(v.find((u) => u.id === 'muralhas')).toMatchObject({ level: 0, cost: 40, canBuy: true, blocker: null });
+    expect(v.find((u) => u.id === 'cardapio')).toMatchObject({ cost: 60, canBuy: false, blocker: 'gold' });
+  });
+});
+
+describe('reparo e penalidade', () => {
+  it('preço por HP sobe com o estrago; 25% e tudo', () => {
+    const s = rich(100);
+    s.defense.tavernHp = 300;
+    expect(repairCost(s.defense, 100, SIMULATION.tavern)).toBe(19);
+    const v = selectDefense(s, SIMULATION);
+    expect(v.repair.map((r) => [r.amount, r.cost, r.canRepair])).toEqual([
+      [100, 19, true],
+      [100, 19, true],
+    ]);
+    const r = act(s, { type: 'repairTavern', fraction: 0.25 });
+    expect(r.state.defense.tavernHp).toBe(400);
+    expect(r.state.resources.gold).toBe(81);
+    const full = act(r.state, { type: 'repairTavern', fraction: 1 });
+    expect(full.ok === false && full.error).toBe('nothing-to-repair');
+
+    const wrecked = rich(1000);
+    wrecked.defense.tavernHp = 100;
+    // 25% = 100 HP a 0,15 × 1,75; tudo = 300 HP no mesmo preço por HP.
+    expect(selectDefense(wrecked, SIMULATION).repair.map((r) => [r.amount, r.cost])).toEqual([
+      [100, 27],
+      [300, 79],
+    ]);
+    const night = act({ ...wrecked, clock: { ...wrecked.clock, phase: 'night' } }, { type: 'repairTavern', fraction: 1 });
+    expect(night.ok === false && night.error).toBe('not-day');
+  });
+
+  it('taverna danificada vende por menos e atrai menos heróis', () => {
+    const s = rich(0);
+    s.defense.tavernHp = 200;
+    expect(damagePenalty(s.defense, SIMULATION.tavern)).toBeCloseTo(0.75);
+    expect(effectiveConfig(SIMULATION, s).heroes.arrivalChance).toBeCloseTo(0.375);
+    expect(selectDefense(s, SIMULATION).penalty).toBeCloseTo(0.25);
+    // Cliente que termina de comer paga 75% (arredondado).
+    let g: GameState = { ...s, isPaused: false, tavern: { nextCustomerIn: 99, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 8, remaining: 0.05 }] } };
+    g = step(g, 0.1, SIMULATION);
+    expect(g.resources.gold).toBe(6);
+    expect(g.stats).toMatchObject({ goldEarned: 6, totalGold: 6 });
+  });
+});
+
+describe('partida', () => {
+  it('ouro total soma todas as fontes; pontuação = noites×100 + inimigos×10 + ouro÷10', () => {
+    let s: GameState = { ...rich(0), isPaused: false };
+    s.heroes.guaranteedDone = true;
+    s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
+    s = act(s, { type: 'skipToNight' }).state;
+    for (let i = 0; i < 310; i++) s = step(s, 0.1, SIMULATION);
+    // Sem heróis: a noite 1 não dá ouro, mas conta como sobrevivida.
+    expect(s.defense.nightsSurvived).toBe(1);
+    const summary = selectRunSummary({
+      ...s,
+      stats: { ...s.stats, totalGold: 123, enemiesDefeated: 4, customersServed: 7, heroesRecruited: 2 },
+    });
+    expect(summary).toEqual({
+      nightsSurvived: 1,
+      enemiesDefeated: 4,
+      totalGold: 123,
+      customersServed: 7,
+      heroesRecruited: 2,
+      score: 100 + 40 + 12,
+    });
+  });
+
+  it('migra save da v0.2.4 (schema 6): upgrades zerados, ouro total = vendas, recrutas = equipe', () => {
+    const st = createInitialState();
+    st.stats.goldEarned = 55;
+    st.heroes.team = [
+      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false },
+    ];
+    const old = JSON.parse(serialize(st, 1));
+    old.schemaVersion = 6;
+    old.state.schemaVersion = 6;
+    delete old.state.upgrades;
+    for (const k of ['totalGold', 'enemiesDefeated', 'heroesRecruited']) delete old.state.stats[k];
+    const r = migrate(old);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.save.state.upgrades).toEqual({ muralhas: 0, reforco: 0, cardapio: 0, fogao: 0, garcom: 0 });
+    expect(r.save.state.stats).toMatchObject({ totalGold: 55, enemiesDefeated: 0, heroesRecruited: 1 });
+  });
+});

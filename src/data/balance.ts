@@ -9,6 +9,8 @@ import type { HeroConfig } from '../core/heroes';
 import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
 import type { CombatConfig } from '../core/combat';
 import { ENEMIES } from './enemies';
+import type { TavernUpgradeConfig } from '../core/upgrades';
+import { UPGRADES } from './upgrades';
 import type { ScarcityConfig } from '../core/scarcity';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
@@ -148,6 +150,16 @@ export const COMBAT: CombatConfig = {
   ],
 };
 
+/**
+ * Upgrades, reparo e penalidade da taverna (Bloco 5). Ver src/data/upgrades.ts.
+ * Reparo: 0,15 ouro/HP com a taverna quase inteira, até 0,30 quando quase destruída.
+ */
+export const TAVERN: TavernUpgradeConfig = {
+  costGrowth: 1.6,
+  repair: { costPerHp: 0.15, steps: [0.25, 1] },
+  maxPenalty: 0.5,
+};
+
 export const LOOP: LoopConfig = {
   tickMs: 100,
   maxDtSeconds: 1,
@@ -173,4 +185,6 @@ export const SIMULATION: SimulationConfig = {
   heroes: HEROES,
   combat: COMBAT,
   enemies: ENEMIES,
+  upgrades: UPGRADES,
+  tavern: TAVERN,
 };
