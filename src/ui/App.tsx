@@ -1,6 +1,7 @@
 import {
   selectClock,
   selectGenerators,
+  selectHeroes,
   selectInventory,
   selectKitchen,
   selectKitchenQueue,
@@ -14,6 +15,8 @@ import { InventoryPanel } from './components/InventoryPanel';
 import { KitchenPanel } from './components/KitchenPanel';
 import { KitchenQueuePanel } from './components/KitchenQueuePanel';
 import { MenuPanel } from './components/MenuPanel';
+import { TeamPanel } from './components/TeamPanel';
+import { VisitorsPanel } from './components/VisitorsPanel';
 import { PhasePanel } from './components/PhasePanel';
 import { ResourcesPanel } from './components/ResourcesPanel';
 import { SavePanel } from './components/SavePanel';
@@ -28,6 +31,7 @@ export function App({ engine }: { engine: GameEngine }) {
   const kitchenQueue = selectKitchenQueue(snapshot, SIMULATION);
   const menu = selectMenu(snapshot, SIMULATION);
   const tavern = selectTavern(snapshot, SIMULATION);
+  const heroes = selectHeroes(snapshot, SIMULATION);
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl space-y-4 p-6 font-mono">
@@ -51,6 +55,8 @@ export function App({ engine }: { engine: GameEngine }) {
         onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId })}
         onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor })}
       />
+      <VisitorsPanel heroes={heroes} onRecruit={(heroId) => dispatch({ type: 'recruitHero', heroId })} />
+      <TeamPanel heroes={heroes} onDismiss={(heroId) => dispatch({ type: 'dismissHero', heroId })} />
       <KitchenQueuePanel queue={kitchenQueue} onCancel={(index) => dispatch({ type: 'cancelCook', index })} />
       <KitchenPanel
         recipes={kitchen}

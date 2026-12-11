@@ -1,0 +1,220 @@
+import { describe, expect, it } from 'vitest';
+import { HEROES, SIMULATION } from '../data/balance';
+import { HERO_CLASSES } from '../data/heroes';
+import { applyAction } from './actions';
+import {
+  applyUpkeep,
+  classWeights,
+  computeStats,
+  createHeroes,
+  heroStats,
+  makeHero,
+  menuTags,
+  rollHeroArrival,
+  seatWaitingHeroes,
+  type Hero,
+  type HeroesState,
+} from './heroes';
+import { addItem, countItem, createInventory } from './inventory';
+import { step } from './loop';
+import { createInitialState, type GameState } from './state';
+import { fixedRng } from './test-utils';
+
+const hero = (over: Partial<Hero> = {}): Hero => ({
+  id: 1,
+  classId: 'druida',
+  gender: 'f',
+  name: 'Alba',
+  rarity: 'comum',
+  modifiers: [],
+  hungry: false,
+  ...over,
+});
+
+const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
+  const r = applyAction(s, a, SIMULATION);
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+};
+
+describe('stats com modificadores', () => {
+  it('final = (base + flat) × (1 + percent)', () => {
+    const base = { hp: 100, attack: 10, defense: 8, speed: 1 };
+    expect(computeStats(base, [])).toEqual(base);
+    expect(
+      computeStats(base, [
+        { source: 'raça:orc', stat: 'attack', flat: 2 },
+        { source: 'raridade', stat: 'attack', percent: 0.5 },
+        { source: 'equip', stat: 'defense', percent: -0.25 },
+      ]),
+    ).toEqual({ hp: 100, attack: 18, defense: 6, speed: 1 });
+  });
+
+  it('raridade vira modificador (+15% incomum) e fome tira 50% do ataque', () => {
+    const h = makeHero(1, 'paladino', 'incomum', fixedRng(0, 0), SIMULATION);
+    expect(h.modifiers.every((m) => m.source === 'raridade' && m.percent === 0.15)).toBe(true);
+    expect(heroStats(h, SIMULATION)).toEqual({ hp: 150, attack: 9, defense: 14, speed: 0.9 });
+    expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 8 × (1 + 0.15 − 0.5)
+  });
+});
+
+describe('quem aparece', () => {
+  it('cardápio com tags puxa as classes que gostam delas', () => {
+    let inv = createInventory(SIMULATION.inventory);
+    inv = addItem(inv, 'carne_cozida_fina', 'incomum', 1, SIMULATION.inventory).inventory;
+    const tags = menuTags(inv, [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }, null], SIMULATION);
+    expect([...tags]).toEqual(['picante']);
+    const w = Object.fromEntries(classWeights(tags, SIMULATION).map((x) => [x.value, x.weight]));
+    expect(w).toEqual({ barbaro: 4, druida: 1, sacerdote: 1, paladino: 4 });
+    // Sem estoque, a tag não conta.
+    expect(menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }], SIMULATION).size).toBe(0);
+  });
+
+  it('a primeira chance da partida traz o Druída comum garantido, que espera até a noite', () => {
+    const r = rollHeroArrival(createHeroes(HEROES), [], [null, null], 45, SIMULATION, fixedRng(0.99));
+    expect(r.guaranteedDone).toBe(true);
+    expect(r.visitors).toHaveLength(1);
+    expect(r.visitors[0]).toMatchObject({ status: 'waiting', timeLeft: 45, hero: { classId: 'druida', rarity: 'comum' } });
+  });
+
+  it('depois, 50% de chance; classe e raridade sorteadas', () => {
+    const done: HeroesState = { ...createHeroes(HEROES), guaranteedDone: true };
+    expect(rollHeroArrival(done, [], [], 40, SIMULATION, fixedRng(0.5)).visitors).toHaveLength(0);
+    // 0.1 aparece; 0 → primeira classe (Bárbaro); 0.99 → épico; gênero/nome.
+    const r = rollHeroArrival(done, [], [], 40, SIMULATION, fixedRng(0.1, 0, 0.99, 0.7, 0));
+    expect(r.visitors[0]).toMatchObject({ timeLeft: HEROES.waitSeconds, hero: { classId: 'barbaro', rarity: 'epico', gender: 'f' } });
+  });
+});
+
+describe('visita', () => {
+  it('herói esperando come um prato do cardápio com a tag que gosta', () => {
+    let inv = createInventory(SIMULATION.inventory);
+    inv = addItem(inv, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
+    inv = addItem(inv, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
+    const heroes: HeroesState = {
+      ...createHeroes(HEROES),
+      visitors: [{ hero: hero(), status: 'waiting', timeLeft: 10, price: 0, dishId: null }],
+    };
+    const menu = [
+      { recipeId: 'salada_frutas' as const, priceFactor: 1 },
+      { recipeId: 'bife_temperado' as const, priceFactor: 1.5 },
+    ];
+    const r = seatWaitingHeroes(heroes, inv, menu, SIMULATION);
+    expect(r.heroes.visitors[0]).toMatchObject({ status: 'eating', timeLeft: 5, price: 9, dishId: 'bife_temperado' });
+    expect(countItem(r.inventory, 'bife_temperado')).toBe(0);
+    expect(countItem(r.inventory, 'salada_frutas')).toBe(1);
+  });
+
+  it('no jogo: chega, come, paga, fica pronto; sem prato vai embora', () => {
+    let s: GameState = { ...createInitialState(4), isPaused: false };
+    s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
+    s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 2 }); // cliente quase nunca entra
+    s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
+    s = step(s, 15, SIMULATION);
+    expect(s.heroes.visitors[0]).toMatchObject({ status: 'eating', hero: { classId: 'druida' } });
+    s = step(s, 5, SIMULATION);
+    expect(s.heroes.visitors[0]?.status).toBe('ready');
+    expect(s.resources.gold).toBe(20 + 12);
+
+    // Próximo herói sem prato que goste: espera 20s e vai embora.
+    s.heroes = { ...s.heroes, visitors: [{ hero: hero({ id: 9, classId: 'sacerdote' }), status: 'waiting', timeLeft: 20, price: 0, dishId: null }] };
+    s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
+    s.heroes.nextHeroIn = 1000;
+    s = step(s, 20, SIMULATION);
+    expect(s.heroes.visitors).toEqual([]);
+  });
+
+  it('à noite os visitantes vão embora e não chega ninguém', () => {
+    let s: GameState = { ...createInitialState(4), isPaused: false };
+    s.heroes = { ...s.heroes, visitors: [{ hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }] };
+    s = step(s, 61, SIMULATION);
+    expect(s.clock.phase).toBe('night');
+    expect(s.heroes.visitors).toEqual([]);
+    s = step(s, 25, SIMULATION);
+    expect(s.heroes.visitors).toEqual([]);
+  });
+});
+
+describe('recrutamento', () => {
+  const withReady = (h: Hero, gold = 100): GameState => {
+    const s = createInitialState();
+    s.resources.gold = gold;
+    s.heroes = { ...s.heroes, visitors: [{ hero: h, status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }] };
+    return s;
+  };
+
+  it('cobra a taxa da raridade e põe na equipe', () => {
+    const s = act(withReady(hero({ rarity: 'raro' })), { type: 'recruitHero', heroId: 1 });
+    expect(s.resources.gold).toBe(75);
+    expect(s.heroes.team.map((h) => h.id)).toEqual([1]);
+  });
+
+  it('recusa herói que ainda não comeu, sem ouro ou com equipe cheia', () => {
+    const waiting = createInitialState();
+    waiting.heroes = { ...waiting.heroes, visitors: [{ hero: hero(), status: 'eating', timeLeft: 2, price: 0, dishId: null }] };
+    expect(applyAction(waiting, { type: 'recruitHero', heroId: 1 }, SIMULATION).ok).toBe(false);
+    const poor = applyAction(withReady(hero({ rarity: 'epico' }), 10), { type: 'recruitHero', heroId: 1 }, SIMULATION);
+    expect(poor.ok === false && poor.error).toBe('insufficient-resources');
+    const full = withReady(hero());
+    full.heroes.team = [2, 3, 4, 5].map((id) => hero({ id }));
+    const r = applyAction(full, { type: 'recruitHero', heroId: 1 }, SIMULATION);
+    expect(r.ok === false && r.error).toBe('team-full');
+  });
+
+  it('dispensa herói da equipe', () => {
+    const s = createInitialState();
+    s.heroes.team = [hero({ id: 3 })];
+    expect(act(s, { type: 'dismissHero', heroId: 3 }).heroes.team).toEqual([]);
+  });
+});
+
+describe('upkeep', () => {
+  it('cada herói come 1 prato com sua tag e paga o ouro; sem isso fica com fome', () => {
+    let inv = createInventory(SIMULATION.inventory);
+    inv = addItem(inv, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
+    inv = addItem(inv, 'salada_frutas', 'incomum', 1, SIMULATION.inventory).inventory;
+    inv = addItem(inv, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
+    const team = [
+      hero({ id: 1, classId: 'druida' }),
+      hero({ id: 2, classId: 'sacerdote', rarity: 'raro' }), // 5 de ouro
+      hero({ id: 3, classId: 'druida' }), // sem Bife sobrando
+      hero({ id: 4, classId: 'paladino' }), // nada picante/salgado
+    ];
+    const r = applyUpkeep(team, inv, 10, SIMULATION);
+    expect(r.team.map((h) => h.hungry)).toEqual([false, false, true, true]);
+    expect(r.gold).toBe(5);
+    expect(r.hungry).toBe(2);
+    expect(countItem(r.inventory, 'bife_temperado')).toBe(0);
+    expect(countItem(r.inventory, 'salada_frutas', 'comum')).toBe(0); // raridade mais baixa primeiro
+    expect(countItem(r.inventory, 'salada_frutas', 'incomum')).toBe(1);
+  });
+
+  it('sem ouro para a manutenção, fica com fome e não gasta o prato', () => {
+    let inv = createInventory(SIMULATION.inventory);
+    inv = addItem(inv, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
+    const r = applyUpkeep([hero({ classId: 'sacerdote', rarity: 'epico' })], inv, 3, SIMULATION);
+    expect(r.team[0]!.hungry).toBe(true);
+    expect(r.gold).toBe(3);
+    expect(countItem(r.inventory, 'salada_frutas')).toBe(1);
+  });
+
+  it('acontece na virada para a noite (também ao pular) e a fome passa no dia seguinte', () => {
+    let s: GameState = { ...createInitialState(4), isPaused: false };
+    s.heroes.team = [hero({ classId: 'paladino' })];
+    s = act(s, { type: 'skipToNight' });
+    expect(s.heroes.team[0]!.hungry).toBe(true);
+    s = step(s, 30, SIMULATION);
+    expect(s.clock.phase).toBe('day');
+    expect(s.heroes.team[0]!.hungry).toBe(false);
+    expect(s.heroes.nextHeroIn).toBe(HEROES.firstArrivalSeconds);
+  });
+
+  it('os dados das classes batem com a spec', () => {
+    expect(HERO_CLASSES.barbaro.likes).toEqual(['picante']);
+    expect(HERO_CLASSES.druida.likes).toEqual(['terroso']);
+    expect(HERO_CLASSES.sacerdote.likes).toEqual(['doce']);
+    expect(HERO_CLASSES.paladino.likes).toEqual(['picante', 'salgado']);
+    expect(HEROES.teamLimit).toBe(4);
+  });
+});
