@@ -35,17 +35,18 @@ export function DefensePanel({ defense, onRepair }: Props) {
         </span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        {defense.repair.map((r) => (
+        {defense.repair.map((option) => (
           <button
-            key={r.fraction}
+            key={option.fraction}
             type="button"
-            disabled={!r.canRepair}
-            onClick={() => onRepair(r.fraction)}
-            title={r.blocker ? REPAIR_BLOCKERS[r.blocker] : undefined}
+            disabled={!option.canRepair}
+            onClick={() => onRepair(option.fraction)}
+            title={option.blocker ? REPAIR_BLOCKERS[option.blocker] : undefined}
             className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Icon name="basicos/reparar" size={12} /> {r.fraction >= 1 ? 'Reparar tudo' : `Reparar ${Math.round(r.fraction * 100)}%`}
-            {r.amount > 0 && ` (+${formatNumber(r.amount)} HP, ${formatNumber(r.cost)} Ouro)`}
+            <Icon name="basicos/reparar" size={12} />{' '}
+            {option.fraction >= 1 ? 'Reparar tudo' : `Reparar ${Math.round(option.fraction * 100)}%`}
+            {option.amount > 0 && ` (+${formatNumber(option.amount)} HP, ${formatNumber(option.cost)} Ouro)`}
           </button>
         ))}
         {defense.repair[0]?.blocker === 'night' && <span className="text-xs opacity-60">reparo só de Dia</span>}
@@ -86,7 +87,10 @@ export function DefensePanel({ defense, onRepair }: Props) {
       )}
       {r && !defense.combat && (
         <div className="mt-2 rounded bg-neutral-100 p-2 text-xs" data-report>
-          <b>Noite {r.night}: {r.won ? 'vitória' : 'sobreviveu'}</b> · {r.kills} inimigo(s) derrotado(s) · +{formatNumber(r.gold)} ouro
+          <b>
+            Noite {r.night}: {r.won ? 'vitória' : 'sobreviveu'}
+          </b>{' '}
+          · {r.kills} inimigo(s) derrotado(s) · +{formatNumber(r.gold)} ouro
           {r.drops > 0 && ` · ${r.drops} ingrediente(s)`} · taverna −{formatNumber(r.tavernDamage)} HP
           {r.fallen.length > 0 && <div className="text-red-700">Caíram: {r.fallen.join(', ')}</div>}
           {r.unlocked.length > 0 && <div className="text-green-700">Receita nova: {r.unlocked.join(', ')}</div>}

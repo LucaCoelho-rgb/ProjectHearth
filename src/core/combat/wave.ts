@@ -60,7 +60,8 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
     budget -= def.cost;
   }
   if (bossEvery > 0 && night % bossEvery === 0) {
-    for (const d of defs) if (d.boss && d.unlockNight <= night) wave.push({ enemyId: d.id, rarity: enemyRarity(d, night) });
+    for (const d of defs)
+      if (d.boss && d.unlockNight <= night) wave.push({ enemyId: d.id, rarity: enemyRarity(d, night) });
   }
   return wave;
 }

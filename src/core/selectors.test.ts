@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIMULATION } from '../data/balance';
 import { addItem } from './inventory';
-import { formatCombatLog, selectClock, selectCollectionAreas, selectDefense, selectGenerators, selectInventory, selectKitchen, selectHeroes, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
+import {
+  formatCombatLog,
+  selectClock,
+  selectCollectionAreas,
+  selectDefense,
+  selectGenerators,
+  selectInventory,
+  selectKitchen,
+  selectHeroes,
+  selectKitchenQueue,
+  selectMenu,
+  selectTavern,
+} from './selectors';
 import { RECIPE_IDS } from '../data/recipes';
 import { createInitialState } from './state';
 
@@ -25,10 +37,21 @@ describe('selectGenerators', () => {
       outputNames: ['Carne'],
       nextDeliveryIn: 5,
     });
-    expect(gatherer).toMatchObject({ id: 'gatherer', name: 'Coletor', nextCost: 10, affordable: true, nextDeliveryIn: null });
-    expect(hunter!.units).toEqual([{ index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 }]);
+    expect(gatherer).toMatchObject({
+      id: 'gatherer',
+      name: 'Coletor',
+      nextCost: 10,
+      affordable: true,
+      nextDeliveryIn: null,
+    });
+    expect(hunter!.units).toEqual([
+      { index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 },
+    ]);
     expect(gatherer!.units).toEqual([]);
-    expect(selectCollectionAreas(state, SIMULATION)).toEqual({ areas: [{ id: 'floresta', name: 'Floresta' }], defaultArea: 'floresta' });
+    expect(selectCollectionAreas(state, SIMULATION)).toEqual({
+      areas: [{ id: 'floresta', name: 'Floresta' }],
+      defaultArea: 'floresta',
+    });
   });
 
   it('inativos à noite ou pausados', () => {
@@ -56,7 +79,18 @@ describe('selectClock', () => {
   it('Pular para o Dia só à noite e com a onda toda derrotada', () => {
     const state = createInitialState();
     state.clock.phase = 'night';
-    const cleared = { night: 1, heroes: [], enemies: [], pending: [], nextUid: 1, log: [], kills: 2, gold: 0, drops: 0, tavernDamage: 0 };
+    const cleared = {
+      night: 1,
+      heroes: [],
+      enemies: [],
+      pending: [],
+      nextUid: 1,
+      log: [],
+      kills: 2,
+      gold: 0,
+      drops: 0,
+      tavernDamage: 0,
+    };
     state.defense.combat = cleared;
     expect(selectClock(state, CLOCK).canSkipToDay).toBe(true);
     state.defense.combat = { ...cleared, pending: [{ enemyId: 'esqueleto', in: 1 } as never] };
@@ -126,7 +160,10 @@ describe('cozinha, cardápio e salão', () => {
 
   it('selectTavern mostra o próximo cliente, quem está comendo e o total de vendas', () => {
     const state = createInitialState();
-    state.tavern = { nextCustomerIn: 3.2, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 1.5 }] };
+    state.tavern = {
+      nextCustomerIn: 3.2,
+      diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 1.5 }],
+    };
     expect(selectTavern(state, SIMULATION)).toEqual({
       nextCustomerIn: 4,
       diners: [{ name: 'Bife Temperado', rarityName: 'Comum', price: 6, secondsLeft: 2 }],
@@ -181,15 +218,54 @@ describe('heróis', () => {
     const state = createInitialState();
     state.resources.gold = 5;
     state.heroes.team = [
-      { id: 1, classId: 'sacerdote', gender: 'f', name: 'Iara', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false, mealCredit: false },
+      {
+        id: 1,
+        classId: 'sacerdote',
+        gender: 'f',
+        name: 'Iara',
+        rarity: 'raro',
+        modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }],
+        hungry: true,
+        dead: false,
+        mealCredit: false,
+      },
     ];
     state.heroes.visitors = [
-      { hero: { id: 2, classId: 'barbaro', gender: 'm', name: 'Bran', rarity: 'incomum', modifiers: [], hungry: false, dead: false, mealCredit: false }, status: 'ready', timeLeft: 0, price: 6, dishId: 'carne_cozida_fina' },
+      {
+        hero: {
+          id: 2,
+          classId: 'barbaro',
+          gender: 'm',
+          name: 'Bran',
+          rarity: 'incomum',
+          modifiers: [],
+          hungry: false,
+          dead: false,
+          mealCredit: false,
+        },
+        status: 'ready',
+        timeLeft: 0,
+        price: 6,
+        dishId: 'carne_cozida_fina',
+      },
     ];
     const v = selectHeroes(state, SIMULATION);
-    expect(v.team[0]).toMatchObject({ className: 'Sacerdotisa', rarityName: 'Raro', likes: ['Doce'], hungry: true, goldUpkeep: 5 });
+    expect(v.team[0]).toMatchObject({
+      className: 'Sacerdotisa',
+      rarityName: 'Raro',
+      likes: ['Doce'],
+      hungry: true,
+      goldUpkeep: 5,
+    });
     expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 3, defense: 4, speed: 1 });
-    expect(v.visitors[0]).toMatchObject({ className: 'Bárbaro', status: 'ready', fee: 10, canRecruit: false, blocker: 'gold', dishName: 'Carne Cozida Fina' });
+    expect(v.visitors[0]).toMatchObject({
+      className: 'Bárbaro',
+      status: 'ready',
+      fee: 10,
+      canRecruit: false,
+      blocker: 'gold',
+      dishName: 'Carne Cozida Fina',
+    });
     expect(v.upkeep).toEqual({ dishes: 1, gold: 5 });
     // Recém-recrutado não entra na conta do upkeep da 1ª noite.
     state.heroes.team = [{ ...state.heroes.team[0]!, mealCredit: true }];
@@ -205,13 +281,24 @@ describe('defesa', () => {
   it('selectDefense mostra HP da taverna, próxima onda agrupada e próxima receita', () => {
     const state = createInitialState();
     const v = selectDefense(state, SIMULATION);
-    expect(v).toMatchObject({ tavernHp: 400, tavernMaxHp: 400, nightsSurvived: 0, defeated: false, night: 1, combat: null });
-    expect(v.nextWave).toEqual([{ enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false }]);
+    expect(v).toMatchObject({
+      tavernHp: 400,
+      tavernMaxHp: 400,
+      nightsSurvived: 0,
+      defeated: false,
+      night: 1,
+      combat: null,
+    });
+    expect(v.nextWave).toEqual([
+      { enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false },
+    ]);
     expect(v.nextUnlock).toEqual({ night: 1, recipeName: 'Salada de Frutas' });
   });
 
   it('formata o registro de combate', () => {
-    expect(formatCombatLog({ kind: 'hit', actor: 'Esqueleto', target: 'Hilda', amount: 4 })).toBe('Esqueleto acerta Hilda (4)');
+    expect(formatCombatLog({ kind: 'hit', actor: 'Esqueleto', target: 'Hilda', amount: 4 })).toBe(
+      'Esqueleto acerta Hilda (4)',
+    );
     expect(formatCombatLog({ kind: 'tavern', actor: 'Lich', amount: 14, ability: 'Nova Sombria' })).toBe(
       'Lich usa Nova Sombria na taverna (14)',
     );

@@ -28,6 +28,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       # O site fica em /ProjectHearth/, então os assets precisam desse prefixo.
       # A base vai pela linha de comando para o `npm run dev` local continuar em /.

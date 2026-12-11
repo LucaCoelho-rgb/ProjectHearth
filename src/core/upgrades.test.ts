@@ -28,7 +28,10 @@ describe('upgrades', () => {
     expect(s.upgrades.muralhas).toBe(5);
     const max = act(s, { type: 'buyUpgrade', upgradeId: 'muralhas' });
     expect(max.ok === false && max.error).toBe('max-level');
-    const night = act({ ...rich(), clock: { ...s.clock, phase: 'night' } }, { type: 'buyUpgrade', upgradeId: 'reforco' });
+    const night = act(
+      { ...rich(), clock: { ...s.clock, phase: 'night' } },
+      { type: 'buyUpgrade', upgradeId: 'reforco' },
+    );
     expect(night.ok === false && night.error).toBe('not-day');
     const poor = act(rich(10), { type: 'buyUpgrade', upgradeId: 'reforco' });
     expect(poor.ok === false && poor.error).toBe('insufficient-resources');
@@ -88,11 +91,14 @@ describe('reparo e penalidade', () => {
     const wrecked = rich(1000);
     wrecked.defense.tavernHp = 100;
     // 25% = 100 HP a 0,15 × 1,75; tudo = 300 HP no mesmo preço por HP.
-    expect(selectDefense(wrecked, SIMULATION).repair.map((r) => [r.amount, r.cost])).toEqual([
+    expect(selectDefense(wrecked, SIMULATION).repair.map((o) => [o.amount, o.cost])).toEqual([
       [100, 27],
       [300, 79],
     ]);
-    const night = act({ ...wrecked, clock: { ...wrecked.clock, phase: 'night' } }, { type: 'repairTavern', fraction: 1 });
+    const night = act(
+      { ...wrecked, clock: { ...wrecked.clock, phase: 'night' } },
+      { type: 'repairTavern', fraction: 1 },
+    );
     expect(night.ok === false && night.error).toBe('not-day');
   });
 
@@ -103,7 +109,14 @@ describe('reparo e penalidade', () => {
     expect(effectiveConfig(SIMULATION, s).heroes.arrivalChance).toBeCloseTo(0.375);
     expect(selectDefense(s, SIMULATION).penalty).toBeCloseTo(0.25);
     // Cliente que termina de comer paga 75% (arredondado).
-    let g: GameState = { ...s, isPaused: false, tavern: { nextCustomerIn: 99, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 8, remaining: 0.05 }] } };
+    let g: GameState = {
+      ...s,
+      isPaused: false,
+      tavern: {
+        nextCustomerIn: 99,
+        diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 8, remaining: 0.05 }],
+      },
+    };
     g = step(g, 0.1, SIMULATION);
     expect(g.resources.gold).toBe(6);
     expect(g.stats).toMatchObject({ goldEarned: 6, totalGold: 6 });
@@ -137,7 +150,17 @@ describe('partida', () => {
     const st = createInitialState();
     st.stats.goldEarned = 55;
     st.heroes.team = [
-      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: false },
+      {
+        id: 1,
+        classId: 'druida',
+        gender: 'f',
+        name: 'Hilda',
+        rarity: 'comum',
+        modifiers: [],
+        hungry: false,
+        dead: false,
+        mealCredit: false,
+      },
     ];
     const old = JSON.parse(serialize(st, 1));
     old.schemaVersion = 6;

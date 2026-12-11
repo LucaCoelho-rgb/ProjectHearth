@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import { selectClock, selectRunSummary, type GameEngine } from '../core';
 import { SIMULATION } from '../data/balance';
 import { DefeatScreen } from './components/DefeatScreen';
@@ -38,10 +38,13 @@ export function App({ engine }: { engine: GameEngine }) {
   const [tab, setTab] = useState<TabId>('taverna');
   const ActiveTab = TAB_CONTENT[tab];
 
-  // Ao anoitecer, leva o jogador para a Taverna, onde fica o combate.
-  useEffect(() => {
+  // Ao anoitecer, leva o jogador para a Taverna, onde fica o combate. Ajustado durante o
+  // render (padrão do React para reagir a uma mudança), sem efeito e sem render extra.
+  const [seenPhase, setSeenPhase] = useState(clock.phase);
+  if (clock.phase !== seenPhase) {
+    setSeenPhase(clock.phase);
     if (clock.phase === 'night') setTab('taverna');
-  }, [clock.phase]);
+  }
 
   if (snapshot.defense.defeated) {
     return (

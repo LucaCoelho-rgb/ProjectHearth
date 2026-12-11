@@ -82,7 +82,7 @@ export function dishPrice(recipe: RecipeDef, rarity: RarityId, priceFactor: numb
 
 /** Raridade mais baixa do prato com estoque, ou `null`. */
 export function lowestStockRarity(
-  inventory: readonly (Inventory[number])[],
+  inventory: readonly Inventory[number][],
   recipe: RecipeDef,
   rarities: Record<RarityId, RarityDef>,
 ): RarityId | null {
@@ -108,7 +108,8 @@ export function resolveArrival(
   rng: Rng,
 ): ArrivalResult {
   const available = menu.filter(
-    (e): e is MenuEntry => e !== null && lowestStockRarity(inventory, tables.recipes[e.recipeId], tables.rarities) !== null,
+    (e): e is MenuEntry =>
+      e !== null && lowestStockRarity(inventory, tables.recipes[e.recipeId], tables.rarities) !== null,
   );
   if (available.length === 0) return { outcome: 'no-stock', inventory, diner: null };
 

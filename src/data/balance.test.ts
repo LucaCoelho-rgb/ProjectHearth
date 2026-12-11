@@ -8,9 +8,7 @@ import { RARITIES, RARITY_IDS } from './rarities';
 describe('balance', () => {
   it('começa com 20 de ouro, que compra o primeiro Caçador e o primeiro Coletor', () => {
     expect(STARTING_RESOURCES.gold).toBe(20);
-    expect(STARTING_RESOURCES.gold).toBeGreaterThanOrEqual(
-      GENERATORS.hunter.baseCost + GENERATORS.gatherer.baseCost,
-    );
+    expect(STARTING_RESOURCES.gold).toBeGreaterThanOrEqual(GENERATORS.hunter.baseCost + GENERATORS.gatherer.baseCost);
   });
 
   it('Dia 60s, Noite 30s; estoque 20 slots × 10', () => {

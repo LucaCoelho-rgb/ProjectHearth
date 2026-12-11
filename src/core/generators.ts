@@ -74,7 +74,13 @@ export function rollDrop(rng: Rng, outputs: readonly ItemId[], tables: DropTable
   if (candidates.length === 1) return { itemId: candidates[0]!, rarity };
   if (candidates.length > 1) {
     const weights = scarcityWeights(candidates, rarity, tables.recipes, tables.scarcity);
-    return { itemId: pickWeighted(rng, candidates.map((value, i) => ({ value, weight: weights[i]! }))), rarity };
+    return {
+      itemId: pickWeighted(
+        rng,
+        candidates.map((value, i) => ({ value, weight: weights[i]! })),
+      ),
+      rarity,
+    };
   }
 
   const itemId = pickUniform(rng, outputs);

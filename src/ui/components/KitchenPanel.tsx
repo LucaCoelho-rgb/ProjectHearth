@@ -44,7 +44,8 @@ export function KitchenPanel({ recipes, onCook }: Props) {
                   <ul>
                     {o.requirements.map((req) => (
                       <li key={req.name} className={req.have >= req.quantity ? '' : 'text-red-700'}>
-                        {req.quantity}× <Icon name={icon.item(req.itemId)} size={12} /> {req.name} ({req.rarityNames.join('/')}) · tem {req.have}
+                        {req.quantity}× <Icon name={icon.item(req.itemId)} size={12} /> {req.name} (
+                        {req.rarityNames.join('/')}) · tem {req.have}
                       </li>
                     ))}
                   </ul>

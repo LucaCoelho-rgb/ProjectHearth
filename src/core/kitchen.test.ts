@@ -17,7 +17,12 @@ import {
 import { fixedRng } from './test-utils';
 
 /** Consome os ingredientes e guarda o prato direto (sem tempo), como a cozinha faz ao terminar. */
-const cook = (i: Inventory, recipe: (typeof RECIPES)[keyof typeof RECIPES], rarity: Parameters<typeof planCook>[2], cfg = SIMULATION) => {
+const cook = (
+  i: Inventory,
+  recipe: (typeof RECIPES)[keyof typeof RECIPES],
+  rarity: Parameters<typeof planCook>[2],
+  cfg = SIMULATION,
+) => {
   const c = consumeIngredients(i, recipe, rarity, cfg.rarities);
   if (!c) return { ok: false as const, error: 'missing-ingredients' as const };
   const added = addItem(c.inventory, recipe.dishId, rarity, 1, cfg.inventory);
@@ -168,4 +173,3 @@ describe('fila da cozinha', () => {
     expect(cancelOrder(r.inventory, r.kitchen, 5, SIMULATION.inventory)).toBeNull();
   });
 });
-

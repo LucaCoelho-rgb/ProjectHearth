@@ -28,7 +28,9 @@ export function TabBar<T extends string>({ tabs, active, onSelect }: Props<T>) {
             data-tab={tab.id}
             onClick={() => onSelect(tab.id)}
             className={`-mb-0.5 flex-1 rounded-t border-2 px-2 py-1.5 text-sm ${
-              selected ? 'border-neutral-400 border-b-white bg-white font-bold' : 'border-transparent opacity-70 hover:opacity-100'
+              selected
+                ? 'border-neutral-400 border-b-white bg-white font-bold'
+                : 'border-transparent opacity-70 hover:opacity-100'
             }`}
           >
             <Icon name={tab.icon} size={16} /> {tab.label}

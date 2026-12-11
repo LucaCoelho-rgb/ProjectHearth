@@ -27,8 +27,8 @@ export function KitchenQueuePanel({ queue, onCancel }: Props) {
           {queue.orders.map((o) => (
             <li key={o.index} className="flex items-center justify-between gap-2" data-order={o.index}>
               <span>
-                {o.cooking ? '🔥' : '⏳'} <Icon name={icon.recipe(o.recipeId)} className={RARITY_TEXT[o.rarity]} /> {o.name}{' '}
-                <span className={RARITY_TEXT[o.rarity]}>({o.rarityName})</span>
+                {o.cooking ? '🔥' : '⏳'} <Icon name={icon.recipe(o.recipeId)} className={RARITY_TEXT[o.rarity]} />{' '}
+                {o.name} <span className={RARITY_TEXT[o.rarity]}>({o.rarityName})</span>
                 <span className="ml-2 tabular-nums opacity-70">
                   {o.waitingSpace ? 'pronto, sem espaço no estoque' : `${o.secondsLeft}s`}
                 </span>

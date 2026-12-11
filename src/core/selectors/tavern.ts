@@ -75,8 +75,7 @@ export interface TavernView {
 
 export function selectTavern(state: GameSnapshot, config: SimulationConfig): TavernView {
   return {
-    nextCustomerIn:
-      state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.tavern.nextCustomerIn - 1e-9)) : null,
+    nextCustomerIn: state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.tavern.nextCustomerIn - 1e-9)) : null,
     diners: state.tavern.diners.map((d) => ({
       name: config.items[d.dishId].name,
       rarityName: config.rarities[d.rarity].name,

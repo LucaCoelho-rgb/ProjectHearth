@@ -23,6 +23,15 @@ export function selectUpgrades(state: GameSnapshot, config: SimulationConfig): U
     const cost = upgradeCost(def, level, config.tavern);
     const blocker =
       cost === null ? 'max' : state.clock.phase !== 'day' ? 'night' : state.resources.gold < cost ? 'gold' : null;
-    return { id, name: def.name, text: def.text, level, maxLevel: def.maxLevel, cost, canBuy: blocker === null, blocker };
+    return {
+      id,
+      name: def.name,
+      text: def.text,
+      level,
+      maxLevel: def.maxLevel,
+      cost,
+      canBuy: blocker === null,
+      blocker,
+    };
   });
 }

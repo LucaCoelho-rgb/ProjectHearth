@@ -46,7 +46,8 @@ const run = (s: GameState, seconds: number, dt = 0.1) => {
   for (let t = 0; t < seconds - 1e-9; t += dt) s = step(s, dt, SIMULATION);
   return s;
 };
-const skeletons = (n: number): WaveEntry[] => Array.from({ length: n }, () => ({ enemyId: 'esqueleto', rarity: 'comum' }));
+const skeletons = (n: number): WaveEntry[] =>
+  Array.from({ length: n }, () => ({ enemyId: 'esqueleto', rarity: 'comum' }));
 
 /** Unidade avulsa para montar combates à mão. */
 const unit = (over: Partial<Combatant>): Combatant => ({
@@ -107,7 +108,10 @@ describe('dano', () => {
   });
 
   it('golpe em herói vaza 30/(30 + defesa) do dano para a taverna', () => {
-    let s = startCombat({ ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } }, SIMULATION);
+    let s = startCombat(
+      { ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } },
+      SIMULATION,
+    );
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 20, bar: 1 })] } } };
     const pal = s.defense.combat!.heroes[0]!;
@@ -119,7 +123,10 @@ describe('dano', () => {
 
   it('cada golpe varia ±15% antes da defesa; a faixa exibida é arredondada', () => {
     const base = () => {
-      let s = startCombat({ ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } }, SIMULATION);
+      let s = startCombat(
+        { ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } },
+        SIMULATION,
+      );
       const c = s.defense.combat!;
       s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 40, bar: 1 })] } } };
       return s;
@@ -141,7 +148,11 @@ describe('dano', () => {
     const lost = C.tavernMaxHp - s.defense.tavernHp;
     expect(lost).toBeGreaterThanOrEqual(atk * 0.85 - 1e-9);
     expect(lost).toBeLessThanOrEqual(atk * 1.15 + 1e-9);
-    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'tavern', actor: 'Esqueleto', amount: Math.round(lost) });
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({
+      kind: 'tavern',
+      actor: 'Esqueleto',
+      amount: Math.round(lost),
+    });
   });
 });
 
@@ -166,8 +177,32 @@ describe('noite completa', () => {
   });
 
   it('o resultado não depende do tamanho do passo', () => {
-    const a = run(night(setup([['barbaro', 'comum'], ['sacerdote', 'comum']], skeletons(4))), 20, 0.1);
-    const b = run(night(setup([['barbaro', 'comum'], ['sacerdote', 'comum']], skeletons(4))), 20, 1);
+    const a = run(
+      night(
+        setup(
+          [
+            ['barbaro', 'comum'],
+            ['sacerdote', 'comum'],
+          ],
+          skeletons(4),
+        ),
+      ),
+      20,
+      0.1,
+    );
+    const b = run(
+      night(
+        setup(
+          [
+            ['barbaro', 'comum'],
+            ['sacerdote', 'comum'],
+          ],
+          skeletons(4),
+        ),
+      ),
+      20,
+      1,
+    );
     // Mesmos eventos e resultados (só ruído de ponto flutuante nas barras).
     const pick = (s: GameState) => ({
       log: s.defense.combat!.log,
@@ -179,7 +214,12 @@ describe('noite completa', () => {
   });
 
   it('herói caído fica caído, não luta, não paga upkeep e é revivido com ouro de Dia', () => {
-    let s = night(setup([['sacerdote', 'comum']], Array.from({ length: 3 }, () => ({ enemyId: 'lich' as const, rarity: 'epico' as const }))));
+    let s = night(
+      setup(
+        [['sacerdote', 'comum']],
+        Array.from({ length: 3 }, () => ({ enemyId: 'lich' as const, rarity: 'epico' as const })),
+      ),
+    );
     s = run(s, 30.5);
     expect(s.defense.lastReport).toMatchObject({ won: false, fallen: [s.heroes.team[0]!.name] });
     expect(s.heroes.team[0]!.dead).toBe(true);
@@ -234,7 +274,10 @@ describe('noite completa', () => {
 describe('habilidades', () => {
   /** Noite 1 com inimigos já em campo, prontos para o teste. */
   function arena(team: [HeroClassId, RarityId][], enemies: Combatant[]): GameState {
-    const s = startCombat({ ...setup(team, []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } }, SIMULATION);
+    const s = startCombat(
+      { ...setup(team, []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } },
+      SIMULATION,
+    );
     return { ...s, defense: { ...s.defense, combat: { ...s.defense.combat!, enemies } } };
   }
   const withHero = (s: GameState, i: number, over: Partial<Combatant>) => {
@@ -247,12 +290,22 @@ describe('habilidades', () => {
     let s = arena([['barbaro', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     s = withHero(s, 0, { bar: 1, charge: 3 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
-    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'special', ability: 'Golpe Brutal', amount: mitigate(14 * 2.5, 2, 30) });
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({
+      kind: 'special',
+      ability: 'Golpe Brutal',
+      amount: mitigate(14 * 2.5, 2, 30),
+    });
     expect(s.defense.combat!.heroes[0]!.charge).toBe(0);
   });
 
   it('Paladino: Escudo Sagrado protege todos e os inimigos miram nele', () => {
-    let s = arena([['barbaro', 'comum'], ['paladino', 'comum']], [unit({ uid: 9, speed: 0.001 })]);
+    let s = arena(
+      [
+        ['barbaro', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, speed: 0.001 })],
+    );
     s = withHero(s, 1, { bar: 1, charge: 3 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const amount = Math.round(130 * 0.2);
@@ -265,7 +318,13 @@ describe('habilidades', () => {
   });
 
   it('Sacerdote: revive o aliado caído; sem caído, cura quem está ferido', () => {
-    let s = arena([['barbaro', 'comum'], ['sacerdote', 'comum']], [unit({ uid: 9, speed: 0.001 })]);
+    let s = arena(
+      [
+        ['barbaro', 'comum'],
+        ['sacerdote', 'comum'],
+      ],
+      [unit({ uid: 9, speed: 0.001 })],
+    );
     s = withHero(s, 0, { hp: 0 });
     s = withHero(s, 1, { bar: 1, charge: 2 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -277,7 +336,13 @@ describe('habilidades', () => {
   });
 
   it('Druída: Tigre com outro tanque de pé, Urso sozinho ou com pouca vida', () => {
-    let s = arena([['paladino', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
+    let s = arena(
+      [
+        ['paladino', 'comum'],
+        ['druida', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })],
+    );
     expect(s.defense.combat!.heroes[1]!.form).toBe('tigre');
     s = withHero(s, 1, { bar: 1, hp: 30 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -287,13 +352,25 @@ describe('habilidades', () => {
 
   it('Druídas: só o primeiro vira Urso tanque; Urso defensivo abaixo de 40% não puxa ataques', () => {
     // Sem Paladino: o 1º Druída é o Urso tanque, o 2º fica Tigre.
-    let s = arena([['druida', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })]);
+    let s = arena(
+      [
+        ['druida', 'comum'],
+        ['druida', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })],
+    );
     expect(s.defense.combat!.heroes.map((h) => h.form)).toEqual(['urso', 'tigre']);
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[0]!.name });
 
     // Com Paladino: Druída ferido (na frente da equipe) vira Urso só pela defesa; o Paladino segue sendo o alvo.
-    s = arena([['druida', 'comum'], ['paladino', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
+    s = arena(
+      [
+        ['druida', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })],
+    );
     expect(s.defense.combat!.heroes[0]!.form).toBe('tigre');
     s = withHero(s, 0, { bar: 1, hp: 30 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -304,7 +381,13 @@ describe('habilidades', () => {
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[1]!.name });
 
     // Urso tanque caiu: o próximo Druída assume na próxima ação.
-    s = arena([['druida', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
+    s = arena(
+      [
+        ['druida', 'comum'],
+        ['druida', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })],
+    );
     s = withHero(s, 0, { hp: 0 });
     s = withHero(s, 1, { bar: 1 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -326,7 +409,13 @@ describe('habilidades', () => {
   });
 
   it('Druída Tigre: Garras deixam sangramento de 50% do dano em 5s; quem sangra até cair dá ouro', () => {
-    let s = arena([['paladino', 'comum'], ['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, defense: 0, speed: 0.001 })]);
+    let s = arena(
+      [
+        ['paladino', 'comum'],
+        ['druida', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, defense: 0, speed: 0.001 })],
+    );
     s = withHero(s, 0, { speed: 0.001 });
     s = withHero(s, 1, { bar: 1, charge: 3 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -350,7 +439,10 @@ describe('habilidades', () => {
   });
 
   it('Necromante invoca Esqueletos; inimigo invocado não dá ouro', () => {
-    let s = arena([['paladino', 'comum']], [unit({ uid: 9, enemyId: 'necromante', name: 'Necromante', rarity: 'incomum', bar: 1, charge: 2 })]);
+    let s = arena(
+      [['paladino', 'comum']],
+      [unit({ uid: 9, enemyId: 'necromante', name: 'Necromante', rarity: 'incomum', bar: 1, charge: 2 })],
+    );
     s = withHero(s, 0, { speed: 0.001 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     const c = s.defense.combat!;
@@ -364,7 +456,15 @@ describe('habilidades', () => {
 
 describe('save', () => {
   it('salva e carrega no meio do combate', () => {
-    let s = night(setup([['druida', 'comum'], ['paladino', 'comum']], skeletons(3)));
+    let s = night(
+      setup(
+        [
+          ['druida', 'comum'],
+          ['paladino', 'comum'],
+        ],
+        skeletons(3),
+      ),
+    );
     s = run(s, 6);
     expect(s.defense.combat!.enemies.length + s.defense.combat!.log.length).toBeGreaterThan(0);
     const r = deserialize(serialize(s, 1));

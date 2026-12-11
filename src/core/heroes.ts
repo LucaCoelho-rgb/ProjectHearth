@@ -150,7 +150,7 @@ export function heroStats(hero: Hero, tables: Pick<HeroTables, 'classes' | 'hero
 
 /** Tags dos pratos prontos no cardápio. */
 export function menuTags(
-  inventory: readonly (Inventory[number])[],
+  inventory: readonly Inventory[number][],
   menu: readonly (MenuEntry | null)[],
   tables: Pick<HeroTables, 'recipes' | 'items'>,
 ): Set<TagId> {
@@ -200,7 +200,7 @@ export function makeHero(
  */
 export function rollHeroArrival(
   heroes: HeroesState,
-  inventory: readonly (Inventory[number])[],
+  inventory: readonly Inventory[number][],
   menu: readonly (MenuEntry | null)[],
   phaseRemaining: number,
   tables: HeroTables,
@@ -233,7 +233,7 @@ export function rollHeroArrival(
 
 /** Menu entries com estoque cujo prato tem alguma tag que a classe gosta. */
 function likedEntries(
-  inventory: readonly (Inventory[number])[],
+  inventory: readonly Inventory[number][],
   menu: readonly (MenuEntry | null)[],
   classId: HeroClassId,
   tables: HeroTables,
@@ -299,7 +299,12 @@ export interface UpkeepResult {
  * prato ou ouro, passa a noite com fome. O ouro só é cobrado de quem comeu.
  * Recém-recrutado (`mealCredit`) já está pago pela refeição da visita: não come nem paga.
  */
-export function applyUpkeep(team: readonly Hero[], inventory: Inventory, gold: number, tables: HeroTables): UpkeepResult {
+export function applyUpkeep(
+  team: readonly Hero[],
+  inventory: Inventory,
+  gold: number,
+  tables: HeroTables,
+): UpkeepResult {
   let inv = inventory;
   let g = gold;
   let hungry = 0;

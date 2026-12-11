@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { createSeededRng, pickUniform, pickWeighted, rollBetween } from './rng';
 import { fixedRng } from './test-utils';
 
-
 describe('rng', () => {
   it('mesma semente gera a mesma sequência e continua de onde parou', () => {
     const a = createSeededRng(123);

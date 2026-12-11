@@ -69,14 +69,21 @@ describe('quem aparece', () => {
     const w = Object.fromEntries(classWeights(tags, SIMULATION).map((x) => [x.value, x.weight]));
     expect(w).toEqual({ barbaro: 4, druida: 1, sacerdote: 1, paladino: 4 });
     // Sem estoque, a tag não conta.
-    expect(menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }], SIMULATION).size).toBe(0);
+    expect(
+      menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }], SIMULATION)
+        .size,
+    ).toBe(0);
   });
 
   it('a primeira chance da partida traz o Druída comum garantido, que espera até a noite', () => {
     const r = rollHeroArrival(createHeroes(HEROES), [], [null, null], 45, SIMULATION, fixedRng(0.99));
     expect(r.guaranteedDone).toBe(true);
     expect(r.visitors).toHaveLength(1);
-    expect(r.visitors[0]).toMatchObject({ status: 'waiting', timeLeft: 45, hero: { classId: 'druida', rarity: 'comum' } });
+    expect(r.visitors[0]).toMatchObject({
+      status: 'waiting',
+      timeLeft: 45,
+      hero: { classId: 'druida', rarity: 'comum' },
+    });
   });
 
   it('depois, 50% de chance; classe e raridade sorteadas', () => {
@@ -84,7 +91,10 @@ describe('quem aparece', () => {
     expect(rollHeroArrival(done, [], [], 40, SIMULATION, fixedRng(0.5)).visitors).toHaveLength(0);
     // 0.1 aparece; 0 → primeira classe (Bárbaro); 0.99 → épico; gênero/nome.
     const r = rollHeroArrival(done, [], [], 40, SIMULATION, fixedRng(0.1, 0, 0.99, 0.7, 0));
-    expect(r.visitors[0]).toMatchObject({ timeLeft: HEROES.waitSeconds, hero: { classId: 'barbaro', rarity: 'epico', gender: 'f' } });
+    expect(r.visitors[0]).toMatchObject({
+      timeLeft: HEROES.waitSeconds,
+      hero: { classId: 'barbaro', rarity: 'epico', gender: 'f' },
+    });
   });
 });
 
@@ -120,7 +130,12 @@ describe('visita', () => {
     expect(s.resources.gold).toBe(20 + 12);
 
     // Próximo herói sem prato que goste: espera 20s e vai embora.
-    s.heroes = { ...s.heroes, visitors: [{ hero: hero({ id: 9, classId: 'sacerdote' }), status: 'waiting', timeLeft: 20, price: 0, dishId: null }] };
+    s.heroes = {
+      ...s.heroes,
+      visitors: [
+        { hero: hero({ id: 9, classId: 'sacerdote' }), status: 'waiting', timeLeft: 20, price: 0, dishId: null },
+      ],
+    };
     s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
     s.heroes.nextHeroIn = 1000;
     s = step(s, 20, SIMULATION);
@@ -129,7 +144,10 @@ describe('visita', () => {
 
   it('à noite os visitantes vão embora e não chega ninguém', () => {
     let s: GameState = { ...createInitialState(4), isPaused: false };
-    s.heroes = { ...s.heroes, visitors: [{ hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }] };
+    s.heroes = {
+      ...s.heroes,
+      visitors: [{ hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }],
+    };
     s = step(s, 61, SIMULATION);
     expect(s.clock.phase).toBe('night');
     expect(s.heroes.visitors).toEqual([]);
@@ -142,7 +160,10 @@ describe('recrutamento', () => {
   const withReady = (h: Hero, gold = 100): GameState => {
     const s = createInitialState();
     s.resources.gold = gold;
-    s.heroes = { ...s.heroes, visitors: [{ hero: h, status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }] };
+    s.heroes = {
+      ...s.heroes,
+      visitors: [{ hero: h, status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado' }],
+    };
     return s;
   };
 
@@ -156,7 +177,10 @@ describe('recrutamento', () => {
 
   it('recusa herói que ainda não comeu, sem ouro ou com equipe cheia', () => {
     const waiting = createInitialState();
-    waiting.heroes = { ...waiting.heroes, visitors: [{ hero: hero(), status: 'eating', timeLeft: 2, price: 0, dishId: null }] };
+    waiting.heroes = {
+      ...waiting.heroes,
+      visitors: [{ hero: hero(), status: 'eating', timeLeft: 2, price: 0, dishId: null }],
+    };
     expect(applyAction(waiting, { type: 'recruitHero', heroId: 1 }, SIMULATION).ok).toBe(false);
     const poor = applyAction(withReady(hero({ rarity: 'epico' }), 10), { type: 'recruitHero', heroId: 1 }, SIMULATION);
     expect(poor.ok === false && poor.error).toBe('insufficient-resources');
@@ -207,7 +231,10 @@ describe('upkeep', () => {
     let s: GameState = { ...createInitialState(4), isPaused: false };
     s.resources.gold = 100;
     const visitor = hero({ classId: 'barbaro', rarity: 'raro' }); // gosta de picante, 5 de ouro
-    s.heroes = { ...s.heroes, visitors: [{ hero: visitor, status: 'ready', timeLeft: 0, price: 0, dishId: 'carne_cozida_fina' }] };
+    s.heroes = {
+      ...s.heroes,
+      visitors: [{ hero: visitor, status: 'ready', timeLeft: 0, price: 0, dishId: 'carne_cozida_fina' }],
+    };
     s = act(s, { type: 'recruitHero', heroId: 1 });
     const gold = s.resources.gold;
     s = act(s, { type: 'skipToNight' }); // sem prato picante no estoque

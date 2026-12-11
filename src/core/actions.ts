@@ -53,10 +53,7 @@ export type GameAction =
   | { type: 'hardReset' };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
-export type EngineCommand =
-  | { type: 'saveNow' }
-  | { type: 'exportSave' }
-  | { type: 'importSave'; payload: string };
+export type EngineCommand = { type: 'saveNow' } | { type: 'exportSave' } | { type: 'importSave'; payload: string };
 
 export type ActionErrorCode =
   | 'insufficient-resources'
@@ -84,15 +81,9 @@ export type ActionErrorCode =
   | 'invalid-menu-slot'
   | 'already-on-menu';
 
-export type ActionResult =
-  | { ok: true; state: GameState }
-  | { ok: false; error: ActionErrorCode; state: GameState };
+export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
 
-export function applyAction(
-  state: GameState,
-  action: GameAction,
-  config: SimulationConfig,
-): ActionResult {
+export function applyAction(state: GameState, action: GameAction, config: SimulationConfig): ActionResult {
   // Derrota: a partida acabou; só reiniciar (e pausar) continuam valendo.
   if (state.defense.defeated && action.type !== 'hardReset' && action.type !== 'setPaused') {
     return { ok: false, error: 'defeated', state };
@@ -280,7 +271,10 @@ export function applyAction(
       }
       const areas = gen.areas.slice();
       areas[action.index] = action.areaId;
-      return { ok: true, state: { ...state, generators: { ...state.generators, [action.generatorId]: { ...gen, areas } } } };
+      return {
+        ok: true,
+        state: { ...state, generators: { ...state.generators, [action.generatorId]: { ...gen, areas } } },
+      };
     }
 
     case 'setAllCollectorsArea': {

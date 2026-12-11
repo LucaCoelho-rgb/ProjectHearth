@@ -191,10 +191,11 @@ const stats = z.object({
   heroesRecruited: nonNegativeInt,
 });
 
-const upgrades = z
-  .object(Object.fromEntries(UPGRADE_IDS.map((id) => [id, nonNegativeInt.max(UPGRADES[id].maxLevel)])) as {
+const upgrades = z.object(
+  Object.fromEntries(UPGRADE_IDS.map((id) => [id, nonNegativeInt.max(UPGRADES[id].maxLevel)])) as {
     [K in (typeof UPGRADE_IDS)[number]]: typeof nonNegativeInt;
-  });
+  },
+);
 
 const gameState = z
   .object({

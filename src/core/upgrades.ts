@@ -55,19 +55,29 @@ export function eatingMultiplier(levels: UpgradeLevels, tables: Pick<UpgradeTabl
 }
 
 /** Fator sobre vendas e chance de herói: 1 com a taverna inteira, 1 − maxPenalty em 0 HP. */
-export function damagePenalty(defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>, config: TavernUpgradeConfig): number {
+export function damagePenalty(
+  defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
+  config: TavernUpgradeConfig,
+): number {
   if (!(defense.tavernMaxHp > 0)) return 1;
   const lost = Math.min(1, Math.max(0, 1 - defense.tavernHp / defense.tavernMaxHp));
   return 1 - config.maxPenalty * lost;
 }
 
 /** Ouro recebido por uma venda depois da penalidade (mínimo 1). */
-export function penalizedPrice(price: number, defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>, config: TavernUpgradeConfig): number {
+export function penalizedPrice(
+  price: number,
+  defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
+  config: TavernUpgradeConfig,
+): number {
   return Math.max(1, Math.round(price * damagePenalty(defense, config)));
 }
 
 /** Configuração com os efeitos de upgrades e da penalidade aplicados (usada no `step`). */
-export function effectiveConfig(config: SimulationConfig, state: Pick<GameState, 'upgrades' | 'defense'>): SimulationConfig {
+export function effectiveConfig(
+  config: SimulationConfig,
+  state: Pick<GameState, 'upgrades' | 'defense'>,
+): SimulationConfig {
   const eat = eatingMultiplier(state.upgrades, config);
   const penalty = damagePenalty(state.defense, config.tavern);
   if (eat === 1 && penalty === 1) return config;

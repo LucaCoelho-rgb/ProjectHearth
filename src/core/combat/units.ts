@@ -51,7 +51,13 @@ export function mitigate(attack: number, defense: number, armor: number): number
   return Math.max(1, Math.round((attack * armor) / (armor + Math.max(0, defense))));
 }
 
-export function makeEnemy(uid: number, w: WaveEntry, night: number, summoned: boolean, tables: CombatTables): Combatant {
+export function makeEnemy(
+  uid: number,
+  w: WaveEntry,
+  night: number,
+  summoned: boolean,
+  tables: CombatTables,
+): Combatant {
   const st = enemyStats(w.enemyId, w.rarity, night, tables);
   return {
     uid,

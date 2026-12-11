@@ -56,9 +56,7 @@ export function planCook(
       recipe.rarity.kind === 'fromRequirement' && recipe.rarity.index === index
         ? [rarity]
         : [...req.rarities].sort((a, b) => rarities[a].tier - rarities[b].tier);
-    const chosen = options.find(
-      (r) => countItem(inventory, req.itemId, r) - reserved(req.itemId, r) >= req.quantity,
-    );
+    const chosen = options.find((r) => countItem(inventory, req.itemId, r) - reserved(req.itemId, r) >= req.quantity);
     if (!chosen) return null;
     plan.push({ itemId: req.itemId, rarity: chosen, quantity: req.quantity });
   }
@@ -137,9 +135,7 @@ export function consumeIngredients(
   return { inventory: next, ingredients: plan };
 }
 
-export type OrderResult =
-  | { ok: true; inventory: Inventory; kitchen: KitchenState }
-  | { ok: false; error: CookError };
+export type OrderResult = { ok: true; inventory: Inventory; kitchen: KitchenState } | { ok: false; error: CookError };
 
 /** Pede `times` pratos: consome todos os ingredientes agora e põe os pedidos na fila. Tudo ou nada. */
 export function orderCook(
@@ -192,7 +188,10 @@ export function cancelOrder(
 export function elapseKitchen(kitchen: KitchenState, seconds: number): KitchenState {
   const head = kitchen.queue[0];
   if (!head || !(seconds > 0) || head.remaining <= 0) return kitchen;
-  return { ...kitchen, queue: [{ ...head, remaining: Math.max(0, head.remaining - seconds) }, ...kitchen.queue.slice(1)] };
+  return {
+    ...kitchen,
+    queue: [{ ...head, remaining: Math.max(0, head.remaining - seconds) }, ...kitchen.queue.slice(1)],
+  };
 }
 
 /**
@@ -215,5 +214,7 @@ export function deliverReady(
     queue = queue.slice(1);
     delivered++;
   }
-  return delivered > 0 ? { inventory: inv, kitchen: { ...kitchen, queue }, delivered } : { inventory, kitchen, delivered };
+  return delivered > 0
+    ? { inventory: inv, kitchen: { ...kitchen, queue }, delivered }
+    : { inventory, kitchen, delivered };
 }

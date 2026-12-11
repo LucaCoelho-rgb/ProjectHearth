@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/balance';
 import { applyAction } from './actions';
 import { step } from './loop';
-import {
-  createSaveFile,
-  decodeExport,
-  deserialize,
-  encodeExport,
-  migrate,
-  serialize,
-} from './save';
+import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, serialize } from './save';
 import { createInitialState, type GameState } from './state';
 
 const played = (): GameState => {
@@ -70,7 +63,17 @@ describe('save', () => {
   it('migra save v8: herói da equipe sem crédito de refeição', () => {
     const state = createInitialState();
     state.heroes.team = [
-      { id: 7, classId: 'barbaro', gender: 'f', name: 'Gaia', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: true },
+      {
+        id: 7,
+        classId: 'barbaro',
+        gender: 'f',
+        name: 'Gaia',
+        rarity: 'comum',
+        modifiers: [],
+        hungry: false,
+        dead: false,
+        mealCredit: true,
+      },
     ];
     const v8 = JSON.parse(JSON.stringify(createSaveFile(state, 1)));
     v8.schemaVersion = 8;
@@ -99,7 +102,17 @@ describe('save', () => {
   it('salva e carrega heróis com modificadores', () => {
     const state = createInitialState();
     state.heroes.team = [
-      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false, mealCredit: true },
+      {
+        id: 7,
+        classId: 'paladino',
+        gender: 'f',
+        name: 'Hilda',
+        rarity: 'raro',
+        modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }],
+        hungry: true,
+        dead: false,
+        mealCredit: true,
+      },
     ];
     const r = deserialize(serialize(state, 1));
     expect(r.ok && r.save.state.heroes.team).toEqual(state.heroes.team);
@@ -133,7 +146,13 @@ describe('save', () => {
     expect(r.save.state.menu).toEqual([null, null]);
     expect(r.save.state.knownRecipes).toEqual(['bife_temperado']);
     expect(r.save.state.tavern).toEqual({ nextCustomerIn: 8, diners: [] });
-    expect(r.save.state.stats).toEqual({ ...current.stats, customersPassed: 0, customersServed: 0, goldEarned: 0, dishesCooked: 0 });
+    expect(r.save.state.stats).toEqual({
+      ...current.stats,
+      customersPassed: 0,
+      customersServed: 0,
+      goldEarned: 0,
+      dishesCooked: 0,
+    });
   });
 
   it('rejeita formas inválidas', () => {
@@ -155,14 +174,43 @@ describe('save', () => {
       { ...st, knownRecipes: ['pudim'] },
       { ...st, menu: [null] },
       { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 3 }, null] },
-      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, { recipeId: 'bife_temperado', priceFactor: 1 }] },
+      {
+        ...st,
+        menu: [
+          { recipeId: 'bife_temperado', priceFactor: 1 },
+          { recipeId: 'bife_temperado', priceFactor: 1 },
+        ],
+      },
       { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, null] },
       { ...st, tavern: { nextCustomerIn: -1, diners: [] } },
       { ...st, kitchen: { queue: [], timeMultiplier: 0 } },
-      { ...st, heroes: { ...st.heroes, team: [{ id: 1, classId: 'mago', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }] } },
-      { ...st, heroes: { ...st.heroes, visitors: [{ hero: { id: 1, classId: 'druida', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }, status: 'dançando', timeLeft: 1, price: 0, dishId: null }] } },
+      {
+        ...st,
+        heroes: {
+          ...st.heroes,
+          team: [{ id: 1, classId: 'mago', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }],
+        },
+      },
+      {
+        ...st,
+        heroes: {
+          ...st.heroes,
+          visitors: [
+            {
+              hero: { id: 1, classId: 'druida', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false },
+              status: 'dançando',
+              timeLeft: 1,
+              price: 0,
+              dishId: null,
+            },
+          ],
+        },
+      },
       { ...st, heroes: { ...st.heroes, guaranteedDone: 'sim' } },
-      { ...st, kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 } },
+      {
+        ...st,
+        kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 },
+      },
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
       { ...st, upgrades: { ...st.upgrades, muralhas: 99 } },
       { ...st, defense: { ...st.defense, tavernHp: st.defense.tavernMaxHp + 1 } },
@@ -175,7 +223,17 @@ describe('save', () => {
     st.knownRecipes = ['bife_temperado', 'salada_frutas', 'carne_cozida_fina', 'file_especiarias'];
     st.clock = { phase: 'day', phaseRemaining: 20, dayNumber: 3 };
     st.heroes.team = [
-      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: false },
+      {
+        id: 1,
+        classId: 'druida',
+        gender: 'f',
+        name: 'Hilda',
+        rarity: 'comum',
+        modifiers: [],
+        hungry: false,
+        dead: false,
+        mealCredit: false,
+      },
     ];
     const old = JSON.parse(serialize(st, 1));
     old.schemaVersion = 5;

@@ -9,8 +9,10 @@ import { createInitialState, type GameState } from './state';
 /** Estado rodando (despausado) com `hunters` Caçadores e `gatherers` Coletores. */
 const running = (hunters: number, gatherers = 0, seed = 1): GameState => {
   let s: GameState = { ...createInitialState(seed), isPaused: false, resources: { gold: 10_000 } };
-  for (let i = 0; i < hunters; i++) s = applyAction(s, { type: 'buyGenerator', generatorId: 'hunter' }, SIMULATION).state;
-  for (let i = 0; i < gatherers; i++) s = applyAction(s, { type: 'buyGenerator', generatorId: 'gatherer' }, SIMULATION).state;
+  for (let i = 0; i < hunters; i++)
+    s = applyAction(s, { type: 'buyGenerator', generatorId: 'hunter' }, SIMULATION).state;
+  for (let i = 0; i < gatherers; i++)
+    s = applyAction(s, { type: 'buyGenerator', generatorId: 'gatherer' }, SIMULATION).state;
   return s;
 };
 
@@ -83,7 +85,8 @@ describe('step', () => {
     s.inventory = addItem(s.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
     s.inventory = addItem(s.inventory, 'ervas', 'comum', 1, SIMULATION.inventory).inventory;
     s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
-    for (let i = 0; i < 20; i++) s.inventory = addItem(s.inventory, 'frutas', 'incomum', 10, SIMULATION.inventory).inventory;
+    for (let i = 0; i < 20; i++)
+      s.inventory = addItem(s.inventory, 'frutas', 'incomum', 10, SIMULATION.inventory).inventory;
     s = step(s, 10, SIMULATION);
     expect(s.kitchen.queue[0]?.remaining).toBe(0);
     expect(countItem(s.inventory, 'bife_temperado')).toBe(0);
@@ -206,8 +209,6 @@ describe('engine', () => {
 });
 
 describe('clientes', () => {
-
-
   it('critério de aceite: Dia 1 coleta, cozinha o Bife, põe no cardápio e recruta o herói garantido', () => {
     let s = createInitialState(3);
     s = act(s, { type: 'buyGenerator', generatorId: 'hunter' });

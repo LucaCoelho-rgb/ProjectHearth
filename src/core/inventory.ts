@@ -73,11 +73,7 @@ export function addItem(
  * Descarta `quantity` unidades do slot (padrão: a pilha inteira).
  * Devolve `null` se o slot não existe ou está vazio.
  */
-export function discardFromSlot(
-  inventory: Inventory,
-  slotIndex: number,
-  quantity?: number,
-): Inventory | null {
+export function discardFromSlot(inventory: Inventory, slotIndex: number, quantity?: number): Inventory | null {
   const slot = inventory[slotIndex];
   if (!Number.isInteger(slotIndex) || !slot) return null;
   const amount = quantity === undefined ? slot.quantity : Math.floor(quantity);
@@ -97,9 +93,7 @@ export function countUsedSlots(inventory: readonly InventorySlot[]): number {
 export function countItem(inventory: readonly InventorySlot[], itemId: ItemId, rarity?: RarityId): number {
   return inventory.reduce(
     (n, slot) =>
-      slot && slot.itemId === itemId && (rarity === undefined || slot.rarity === rarity)
-        ? n + slot.quantity
-        : n,
+      slot && slot.itemId === itemId && (rarity === undefined || slot.rarity === rarity) ? n + slot.quantity : n,
     0,
   );
 }
@@ -108,12 +102,7 @@ export function countItem(inventory: readonly InventorySlot[], itemId: ItemId, r
  * Remove `quantity` unidades de um item numa raridade, das últimas pilhas para as primeiras.
  * Devolve `null` (sem mudar nada) se não houver unidades suficientes.
  */
-export function removeItem(
-  inventory: Inventory,
-  itemId: ItemId,
-  rarity: RarityId,
-  quantity: number,
-): Inventory | null {
+export function removeItem(inventory: Inventory, itemId: ItemId, rarity: RarityId, quantity: number): Inventory | null {
   let left = Math.floor(quantity);
   if (!(left > 0) || countItem(inventory, itemId, rarity) < left) return null;
   const next = inventory.slice();

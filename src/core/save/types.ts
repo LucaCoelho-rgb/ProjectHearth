@@ -15,16 +15,9 @@ export interface SaveFile {
 /** String Base64 de um `SaveFile` em JSON. Tipo nominal para não confundir com JSON cru. */
 export type ExportString = string & { readonly __brand: 'HearthExport' };
 
-export type LoadErrorCode =
-  | 'empty'
-  | 'invalid-base64'
-  | 'invalid-json'
-  | 'invalid-shape'
-  | 'unsupported-version';
+export type LoadErrorCode = 'empty' | 'invalid-base64' | 'invalid-json' | 'invalid-shape' | 'unsupported-version';
 
-export type LoadResult =
-  | { ok: true; save: SaveFile }
-  | { ok: false; error: LoadErrorCode };
+export type LoadResult = { ok: true; save: SaveFile } | { ok: false; error: LoadErrorCode };
 
 /** Abstração do armazenamento (localStorage na UI, memória nos testes). */
 export interface SaveStorage {

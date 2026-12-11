@@ -50,7 +50,13 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
       options: dishRarities(recipe).map((rarity) => {
         const queueSpace = config.cooking.queueLimit - state.kitchen.queue.length;
         const sizes = [1, ...config.cooking.batchSizes];
-        const possible = maxCookTimes(state.inventory as Inventory, recipe, rarity, config.rarities, Math.max(...sizes));
+        const possible = maxCookTimes(
+          state.inventory as Inventory,
+          recipe,
+          rarity,
+          config.rarities,
+          Math.max(...sizes),
+        );
         const batches = sizes.filter((n) => n <= possible && n <= queueSpace);
         const range = config.cooking.secondsByRarity[rarity];
         const m = state.kitchen.timeMultiplier;
@@ -59,9 +65,7 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
           rarityName: config.rarities[rarity].name,
           requirements: recipe.requirements.map((req, index) => {
             const accepted =
-              recipe.rarity.kind === 'fromRequirement' && recipe.rarity.index === index
-                ? [rarity]
-                : [...req.rarities];
+              recipe.rarity.kind === 'fromRequirement' && recipe.rarity.index === index ? [rarity] : [...req.rarities];
             return {
               itemId: req.itemId,
               name: config.items[req.itemId].name,

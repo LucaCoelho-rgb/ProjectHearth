@@ -42,7 +42,11 @@ describe('cliente na porta', () => {
       return 0;
     };
     const empty = createInventory(SIMULATION.inventory);
-    expect(resolveArrival(empty, menu, SIMULATION, rng)).toEqual({ outcome: 'no-stock', inventory: empty, diner: null });
+    expect(resolveArrival(empty, menu, SIMULATION, rng)).toEqual({
+      outcome: 'no-stock',
+      inventory: empty,
+      diner: null,
+    });
     expect(calls).toBe(0);
   });
 

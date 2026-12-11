@@ -68,8 +68,8 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
           <Icon name="basicos/noite" /> Combate · Noite {c.night}
         </h2>
         <span className="text-sm opacity-70">
-          {c.won ? 'Todos os inimigos derrotados!' : `${c.enemies.length} em campo · ${c.incoming} chegando`} · {c.kills}{' '}
-          derrotado(s) · +{formatNumber(c.gold)} ouro
+          {c.won ? 'Todos os inimigos derrotados!' : `${c.enemies.length} em campo · ${c.incoming} chegando`} ·{' '}
+          {c.kills} derrotado(s) · +{formatNumber(c.gold)} ouro
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3">

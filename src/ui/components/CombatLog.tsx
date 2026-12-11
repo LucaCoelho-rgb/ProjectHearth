@@ -8,9 +8,11 @@ export function CombatLog({ lines }: { lines: string[] }) {
   const box = useRef<HTMLOListElement>(null);
   const atBottom = useRef(true);
 
+  // Só `lines.length` importa: rola quando entra linha nova, não a cada tick.
   useEffect(() => {
     const el = box.current;
     if (el && atBottom.current) el.scrollTop = el.scrollHeight;
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [lines.length]);
 
   if (lines.length === 0) return null;

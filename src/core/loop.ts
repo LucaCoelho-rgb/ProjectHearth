@@ -5,12 +5,7 @@
 import type { AreaDef, AreaId } from '../data/areas';
 import { applyAction, type EngineCommand, type GameAction } from './actions';
 import { advanceClock, type ClockConfig } from './clock';
-import {
-  completeCollection,
-  elapseCollection,
-  nextCollection,
-  type GeneratorConfigMap,
-} from './generators';
+import { completeCollection, elapseCollection, nextCollection, type GeneratorConfigMap } from './generators';
 import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState, type GeneratorId, type PhaseId } from './state';
@@ -123,7 +118,8 @@ function upcomingEvents(s: GameState, phase: PhaseId, config: SimulationConfig, 
   if (cooking && cooking.remaining > EPS) events.push({ t: cooking.remaining, resolve: (x) => x });
 
   const collection = nextCollection(s.generators, phase, config.generators);
-  if (collection) events.push({ t: collection.t, resolve: (x) => collect(x, collection.id, collection.index, config, rng) });
+  if (collection)
+    events.push({ t: collection.t, resolve: (x) => collect(x, collection.id, collection.index, config, rng) });
 
   if (day) events.push({ t: s.tavern.nextCustomerIn, resolve: (x) => customerArrives(x, config, rng) });
 
@@ -197,7 +193,12 @@ function finishMeal(s: GameState, index: number, config: SimulationConfig): Game
 /** Uma unidade de coleta entrega o que trouxe (item perdido se o estoque estiver cheio). */
 function collect(s: GameState, id: GeneratorId, index: number, config: SimulationConfig, rng: Rng): GameState {
   const c = completeCollection(
-    { generators: s.generators, inventory: s.inventory, itemsCollected: s.stats.itemsCollected, itemsLost: s.stats.itemsLost },
+    {
+      generators: s.generators,
+      inventory: s.inventory,
+      itemsCollected: s.stats.itemsCollected,
+      itemsLost: s.stats.itemsLost,
+    },
     id,
     index,
     config,
@@ -253,9 +254,7 @@ function elapse(
     defense: s.defense.combat ? { ...s.defense, combat: elapseCombat(s.defense.combat, t, config) } : s.defense,
     generators: elapseCollection(s.generators, phase, t, config.generators),
     tavern: {
-      nextCustomerIn: customersActive
-        ? Math.max(0, s.tavern.nextCustomerIn - t)
-        : s.tavern.nextCustomerIn,
+      nextCustomerIn: customersActive ? Math.max(0, s.tavern.nextCustomerIn - t) : s.tavern.nextCustomerIn,
       diners: s.tavern.diners.map((d) => ({ ...d, remaining: Math.max(0, d.remaining - t) })),
     },
   };

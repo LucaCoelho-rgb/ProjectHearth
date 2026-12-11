@@ -122,7 +122,10 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         ...state,
         schemaVersion: 8,
         defense: combat
-          ? { ...defense, combat: { ...combat, heroes: withEffects(combat.heroes), enemies: withEffects(combat.enemies) } }
+          ? {
+              ...defense,
+              combat: { ...combat, heroes: withEffects(combat.heroes), enemies: withEffects(combat.enemies) },
+            }
           : state.defense,
       },
     };

@@ -123,7 +123,7 @@ function heroAct(ctx: Ctx, u: Combatant) {
   const special = ctx.tables.classes[u.classId!].special;
   if (special.id === 'forma') updateDruidForm(ctx, u);
   const target = ctx.c.enemies[0];
-  if (u.charge >= special.every && useSpecial(ctx, u, special, target)) {
+  if (u.charge >= special.every && trySpecial(ctx, u, special, target)) {
     u.charge = 0;
     return;
   }
@@ -131,7 +131,7 @@ function heroAct(ctx: Ctx, u: Combatant) {
 }
 
 /** Usa a habilidade; devolve false quando ela não tem uso agora. */
-function useSpecial(ctx: Ctx, u: Combatant, special: HeroSpecial, target: Combatant | undefined): boolean {
+function trySpecial(ctx: Ctx, u: Combatant, special: HeroSpecial, target: Combatant | undefined): boolean {
   switch (special.id) {
     case 'forma':
       if (u.form === 'urso') return regenerate(ctx, u, special);
@@ -211,7 +211,13 @@ function enemyAct(ctx: Ctx, u: Combatant) {
     if (special.id === 'invocar' && ctx.c.enemies.length < ctx.tables.combat.maxEnemies) {
       u.charge = 0;
       const summon = ctx.tables.enemies[special.summon];
-      const e = makeEnemy(ctx.c.nextUid++, { enemyId: summon.id, rarity: enemyRarity(summon, ctx.c.night) }, ctx.c.night, true, ctx.tables);
+      const e = makeEnemy(
+        ctx.c.nextUid++,
+        { enemyId: summon.id, rarity: enemyRarity(summon, ctx.c.night) },
+        ctx.c.night,
+        true,
+        ctx.tables,
+      );
       ctx.c.enemies = [...ctx.c.enemies, e];
       log(ctx, { kind: 'summon', actor: u.name, target: e.name, ability: special.name });
       return;

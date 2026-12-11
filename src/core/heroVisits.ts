@@ -23,9 +23,7 @@ export function elapseHeroes(heroes: HeroesState, t: number, arrivalsActive: boo
   return {
     ...heroes,
     nextHeroIn: arrivalsActive ? Math.max(0, heroes.nextHeroIn - t) : heroes.nextHeroIn,
-    visitors: heroes.visitors.map((v) =>
-      v.status === 'ready' ? v : { ...v, timeLeft: Math.max(0, v.timeLeft - t) },
-    ),
+    visitors: heroes.visitors.map((v) => (v.status === 'ready' ? v : { ...v, timeLeft: Math.max(0, v.timeLeft - t) })),
   };
 }
 

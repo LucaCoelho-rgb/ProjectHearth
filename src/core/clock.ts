@@ -48,11 +48,7 @@ export function nextPhase(phase: PhaseId, config: ClockConfig): PhaseId {
 }
 
 /** Avança o relógio no máximo até a próxima fronteira de fase. */
-export function advanceClock(
-  clock: ClockState,
-  dtSeconds: number,
-  config: ClockConfig,
-): ClockAdvanceResult {
+export function advanceClock(clock: ClockState, dtSeconds: number, config: ClockConfig): ClockAdvanceResult {
   const dt = Math.max(0, dtSeconds);
   const remaining = secondsUntilPhaseEnd(clock);
 

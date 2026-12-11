@@ -114,7 +114,13 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
   } else if (u.enemyId) {
     const def = config.enemies[u.enemyId];
     kind = def.name;
-    if (def.special) special = { id: def.special.id, name: def.special.name, charge: Math.min(u.charge, def.special.every), every: def.special.every };
+    if (def.special)
+      special = {
+        id: def.special.id,
+        name: def.special.name,
+        charge: Math.min(u.charge, def.special.every),
+        every: def.special.every,
+      };
   }
   const eff = effectiveStats(u, config);
   return {
@@ -150,7 +156,15 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
     const def = config.enemies[w.enemyId];
     const g = groups.find((x) => x.name === def.name && x.rarity === w.rarity);
     if (g) g.count += 1;
-    else groups.push({ enemyId: w.enemyId, name: def.name, rarity: w.rarity, rarityName: config.rarities[w.rarity].name, count: 1, boss: def.boss });
+    else
+      groups.push({
+        enemyId: w.enemyId,
+        name: def.name,
+        rarity: w.rarity,
+        rarityName: config.rarities[w.rarity].name,
+        count: 1,
+        boss: def.boss,
+      });
   }
   const unlock = config.combat.recipeUnlocks.find(
     (u) => u.night > d.nightsSurvived && !state.knownRecipes.includes(u.recipeId),

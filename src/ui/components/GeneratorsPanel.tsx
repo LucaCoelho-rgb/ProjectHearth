@@ -12,7 +12,17 @@ interface Props {
   onSetAllAreas: (areaId: AreaId) => void;
 }
 
-function AreaSelect({ value, areas, label, onChange }: { value: AreaId; areas: CollectionAreasView['areas']; label: string; onChange: (a: AreaId) => void }) {
+function AreaSelect({
+  value,
+  areas,
+  label,
+  onChange,
+}: {
+  value: AreaId;
+  areas: CollectionAreasView['areas'];
+  label: string;
+  onChange: (a: AreaId) => void;
+}) {
   return (
     <select
       aria-label={label}
@@ -39,7 +49,12 @@ export function GeneratorsPanel({ generators, areas, onBuy, onSetUnitArea, onSet
         </h2>
         <label className="flex items-center gap-1 text-sm">
           <Icon name={icon.area(areas.defaultArea)} className="text-green-700" /> Enviar todos para
-          <AreaSelect value={areas.defaultArea} areas={areas.areas} label="Enviar todos para" onChange={onSetAllAreas} />
+          <AreaSelect
+            value={areas.defaultArea}
+            areas={areas.areas}
+            label="Enviar todos para"
+            onChange={onSetAllAreas}
+          />
         </label>
       </div>
       <p className="mb-3 text-xs opacity-70">Quem for contratado começa na área escolhida acima.</p>
