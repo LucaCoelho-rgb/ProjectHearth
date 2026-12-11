@@ -127,6 +127,6 @@ export const HERO_RARITIES: Record<RarityId, HeroRarityDef> = {
 
 /** Nomes sorteados para os heróis. */
 export const HERO_NAMES: Record<Gender, readonly string[]> = {
-  m: ['Aldo', 'Bran', 'Caio', 'Doran', 'Edric', 'Fábio', 'Gunnar', 'Heitor', 'Ivo', 'Joran', 'Lauro', 'Otto'],
-  f: ['Alba', 'Brisa', 'Cora', 'Dália', 'Elga', 'Freya', 'Gaia', 'Hilda', 'Iara', 'Lis', 'Maren', 'Nina'],
+  m: ['Aldo', 'Bran', 'Caio', 'Doran', 'Edric', 'Fábio', 'Gunnar', 'Heitor', 'Ivo', 'Jack', 'Joran', 'Lauro', 'Otto'],
+  f: ['Alba', 'Brida', 'Cora', 'Dália', 'Elga', 'Freya', 'Gaia', 'Hilda', 'Iara', 'Lis', 'Maren', 'Olívia', 'Qiqi'],
 };
