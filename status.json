@@ -84,14 +84,14 @@
     {
       "id": "phase2-kitchen-qol",
       "title": "Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2)",
-      "status": "in_review",
+      "status": "done",
       "pr": 12
     },
     {
       "id": "phase2-block3",
       "title": "Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3)",
-      "status": "todo",
-      "pr": null
+      "status": "in_review",
+      "pr": 14
     },
     {
       "id": "phase2-block4",
@@ -104,6 +104,12 @@
       "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5)",
       "status": "todo",
       "pr": null
+    },
+    {
+      "id": "icons-v1",
+      "title": "Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2)",
+      "status": "in_review",
+      "pr": 13
     }
   ],
   "pullRequests": [
@@ -176,8 +182,20 @@
     {
       "number": 12,
       "title": "Cozinha e coleta: escassez, tempo de preparo, lotes e cardápio (v0.2.2)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12"
+    },
+    {
+      "number": 13,
+      "title": "Ícones: rascunho v1 do conjunto SVG (sem integração)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13"
+    },
+    {
+      "number": 14,
+      "title": "Fase 2, Bloco 3: heróis, recrutamento e upkeep (v0.2.3)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14"
     }
   ],
   "decisions": [
