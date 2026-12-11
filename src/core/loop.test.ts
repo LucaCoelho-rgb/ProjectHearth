@@ -28,12 +28,25 @@ describe('step', () => {
     expect(step(s, 10, SIMULATION)).toBe(s);
   });
 
-  it('alterna Dia (60s) → Noite (30s) → Dia', () => {
+  it('alterna Dia (60s) → Noite (teto de 90s sem ninguém para vencer a onda) → Dia', () => {
     let s = running(0);
     s = step(s, 60, SIMULATION);
     expect(s.clock.phase).toBe('night');
-    s = step(s, 30, SIMULATION);
+    s = step(s, 89, SIMULATION);
+    expect(s.clock.phase).toBe('night');
+    s = step(s, 1, SIMULATION);
     expect(s.clock).toEqual({ phase: 'day', phaseRemaining: 60, dayNumber: 2 });
+  });
+
+  it('reputação conta cada venda a cliente e a herói', () => {
+    let s = running(0);
+    s.heroes.guaranteedDone = true;
+    s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 10, SIMULATION.inventory).inventory;
+    s.menu = [{ recipeId: 'bife_temperado', priceFactor: 0.5 }, null];
+    const noHeroes = { ...SIMULATION, heroes: { ...SIMULATION.heroes, arrivalChance: 0 } };
+    s = step(s, 59, noHeroes);
+    expect(s.stats.customersServed).toBeGreaterThan(0);
+    expect(s.reputation.sales).toBe(s.stats.customersServed);
   });
 
   it('Caçador + Coletor: a 1ª entrega é Carne Comum + Ervas', () => {

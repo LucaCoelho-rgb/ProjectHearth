@@ -67,7 +67,8 @@ describe('quem aparece', () => {
     const tags = menuTags(inv, [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }, null], SIMULATION);
     expect([...tags]).toEqual(['picante']);
     const w = Object.fromEntries(classWeights(tags, SIMULATION).map((x) => [x.value, x.weight]));
-    expect(w).toEqual({ barbaro: 4, druida: 1, sacerdote: 1, paladino: 4 });
+    const bonus = 1 + SIMULATION.heroes.tagWeightBonus;
+    expect(w).toEqual({ barbaro: bonus, druida: 1, sacerdote: 1, paladino: bonus });
     // Sem estoque, a tag não conta.
     expect(
       menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }], SIMULATION)
@@ -250,10 +251,12 @@ describe('upkeep', () => {
     s.heroes.team = [hero({ classId: 'paladino' })];
     s = act(s, { type: 'skipToNight' });
     expect(s.heroes.team[0]!.hungry).toBe(true);
-    s = step(s, 30, SIMULATION);
+    // A Noite acaba quando a onda cai (ou no teto de 90s).
+    for (let t = 0; s.clock.phase === 'night' && t < 90; t += 0.1) s = step(s, 0.1, SIMULATION);
     expect(s.clock.phase).toBe('day');
     expect(s.heroes.team[0]!.hungry).toBe(false);
-    expect(s.heroes.nextHeroIn).toBe(HEROES.firstArrivalSeconds);
+    expect(s.heroes.nextHeroIn).toBeGreaterThan(HEROES.firstArrivalSeconds - 0.1 - 1e-9);
+    expect(s.heroes.nextHeroIn).toBeLessThanOrEqual(HEROES.firstArrivalSeconds);
   });
 
   it('os dados das classes batem com a spec', () => {

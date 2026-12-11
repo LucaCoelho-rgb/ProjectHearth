@@ -40,7 +40,7 @@ describe('ações', () => {
 
   it('pular para a Noite só funciona de Dia', () => {
     const r = applyAction(createInitialState(), { type: 'skipToNight' }, SIMULATION);
-    expect(r.state.clock).toEqual({ phase: 'night', phaseRemaining: 30, dayNumber: 1 });
+    expect(r.state.clock).toEqual({ phase: 'night', phaseRemaining: 90, dayNumber: 1 });
     const again = applyAction(r.state, { type: 'skipToNight' }, SIMULATION);
     expect(again.ok).toBe(false);
     expect(again.ok === false && again.error).toBe('not-day');

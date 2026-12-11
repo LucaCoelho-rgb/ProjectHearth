@@ -1,9 +1,11 @@
 /**
  * Taverna: cardápio e fluxo de clientes. Funções puras.
  *
- * Durante o Dia passa 1 cliente a cada `arrivalSeconds`. Ele olha um prato do cardápio
- * que tenha estoque (sorteado entre eles) e entra com chance
- * `baseChance × (1 / fatorDePreço)^exponent`, limitada a [minChance, maxChance].
+ * Durante o Dia passa 1 cliente a cada `arrivalSeconds`. Ele escolhe um prato do cardápio
+ * que tenha estoque (sorteado com peso pelo `choice`) e entra com a chance do `chance`
+ * para o fator de preço, limitada a [minChance, maxChance].
+ * `choice` e `chance` são regras com `kind`: estilos de clientes diferentes no futuro
+ * entram como novos `kind` (ou como uma lista de estilos, cada um com suas regras).
  * Ao entrar, tira 1 unidade do estoque (a de raridade mais baixa), come por
  * `eatingSeconds` e paga o preço ao terminar.
  */
@@ -11,7 +13,7 @@ import type { ItemId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
 import type { RecipeDef, RecipeId } from '../data/recipes';
 import { countItem, removeItem, type Inventory } from './inventory';
-import { pickUniform, type Rng } from './rng';
+import { pickWeighted, type Rng } from './rng';
 
 export interface MenuConfig {
   /** Slots do cardápio (2 no início). */
@@ -20,11 +22,26 @@ export interface MenuConfig {
   priceFactor: { min: number; max: number; step: number; default: number };
 }
 
+/**
+ * Como o cliente escolhe o prato entre os que têm estoque.
+ * - uniform: todos com o mesmo peso.
+ * - byPrice: peso = (preço recomendado do prato)^exponent; pratos mais valiosos atraem mais.
+ */
+export type CustomerChoiceRule = { kind: 'uniform' } | { kind: 'byPrice'; exponent: number };
+
+/**
+ * Chance de entrar dado o fator de preço `f` (escolhido / recomendado).
+ * - power: `base × (1/f)^exponent` (fórmula da v0.2.1; o ótimo de ouro fica abaixo de 100%).
+ * - exponential: `base × e^(−k·(f−1))`; com k = 1 o ouro por cliente é máximo em f = 1.
+ */
+export type CustomerChanceRule =
+  { kind: 'power'; base: number; exponent: number } | { kind: 'exponential'; base: number; k: number };
+
 export interface CustomerConfig {
   arrivalSeconds: number;
   eatingSeconds: number;
-  baseChance: number;
-  exponent: number;
+  choice: CustomerChoiceRule;
+  chance: CustomerChanceRule;
   minChance: number;
   maxChance: number;
 }
@@ -69,9 +86,23 @@ export function createMenu(config: MenuConfig): Menu {
 
 /** Chance de um cliente entrar dado o fator de preço (preço escolhido / recomendado). */
 export function entryChance(priceFactor: number, config: CustomerConfig): number {
-  const ratio = priceFactor > 0 ? 1 / priceFactor : Infinity;
-  const raw = config.baseChance * Math.pow(ratio, config.exponent);
+  const rule = config.chance;
+  let raw: number;
+  if (rule.kind === 'power') {
+    const ratio = priceFactor > 0 ? 1 / priceFactor : Infinity;
+    raw = rule.base * Math.pow(ratio, rule.exponent);
+  } else {
+    raw = rule.base * Math.exp(-rule.k * (priceFactor - 1));
+  }
   return Math.min(config.maxChance, Math.max(config.minChance, raw));
+}
+
+/** Peso de um prato do cardápio na escolha do cliente. */
+export function choiceWeight(recipe: RecipeDef, rarity: RarityId, config: CustomerConfig): number {
+  const rule = config.choice;
+  if (rule.kind === 'uniform') return 1;
+  const price = recipe.recommendedPrice[rarity] ?? 1;
+  return Math.pow(Math.max(1, price), rule.exponent);
 }
 
 /** Preço cobrado por um prato numa raridade com um fator de preço (mínimo 1). */
@@ -113,7 +144,14 @@ export function resolveArrival(
   );
   if (available.length === 0) return { outcome: 'no-stock', inventory, diner: null };
 
-  const entry = pickUniform(rng, available);
+  const entry = pickWeighted(
+    rng,
+    available.map((e) => {
+      const recipe = tables.recipes[e.recipeId];
+      const rarity = lowestStockRarity(inventory, recipe, tables.rarities)!;
+      return { value: e, weight: choiceWeight(recipe, rarity, tables.customers) };
+    }),
+  );
   if (rng() >= entryChance(entry.priceFactor, tables.customers)) {
     return { outcome: 'declined', inventory, diner: null };
   }

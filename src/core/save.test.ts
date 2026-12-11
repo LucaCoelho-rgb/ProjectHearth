@@ -99,6 +99,18 @@ describe('save', () => {
     expect(r.save.state.generators.gatherer.areas).toEqual([]);
   });
 
+  it('migra save da v0.2.8 (schema 10): reputação começa nas vendas já feitas', () => {
+    const state = createInitialState();
+    state.stats.customersServed = 12;
+    const v10 = JSON.parse(JSON.stringify(createSaveFile(state, 1)));
+    v10.schemaVersion = 10;
+    v10.state.schemaVersion = 10;
+    delete v10.state.reputation;
+    const r = migrate(v10);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.reputation).toEqual({ sales: 12 });
+  });
+
   it('salva e carrega heróis com modificadores', () => {
     const state = createInitialState();
     state.heroes.team = [
@@ -137,7 +149,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(10);
+    expect(r.save.schemaVersion).toBe(11);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });

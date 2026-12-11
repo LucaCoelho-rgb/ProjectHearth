@@ -129,7 +129,8 @@ describe('partida', () => {
     s.heroes.guaranteedDone = true;
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
     s = act(s, { type: 'skipToNight' }).state;
-    for (let i = 0; i < 310; i++) s = step(s, 0.1, SIMULATION);
+    // Sem heróis a onda não cai: a Noite vai até o teto de 90s.
+    for (let i = 0; i < 910; i++) s = step(s, 0.1, SIMULATION);
     // Sem heróis: a noite 1 não dá ouro, mas conta como sobrevivida.
     expect(s.defense.nightsSurvived).toBe(1);
     const summary = selectRunSummary({

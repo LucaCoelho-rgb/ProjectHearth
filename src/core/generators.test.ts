@@ -7,6 +7,7 @@ import {
   applyCollection,
   getGeneratorCost,
   rollActionSeconds,
+  knownRecipeDropFilter,
   rollDrop,
   rollRarity,
   completeCollection,
@@ -114,6 +115,51 @@ describe('sorteios', () => {
   it('sem item na raridade sorteada, usa a raridade válida mais próxima', () => {
     const onlyErvas = ['ervas'] as const;
     expect(rollDrop(fixedRng(0.95, 0), onlyErvas, tables)).toEqual({ itemId: 'ervas', rarity: 'comum' });
+  });
+});
+
+describe('coleta só do que as receitas conhecidas usam', () => {
+  const { gatherer, hunter } = AREAS.floresta.outputs;
+
+  it('só com o Bife: Carne Comum e Ervas, nada mais', () => {
+    const filter = knownRecipeDropFilter([...gatherer, ...hunter], ['bife_temperado'], SIMULATION)!;
+    expect([...filter.entries()]).toEqual([
+      ['ervas', ['comum']],
+      ['carne', ['comum']],
+    ]);
+    // Épico sorteado: cai na raridade permitida mais próxima.
+    expect(rollDrop(fixedRng(0.99, 0), hunter, tables, filter)).toEqual({ itemId: 'carne', rarity: 'comum' });
+    for (const roll of [0.1, 0.5, 0.7, 0.9, 0.99]) {
+      expect(rollDrop(fixedRng(roll, 0.5), gatherer, tables, filter)).toEqual({ itemId: 'ervas', rarity: 'comum' });
+    }
+  });
+
+  it('com o Filé, Especiarias e Carne rara/épica passam a vir', () => {
+    const filter = knownRecipeDropFilter([...gatherer, ...hunter], ['bife_temperado', 'file_especiarias'], SIMULATION)!;
+    expect(filter.get('carne')).toEqual(['comum', 'raro', 'epico']);
+    expect(filter.get('especiarias')).toEqual(['raro', 'epico']);
+    expect(filter.has('frutas')).toBe(false);
+  });
+
+  it('sem nenhuma receita que use a função, volta ao sorteio livre', () => {
+    expect(knownRecipeDropFilter(hunter, ['salada_frutas'], SIMULATION)).toBeNull();
+  });
+
+  it('a regra vale na coleta do jogo e dá para desligar', () => {
+    const state = { ...collection([0.01], [0.01]), knownRecipes: ['bife_temperado' as const] };
+    state.generators.hunter.firstActionDone = true;
+    state.generators.gatherer.firstActionDone = true;
+    const on = applyCollection(state, 'day', 60, SIMULATION, createSeededRng(3).next);
+    const kinds = on.inventory.filter((x) => x).map((x) => `${x!.itemId}:${x!.rarity}`);
+    expect(new Set(kinds)).toEqual(new Set(['carne:comum', 'ervas:comum']));
+    const off = applyCollection(
+      state,
+      'day',
+      60,
+      { ...SIMULATION, collection: { onlyKnownRecipeIngredients: false } },
+      createSeededRng(3).next,
+    );
+    expect(off.inventory.some((x) => x && x.itemId !== 'carne' && x.itemId !== 'ervas')).toBe(true);
   });
 });
 

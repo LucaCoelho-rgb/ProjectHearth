@@ -1,11 +1,12 @@
-import { selectDefense, selectMenu, selectTavern } from '../../core';
+import { selectDefense, selectMenu, selectReputation, selectTavern } from '../../core';
 import { SIMULATION } from '../../data/balance';
 import { CombatPanel } from '../components/CombatPanel';
 import { DefensePanel } from '../components/DefensePanel';
 import { MenuPanel } from '../components/MenuPanel';
+import { ReputationPanel } from '../components/ReputationPanel';
 import type { TabProps } from './types';
 
-/** Aba Taverna: combate, defesa e cardápio. */
+/** Aba Taverna: combate, defesa, cardápio e reputação. */
 export function TavernTab({ snapshot, dispatch }: TabProps) {
   const defense = selectDefense(snapshot, SIMULATION);
   return (
@@ -18,6 +19,7 @@ export function TavernTab({ snapshot, dispatch }: TabProps) {
         onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId })}
         onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor })}
       />
+      <ReputationPanel reputation={selectReputation(snapshot)} />
     </>
   );
 }

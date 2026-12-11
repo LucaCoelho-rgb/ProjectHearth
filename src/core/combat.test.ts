@@ -10,6 +10,7 @@ import {
   mitigate,
   nextCombatEvent,
   resolveCombatEvent,
+  isBossNight,
   rollWave,
   startCombat,
   type Combatant,
@@ -82,11 +83,22 @@ describe('ondas', () => {
   });
 
   it('o orçamento cresce por noite e o Lich vem no fim das noites de chefe', () => {
-    const wave = rollWave(5, SIMULATION, fixedRng(0.5, 0.1, 0.9));
+    const boss = C.firstBossNight;
+    const wave = rollWave(boss, SIMULATION, fixedRng(0.5, 0.1, 0.9));
     const cost = wave.reduce((n, w) => n + SIMULATION.enemies[w.enemyId].cost, 0);
-    expect(cost).toBe(C.waveBudget.base + C.waveBudget.perNight * 5);
+    expect(cost).toBe(C.waveBudget.base + C.waveBudget.perNight * boss);
     expect(wave.at(-1)).toEqual({ enemyId: 'lich', rarity: 'epico' });
-    expect(rollWave(4, SIMULATION, fixedRng(0.5)).some((w) => w.enemyId === 'lich')).toBe(false);
+    expect(rollWave(boss - 1, SIMULATION, fixedRng(0.5)).some((w) => w.enemyId === 'lich')).toBe(false);
+    expect(rollWave(5, SIMULATION, fixedRng(0.5)).some((w) => w.enemyId === 'lich')).toBe(false);
+  });
+
+  it('chefe na noite da última receita e depois a cada bossEvery noites', () => {
+    const last = Math.max(...C.recipeUnlocks.map((u) => u.night));
+    expect(C.firstBossNight).toBe(last);
+    expect(isBossNight(last, C)).toBe(true);
+    expect(isBossNight(last + C.bossEvery, C)).toBe(true);
+    expect(isBossNight(last + 1, C)).toBe(false);
+    expect(isBossNight(last - 1, C)).toBe(false);
   });
 
   it('Necromante vira raro a partir da noite 6 e os stats escalam por noite', () => {
@@ -163,16 +175,20 @@ describe('noite completa', () => {
     const gold = s.resources.gold;
     s = run(s, 30.5);
     expect(s.clock.phase).toBe('day');
+    // A Noite acabou quando a onda caiu, bem antes do teto de 90s: o Dia já andou um pouco.
+    expect(s.clock.phaseRemaining).toBeLessThan(60);
+    expect(s.clock.phaseRemaining).toBeGreaterThan(30);
     expect(s.defense.combat).toBeNull();
     const r = s.defense.lastReport!;
-    expect(r).toMatchObject({ night: 1, won: true, kills: 2, fallen: [], unlocked: ['salada_frutas'] });
+    // A Salada só chega na noite 2.
+    expect(r).toMatchObject({ night: 1, won: true, kills: 2, fallen: [], unlocked: [] });
     expect(r.gold).toBe(2 * SIMULATION.enemies.esqueleto.gold + C.victoryGold.base + C.victoryGold.perNight);
     expect(s.resources.gold).toBe(gold + r.gold);
     expect(s.stats).toMatchObject({ totalGold: r.gold, enemiesDefeated: 2 });
     expect(s.defense.tavernHp).toBeCloseTo(C.tavernMaxHp - r.tavernDamage);
     expect(r.tavernDamage).toBeGreaterThan(0);
     expect(s.defense.nightsSurvived).toBe(1);
-    expect(s.knownRecipes).toContain('salada_frutas');
+    expect(s.knownRecipes).not.toContain('salada_frutas');
     expect(s.defense.nextWave.length).toBeGreaterThan(0);
   });
 
@@ -187,7 +203,7 @@ describe('noite completa', () => {
           skeletons(4),
         ),
       ),
-      20,
+      8,
       0.1,
     );
     const b = run(
@@ -200,7 +216,7 @@ describe('noite completa', () => {
           skeletons(4),
         ),
       ),
-      20,
+      8,
       1,
     );
     // Mesmos eventos e resultados (só ruído de ponto flutuante nas barras).
@@ -220,7 +236,8 @@ describe('noite completa', () => {
         Array.from({ length: 3 }, () => ({ enemyId: 'lich' as const, rarity: 'epico' as const })),
       ),
     );
-    s = run(s, 30.5);
+    s = { ...s, defense: { ...s.defense, tavernHp: 1e6, tavernMaxHp: 1e6 } };
+    s = run(s, 90.5);
     expect(s.defense.lastReport).toMatchObject({ won: false, fallen: [s.heroes.team[0]!.name] });
     expect(s.heroes.team[0]!.dead).toBe(true);
     const cost = SIMULATION.heroRarities.comum.reviveCost;
@@ -242,19 +259,32 @@ describe('noite completa', () => {
     expect(again.ok === false && again.error).toBe('hero-not-dead');
   });
 
-  it('Pular para o Dia só com a onda toda derrotada: amanhecer na hora', () => {
+  it('sem a regra de fim antecipado, a Noite vai até o teto; Pular para o Dia só com a onda toda derrotada', () => {
+    const config = { ...SIMULATION, combat: { ...C, endNightWhenWaveCleared: false } };
     let s = night(setup([['druida', 'comum']], skeletons(2)));
-    const early = applyAction(s, { type: 'skipToDay' }, SIMULATION);
+    const early = applyAction(s, { type: 'skipToDay' }, config);
     expect(early.ok === false && early.error).toBe('enemies-left');
-    s = run(s, 25);
+    for (let t = 0; t < 25; t += 0.1) s = step(s, 0.1, config);
+    expect(s.clock.phase).toBe('night');
     expect(s.defense.combat!.enemies.length + s.defense.combat!.pending.length).toBe(0);
-    const r = applyAction(s, { type: 'skipToDay' }, SIMULATION);
+    const r = applyAction(s, { type: 'skipToDay' }, config);
     expect(r.ok).toBe(true);
     expect(r.state.clock).toMatchObject({ phase: 'day', dayNumber: 2 });
     expect(r.state.defense.combat).toBeNull();
     expect(r.state.defense.lastReport).toMatchObject({ night: 1, won: true, kills: 2 });
-    const day = applyAction(r.state, { type: 'skipToDay' }, SIMULATION);
+    const day = applyAction(r.state, { type: 'skipToDay' }, config);
     expect(day.ok === false && day.error).toBe('not-night');
+  });
+
+  it('a Noite acaba sozinha quando a onda toda cai (mesmo resultado com passos grandes)', () => {
+    const start = night(setup([['druida', 'comum']], skeletons(2)));
+    const a = run(start, 40, 0.1);
+    const b = run(start, 40, 5);
+    expect(a.clock.phase).toBe('day');
+    expect(a.clock.dayNumber).toBe(2);
+    expect(a.defense.lastReport).toMatchObject({ night: 1, won: true, kills: 2 });
+    expect(b.clock.phaseRemaining).toBeCloseTo(a.clock.phaseRemaining, 6);
+    expect(b.defense.lastReport).toEqual(a.defense.lastReport);
   });
 
   it('taverna em 0 = derrota: o jogo para e só o reinício funciona', () => {

@@ -13,3 +13,4 @@ export * from './combatLog';
 export * from './defense';
 export * from './upgrades';
 export * from './run';
+export * from './reputation';

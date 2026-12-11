@@ -17,6 +17,7 @@ import { createSeededRng, normalizeSeed } from './rng';
 import { createDefense, rollWave, type DefenseState } from './combat';
 import { ENEMIES } from '../data/enemies';
 import { createUpgrades, type UpgradeLevels } from './upgrades';
+import { createReputation, type ReputationState } from './reputation';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 import { STARTING_AREA, type AreaId } from '../data/areas';
 
@@ -36,8 +37,9 @@ import { STARTING_AREA, type AreaId } from '../data/areas';
  * v8 (v0.2.6): Regeneração e sangramento nas unidades do combate.
  * v9 (v0.2.7): herói recém-recrutado com a 1ª noite paga pela refeição da visita.
  * v10 (v0.2.7): áreas de coleta por unidade e área padrão ("Enviar todos para…").
+ * v11 (v0.2.9): reputação da taverna (vendas feitas).
  */
-export const SCHEMA_VERSION = 10 as const;
+export const SCHEMA_VERSION = 11 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -118,6 +120,8 @@ export interface GameState {
   defense: DefenseState;
   /** Nível de cada upgrade da taverna. */
   upgrades: UpgradeLevels;
+  /** Reputação da taverna (vendas feitas). */
+  reputation: ReputationState;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -159,6 +163,7 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     heroes: createHeroes(HEROES),
     defense,
     upgrades: createUpgrades(),
+    reputation: createReputation(),
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,

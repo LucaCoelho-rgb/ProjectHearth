@@ -14,12 +14,24 @@ const withDishes = () => {
 };
 
 describe('chance de entrar', () => {
-  it('60% no preço recomendado, cai com o quadrado do preço e fica entre 5% e 95%', () => {
+  it('60% no preço recomendado, cai com e^−(fator−1) e fica entre 5% e 95%', () => {
     expect(entryChance(1, CUSTOMERS)).toBeCloseTo(0.6);
-    expect(entryChance(2, CUSTOMERS)).toBeCloseTo(0.15);
-    expect(entryChance(0.8, CUSTOMERS)).toBeCloseTo(0.9375);
+    expect(entryChance(2, CUSTOMERS)).toBeCloseTo(0.6 * Math.exp(-1));
+    expect(entryChance(0.8, CUSTOMERS)).toBeCloseTo(0.6 * Math.exp(0.2));
     expect(entryChance(0.5, CUSTOMERS)).toBe(0.95);
     expect(entryChance(10, CUSTOMERS)).toBe(0.05);
+    expect(entryChance(-5, CUSTOMERS)).toBe(0.95);
+  });
+
+  it('o ouro por cliente (chance × fator) é máximo no preço recomendado', () => {
+    const value = (f: number) => entryChance(f, CUSTOMERS) * f;
+    for (const f of [0.5, 0.8, 0.9, 1.1, 1.2, 1.5, 2]) expect(value(f)).toBeLessThan(value(1));
+  });
+
+  it('a fórmula antiga (power) continua disponível como regra', () => {
+    const old = { ...CUSTOMERS, chance: { kind: 'power' as const, base: 0.6, exponent: 2 } };
+    expect(entryChance(2, old)).toBeCloseTo(0.15);
+    expect(entryChance(0.8, old)).toBeCloseTo(0.9375);
   });
 
   it('preço cobrado = recomendado × fator, arredondado, mínimo 1', () => {
@@ -61,6 +73,22 @@ describe('cliente na porta', () => {
     const start = withDishes();
     const r = resolveArrival(start, menu, SIMULATION, fixedRng(0, 0.6));
     expect(r).toEqual({ outcome: 'declined', inventory: start, diner: null });
+  });
+
+  it('escolhe o prato com peso pelo preço recomendado (Filé raro 25 × Bife 6)', () => {
+    let inv = createInventory(SIMULATION.inventory);
+    inv = addItem(inv, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
+    inv = addItem(inv, 'file_especiarias', 'raro', 2, SIMULATION.inventory).inventory;
+    const two: Menu = [
+      { recipeId: 'bife_temperado', priceFactor: 1 },
+      { recipeId: 'file_especiarias', priceFactor: 1 },
+    ];
+    // Pesos 6 e 25 (total 31): 0,19 × 31 = 5,9 → Bife; 0,2 × 31 = 6,2 → Filé.
+    expect(resolveArrival(inv, two, SIMULATION, fixedRng(0.19, 0)).diner?.dishId).toBe('bife_temperado');
+    expect(resolveArrival(inv, two, SIMULATION, fixedRng(0.2, 0)).diner?.dishId).toBe('file_especiarias');
+    // Com a regra uniforme, 0,2 cairia no Bife (primeira metade).
+    const uniform = { ...SIMULATION, customers: { ...SIMULATION.customers, choice: { kind: 'uniform' as const } } };
+    expect(resolveArrival(inv, two, uniform, fixedRng(0.2, 0)).diner?.dishId).toBe('bife_temperado');
   });
 
   it('serve a raridade mais baixa primeiro e cobra pela raridade servida', () => {

@@ -5,7 +5,18 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
-## [0.2.9] - 2026-12-11 — Registro de combate arredondado
+## [0.2.9] - 2026-12-11 — Ajustes de QoL e Longevidade
+Ajustes aprovados por Luca a partir do playtest com bot (240 partidas na v0.2.8).
+- **Noite acaba quando a onda cai:** assim que o último inimigo cai, o Dia começa na hora. A Noite tem teto de 90s (antes, 30s fixos). Desligável com `COMBAT.endNightWhenWaveCleared` (#21).
+- **Reputação:** painel novo na aba Taverna que conta as vendas feitas (clientes e heróis que pagaram pelo prato). Por enquanto não tem efeito; ele entra depois (#21).
+- **Escolha do prato:** o cliente sorteia o prato com peso pelo preço recomendado (antes, todos com o mesmo peso). Um prato barato no cardápio puxa menos a renda para baixo (#21).
+- **Nova fórmula de preço:** chance de entrar = 60% × e^−(fator − 1), limitada a 5–95%. O ouro por cliente agora é máximo no preço recomendado (antes, 80% sempre rendia mais). A fórmula antiga continua disponível como regra (`kind: 'power'`). Escolha e chance são regras com `kind`, prontas para estilos de clientes diferentes no futuro (#21).
+- **Receitas mais tarde:** Salada na noite 2, Carne Cozida Fina na 4 e Filé à Especiarias na 7 (antes, 1, 2 e 5) (#21).
+- **Coleta só do que serve:** Caçador e Coletor só trazem ingredientes (e raridades) que alguma receita conhecida usa. Desligável com `COLLECTION.onlyKnownRecipeIngredients` (#21).
+- **Bônus de tag dos heróis de 3 para 1,5:** a classe que gosta dos pratos do cardápio ainda vem mais, mas com menos força (#21).
+- **Primeiro chefe na noite 7**, a mesma que libera a última receita; depois a cada 5 noites (12, 17...). Antes: noites 5, 10, 15 (`COMBAT.firstBossNight`) (#21).
+- **Registro de combate:** dano, cura, reviver, escudo, Regeneração e golpes na taverna aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, uma cura podia aparecer como `20.00000007`). O registro usa o mesmo formatador do resto da UI, agora em `src/core/selectors/number.ts` (#21).
+- Save `schemaVersion` 11 com migração: a reputação começa com as vendas a clientes já registradas (#21).
 - **Registro de combate:** dano, cura, reviver, escudo, Regeneração e golpes na taverna aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, uma cura podia aparecer como `20.00000007`). O registro usa o mesmo formatador do resto da UI, agora em `src/core/selectors/number.ts` (#21).
 
 ## [0.2.8] - 2026-12-11 — Qualidade de código

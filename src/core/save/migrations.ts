@@ -28,6 +28,7 @@ import type { LoadResult, SaveFile } from './types';
  * registrado, inimigos derrotados em 0 e recrutas igual ao tamanho da equipe.
  * 7 → 8 (v0.2.6): unidades do combate ganham Regeneração e sangramento (vazios).
  * 8 → 9: heróis ganham `mealCredit` (falso). 9 → 10: área de coleta por unidade (Floresta).
+ * 10 → 11 (v0.2.9): reputação começa com as vendas a clientes já registradas.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -170,6 +171,12 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         ),
       },
     };
+  },
+  10: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    const sales = isNonNegativeInt(stats.customersServed) ? stats.customersServed : 0;
+    return { ...data, schemaVersion: 11, state: { ...state, schemaVersion: 11, reputation: { sales } } };
   },
 };
 

@@ -75,7 +75,8 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     rarity: 'epico',
     base: { hp: 140, attack: 9, defense: 10, speed: 0.8 },
     cost: 0,
-    unlockNight: 5,
+    // Quem decide a noite do chefe é COMBAT.firstBossNight.
+    unlockNight: 1,
     boss: true,
     gold: 20,
     special: { id: 'nova', name: 'Nova Sombria', every: 4, power: 0.6 },

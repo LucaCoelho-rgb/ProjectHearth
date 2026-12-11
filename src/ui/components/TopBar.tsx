@@ -58,7 +58,7 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
             className={button}
             onClick={onSkipToDay}
             disabled={!clock.canSkipToDay}
-            title={clock.canSkipToDay ? undefined : 'Derrote a onda toda para amanhecer'}
+            title={clock.canSkipToDay ? undefined : 'A Noite acaba sozinha quando a onda toda cai'}
           >
             <Icon name="basicos/pular_dia" size={14} /> Pular para o Dia
           </button>

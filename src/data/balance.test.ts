@@ -11,9 +11,9 @@ describe('balance', () => {
     expect(STARTING_RESOURCES.gold).toBeGreaterThanOrEqual(GENERATORS.hunter.baseCost + GENERATORS.gatherer.baseCost);
   });
 
-  it('Dia 60s, Noite 30s; estoque 20 slots × 10', () => {
+  it('Dia 60s, Noite até 90s; estoque 20 slots × 10', () => {
     expect(CLOCK.phases.day.durationSeconds).toBe(60);
-    expect(CLOCK.phases.night.durationSeconds).toBe(30);
+    expect(CLOCK.phases.night.durationSeconds).toBe(90);
     expect(INVENTORY).toEqual({ slotCount: 20, maxStack: 10 });
   });
 

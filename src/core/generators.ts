@@ -40,6 +40,36 @@ export interface DropTables {
   scarcity: ScarcityConfig;
 }
 
+/** Regras da coleta (ver COLLECTION em balance.ts). */
+export interface CollectionRules {
+  /** Só traz ingrediente (e raridade) que alguma receita conhecida usa. */
+  onlyKnownRecipeIngredients: boolean;
+}
+
+/** Raridades permitidas por item na coleta (itens fora do mapa não vêm). */
+export type DropFilter = ReadonlyMap<ItemId, readonly RarityId[]>;
+
+/**
+ * Itens de `outputs` (e raridades) que as receitas conhecidas usam. `null` se nenhum
+ * servir: aí a coleta volta ao sorteio sem filtro, para a unidade nunca ficar parada.
+ */
+export function knownRecipeDropFilter(
+  outputs: readonly ItemId[],
+  knownRecipes: readonly RecipeId[],
+  tables: Pick<DropTables, 'items' | 'recipes'>,
+): DropFilter | null {
+  const allowed = new Map<ItemId, RarityId[]>();
+  for (const id of outputs) {
+    const rarities = tables.items[id].rarities.filter((r) =>
+      knownRecipes.some((rid) =>
+        tables.recipes[rid].requirements.some((req) => req.itemId === id && req.rarities.includes(r)),
+      ),
+    );
+    if (rarities.length > 0) allowed.set(id, rarities);
+  }
+  return allowed.size > 0 ? allowed : null;
+}
+
 export interface Drop {
   itemId: ItemId;
   rarity: RarityId;
@@ -68,9 +98,16 @@ export function rollRarity(rng: Rng, rarities: Record<RarityId, RarityDef>): Rar
  * traz na área da unidade) que exista nessa raridade, com peso pela hierarquia de escassez (ver scarcity.ts).
  * Se nenhum existir, usa a raridade válida mais próxima de um item sorteado.
  */
-export function rollDrop(rng: Rng, outputs: readonly ItemId[], tables: DropTables): Drop {
+export function rollDrop(
+  rng: Rng,
+  allOutputs: readonly ItemId[],
+  tables: DropTables,
+  filter?: DropFilter | null,
+): Drop {
+  const outputs = filter ? allOutputs.filter((id) => filter.has(id)) : allOutputs;
+  const raritiesOf = (id: ItemId) => filter?.get(id) ?? tables.items[id].rarities;
   const rarity = rollRarity(rng, tables.rarities);
-  const candidates = outputs.filter((id) => tables.items[id].rarities.includes(rarity));
+  const candidates = outputs.filter((id) => raritiesOf(id).includes(rarity));
   if (candidates.length === 1) return { itemId: candidates[0]!, rarity };
   if (candidates.length > 1) {
     const weights = scarcityWeights(candidates, rarity, tables.recipes, tables.scarcity);
@@ -85,7 +122,7 @@ export function rollDrop(rng: Rng, outputs: readonly ItemId[], tables: DropTable
 
   const itemId = pickUniform(rng, outputs);
   const tier = tables.rarities[rarity].tier;
-  const closest = [...tables.items[itemId].rarities].sort(
+  const closest = [...raritiesOf(itemId)].sort(
     (a, b) => Math.abs(tables.rarities[a].tier - tier) - Math.abs(tables.rarities[b].tier - tier),
   )[0];
   if (!closest) throw new Error(`Item sem raridade válida: ${itemId}`);
@@ -95,6 +132,8 @@ export function rollDrop(rng: Rng, outputs: readonly ItemId[], tables: DropTable
 /** Parte do estado tocada pela coleta. */
 export interface CollectionState {
   generators: GeneratorMap;
+  /** Receitas conhecidas (para `CollectionRules.onlyKnownRecipeIngredients`). */
+  knownRecipes?: readonly RecipeId[] | undefined;
   inventory: Inventory;
   itemsCollected: number;
   itemsLost: number;
@@ -104,6 +143,7 @@ export interface CollectionConfig extends DropTables {
   generators: GeneratorConfigMap;
   areas: Record<AreaId, AreaDef>;
   inventory: InventoryConfig;
+  collection?: CollectionRules | undefined;
 }
 
 /** Próxima entrega de coleta: gerador, unidade e segundos até ela. */
@@ -157,11 +197,16 @@ export function completeCollection(
   const gen = current.generators[id];
   const cfg = config.generators[id];
   const outputs = config.areas[gen.areas[index]!].outputs[id];
-  const drop = gen.firstActionDone ? rollDrop(rng, outputs, config) : cfg.firstAction;
+  const filter =
+    config.collection?.onlyKnownRecipeIngredients && current.knownRecipes
+      ? knownRecipeDropFilter(outputs, current.knownRecipes, config)
+      : null;
+  const drop = gen.firstActionDone ? rollDrop(rng, outputs, config, filter) : cfg.firstAction;
   const added = addItem(current.inventory, drop.itemId, drop.rarity, 1, config.inventory);
   const timers = gen.timers.slice();
   timers[index] = Math.max(0.1, rollActionSeconds(rng, cfg));
   return {
+    ...current,
     generators: { ...current.generators, [id]: { ...gen, timers, firstActionDone: true } },
     inventory: added.inventory,
     itemsCollected: current.itemsCollected + added.added,

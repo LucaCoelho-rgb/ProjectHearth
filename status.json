@@ -125,7 +125,7 @@
     },
     {
       "id": "combat-log-rounding",
-      "title": "Correção: números do registro de combate com no máximo 1 casa decimal (v0.2.9)",
+      "title": "Ajustes de QoL e Longevidade (v0.2.9): noite acaba com a onda (teto 90s), reputação, escolha do prato por preço, nova fórmula de preço, receitas mais tarde, coleta só do útil, bônus de tag 1,5, chefe na noite 7, registro de combate arredondado",
       "status": "in_review",
       "pr": 21
     },
@@ -265,7 +265,7 @@
     },
     {
       "number": 21,
-      "title": "Registro de combate com números arredondados (v0.2.9)",
+      "title": "Atualizações QoL e Longevidade (v0.2.9)",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21"
     }
@@ -522,6 +522,10 @@
     {
       "id": "ui-active-tab",
       "decision": "Cada aba (src/ui/tabs) chama só os seletores dela; só a aba aberta é montada a cada tick."
+    },
+    {
+      "id": "qol-longevity-v029",
+      "decision": "Após o playtest com bot (v0.2.8), Luca aprovou em 2026-12-11: leveling fica para o início da Fase 3; a Noite acaba quando a onda cai, com teto de 90s; reputação simples que conta as vendas (efeitos depois); cliente escolhe o prato com peso pelo preço recomendado; chance de entrar = 60% × e^−(fator−1) (ótimo no preço recomendado), com regras por kind para estilos de clientes no futuro; receitas nas noites 2/4/7; coleta só de ingredientes de receitas conhecidas (reversível por flag); bônus de tag 3 → 1,5 (reversível); primeiro chefe na noite da última receita (7), depois a cada 5."
     }
   ],
   "outOfScopePhase1": [
