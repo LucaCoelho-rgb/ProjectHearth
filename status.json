@@ -178,6 +178,12 @@
       "title": "Cozinha e coleta: escassez, tempo de preparo, lotes e cardápio (v0.2.2)",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12"
+    },
+    {
+      "number": 13,
+      "title": "Ícones: rascunho v1 do conjunto SVG (sem integração)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13"
     }
   ],
   "decisions": [
@@ -300,6 +306,10 @@
     {
       "id": "version-shift",
       "decision": "A v0.2.2 virou um passo extra (cozinha e coleta). Os blocos seguintes andaram uma casa: Bloco 3 = v0.2.3, Bloco 4 = v0.2.4, Bloco 5 = v0.2.5."
+    },
+    {
+      "id": "icons",
+      "decision": "Ícones do jogo em public/icons/<categoria>/<id>.svg (24x24, traço 2px, currentColor para tinta por raridade). Integração na UI só depois de fechar a v0.2."
     }
   ],
   "outOfScopePhase1": [

@@ -4,6 +4,7 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
+- **Ícones (rascunho v1):** 43 SVGs em `public/icons/` (ingredientes, pratos, tags, classes, funções, inimigos, geradores, atributos e básicos), com README e folha de preview. Ainda não usados na UI (#13).
 
 ## [0.2.2] - 2026-12-11 — Cozinha e coleta
 - **Tempo de preparo:** pedir um prato consome os ingredientes e põe o pedido na fila da cozinha ("No fogo"). Comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s. A cozinha trabalha também à noite e tem um multiplicador de tempo pronto para upgrades futuros. Pedidos podem ser cancelados, devolvendo os ingredientes (#12).
