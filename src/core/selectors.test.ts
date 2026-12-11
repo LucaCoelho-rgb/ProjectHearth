@@ -309,6 +309,19 @@ describe('defesa', () => {
     expect(formatCombatLog({ kind: 'regen', actor: 'Iara', amount: 30, ability: 'Regeneração' })).toBe(
       'Iara usa Regeneração: +30 HP',
     );
+    // Valores com resto de ponto flutuante aparecem arredondados (no máximo 1 casa).
+    expect(
+      formatCombatLog({
+        kind: 'heal',
+        actor: 'Gaia',
+        target: 'Bran',
+        amount: 20.00000007,
+        ability: 'Luz Restauradora',
+      }),
+    ).toBe('Gaia usa Luz Restauradora: Bran +20 HP');
+    expect(formatCombatLog({ kind: 'shield', actor: 'Bran', amount: 25.46, ability: 'Escudo Sagrado' })).toBe(
+      'Bran usa Escudo Sagrado: escudo de 25,5 na equipe',
+    );
   });
 
   it('formata cada linha do registro uma vez só (mesmo objeto, mesmo texto)', () => {

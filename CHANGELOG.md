@@ -5,6 +5,9 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.9] - 2026-12-11 — Registro de combate arredondado
+- **Registro de combate:** dano, cura, reviver, escudo, Regeneração e golpes na taverna aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, uma cura podia aparecer como `20.00000007`). O registro usa o mesmo formatador do resto da UI, agora em `src/core/selectors/number.ts` (#21).
+
 ## [0.2.8] - 2026-12-11 — Qualidade de código
 Nada muda nas regras do jogo: a mesma semente dá exatamente a mesma partida de antes.
 - **Desempenho da UI:** só a aba aberta calcula os dados dela a cada tick (antes, todas as abas calculavam 10 vezes por segundo). Cada linha do registro de combate vira texto uma vez só (#20).

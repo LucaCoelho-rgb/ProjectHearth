@@ -5,12 +5,12 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.8 (#20, qualidade de código), depois menu inicial e transições Dia/Noite (v0.2.9) e validação do aceite da Fase 2
-**Versão:** 0.2.8 (tag `v0.2.7` criada no merge do #19; `v0.2.8` ao mergear o #20, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.9 (#21, números do registro de combate), depois menu inicial e transições Dia/Noite (v0.2.10) e validação do aceite da Fase 2
+**Versão:** 0.2.9 (tag `v0.2.8` criada no merge do #20; `v0.2.9` ao mergear o #21, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
-Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8 e o menu da 0.2.9.
+Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, a correção do registro de combate da 0.2.9 e o menu da 0.2.10.
 
 ## Passos da Fase 2
 
@@ -25,8 +25,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Concluído | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
 | Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Concluído | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
-| Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Em revisão | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
-| Menu inicial e transições Dia/Noite (v0.2.9) | A fazer | |
+| Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
+| Correção: números do registro de combate com no máximo 1 casa decimal (v0.2.9) | Em revisão | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
+| Menu inicial e transições Dia/Noite (v0.2.10) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -84,7 +85,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Druídas (v0.2.6):** só 1 Urso tanque atrai ataques (sem Paladino de pé, o 1º Druída vivo); outros abaixo de 40% de HP viram Urso defensivo (+50% DEF, sem atrair); os demais são Tigre. Carga a cada 4 ações: Urso Regeneração 1% do HP máx./s por 10s (renova); Tigre Garras = ataque + sangramento de 50% do dano em 5s (soma e renova). Morte por sangramento dá ouro e drop.
 - **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha.
 - **Ícones na UI (v0.2.6):** componente `Icon` (máscara CSS com `currentColor`) usando `public/icons/`.
-- **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo.
+- **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo. Desde a v0.2.9, também no registro de combate.
 - **Coleta (v0.2.7):** aba própria; cada Caçador/Coletor trabalha numa área (dropdown por unidade, mais "Enviar todos para…", que também vale para os novos). Hoje só a Floresta, com os mesmos itens e probabilidades.
 - **Rolagem de combate (v0.2.7):** golpes, habilidades, cura, Escudo Sagrado e Regeneração de heróis e inimigos variam ±15% (média igual); a UI mostra a faixa de ATQ. O registro de combate guarda a noite inteira, com rolagem.
 - **Save validado com zod (v0.2.8):** escolha do Luca; a forma do save fica em `src/core/save/schema.ts`. O formato não mudou.

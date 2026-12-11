@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.8",
-    "tag": "v0.2.8",
+    "current": "0.2.9",
+    "tag": "v0.2.9",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-menu-transitions"
+    "nextStep": "combat-log-rounding"
   },
   "steps": [
     {
@@ -120,12 +120,18 @@
     {
       "id": "code-quality",
       "title": "Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save validado com zod, lint (oxlint) e Prettier (v0.2.8)",
-      "status": "in_review",
+      "status": "done",
       "pr": 20
     },
     {
+      "id": "combat-log-rounding",
+      "title": "Correção: números do registro de combate com no máximo 1 casa decimal (v0.2.9)",
+      "status": "in_review",
+      "pr": 21
+    },
+    {
       "id": "phase2-menu-transitions",
-      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.9)",
+      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.10)",
       "status": "todo",
       "pr": null
     },
@@ -254,8 +260,14 @@
     {
       "number": 20,
       "title": "v0.2.8: qualidade de código (desempenho da UI, arquivos divididos, save com zod, lint e Prettier)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20"
+    },
+    {
+      "number": 21,
+      "title": "Registro de combate com números arredondados (v0.2.9)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21"
     }
   ],
   "decisions": [
@@ -485,7 +497,7 @@
     },
     {
       "id": "ui-decimals",
-      "decision": "Todo número da UI aparece com no máximo 1 casa decimal, arredondado para o mais próximo (formatNumber em src/ui/format.ts)."
+      "decision": "Todo número da UI aparece com no máximo 1 casa decimal, arredondado para o mais próximo (formatNumber em src/ui/format.ts). Desde a v0.2.9 vale também para o registro de combate (mesmo formatador, em src/core/selectors/number.ts)."
     },
     {
       "id": "collection-areas",
