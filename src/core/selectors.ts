@@ -4,9 +4,12 @@
  */
 import type { ItemId } from '../data/items';
 import type { RarityId } from '../data/rarities';
+import type { RecipeId } from '../data/recipes';
 import { getGeneratorCost } from './generators';
 import type { ClockConfig } from './clock';
-import { countUsedSlots } from './inventory';
+import { countItem, countUsedSlots, type Inventory } from './inventory';
+import { cook, dishRarities } from './kitchen';
+import { dishPrice, entryChance } from './tavern';
 import type { SimulationConfig } from './loop';
 import {
   GENERATOR_IDS,
@@ -117,5 +120,145 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
     capacity: config.inventory.slotCount,
     maxStack: config.inventory.maxStack,
     itemsLost: state.stats.itemsLost,
+  };
+}
+
+export interface RequirementView {
+  name: string;
+  quantity: number;
+  /** Raridades aceitas, por nome. */
+  rarityNames: string[];
+  /** Maior quantidade disponível numa única raridade aceita. */
+  have: number;
+}
+
+export interface CookOptionView {
+  rarity: RarityId;
+  rarityName: string;
+  requirements: RequirementView[];
+  canCook: boolean;
+  /** Motivo de não poder cozinhar. */
+  blocker: 'missing-ingredients' | 'inventory-full' | null;
+  /** Unidades desse prato (nessa raridade) no estoque. */
+  inStock: number;
+}
+
+export interface RecipeView {
+  recipeId: RecipeId;
+  name: string;
+  tags: string[];
+  options: CookOptionView[];
+}
+
+export function selectKitchen(state: GameSnapshot, config: SimulationConfig): RecipeView[] {
+  return state.knownRecipes.map((recipeId) => {
+    const recipe = config.recipes[recipeId];
+    return {
+      recipeId,
+      name: recipe.name,
+      tags: [...config.items[recipe.dishId].tags],
+      options: dishRarities(recipe).map((rarity) => {
+        const result = cook(state.inventory as Inventory, recipe, rarity, config);
+        return {
+          rarity,
+          rarityName: config.rarities[rarity].name,
+          requirements: recipe.requirements.map((req, index) => {
+            const accepted =
+              recipe.rarity.kind === 'fromRequirement' && recipe.rarity.index === index
+                ? [rarity]
+                : [...req.rarities];
+            return {
+              name: config.items[req.itemId].name,
+              quantity: req.quantity,
+              rarityNames: accepted.map((r) => config.rarities[r].name),
+              have: Math.max(0, ...accepted.map((r) => countItem(state.inventory, req.itemId, r))),
+            };
+          }),
+          canCook: result.ok,
+          blocker: result.ok ? null : result.error,
+          inStock: countItem(state.inventory, recipe.dishId, rarity),
+        };
+      }),
+    };
+  });
+}
+
+export interface MenuSlotView {
+  index: number;
+  recipeId: RecipeId | null;
+  name: string | null;
+  priceFactor: number;
+  /** Chance de um cliente entrar por este prato (0–1). */
+  entryChance: number;
+  /** Preço cobrado em cada raridade do prato. */
+  prices: { rarity: RarityId; rarityName: string; price: number }[];
+  /** Unidades prontas no estoque (todas as raridades). */
+  inStock: number;
+}
+
+export interface MenuView {
+  slots: MenuSlotView[];
+  /** Receitas conhecidas que podem entrar em cada slot (as que não estão em outro slot). */
+  choices: { recipeId: RecipeId; name: string }[];
+  priceFactor: { min: number; max: number; step: number };
+}
+
+export function selectMenu(state: GameSnapshot, config: SimulationConfig): MenuView {
+  return {
+    slots: state.menu.map((entry, index) => {
+      if (!entry) {
+        return { index, recipeId: null, name: null, priceFactor: 1, entryChance: 0, prices: [], inStock: 0 };
+      }
+      const recipe = config.recipes[entry.recipeId];
+      return {
+        index,
+        recipeId: entry.recipeId,
+        name: recipe.name,
+        priceFactor: entry.priceFactor,
+        entryChance: entryChance(entry.priceFactor, config.customers),
+        prices: dishRarities(recipe).map((rarity) => ({
+          rarity,
+          rarityName: config.rarities[rarity].name,
+          price: dishPrice(recipe, rarity, entry.priceFactor),
+        })),
+        inStock: countItem(state.inventory, recipe.dishId),
+      };
+    }),
+    choices: state.knownRecipes.map((recipeId) => ({ recipeId, name: config.recipes[recipeId].name })),
+    priceFactor: {
+      min: config.menu.priceFactor.min,
+      max: config.menu.priceFactor.max,
+      step: config.menu.priceFactor.step,
+    },
+  };
+}
+
+export interface TavernView {
+  /** Segundos até o próximo cliente passar (arredondado para cima); null à noite. */
+  nextCustomerIn: number | null;
+  diners: { name: string; rarityName: string; price: number; secondsLeft: number }[];
+  customersPassed: number;
+  customersServed: number;
+  goldEarned: number;
+  /** Há algum prato do cardápio com estoque. */
+  menuHasStock: boolean;
+}
+
+export function selectTavern(state: GameSnapshot, config: SimulationConfig): TavernView {
+  return {
+    nextCustomerIn:
+      state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.tavern.nextCustomerIn - 1e-9)) : null,
+    diners: state.tavern.diners.map((d) => ({
+      name: config.items[d.dishId].name,
+      rarityName: config.rarities[d.rarity].name,
+      price: d.price,
+      secondsLeft: Math.max(0, Math.ceil(d.remaining - 1e-9)),
+    })),
+    customersPassed: state.stats.customersPassed,
+    customersServed: state.stats.customersServed,
+    goldEarned: state.stats.goldEarned,
+    menuHasStock: state.menu.some(
+      (e) => e !== null && countItem(state.inventory, config.recipes[e.recipeId].dishId) > 0,
+    ),
   };
 }

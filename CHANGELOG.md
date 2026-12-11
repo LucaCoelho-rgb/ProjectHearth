@@ -5,6 +5,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-12-11 — Fase 2, Bloco 2: receitas, cardápio e clientes
+- Receitas Bife Temperado, Carne Cozida Fina, Filé à Especiarias e Salada de Frutas, todas conhecidas desde o início por enquanto (#11).
+- Cozinha: prepara pratos na hora, consumindo ingredientes do estoque; os pratos ocupam o mesmo estoque (pilhas de 10). A raridade do Filé segue a da Carne e a da Salada segue a das Frutas (#11).
+- Cardápio de 2 slots com preço ajustável (50% a 200% do recomendado) e chance de entrada exibida (#11).
+- Clientes: 1 passa a cada 8s de Dia, entra com chance 60% × (recomendado/escolhido)², limitada a 5–95%, come 5s e paga em ouro. Primeira fonte de ouro do jogo (#11).
+- Save `schemaVersion` 3 com migração: o progresso da v0.2.0 é mantido (#11).
+
 ## [0.2.0] - 2026-12-11 — Fase 2, Bloco 1: raridades, ciclo, estoque e coleta
 - **Save novo (`schemaVersion` 2):** saves da Fase 1 são descartados sem aviso e o jogo começa do zero (#10).
 - Raridades Comum, Incomum, Raro e Épico; catálogo de ingredientes (Carne, Ervas, Ervas Finas, Especiarias, Frutas) com tags terroso/picante/salgado/doce (#10).

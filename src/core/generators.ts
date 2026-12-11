@@ -92,11 +92,72 @@ export interface CollectionConfig extends DropTables {
   inventory: InventoryConfig;
 }
 
+/** Próxima entrega de coleta: gerador, unidade e segundos até ela. */
+export interface CollectionEvent {
+  id: GeneratorId;
+  index: number;
+  t: number;
+}
+
+/** Próxima entrega entre todas as unidades ativas na fase (empate: ordem dos geradores e das unidades). */
+export function nextCollection(
+  generators: GeneratorMap,
+  phase: PhaseId,
+  configs: GeneratorConfigMap,
+): CollectionEvent | null {
+  let next: CollectionEvent | null = null;
+  for (const id of Object.keys(generators) as GeneratorId[]) {
+    if (!configs[id].activePhases.includes(phase)) continue;
+    generators[id].timers.forEach((t, index) => {
+      if (next === null || t < next.t - 1e-9) next = { id, index, t };
+    });
+  }
+  return next;
+}
+
+/** Desconta `seconds` dos temporizadores das unidades ativas na fase. */
+export function elapseCollection(
+  generators: GeneratorMap,
+  phase: PhaseId,
+  seconds: number,
+  configs: GeneratorConfigMap,
+): GeneratorMap {
+  if (!(seconds > 0)) return generators;
+  const next = { ...generators };
+  for (const id of Object.keys(generators) as GeneratorId[]) {
+    const gen = generators[id];
+    if (gen.timers.length === 0 || !configs[id].activePhases.includes(phase)) continue;
+    next[id] = { ...gen, timers: gen.timers.map((t) => Math.max(0, t - seconds)) };
+  }
+  return next;
+}
+
+/** Conclui a ação da unidade `index` do gerador `id`: entrega 1 item e sorteia a próxima duração. */
+export function completeCollection(
+  current: CollectionState,
+  id: GeneratorId,
+  index: number,
+  config: CollectionConfig,
+  rng: Rng,
+): CollectionState {
+  const gen = current.generators[id];
+  const cfg = config.generators[id];
+  const drop = gen.firstActionDone ? rollDrop(rng, cfg, config) : cfg.firstAction;
+  const added = addItem(current.inventory, drop.itemId, drop.rarity, 1, config.inventory);
+  const timers = gen.timers.slice();
+  timers[index] = Math.max(0.1, rollActionSeconds(rng, cfg));
+  return {
+    generators: { ...current.generators, [id]: { ...gen, timers, firstActionDone: true } },
+    inventory: added.inventory,
+    itemsCollected: current.itemsCollected + added.added,
+    itemsLost: current.itemsLost + added.lost,
+  };
+}
+
 /**
- * Avança os temporizadores de todas as unidades por `dtSeconds` dentro de uma única fase.
- * As entregas são processadas em ordem cronológica (entre todas as unidades), então
- * o resultado não depende do tamanho do passo. Cada ação concluída entrega 1 item no
- * estoque (ou se perde se estiver cheio) e sorteia a duração da próxima.
+ * Avança a coleta por `dtSeconds` dentro de uma única fase, com as entregas em ordem
+ * cronológica entre todas as unidades (o resultado não depende do tamanho do passo).
+ * O `step` do loop faz o mesmo intercalando também os eventos da taverna.
  */
 export function applyCollection(
   current: CollectionState,
@@ -106,54 +167,19 @@ export function applyCollection(
   rng: Rng,
 ): CollectionState {
   if (!(dtSeconds > 0)) return current;
-
-  const ids = (Object.keys(current.generators) as GeneratorId[]).filter(
-    (id) => current.generators[id].timers.length > 0 && config.generators[id].activePhases.includes(phase),
-  );
-  if (ids.length === 0) return current;
-
-  let { inventory, itemsCollected, itemsLost } = current;
-  const timers = Object.fromEntries(ids.map((id) => [id, [...current.generators[id].timers]])) as Record<
-    GeneratorId,
-    number[]
-  >;
-  const firstDone = Object.fromEntries(
-    ids.map((id) => [id, current.generators[id].firstActionDone]),
-  ) as Record<GeneratorId, boolean>;
-
+  let state = current;
   let left = dtSeconds;
   for (;;) {
-    // Próxima entrega entre todas as unidades (empate: ordem dos geradores e das unidades).
-    let next: { id: GeneratorId; index: number; t: number } | null = null;
-    for (const id of ids) {
-      timers[id].forEach((t, index) => {
-        if (next === null || t < next.t - 1e-9) next = { id, index, t };
-      });
-    }
-    const found = next as { id: GeneratorId; index: number; t: number } | null;
-    if (found === null || found.t > left + 1e-9) break;
-
-    const elapsed = Math.max(0, found.t);
-    for (const id of ids) timers[id] = timers[id].map((t) => t - elapsed);
+    const next = nextCollection(state.generators, phase, config.generators);
+    if (next === null || next.t > left + 1e-9) break;
+    const elapsed = Math.max(0, next.t);
+    state = { ...state, generators: elapseCollection(state.generators, phase, elapsed, config.generators) };
     left -= elapsed;
-
-    const cfg = config.generators[found.id];
-    const drop = firstDone[found.id] ? rollDrop(rng, cfg, config) : cfg.firstAction;
-    firstDone[found.id] = true;
-    const added = addItem(inventory, drop.itemId, drop.rarity, 1, config.inventory);
-    inventory = added.inventory;
-    itemsCollected += added.added;
-    itemsLost += added.lost;
-    timers[found.id][found.index] = Math.max(0.1, rollActionSeconds(rng, cfg));
+    state = completeCollection(state, next.id, next.index, config, rng);
   }
-
-  const generators = { ...current.generators };
-  for (const id of ids) {
-    generators[id] = {
-      ...generators[id],
-      timers: timers[id].map((t) => Math.max(0, t - left)),
-      firstActionDone: firstDone[id],
-    };
+  if (state === current) {
+    const generators = elapseCollection(current.generators, phase, left, config.generators);
+    return generators === current.generators ? current : { ...current, generators };
   }
-  return { generators, inventory, itemsCollected, itemsLost };
+  return { ...state, generators: elapseCollection(state.generators, phase, left, config.generators) };
 }

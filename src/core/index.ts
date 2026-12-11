@@ -3,6 +3,8 @@ export * from './rng';
 export * from './clock';
 export * from './inventory';
 export * from './generators';
+export * from './kitchen';
+export * from './tavern';
 export * from './actions';
 export * from './save';
 export * from './loop';

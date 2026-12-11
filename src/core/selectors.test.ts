@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIMULATION } from '../data/balance';
 import { addItem } from './inventory';
-import { selectClock, selectGenerators, selectInventory } from './selectors';
+import { selectClock, selectGenerators, selectInventory, selectKitchen, selectMenu, selectTavern } from './selectors';
 import { createInitialState } from './state';
 
 describe('selectGenerators', () => {
@@ -69,5 +69,52 @@ describe('selectInventory', () => {
       tags: ['terroso'],
     });
     expect(view.slots[1]).toBeNull();
+  });
+});
+
+describe('cozinha, cardápio e salão', () => {
+  it('selectKitchen mostra receitas, exigências e se dá para cozinhar', () => {
+    const state = createInitialState();
+    state.inventory = addItem(state.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
+    state.inventory = addItem(state.inventory, 'ervas', 'comum', 2, SIMULATION.inventory).inventory;
+    const [bife, , file] = selectKitchen(state, SIMULATION);
+    expect(bife).toMatchObject({ recipeId: 'bife_temperado', name: 'Bife Temperado', tags: ['terroso'] });
+    expect(bife!.options[0]).toMatchObject({ rarity: 'comum', canCook: true, blocker: null, inStock: 0 });
+    expect(bife!.options[0]!.requirements).toEqual([
+      { name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },
+      { name: 'Ervas', quantity: 1, rarityNames: ['Comum'], have: 2 },
+    ]);
+    expect(file!.options.map((o) => [o.rarity, o.canCook, o.blocker])).toEqual([
+      ['raro', false, 'missing-ingredients'],
+      ['epico', false, 'missing-ingredients'],
+    ]);
+    expect(file!.options[1]!.requirements[1]!.rarityNames).toEqual(['Raro', 'Épico']);
+  });
+
+  it('selectMenu mostra preço por raridade, chance e estoque', () => {
+    const state = createInitialState();
+    state.menu = [{ recipeId: 'salada_frutas', priceFactor: 2 }, null];
+    state.inventory = addItem(state.inventory, 'salada_frutas', 'comum', 3, SIMULATION.inventory).inventory;
+    const view = selectMenu(state, SIMULATION);
+    expect(view.slots[0]).toMatchObject({ name: 'Salada de Frutas', priceFactor: 2, inStock: 3 });
+    expect(view.slots[0]!.entryChance).toBeCloseTo(0.15);
+    expect(view.slots[0]!.prices.map((p) => p.price)).toEqual([10, 20]);
+    expect(view.slots[1]).toMatchObject({ recipeId: null, inStock: 0 });
+    expect(view.choices).toHaveLength(4);
+  });
+
+  it('selectTavern mostra o próximo cliente, quem está comendo e o total de vendas', () => {
+    const state = createInitialState();
+    state.tavern = { nextCustomerIn: 3.2, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 1.5 }] };
+    expect(selectTavern(state, SIMULATION)).toEqual({
+      nextCustomerIn: 4,
+      diners: [{ name: 'Bife Temperado', rarityName: 'Comum', price: 6, secondsLeft: 2 }],
+      customersPassed: 0,
+      customersServed: 0,
+      goldEarned: 0,
+      menuHasStock: false,
+    });
+    state.clock.phase = 'night';
+    expect(selectTavern(state, SIMULATION).nextCustomerIn).toBeNull();
   });
 });

@@ -8,8 +8,8 @@ Jogo idle de taverna medieval (Idle / Roguelike / Manager) para browser.
 Vite + React + TypeScript + Tailwind CSS + Vitest.
 
 ## Estrutura
-- `src/core/` — motor em TypeScript puro (sem React/DOM): estado, relógio Dia/Noite, estoque, coleta (Caçador/Coletor), RNG determinístico, ações, save e loop (`step(state, dt)`).
-- `src/data/` — catálogos e balanceamento declarativos: raridades, itens/tags, custos, durações, ouro inicial.
+- `src/core/` — motor em TypeScript puro (sem React/DOM): estado, relógio Dia/Noite, estoque, coleta (Caçador/Coletor), cozinha, cardápio e clientes, RNG determinístico, ações, save e loop (`step(state, dt)`).
+- `src/data/` — catálogos e balanceamento declarativos: raridades, itens/tags, receitas, custos, durações, ouro inicial.
 - `src/ui/` — React + Tailwind; só lê snapshots e dispara ações.
 
 ## Scripts

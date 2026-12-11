@@ -103,3 +103,26 @@ export function countItem(inventory: readonly InventorySlot[], itemId: ItemId, r
     0,
   );
 }
+
+/**
+ * Remove `quantity` unidades de um item numa raridade, das últimas pilhas para as primeiras.
+ * Devolve `null` (sem mudar nada) se não houver unidades suficientes.
+ */
+export function removeItem(
+  inventory: Inventory,
+  itemId: ItemId,
+  rarity: RarityId,
+  quantity: number,
+): Inventory | null {
+  let left = Math.floor(quantity);
+  if (!(left > 0) || countItem(inventory, itemId, rarity) < left) return null;
+  const next = inventory.slice();
+  for (let i = next.length - 1; i >= 0 && left > 0; i--) {
+    const slot = next[i];
+    if (!slot || slot.itemId !== itemId || slot.rarity !== rarity) continue;
+    const take = Math.min(left, slot.quantity);
+    next[i] = slot.quantity - take > 0 ? { ...slot, quantity: slot.quantity - take } : null;
+    left -= take;
+  }
+  return next;
+}

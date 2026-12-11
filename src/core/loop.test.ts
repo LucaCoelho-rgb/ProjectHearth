@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOOP, SIMULATION } from '../data/balance';
 import { applyAction } from './actions';
-import { countItem, countUsedSlots } from './inventory';
+import { addItem, countItem, countUsedSlots } from './inventory';
 import { advance, createEngine, step } from './loop';
 import { SAVE_STORAGE_KEY, createMemoryStorage, deserialize } from './save';
 import { createInitialState, type GameState } from './state';
@@ -169,5 +169,74 @@ describe('engine', () => {
     const r = engine.command({ type: 'importSave', payload: 'não é base64!' });
     expect(r).toEqual({ type: 'imported', result: { ok: false, error: 'invalid-base64' } });
     expect(engine.getSnapshot()).toBe(before);
+  });
+});
+
+describe('clientes', () => {
+  const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
+    const r = applyAction(s, a, SIMULATION);
+    if (!r.ok) throw new Error(r.error);
+    return r.state;
+  };
+
+  it('critério de aceite: Dia 1 coleta, cozinha o Bife, põe no cardápio e um cliente paga', () => {
+    let s = createInitialState(3);
+    s = act(s, { type: 'buyGenerator', generatorId: 'hunter' });
+    s = act(s, { type: 'buyGenerator', generatorId: 'gatherer' });
+    expect(s.resources.gold).toBe(0);
+    s = act(s, { type: 'setPaused', paused: false });
+    s = step(s, 6, SIMULATION); // 1ª ação de cada um termina em até 6s
+    s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
+    s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 }); // 95% de chance
+    let guard = 0;
+    while (s.stats.customersServed === 0 && guard++ < 200) s = step(s, 1, SIMULATION);
+    expect(s.stats.customersServed).toBe(1);
+    expect(s.resources.gold).toBe(3); // 6g × 50%
+    expect(s.stats.goldEarned).toBe(3);
+  });
+
+  it('cliente passa a cada 8s de Dia e come por 5s antes de pagar', () => {
+    let s = createInitialState(1);
+    s.isPaused = false;
+    s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 5, SIMULATION.inventory).inventory;
+    s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 });
+    s = step(s, 7.9, SIMULATION);
+    expect(s.stats.customersPassed).toBe(0);
+    s = step(s, 0.2, SIMULATION);
+    expect(s.stats.customersPassed).toBe(1);
+    const entered = s.tavern.diners.length;
+    expect(entered).toBe(1); // com 95% de chance, esta semente entra
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(4);
+    s = step(s, 4.8, SIMULATION);
+    expect(s.resources.gold).toBe(20);
+    s = step(s, 0.2, SIMULATION);
+    expect(s.resources.gold).toBe(23);
+    expect(s.tavern.diners).toEqual([]);
+  });
+
+  it('à noite nenhum cliente passa, mas quem está comendo termina e paga', () => {
+    let s = createInitialState(1);
+    s.isPaused = false;
+    s.clock = { phase: 'day', phaseRemaining: 1, dayNumber: 1 };
+    s.tavern = { nextCustomerIn: 50, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 3 }] };
+    s = step(s, 25, SIMULATION);
+    expect(s.clock.phase).toBe('night');
+    expect(s.resources.gold).toBe(26);
+    expect(s.stats.customersPassed).toBe(0);
+    expect(s.tavern.nextCustomerIn).toBeCloseTo(49);
+  });
+
+  it('com cardápio e clientes, passo grande e passos pequenos dão o mesmo resultado', () => {
+    let start = running(2, 2, 11);
+    start = act(start, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
+    start.inventory = addItem(start.inventory, 'bife_temperado', 'comum', 10, SIMULATION.inventory).inventory;
+    const big = step(start, 50, SIMULATION);
+    let small = start;
+    for (let i = 0; i < 100; i++) small = step(small, 0.5, SIMULATION);
+    expect(small.stats).toEqual(big.stats);
+    expect(small.resources).toEqual(big.resources);
+    expect(small.inventory).toEqual(big.inventory);
   });
 });

@@ -4,12 +4,19 @@
  */
 import { applyAction, type EngineCommand, type GameAction } from './actions';
 import { advanceClock, type ClockConfig } from './clock';
-import { applyCollection, type GeneratorConfigMap } from './generators';
+import {
+  completeCollection,
+  elapseCollection,
+  nextCollection,
+  type GeneratorConfigMap,
+} from './generators';
 import type { InventoryConfig } from './inventory';
-import { createSeededRng } from './rng';
-import { createInitialState, type GameSnapshot, type GameState } from './state';
+import { createSeededRng, type Rng } from './rng';
+import { createInitialState, type GameSnapshot, type GameState, type PhaseId } from './state';
+import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
+import type { RecipeDef, RecipeId } from '../data/recipes';
 import {
   SAVE_STORAGE_KEY,
   createSaveFile,
@@ -29,6 +36,9 @@ export interface SimulationConfig {
   inventory: InventoryConfig;
   items: Record<ItemId, ItemDef>;
   rarities: Record<RarityId, RarityDef>;
+  recipes: Record<RecipeId, RecipeDef>;
+  menu: MenuConfig;
+  customers: CustomerConfig;
 }
 
 export interface LoopConfig {
@@ -44,37 +54,127 @@ export interface LoopConfig {
 
 /**
  * Avança a simulação em `dtSeconds`. Pura e determinística (o RNG vem de `state.rngSeed`).
- * Pausado, não faz nada. Divide o passo nas fronteiras de fase; a coleta só corre no Dia.
+ * Pausado, não faz nada. Divide o passo nas fronteiras de fase; dentro de cada fase os
+ * eventos (entregas de coleta, chegada de cliente, fim de refeição) são resolvidos em
+ * ordem cronológica, então o resultado não depende do tamanho do passo.
  */
 export function step(state: GameState, dtSeconds: number, config: SimulationConfig): GameState {
   if (!(dtSeconds > 0) || state.isPaused) return state;
 
   const rng = createSeededRng(state.rngSeed);
-  let clock = state.clock;
-  let collection = {
-    generators: state.generators,
-    inventory: state.inventory,
-    itemsCollected: state.stats.itemsCollected,
-    itemsLost: state.stats.itemsLost,
-  };
+  let s = state;
   let remaining = dtSeconds;
   // Limite de segurança: cada volta consome até a próxima fronteira de fase.
   for (let guard = 0; remaining > 1e-9 && guard < 10_000; guard++) {
-    const phase = clock.phase;
-    const advanced = advanceClock(clock, remaining, config.clock);
-    collection = applyCollection(collection, phase, advanced.consumedSeconds, config, rng.next);
-    clock = advanced.clock;
+    const advanced = advanceClock(s.clock, remaining, config.clock);
+    s = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
+    s = { ...s, clock: advanced.clock };
     remaining -= advanced.consumedSeconds;
   }
 
+  return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
+}
+
+type EventKind = 'diner' | 'collection' | 'customer';
+
+/** Simula `dt` segundos dentro de uma única fase, evento a evento. */
+function simulatePhase(
+  state: GameState,
+  phase: PhaseId,
+  dt: number,
+  config: SimulationConfig,
+  rng: Rng,
+): GameState {
+  const customersActive = phase === 'day';
+  let s = state;
+  let left = dt;
+
+  for (let guard = 0; guard < 100_000; guard++) {
+    // Próximo evento. Empates: refeição termina, depois coleta, depois cliente chega.
+    const collection = nextCollection(s.generators, phase, config.generators);
+    let diner = -1;
+    s.tavern.diners.forEach((d, i) => {
+      if (diner < 0 || d.remaining < s.tavern.diners[diner]!.remaining - 1e-9) diner = i;
+    });
+    const candidates: { kind: EventKind; t: number }[] = [];
+    if (diner >= 0) candidates.push({ kind: 'diner', t: s.tavern.diners[diner]!.remaining });
+    if (collection) candidates.push({ kind: 'collection', t: collection.t });
+    if (customersActive) candidates.push({ kind: 'customer', t: s.tavern.nextCustomerIn });
+    let next: { kind: EventKind; t: number } | null = null;
+    for (const c of candidates) if (next === null || c.t < next.t - 1e-9) next = c;
+
+    if (next === null || next.t > left + 1e-9) {
+      return elapse(s, phase, left, customersActive, config);
+    }
+    const t = Math.max(0, next.t);
+    s = elapse(s, phase, t, customersActive, config);
+    left -= t;
+
+    if (next.kind === 'diner') {
+      const done = s.tavern.diners[diner]!;
+      s = {
+        ...s,
+        resources: { ...s.resources, gold: s.resources.gold + done.price },
+        tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== diner) },
+        stats: {
+          ...s.stats,
+          customersServed: s.stats.customersServed + 1,
+          goldEarned: s.stats.goldEarned + done.price,
+        },
+      };
+    } else if (next.kind === 'collection' && collection) {
+      const c = completeCollection(
+        {
+          generators: s.generators,
+          inventory: s.inventory,
+          itemsCollected: s.stats.itemsCollected,
+          itemsLost: s.stats.itemsLost,
+        },
+        collection.id,
+        collection.index,
+        config,
+        rng,
+      );
+      s = {
+        ...s,
+        generators: c.generators,
+        inventory: c.inventory,
+        stats: { ...s.stats, itemsCollected: c.itemsCollected, itemsLost: c.itemsLost },
+      };
+    } else {
+      const arrival = resolveArrival(s.inventory, s.menu, config, rng);
+      s = {
+        ...s,
+        inventory: arrival.inventory,
+        tavern: {
+          nextCustomerIn: config.customers.arrivalSeconds,
+          diners: arrival.diner ? [...s.tavern.diners, arrival.diner] : s.tavern.diners,
+        },
+        stats: { ...s.stats, customersPassed: s.stats.customersPassed + 1 },
+      };
+    }
+  }
+  return s;
+}
+
+/** Desconta `t` segundos de todos os temporizadores ativos. */
+function elapse(
+  s: GameState,
+  phase: PhaseId,
+  t: number,
+  customersActive: boolean,
+  config: SimulationConfig,
+): GameState {
+  if (!(t > 0)) return s;
   return {
-    ...state,
-    generators: collection.generators,
-    inventory: collection.inventory,
-    stats: { itemsCollected: collection.itemsCollected, itemsLost: collection.itemsLost },
-    clock,
-    rngSeed: rng.seed(),
-    elapsedSeconds: state.elapsedSeconds + dtSeconds,
+    ...s,
+    generators: elapseCollection(s.generators, phase, t, config.generators),
+    tavern: {
+      nextCustomerIn: customersActive
+        ? Math.max(0, s.tavern.nextCustomerIn - t)
+        : s.tavern.nextCustomerIn,
+      diners: s.tavern.diners.map((d) => ({ ...d, remaining: Math.max(0, d.remaining - t) })),
+    },
   };
 }
 

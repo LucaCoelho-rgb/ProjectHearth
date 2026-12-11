@@ -1,6 +1,6 @@
 /**
- * Catálogo de itens do estoque (por enquanto só ingredientes) e tags de sabor.
- * Apenas dados: nenhuma lógica aqui. Pratos entram no Bloco 2 como outro `kind`.
+ * Catálogo de itens do estoque (ingredientes e pratos) e tags de sabor.
+ * Apenas dados: nenhuma lógica aqui.
  */
 import type { RarityId } from './rarities';
 
@@ -14,10 +14,20 @@ export const TAGS: Record<TagId, { id: TagId; name: string }> = {
   doce: { id: 'doce', name: 'Doce' },
 };
 
-export const ITEM_IDS = ['carne', 'ervas', 'ervas_finas', 'especiarias', 'frutas'] as const;
+export const ITEM_IDS = [
+  'carne',
+  'ervas',
+  'ervas_finas',
+  'especiarias',
+  'frutas',
+  'bife_temperado',
+  'carne_cozida_fina',
+  'file_especiarias',
+  'salada_frutas',
+] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
-export type ItemKind = 'ingredient';
+export type ItemKind = 'ingredient' | 'dish';
 
 export interface ItemDef {
   id: ItemId;
@@ -57,6 +67,34 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     id: 'frutas',
     kind: 'ingredient',
     name: 'Frutas',
+    rarities: ['comum', 'incomum'],
+    tags: ['doce'],
+  },
+  bife_temperado: {
+    id: 'bife_temperado',
+    kind: 'dish',
+    name: 'Bife Temperado',
+    rarities: ['comum'],
+    tags: ['terroso'],
+  },
+  carne_cozida_fina: {
+    id: 'carne_cozida_fina',
+    kind: 'dish',
+    name: 'Carne Cozida Fina',
+    rarities: ['incomum'],
+    tags: ['picante'],
+  },
+  file_especiarias: {
+    id: 'file_especiarias',
+    kind: 'dish',
+    name: 'Filé à Especiarias',
+    rarities: ['raro', 'epico'],
+    tags: ['salgado'],
+  },
+  salada_frutas: {
+    id: 'salada_frutas',
+    kind: 'dish',
+    name: 'Salada de Frutas',
     rarities: ['comum', 'incomum'],
     tags: ['doce'],
   },

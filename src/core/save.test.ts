@@ -59,12 +59,40 @@ describe('save', () => {
     ['   ', 'empty'],
     ['%%%', 'invalid-base64'],
     [btoa('{nope'), 'invalid-json'],
-    [btoa('{"schemaVersion":2}'), 'invalid-shape'],
+    [btoa('{"schemaVersion":3}'), 'invalid-shape'],
     [btoa('[]'), 'invalid-shape'],
     [btoa('{"schemaVersion":1,"savedAt":0,"state":{}}'), 'unsupported-version'],
     [btoa('{"schemaVersion":99,"savedAt":0,"state":{}}'), 'unsupported-version'],
   ])('rejeita import inválido %j → %s', (payload, error) => {
     expect(decodeExport(payload)).toEqual({ ok: false, error });
+  });
+
+  it('migra save da v0.2.0 (schema 2) mantendo o progresso', () => {
+    const current = played();
+    const v2 = {
+      schemaVersion: 2,
+      savedAt: 7,
+      state: {
+        schemaVersion: 2,
+        resources: current.resources,
+        generators: current.generators,
+        inventory: current.inventory,
+        clock: current.clock,
+        isPaused: current.isPaused,
+        rngSeed: current.rngSeed,
+        stats: { itemsCollected: current.stats.itemsCollected, itemsLost: current.stats.itemsLost },
+        elapsedSeconds: current.elapsedSeconds,
+      },
+    };
+    const r = migrate(v2);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.schemaVersion).toBe(3);
+    expect(r.save.state.inventory).toEqual(current.inventory);
+    expect(r.save.state.generators).toEqual(current.generators);
+    expect(r.save.state.menu).toEqual([null, null]);
+    expect(r.save.state.knownRecipes).toHaveLength(4);
+    expect(r.save.state.tavern).toEqual({ nextCustomerIn: 8, diners: [] });
+    expect(r.save.state.stats).toEqual({ ...current.stats, customersPassed: 0, customersServed: 0, goldEarned: 0 });
   });
 
   it('rejeita formas inválidas', () => {
@@ -83,6 +111,13 @@ describe('save', () => {
       { ...st, inventory: slot({ itemId: 'ervas', rarity: 'epico', quantity: 1 }) },
       { ...st, inventory: slot({ itemId: 'pao', rarity: 'comum', quantity: 1 }) },
       { ...st, stats: { itemsCollected: 0 } },
+      { ...st, knownRecipes: ['pudim'] },
+      { ...st, menu: [null] },
+      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 3 }, null] },
+      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, { recipeId: 'bife_temperado', priceFactor: 1 }] },
+      { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, null] },
+      { ...st, tavern: { nextCustomerIn: -1, diners: [] } },
+      { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
     ];
     for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });
   });

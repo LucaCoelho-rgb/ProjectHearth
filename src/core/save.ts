@@ -2,10 +2,12 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
-import { INVENTORY } from '../data/balance';
+import { CUSTOMERS, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
 import { ITEMS, ITEM_IDS } from '../data/items';
 import { RARITY_IDS } from '../data/rarities';
+import { RECIPE_IDS } from '../data/recipes';
 import type { ItemStack } from './inventory';
+import { createMenu, createTavern } from './tavern';
 import {
   GENERATOR_IDS,
   PHASE_IDS,
@@ -81,8 +83,27 @@ export function deserialize(raw: string): LoadResult {
  * Migrações por versão de origem: cada uma leva um save da versão N para N+1.
  * Não há migração 1 → 2: por decisão do Luca, saves da Fase 1 são descartados
  * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
+ * 2 → 3 (Bloco 2): mantém o progresso e acrescenta receitas, cardápio vazio, clientes e
+ * contadores de venda.
  */
-const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  2: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    return {
+      ...data,
+      schemaVersion: 3,
+      state: {
+        ...state,
+        schemaVersion: 3,
+        knownRecipes: [...STARTING_RECIPES],
+        menu: createMenu(MENU),
+        tavern: createTavern(CUSTOMERS),
+        stats: { ...stats, customersPassed: 0, customersServed: 0, goldEarned: 0 },
+      },
+    };
+  },
+};
 
 /** Converte um save de qualquer versão conhecida para a atual. */
 export function migrate(data: unknown): LoadResult {
@@ -116,7 +137,45 @@ export function isSaveFile(data: unknown): data is SaveFile {
   if (typeof state.isPaused !== 'boolean') return false;
   if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock, inventory, stats } = state;
+  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern } = state;
+  if (
+    !Array.isArray(knownRecipes) ||
+    !knownRecipes.every((id) => (RECIPE_IDS as readonly unknown[]).includes(id)) ||
+    new Set(knownRecipes).size !== knownRecipes.length
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(menu) ||
+    menu.length !== MENU.slots ||
+    !menu.every(
+      (e) =>
+        e === null ||
+        (isRecord(e) &&
+          knownRecipes.includes(e.recipeId) &&
+          isNonNegative(e.priceFactor) &&
+          e.priceFactor >= MENU.priceFactor.min &&
+          e.priceFactor <= MENU.priceFactor.max),
+    ) ||
+    new Set(menu.filter(isRecord).map((e) => e.recipeId)).size !== menu.filter(isRecord).length
+  ) {
+    return false;
+  }
+  if (
+    !isRecord(tavern) ||
+    !isNonNegative(tavern.nextCustomerIn) ||
+    !Array.isArray(tavern.diners) ||
+    !tavern.diners.every(
+      (d) =>
+        isRecord(d) &&
+        (ITEM_IDS as readonly unknown[]).includes(d.dishId) &&
+        (RARITY_IDS as readonly unknown[]).includes(d.rarity) &&
+        isNonNegative(d.price) &&
+        isNonNegative(d.remaining),
+    )
+  ) {
+    return false;
+  }
   if (!isRecord(resources) || !RESOURCE_IDS.every((id) => isNonNegative(resources[id]))) {
     return false;
   }
@@ -143,7 +202,12 @@ export function isSaveFile(data: unknown): data is SaveFile {
   ) {
     return false;
   }
-  if (!isRecord(stats) || !isNonNegativeInt(stats.itemsCollected) || !isNonNegativeInt(stats.itemsLost)) {
+  if (
+    !isRecord(stats) ||
+    !['itemsCollected', 'itemsLost', 'customersPassed', 'customersServed', 'goldEarned'].every((k) =>
+      isNonNegativeInt(stats[k]),
+    )
+  ) {
     return false;
   }
   return (
@@ -232,7 +296,24 @@ function pickSaveFile(save: SaveFile): SaveFile {
       },
       isPaused: state.isPaused,
       rngSeed: state.rngSeed,
-      stats: { itemsCollected: state.stats.itemsCollected, itemsLost: state.stats.itemsLost },
+      knownRecipes: [...state.knownRecipes],
+      menu: state.menu.map((e) => (e ? { recipeId: e.recipeId, priceFactor: e.priceFactor } : null)),
+      tavern: {
+        nextCustomerIn: state.tavern.nextCustomerIn,
+        diners: state.tavern.diners.map((d) => ({
+          dishId: d.dishId,
+          rarity: d.rarity,
+          price: d.price,
+          remaining: d.remaining,
+        })),
+      },
+      stats: {
+        itemsCollected: state.stats.itemsCollected,
+        itemsLost: state.stats.itemsLost,
+        customersPassed: state.stats.customersPassed,
+        customersServed: state.stats.customersServed,
+        goldEarned: state.stats.goldEarned,
+      },
       elapsedSeconds: state.elapsedSeconds,
     },
   };
