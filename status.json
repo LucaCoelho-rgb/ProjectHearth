@@ -184,6 +184,12 @@
       "title": "Fase 2, Bloco 3: heróis, recrutamento e upkeep (v0.2.3)",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14"
+    },
+    {
+      "number": 13,
+      "title": "Ícones: rascunho v1 do conjunto SVG (sem integração)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13"
     }
   ],
   "decisions": [
@@ -330,6 +336,10 @@
     {
       "id": "hero-upkeep",
       "decision": "Na virada para a Noite (também ao pular), cada herói come 1 prato com uma tag que gosta (raridade mais baixa primeiro) e paga manutenção de 0/2/5/10 ouro por raridade. Sem prato ou ouro, passa a noite com fome (−50% ataque); a fome passa no Dia seguinte. Visitantes vão embora à noite."
+    },
+    {
+      "id": "icons",
+      "decision": "Ícones do jogo em public/icons/<categoria>/<id>.svg (24x24, traço 2px, currentColor para tinta por raridade). Integração na UI só depois de fechar a v0.2."
     }
   ],
   "outOfScopePhase1": [
