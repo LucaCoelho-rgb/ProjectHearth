@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { GENERATORS, SIMULATION } from '../data/balance';
-import { ITEMS } from '../data/items';
 import { RARITIES } from '../data/rarities';
 import { addItem, countItem, createInventory } from './inventory';
 import {
@@ -14,7 +13,7 @@ import {
 import { createSeededRng } from './rng';
 import { fixedRng } from './test-utils';
 
-const tables = { items: ITEMS, rarities: RARITIES };
+const tables = SIMULATION;
 
 const collection = (hunterTimers: number[], gathererTimers: number[] = []): CollectionState => ({
   generators: {

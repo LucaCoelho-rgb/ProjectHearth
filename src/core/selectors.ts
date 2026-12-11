@@ -8,7 +8,7 @@ import type { RecipeId } from '../data/recipes';
 import { getGeneratorCost } from './generators';
 import type { ClockConfig } from './clock';
 import { countItem, countUsedSlots, type Inventory } from './inventory';
-import { cook, dishRarities } from './kitchen';
+import { dishRarities, maxCookTimes } from './kitchen';
 import { dishPrice, entryChance } from './tavern';
 import type { SimulationConfig } from './loop';
 import {
@@ -139,7 +139,11 @@ export interface CookOptionView {
   requirements: RequirementView[];
   canCook: boolean;
   /** Motivo de não poder cozinhar. */
-  blocker: 'missing-ingredients' | 'inventory-full' | null;
+  blocker: 'missing-ingredients' | 'queue-full' | null;
+  /** Lotes que dá para pedir agora (ex.: [1, 5, 10]); só os que cabem nos ingredientes e na fila. */
+  batches: number[];
+  /** Faixa de tempo de preparo de 1 prato, em segundos (já com o multiplicador da cozinha). */
+  cookSeconds: { min: number; max: number };
   /** Unidades desse prato (nessa raridade) no estoque. */
   inStock: number;
 }
@@ -160,7 +164,12 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
       name: recipe.name,
       tags: config.items[recipe.dishId].tags.map((t) => config.tags[t].name),
       options: dishRarities(recipe).map((rarity) => {
-        const result = cook(state.inventory as Inventory, recipe, rarity, config);
+        const queueSpace = config.cooking.queueLimit - state.kitchen.queue.length;
+        const sizes = [1, ...config.cooking.batchSizes];
+        const possible = maxCookTimes(state.inventory as Inventory, recipe, rarity, config.rarities, Math.max(...sizes));
+        const batches = sizes.filter((n) => n <= possible && n <= queueSpace);
+        const range = config.cooking.secondsByRarity[rarity];
+        const m = state.kitchen.timeMultiplier;
         return {
           rarity,
           rarityName: config.rarities[rarity].name,
@@ -176,8 +185,10 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
               have: Math.max(0, ...accepted.map((r) => countItem(state.inventory, req.itemId, r))),
             };
           }),
-          canCook: result.ok,
-          blocker: result.ok ? null : result.error,
+          canCook: batches.length > 0,
+          blocker: batches.length > 0 ? null : possible === 0 ? 'missing-ingredients' : 'queue-full',
+          batches,
+          cookSeconds: { min: range.min * m, max: range.max * m },
           inStock: countItem(state.inventory, recipe.dishId, rarity),
         };
       }),
@@ -201,7 +212,8 @@ export interface MenuSlotView {
 export interface MenuView {
   slots: MenuSlotView[];
   /** Receitas conhecidas que podem entrar em cada slot (as que não estão em outro slot). */
-  choices: { recipeId: RecipeId; name: string }[];
+  /** Receitas conhecidas com quantos pratos prontos há; só as com estoque podem entrar num slot novo. */
+  choices: { recipeId: RecipeId; name: string; inStock: number }[];
   priceFactor: { min: number; max: number; step: number };
 }
 
@@ -226,7 +238,11 @@ export function selectMenu(state: GameSnapshot, config: SimulationConfig): MenuV
         inStock: countItem(state.inventory, recipe.dishId),
       };
     }),
-    choices: state.knownRecipes.map((recipeId) => ({ recipeId, name: config.recipes[recipeId].name })),
+    choices: state.knownRecipes.map((recipeId) => ({
+      recipeId,
+      name: config.recipes[recipeId].name,
+      inStock: countItem(state.inventory, config.recipes[recipeId].dishId),
+    })),
     priceFactor: {
       min: config.menu.priceFactor.min,
       max: config.menu.priceFactor.max,
@@ -262,5 +278,42 @@ export function selectTavern(state: GameSnapshot, config: SimulationConfig): Tav
     menuHasStock: state.menu.some(
       (e) => e !== null && countItem(state.inventory, config.recipes[e.recipeId].dishId) > 0,
     ),
+  };
+}
+
+export interface CookOrderView {
+  index: number;
+  name: string;
+  rarity: RarityId;
+  rarityName: string;
+  /** O primeiro da fila é o que está no fogo. */
+  cooking: boolean;
+  /** Pronto, mas sem espaço no estoque. */
+  waitingSpace: boolean;
+  /** Segundos restantes (arredondados para cima). */
+  secondsLeft: number;
+}
+
+export interface KitchenQueueView {
+  orders: CookOrderView[];
+  limit: number;
+  /** Segundos até a fila toda terminar. */
+  totalSecondsLeft: number;
+}
+
+export function selectKitchenQueue(state: GameSnapshot, config: SimulationConfig): KitchenQueueView {
+  const orders = state.kitchen.queue.map((o, index) => ({
+    index,
+    name: config.recipes[o.recipeId].name,
+    rarity: o.rarity,
+    rarityName: config.rarities[o.rarity].name,
+    cooking: index === 0,
+    waitingSpace: index === 0 && o.remaining <= 1e-9,
+    secondsLeft: Math.max(0, Math.ceil(o.remaining - 1e-9)),
+  }));
+  return {
+    orders,
+    limit: config.cooking.queueLimit,
+    totalSecondsLeft: Math.ceil(state.kitchen.queue.reduce((n, o) => n + o.remaining, 0) - 1e-9),
   };
 }

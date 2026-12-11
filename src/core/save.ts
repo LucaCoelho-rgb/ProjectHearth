@@ -8,6 +8,7 @@ import { RARITY_IDS } from '../data/rarities';
 import { RECIPE_IDS } from '../data/recipes';
 import type { ItemStack } from './inventory';
 import { createMenu, createTavern } from './tavern';
+import { createKitchen } from './kitchen';
 import {
   GENERATOR_IDS,
   PHASE_IDS,
@@ -84,7 +85,7 @@ export function deserialize(raw: string): LoadResult {
  * Não há migração 1 → 2: por decisão do Luca, saves da Fase 1 são descartados
  * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
  * 2 → 3 (Bloco 2): mantém o progresso e acrescenta receitas, cardápio vazio, clientes e
- * contadores de venda.
+ * contadores de venda. 3 → 4 (v0.2.2): cozinha com fila vazia.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -101,6 +102,15 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         tavern: createTavern(CUSTOMERS),
         stats: { ...stats, customersPassed: 0, customersServed: 0, goldEarned: 0 },
       },
+    };
+  },
+  3: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    return {
+      ...data,
+      schemaVersion: 4,
+      state: { ...state, schemaVersion: 4, kitchen: createKitchen(), stats: { ...stats, dishesCooked: 0 } },
     };
   },
 };
@@ -137,7 +147,30 @@ export function isSaveFile(data: unknown): data is SaveFile {
   if (typeof state.isPaused !== 'boolean') return false;
   if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern } = state;
+  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen } = state;
+  if (
+    !isRecord(kitchen) ||
+    !isNonNegative(kitchen.timeMultiplier) ||
+    kitchen.timeMultiplier <= 0 ||
+    !Array.isArray(kitchen.queue) ||
+    !kitchen.queue.every(
+      (o) =>
+        isRecord(o) &&
+        (RECIPE_IDS as readonly unknown[]).includes(o.recipeId) &&
+        (RARITY_IDS as readonly unknown[]).includes(o.rarity) &&
+        isNonNegative(o.remaining) &&
+        Array.isArray(o.ingredients) &&
+        o.ingredients.every(
+          (i) =>
+            isRecord(i) &&
+            (ITEM_IDS as readonly unknown[]).includes(i.itemId) &&
+            (RARITY_IDS as readonly unknown[]).includes(i.rarity) &&
+            isNonNegativeInt(i.quantity),
+        ),
+    )
+  ) {
+    return false;
+  }
   if (
     !Array.isArray(knownRecipes) ||
     !knownRecipes.every((id) => (RECIPE_IDS as readonly unknown[]).includes(id)) ||
@@ -204,7 +237,7 @@ export function isSaveFile(data: unknown): data is SaveFile {
   }
   if (
     !isRecord(stats) ||
-    !['itemsCollected', 'itemsLost', 'customersPassed', 'customersServed', 'goldEarned'].every((k) =>
+    !['itemsCollected', 'itemsLost', 'customersPassed', 'customersServed', 'goldEarned', 'dishesCooked'].every((k) =>
       isNonNegativeInt(stats[k]),
     )
   ) {
@@ -313,6 +346,16 @@ function pickSaveFile(save: SaveFile): SaveFile {
         customersPassed: state.stats.customersPassed,
         customersServed: state.stats.customersServed,
         goldEarned: state.stats.goldEarned,
+        dishesCooked: state.stats.dishesCooked,
+      },
+      kitchen: {
+        timeMultiplier: state.kitchen.timeMultiplier,
+        queue: state.kitchen.queue.map((o) => ({
+          recipeId: o.recipeId,
+          rarity: o.rarity,
+          ingredients: o.ingredients.map((i) => ({ itemId: i.itemId, rarity: i.rarity, quantity: i.quantity })),
+          remaining: o.remaining,
+        })),
       },
       elapsedSeconds: state.elapsedSeconds,
     },

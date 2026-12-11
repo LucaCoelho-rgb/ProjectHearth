@@ -3,6 +3,7 @@ import {
   selectGenerators,
   selectInventory,
   selectKitchen,
+  selectKitchenQueue,
   selectMenu,
   selectTavern,
   type GameEngine,
@@ -11,6 +12,7 @@ import { SIMULATION } from '../data/balance';
 import { GeneratorsPanel } from './components/GeneratorsPanel';
 import { InventoryPanel } from './components/InventoryPanel';
 import { KitchenPanel } from './components/KitchenPanel';
+import { KitchenQueuePanel } from './components/KitchenQueuePanel';
 import { MenuPanel } from './components/MenuPanel';
 import { PhasePanel } from './components/PhasePanel';
 import { ResourcesPanel } from './components/ResourcesPanel';
@@ -23,6 +25,7 @@ export function App({ engine }: { engine: GameEngine }) {
   const generators = selectGenerators(snapshot, SIMULATION);
   const inventory = selectInventory(snapshot, SIMULATION);
   const kitchen = selectKitchen(snapshot, SIMULATION);
+  const kitchenQueue = selectKitchenQueue(snapshot, SIMULATION);
   const menu = selectMenu(snapshot, SIMULATION);
   const tavern = selectTavern(snapshot, SIMULATION);
 
@@ -48,7 +51,11 @@ export function App({ engine }: { engine: GameEngine }) {
         onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId })}
         onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor })}
       />
-      <KitchenPanel recipes={kitchen} onCook={(recipeId, rarity) => dispatch({ type: 'cook', recipeId, rarity })} />
+      <KitchenQueuePanel queue={kitchenQueue} onCancel={(index) => dispatch({ type: 'cancelCook', index })} />
+      <KitchenPanel
+        recipes={kitchen}
+        onCook={(recipeId, rarity, times) => dispatch({ type: 'cook', recipeId, rarity, times })}
+      />
       <InventoryPanel
         inventory={inventory}
         onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}

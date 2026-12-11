@@ -77,10 +77,14 @@ describe('cozinha e cardápio', () => {
     expect(s.menu).toEqual([null, null]);
   });
 
-  it('cozinha um Bife a partir do estoque', () => {
+  it('pede um Bife: consome os ingredientes e põe na fila da cozinha', () => {
     const r = applyAction(withBifeIngredients(), { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' }, SIMULATION);
     expect(r.ok).toBe(true);
-    expect(r.state.inventory.filter(Boolean)).toEqual([{ itemId: 'bife_temperado', rarity: 'comum', quantity: 1 }]);
+    expect(r.state.inventory.filter(Boolean)).toEqual([]);
+    expect(r.state.kitchen.queue).toMatchObject([{ recipeId: 'bife_temperado', rarity: 'comum' }]);
+    const cancel = applyAction(r.state, { type: 'cancelCook', index: 0 }, SIMULATION);
+    expect(cancel.state.kitchen.queue).toEqual([]);
+    expect(cancel.state.inventory.filter(Boolean)).toHaveLength(2);
     const again = applyAction(r.state, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' }, SIMULATION);
     expect(again.ok === false && again.error).toBe('missing-ingredients');
   });
@@ -91,8 +95,25 @@ describe('cozinha e cardápio', () => {
     expect(r.ok === false && r.error).toBe('unknown-recipe');
   });
 
+  const withDishes = () => {
+    const s = createInitialState();
+    s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
+    s.inventory = addItem(s.inventory, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
+    return s;
+  };
+
+  it('só aceita no cardápio prato que está pronto; ele fica lá quando o estoque zera', () => {
+    const empty = applyAction(createInitialState(), { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION);
+    expect(empty.ok === false && empty.error).toBe('no-stock');
+    let s = applyAction(withDishes(), { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
+    s = applyAction(s, { type: 'discardSlot', slotIndex: 0 }, SIMULATION).state;
+    expect(s.menu[0]?.recipeId).toBe('bife_temperado');
+    // Reescolher o mesmo prato no mesmo slot continua valendo sem estoque.
+    expect(applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).ok).toBe(true);
+  });
+
   it('põe receita no cardápio, ajusta preço e esvazia o slot', () => {
-    let s = createInitialState();
+    let s = withDishes();
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
     expect(s.menu[0]).toEqual({ recipeId: 'bife_temperado', priceFactor: 1 });
     s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 1.23 }, SIMULATION).state;
@@ -109,7 +130,7 @@ describe('cozinha e cardápio', () => {
   });
 
   it('recusa receita repetida, slot inexistente e preço em slot vazio', () => {
-    let s = createInitialState();
+    let s = withDishes();
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
     const dup = applyAction(s, { type: 'setMenuSlot', slotIndex: 1, recipeId: 'bife_temperado' }, SIMULATION);
     expect(dup.ok === false && dup.error).toBe('already-on-menu');

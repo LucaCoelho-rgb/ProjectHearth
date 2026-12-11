@@ -5,6 +5,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.2] - 2026-12-11 — Cozinha e coleta
+- **Tempo de preparo:** pedir um prato consome os ingredientes e põe o pedido na fila da cozinha ("No fogo"). Comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s. A cozinha trabalha também à noite e tem um multiplicador de tempo pronto para upgrades futuros. Pedidos podem ser cancelados, devolvendo os ingredientes (#12).
+- **Lotes 5x e 10x:** os botões aparecem só quando há ingredientes para o lote todo (#12).
+- **Cardápio:** só aceita pratos prontos no estoque; um prato que já está no cardápio fica lá quando o estoque zera (#12).
+- **Escassez na coleta:** dentro da raridade sorteada, ingredientes de pratos mais caros saem menos. O peso vem do preço dos pratos e se ajusta sozinho quando entram ingredientes e receitas novos (#12).
+- Save `schemaVersion` 4 com migração: o progresso da v0.2.1 é mantido (#12).
+- Os blocos seguintes da Fase 2 passam a ser v0.2.3 (heróis), v0.2.4 (combate) e v0.2.5 (upgrades e derrota).
+
 ## [0.2.1] - 2026-12-11 — Fase 2, Bloco 2: receitas, cardápio e clientes
 - Receitas Bife Temperado, Carne Cozida Fina, Filé à Especiarias e Salada de Frutas, todas conhecidas desde o início por enquanto (#11).
 - Cozinha: prepara pratos na hora, consumindo ingredientes do estoque; os pratos ocupam o mesmo estoque (pilhas de 10). A raridade do Filé segue a da Carne e a da Salada segue a das Frutas (#11).

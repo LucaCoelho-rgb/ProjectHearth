@@ -13,6 +13,8 @@ import {
 import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState, type PhaseId } from './state';
+import { deliverReady, elapseKitchen, type CookingConfig } from './kitchen';
+import type { ScarcityConfig } from './scarcity';
 import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -40,6 +42,8 @@ export interface SimulationConfig {
   recipes: Record<RecipeId, RecipeDef>;
   menu: MenuConfig;
   customers: CustomerConfig;
+  cooking: CookingConfig;
+  scarcity: ScarcityConfig;
 }
 
 export interface LoopConfig {
@@ -76,7 +80,7 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
   return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
 }
 
-type EventKind = 'diner' | 'collection' | 'customer';
+type EventKind = 'diner' | 'kitchen' | 'collection' | 'customer';
 
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
 function simulatePhase(
@@ -87,11 +91,11 @@ function simulatePhase(
   rng: Rng,
 ): GameState {
   const customersActive = phase === 'day';
-  let s = state;
+  let s = deliver(state, config);
   let left = dt;
 
   for (let guard = 0; guard < 100_000; guard++) {
-    // Próximo evento. Empates: refeição termina, depois coleta, depois cliente chega.
+    // Próximo evento. Empates: refeição termina, prato fica pronto, coleta, cliente chega.
     const collection = nextCollection(s.generators, phase, config.generators);
     let diner = -1;
     s.tavern.diners.forEach((d, i) => {
@@ -99,13 +103,16 @@ function simulatePhase(
     });
     const candidates: { kind: EventKind; t: number }[] = [];
     if (diner >= 0) candidates.push({ kind: 'diner', t: s.tavern.diners[diner]!.remaining });
+    const cooking = s.kitchen.queue[0];
+    // Prato pronto esperando espaço (remaining 0) não gera evento: sai quando abrir espaço.
+    if (cooking && cooking.remaining > 1e-9) candidates.push({ kind: 'kitchen', t: cooking.remaining });
     if (collection) candidates.push({ kind: 'collection', t: collection.t });
     if (customersActive) candidates.push({ kind: 'customer', t: s.tavern.nextCustomerIn });
     let next: { kind: EventKind; t: number } | null = null;
     for (const c of candidates) if (next === null || c.t < next.t - 1e-9) next = c;
 
     if (next === null || next.t > left + 1e-9) {
-      return elapse(s, phase, left, customersActive, config);
+      return deliver(elapse(s, phase, left, customersActive, config), config);
     }
     const t = Math.max(0, next.t);
     s = elapse(s, phase, t, customersActive, config);
@@ -123,6 +130,8 @@ function simulatePhase(
           goldEarned: s.stats.goldEarned + done.price,
         },
       };
+    } else if (next.kind === 'kitchen') {
+      // O tempo já zerou o pedido; a entrega acontece logo abaixo.
     } else if (next.kind === 'collection' && collection) {
       const c = completeCollection(
         {
@@ -154,8 +163,22 @@ function simulatePhase(
         stats: { ...s.stats, customersPassed: s.stats.customersPassed + 1 },
       };
     }
+    // Qualquer evento pode liberar espaço (ou terminar um prato): tenta entregar.
+    s = deliver(s, config);
   }
   return s;
+}
+
+/** Entrega no estoque os pratos prontos que couberem. */
+function deliver(s: GameState, config: SimulationConfig): GameState {
+  const r = deliverReady(s.inventory, s.kitchen, config);
+  if (r.delivered === 0) return s;
+  return {
+    ...s,
+    inventory: r.inventory,
+    kitchen: r.kitchen,
+    stats: { ...s.stats, dishesCooked: s.stats.dishesCooked + r.delivered },
+  };
 }
 
 /** Desconta `t` segundos de todos os temporizadores ativos. */
@@ -169,6 +192,7 @@ function elapse(
   if (!(t > 0)) return s;
   return {
     ...s,
+    kitchen: elapseKitchen(s.kitchen, t),
     generators: elapseCollection(s.generators, phase, t, config.generators),
     tavern: {
       nextCustomerIn: customersActive

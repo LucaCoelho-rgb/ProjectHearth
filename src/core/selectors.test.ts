@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIMULATION } from '../data/balance';
 import { addItem } from './inventory';
-import { selectClock, selectGenerators, selectInventory, selectKitchen, selectMenu, selectTavern } from './selectors';
+import { selectClock, selectGenerators, selectInventory, selectKitchen, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
 import { createInitialState } from './state';
 
 describe('selectGenerators', () => {
@@ -116,5 +116,41 @@ describe('cozinha, cardápio e salão', () => {
     });
     state.clock.phase = 'night';
     expect(selectTavern(state, SIMULATION).nextCustomerIn).toBeNull();
+  });
+});
+
+describe('lotes e fila da cozinha', () => {
+  it('mostra 5x/10x só quando há ingredientes para o lote todo', () => {
+    const state = createInitialState();
+    state.inventory = addItem(state.inventory, 'carne', 'comum', 7, SIMULATION.inventory).inventory;
+    state.inventory = addItem(state.inventory, 'ervas', 'comum', 7, SIMULATION.inventory).inventory;
+    const bife = selectKitchen(state, SIMULATION)[0]!.options[0]!;
+    expect(bife.batches).toEqual([1, 5]);
+    expect(bife.cookSeconds).toEqual({ min: 3, max: 5 });
+    state.inventory = addItem(state.inventory, 'carne', 'comum', 3, SIMULATION.inventory).inventory;
+    state.inventory = addItem(state.inventory, 'ervas', 'comum', 3, SIMULATION.inventory).inventory;
+    expect(selectKitchen(state, SIMULATION)[0]!.options[0]!.batches).toEqual([1, 5, 10]);
+  });
+
+  it('a fila mostra o prato no fogo, os seguintes e o tempo total', () => {
+    const state = createInitialState();
+    state.kitchen.queue = [
+      { recipeId: 'bife_temperado', rarity: 'comum', ingredients: [], remaining: 2.5 },
+      { recipeId: 'salada_frutas', rarity: 'incomum', ingredients: [], remaining: 7 },
+    ];
+    const view = selectKitchenQueue(state, SIMULATION);
+    expect(view.totalSecondsLeft).toBe(10);
+    expect(view.orders.map((o) => [o.name, o.cooking, o.secondsLeft])).toEqual([
+      ['Bife Temperado', true, 3],
+      ['Salada de Frutas', false, 7],
+    ]);
+  });
+
+  it('as escolhas do cardápio trazem quantos pratos prontos há', () => {
+    const state = createInitialState();
+    state.inventory = addItem(state.inventory, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
+    const choices = selectMenu(state, SIMULATION).choices;
+    expect(choices.find((c) => c.recipeId === 'bife_temperado')?.inStock).toBe(2);
+    expect(choices.find((c) => c.recipeId === 'salada_frutas')?.inStock).toBe(0);
   });
 });

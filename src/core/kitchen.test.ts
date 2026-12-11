@@ -2,7 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/balance';
 import { RECIPES } from '../data/recipes';
 import { addItem, countItem, createInventory, type Inventory } from './inventory';
-import { cook, dishRarities, planCook } from './kitchen';
+import {
+  cancelOrder,
+  consumeIngredients,
+  createKitchen,
+  deliverReady,
+  dishRarities,
+  elapseKitchen,
+  maxCookTimes,
+  orderCook,
+  planCook,
+  type KitchenState,
+} from './kitchen';
+import { fixedRng } from './test-utils';
+
+/** Consome os ingredientes e guarda o prato direto (sem tempo), como a cozinha faz ao terminar. */
+const cook = (i: Inventory, recipe: (typeof RECIPES)[keyof typeof RECIPES], rarity: Parameters<typeof planCook>[2], cfg = SIMULATION) => {
+  const c = consumeIngredients(i, recipe, rarity, cfg.rarities);
+  if (!c) return { ok: false as const, error: 'missing-ingredients' as const };
+  const added = addItem(c.inventory, recipe.dishId, rarity, 1, cfg.inventory);
+  if (added.lost > 0) return { ok: false as const, error: 'inventory-full' as const };
+  return { ok: true as const, inventory: added.inventory };
+};
 
 const inv = (...items: [Parameters<typeof addItem>[1], Parameters<typeof addItem>[2], number][]): Inventory => {
   let i = createInventory(SIMULATION.inventory);
@@ -65,3 +86,86 @@ describe('cozinha', () => {
     expect(cook(full, RECIPES.bife_temperado, 'comum', small)).toEqual({ ok: false, error: 'inventory-full' });
   });
 });
+
+describe('fila da cozinha', () => {
+  const bifes = (n: number) => inv(['carne', 'comum', n], ['ervas', 'comum', n]);
+
+  it('pedido consome os ingredientes na hora e entra na fila com tempo da faixa da raridade', () => {
+    const r = orderCook(bifes(2), createKitchen(), RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0.5));
+    if (!r.ok) throw new Error(r.error);
+    expect(countItem(r.inventory, 'carne')).toBe(1);
+    expect(r.kitchen.queue).toHaveLength(1);
+    expect(r.kitchen.queue[0]!.remaining).toBe(4); // comum: 3–5s
+    const epic = orderCook(
+      inv(['carne', 'epico', 1], ['especiarias', 'raro', 1]),
+      createKitchen(),
+      RECIPES.file_especiarias,
+      'epico',
+      1,
+      SIMULATION,
+      fixedRng(0),
+    );
+    expect(epic.ok && epic.kitchen.queue[0]!.remaining).toBe(16); // épico: 16–24s
+  });
+
+  it('o multiplicador da cozinha encurta o tempo (para upgrades futuros)', () => {
+    const fast: KitchenState = { queue: [], timeMultiplier: 0.5 };
+    const r = orderCook(bifes(1), fast, RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0));
+    expect(r.ok && r.kitchen.queue[0]!.remaining).toBe(1.5);
+  });
+
+  it('lote de 5 é tudo ou nada', () => {
+    expect(maxCookTimes(bifes(4), RECIPES.bife_temperado, 'comum', SIMULATION.rarities, 10)).toBe(4);
+    expect(orderCook(bifes(4), createKitchen(), RECIPES.bife_temperado, 'comum', 5, SIMULATION, fixedRng(0))).toEqual({
+      ok: false,
+      error: 'missing-ingredients',
+    });
+    const r = orderCook(bifes(5), createKitchen(), RECIPES.bife_temperado, 'comum', 5, SIMULATION, fixedRng(0));
+    expect(r.ok && r.kitchen.queue).toHaveLength(5);
+    expect(r.ok && countItem(r.inventory, 'carne')).toBe(0);
+  });
+
+  it('respeita o limite da fila', () => {
+    const full: KitchenState = {
+      timeMultiplier: 1,
+      queue: Array.from({ length: SIMULATION.cooking.queueLimit }, () => ({
+        recipeId: 'bife_temperado' as const,
+        rarity: 'comum' as const,
+        ingredients: [],
+        remaining: 3,
+      })),
+    };
+    expect(orderCook(bifes(1), full, RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0))).toEqual({
+      ok: false,
+      error: 'queue-full',
+    });
+  });
+
+  it('só o primeiro da fila cozinha; pronto vai para o estoque; sem espaço, espera', () => {
+    const r = orderCook(bifes(2), createKitchen(), RECIPES.bife_temperado, 'comum', 2, SIMULATION, fixedRng(0));
+    if (!r.ok) throw new Error(r.error);
+    let k = elapseKitchen(r.kitchen, 3);
+    expect(k.queue.map((o) => o.remaining)).toEqual([0, 3]);
+    const d = deliverReady(r.inventory, k, SIMULATION);
+    expect(d.delivered).toBe(1);
+    expect(countItem(d.inventory, 'bife_temperado')).toBe(1);
+    expect(d.kitchen.queue).toHaveLength(1);
+
+    const small = { ...SIMULATION, inventory: { slotCount: 1, maxStack: 10 } };
+    let full = createInventory(small.inventory);
+    full = addItem(full, 'frutas', 'comum', 1, small.inventory).inventory;
+    k = elapseKitchen(r.kitchen, 3);
+    expect(deliverReady(full, k, small).delivered).toBe(0);
+  });
+
+  it('cancelar devolve os ingredientes', () => {
+    const r = orderCook(bifes(1), createKitchen(), RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0));
+    if (!r.ok) throw new Error(r.error);
+    const c = cancelOrder(r.inventory, r.kitchen, 0, SIMULATION.inventory);
+    expect(c && countItem(c.inventory, 'carne', 'comum')).toBe(1);
+    expect(c && countItem(c.inventory, 'ervas', 'comum')).toBe(1);
+    expect(c?.kitchen.queue).toEqual([]);
+    expect(cancelOrder(r.inventory, r.kitchen, 5, SIMULATION.inventory)).toBeNull();
+  });
+});
+

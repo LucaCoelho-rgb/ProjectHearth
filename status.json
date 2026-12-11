@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.1",
-    "tag": "v0.2.1",
+    "current": "0.2.2",
+    "tag": "v0.2.2",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -78,24 +78,30 @@
     {
       "id": "phase2-block2",
       "title": "Fase 2, Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1)",
-      "status": "in_review",
+      "status": "done",
       "pr": 11
     },
     {
+      "id": "phase2-kitchen-qol",
+      "title": "Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2)",
+      "status": "in_review",
+      "pr": 12
+    },
+    {
       "id": "phase2-block3",
-      "title": "Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.2)",
+      "title": "Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3)",
       "status": "todo",
       "pr": null
     },
     {
       "id": "phase2-block4",
-      "title": "Fase 2, Bloco 4: combate noturno e HP/dano da taverna (v0.2.3)",
+      "title": "Fase 2, Bloco 4: combate noturno e HP/dano da taverna (v0.2.4)",
       "status": "todo",
       "pr": null
     },
     {
       "id": "phase2-block5",
-      "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.4)",
+      "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5)",
       "status": "todo",
       "pr": null
     }
@@ -164,8 +170,14 @@
     {
       "number": 11,
       "title": "Fase 2, Bloco 2: receitas, cardápio e clientes (v0.2.1)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11"
+    },
+    {
+      "number": 12,
+      "title": "Cozinha e coleta: escassez, tempo de preparo, lotes e cardápio (v0.2.2)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12"
     }
   ],
   "decisions": [
@@ -263,7 +275,7 @@
     },
     {
       "id": "cooking",
-      "decision": "Cozinhar é instantâneo e pode ser feito a qualquer hora; consome ingredientes do estoque e guarda o prato nele (se não couber, nada muda). Ingredientes que não definem a raridade do prato usam a raridade mais baixa disponível."
+      "decision": "Pedir um prato consome os ingredientes na hora e põe o pedido numa fila (até 20). A cozinha prepara um por vez, também à noite, em tempo sorteado por raridade do prato: comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s, vezes kitchen.timeMultiplier (upgrades futuros). Pronto sem espaço no estoque, espera na cozinha. Cancelar devolve os ingredientes. Lotes de 5x/10x aparecem só com ingredientes para o lote todo."
     },
     {
       "id": "menu-price",
@@ -276,6 +288,18 @@
     {
       "id": "schema-3",
       "decision": "schemaVersion 3 (Bloco 2) com migração do save v2: progresso mantido, cardápio vazio e receitas conhecidas adicionadas."
+    },
+    {
+      "id": "scarcity",
+      "decision": "Escassez da coleta pelo preço dos pratos: depois do sorteio da raridade, o item sai com peso (1/valor)^expoente, onde valor = menor (preço recomendado do prato ÷ ingredientes da receita) entre os pratos que o usam naquela raridade. Expoente 1 (SCARCITY em balance.ts). Ingrediente sem prato usa o valor médio."
+    },
+    {
+      "id": "menu-stock",
+      "decision": "Só entra no cardápio prato que já está pronto no estoque; depois de entrar, fica lá mesmo se o estoque zerar."
+    },
+    {
+      "id": "version-shift",
+      "decision": "A v0.2.2 virou um passo extra (cozinha e coleta). Os blocos seguintes andaram uma casa: Bloco 3 = v0.2.3, Bloco 4 = v0.2.4, Bloco 5 = v0.2.5."
     }
   ],
   "outOfScopePhase1": [

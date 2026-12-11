@@ -6,11 +6,11 @@
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis
-**Versão:** 0.2.1 (tag `v0.2.1` ao mergear o #11, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Versão:** 0.2.2 (tag `v0.2.2` ao mergear o #12, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
-Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco, versões 0.2.0 a 0.2.4.
+Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5.
 
 ## Passos da Fase 2
 
@@ -18,10 +18,11 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 |---|---|---|
 | Definir escopo e especificação da Fase 2 | Concluído | |
 | Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor, schemaVersion 2 (v0.2.0) | Concluído | [#10](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10) |
-| Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Em revisão | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
-| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.2) | A fazer | |
-| Bloco 4: combate noturno e HP/dano da taverna (v0.2.3) | A fazer | |
-| Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.4) | A fazer | |
+| Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Concluído | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
+| Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Em revisão | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
+| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | A fazer | |
+| Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | A fazer | |
+| Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
 
 ## Passos da Fase 1 (concluída)
 
@@ -59,7 +60,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
 - **Taverna (Bloco 4):** o dano vaza para a taverna em `30/(30+defesa)` do golpe no herói, 100% sem heróis de pé; herói sem prato da sua tag no upkeep luta com −50% de ataque. Bloco 5: reparo, upgrades e derrota.
 - **Receitas conhecidas:** por enquanto as 4 desde o início; com o desbloqueio por marcos (Bloco 4), passa a começar só com o Bife Temperado.
-- **Cozinha:** instantânea, a qualquer hora; consome do estoque e guarda o prato nele (se não couber, nada muda). Ingredientes que não definem a raridade usam a mais baixa disponível.
+- **Cozinha (v0.2.2):** pedir consome os ingredientes e põe na fila (até 20); um prato por vez, também à noite. Tempo por raridade: comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s, vezes o multiplicador da cozinha (upgrades futuros). Pronto sem espaço, espera. Cancelar devolve os ingredientes. Botões 5x/10x só com ingredientes para o lote todo.
+- **Escassez da coleta:** depois da raridade, o item sai com peso (1/valor)^1, com valor = menor preço por ingrediente entre os pratos que o usam. Hoje: Ervas 45% / Frutas 55% na raridade comum; Ervas Finas 45% / Frutas 55% na incomum.
+- **Cardápio:** só aceita prato pronto; depois de entrar, fica mesmo se o estoque zerar.
 - **Cardápio:** 2 slots; preço de cada prato em % do recomendado (50–200%, passos de 10%). Recomendados: Bife 6g, Carne Cozida Fina 12g, Filé 25g/40g (raro/épico), Salada 5g/10g (comum/incomum).
 - **Clientes:** de Dia, 1 a cada 8s sorteia um prato do cardápio com estoque e entra com chance 60% × (1/fator)², de 5% a 95%; sem prato pronto, passa direto. Serve a raridade mais baixa, come 5s e paga ao terminar (termina mesmo se a noite chegar).
 - **Save v3:** migra o save da v0.2.0 mantendo o progresso.
