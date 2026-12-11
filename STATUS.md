@@ -64,7 +64,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Caçador e Coletor:** comprados com ouro, custo `floor(10 × 1.15^n)`, cada unidade trabalha em paralelo com ações de 5–7s (3–6s até a v0.2.6); a 1ª ação garante Carne Comum / Ervas.
 - **Estoque:** 20 slots, pilhas de até 10 do mesmo item e raridade; com estoque cheio o item coletado se perde. Descarte de 1 unidade ou da pilha.
 - **RNG:** determinístico (mulberry32), com estado salvo em `rngSeed`; sorteios recebem um RNG injetável nos testes.
-- **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
+- **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × e^−(fator − 1), limitada a 5–95% (até a v0.2.8: 60% × (recomendado / escolhido)²); o prato é sorteado com peso pelo preço recomendado (v0.2.9).
 - **Taverna (Bloco 4):** o dano vaza para a taverna em `30/(30+defesa)` do golpe no herói, 100% sem heróis de pé; herói sem prato da sua tag no upkeep luta com −50% de ataque. Bloco 5: reparo, upgrades e derrota.
 - **Receitas conhecidas (Bloco 4):** partida nova começa só com o Bife Temperado; Salada de Frutas ao sobreviver à noite 2, Carne Cozida Fina à 4, Filé à Especiarias à 7 (primeiro chefe; v0.2.9, antes 1/2/5).
 - **Cozinha (v0.2.2):** pedir consome os ingredientes e põe na fila (até 20); um prato por vez, também à noite. Tempo por raridade: comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s, vezes o multiplicador da cozinha (upgrades futuros). Pronto sem espaço, espera. Cancelar devolve os ingredientes. Botões 5x/10x só com ingredientes para o lote todo.
