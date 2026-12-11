@@ -27,7 +27,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras |
 | `geradores/` | cacador, coletor, garcom |
 | `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento |
-| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta |
+| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar |
 | `areas/` | floresta |
 
 ## Tinta por raridade

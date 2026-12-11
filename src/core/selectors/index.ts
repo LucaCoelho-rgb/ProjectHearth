@@ -14,3 +14,4 @@ export * from './defense';
 export * from './upgrades';
 export * from './run';
 export * from './reputation';
+export * from './menu';

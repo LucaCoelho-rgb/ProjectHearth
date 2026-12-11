@@ -1,10 +1,9 @@
 /**
- * Loop temporal. `step` é a função pura de simulação; o engine só mede tempo real
- * (performance.now) e chama `step`.
+ * Loop temporal. `step` é a função pura de simulação; o engine (`engine.ts`) só mede
+ * tempo real (performance.now) e chama `advance`.
  */
 import type { AreaDef, AreaId } from '../data/areas';
-import { applyAction, type EngineCommand, type GameAction } from './actions';
-import { advanceClock, skipToDay, type ClockConfig } from './clock';
+import { advanceClock, isPhaseAdvance, skipToDay, type ClockConfig } from './clock';
 import {
   completeCollection,
   elapseCollection,
@@ -14,7 +13,7 @@ import {
 } from './generators';
 import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
-import { createInitialState, type GameSnapshot, type GameState, type GeneratorId, type PhaseId } from './state';
+import { type GameState, type GeneratorId, type PhaseId } from './state';
 import { deliverReady, elapseKitchen, type CookingConfig } from './kitchen';
 import type { ScarcityConfig } from './scarcity';
 import type { HeroTables } from './heroes';
@@ -30,17 +29,6 @@ import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
 import type { RecipeDef, RecipeId } from '../data/recipes';
-import {
-  SAVE_STORAGE_KEY,
-  createSaveFile,
-  decodeExport,
-  deserialize,
-  encodeExport,
-  serialize,
-  type ExportString,
-  type LoadResult,
-  type SaveStorage,
-} from './save';
 
 /** Tudo que a simulação precisa de configuração (montado a partir de `src/data`). */
 export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes' | 'items'> {
@@ -72,6 +60,13 @@ export interface LoopConfig {
   maxSubstepSeconds: number;
   /** Intervalo de autosave em segundos. */
   autosaveSeconds: number;
+  /** Segundos de tempo real em que o jogo fica parado na virada de fase (aviso de transição). */
+  transitionSeconds: number;
+}
+
+export interface StepOptions {
+  /** Para logo depois de uma virada de fase; o resto do dt é descartado (aviso de transição). */
+  stopAtPhaseChange?: boolean;
 }
 
 /**
@@ -80,7 +75,12 @@ export interface LoopConfig {
  * eventos (entregas de coleta, chegada de cliente, fim de refeição) são resolvidos em
  * ordem cronológica, então o resultado não depende do tamanho do passo.
  */
-export function step(state: GameState, dtSeconds: number, config: SimulationConfig): GameState {
+export function step(
+  state: GameState,
+  dtSeconds: number,
+  config: SimulationConfig,
+  options: StepOptions = {},
+): GameState {
   if (!(dtSeconds > 0) || state.isPaused || state.defense.defeated) return state;
 
   const rng = createSeededRng(state.rngSeed);
@@ -101,14 +101,20 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
       s = { ...s, clock: skipToDay(s.clock, config.clock) ?? advanced.clock };
       s = onPhaseStart(s, 'day', config, rng.next);
       remaining -= sim.consumed;
+      if (options.stopAtPhaseChange) break;
       continue;
     }
     s = { ...s, clock: advanced.clock };
-    if (advanced.phaseChanged) s = onPhaseStart(s, advanced.clock.phase, config, rng.next);
     remaining -= advanced.consumedSeconds;
+    if (advanced.phaseChanged) {
+      s = onPhaseStart(s, advanced.clock.phase, config, rng.next);
+      if (options.stopAtPhaseChange) break;
+    }
   }
 
-  return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
+  // Com `stopAtPhaseChange`, o tempo que sobrou depois da virada não aconteceu.
+  const simulated = options.stopAtPhaseChange ? dtSeconds - Math.max(0, remaining) : dtSeconds;
+  return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + simulated };
 }
 
 /** Próximo evento de uma fase: quando acontece e como resolvê-lo. */
@@ -313,134 +319,16 @@ export function advance(
   rawDtSeconds: number,
   simulation: SimulationConfig,
   loop: Pick<LoopConfig, 'maxDtSeconds' | 'maxSubstepSeconds'>,
+  options: StepOptions = {},
 ): GameState {
   let remaining = Math.min(Math.max(0, rawDtSeconds), loop.maxDtSeconds);
   let next = state;
   while (remaining > EPS) {
     const dt = Math.min(remaining, loop.maxSubstepSeconds);
-    next = step(next, dt, simulation);
+    const before = next.clock;
+    next = step(next, dt, simulation, options);
     remaining -= dt;
+    if (options.stopAtPhaseChange && isPhaseAdvance(before, next.clock)) break;
   }
   return next;
-}
-
-/** Fonte de tempo em ms (performance.now em produção, falsa nos testes). */
-export type TimeSource = () => number;
-
-export type EngineListener = (snapshot: GameSnapshot) => void;
-
-export type EngineCommandResult =
-  | { type: 'saved'; savedAt: number }
-  | { type: 'exported'; payload: ExportString }
-  | { type: 'imported'; result: LoadResult };
-
-/** Engine: dono do estado vivo, do timer e da persistência. */
-export interface GameEngine {
-  start(): void;
-  stop(): void;
-  getSnapshot(): GameSnapshot;
-  subscribe(listener: EngineListener): () => void;
-  dispatch(action: GameAction): void;
-  command(command: EngineCommand): EngineCommandResult;
-}
-
-export interface EngineOptions {
-  simulation: SimulationConfig;
-  loop: LoopConfig;
-  storage: SaveStorage;
-  /** Relógio monotônico em ms para medir dt (padrão: performance.now). */
-  now?: TimeSource;
-  /** Relógio de parede em ms para carimbar saves (padrão: Date.now). */
-  wallClock?: TimeSource;
-  /** Semente de uma partida nova (padrão: aleatória). */
-  newSeed?: () => number;
-}
-
-export function createEngine(options: EngineOptions): GameEngine {
-  const { simulation, loop, storage } = options;
-  const now = options.now ?? (() => performance.now());
-  const wallClock = options.wallClock ?? (() => Date.now());
-  const newSeed = options.newSeed ?? (() => Math.floor(Math.random() * 2 ** 32));
-
-  // Save ausente, corrompido ou de versão antiga (Fase 1) vira partida nova, sem aviso.
-  let state: GameState = loadFromStorage(storage) ?? createInitialState(newSeed());
-  const listeners = new Set<EngineListener>();
-  let timer: ReturnType<typeof setInterval> | null = null;
-  let lastTime = 0;
-  let sinceAutosave = 0;
-
-  const notify = () => {
-    for (const listener of listeners) listener(state);
-  };
-
-  const save = (): number => {
-    const savedAt = wallClock();
-    storage.write(SAVE_STORAGE_KEY, serialize(state, savedAt));
-    sinceAutosave = 0;
-    return savedAt;
-  };
-
-  const tick = () => {
-    const t = now();
-    const rawDt = (t - lastTime) / 1000;
-    lastTime = t;
-    state = advance(state, rawDt, simulation, loop);
-    sinceAutosave += Math.min(Math.max(0, rawDt), loop.maxDtSeconds);
-    if (sinceAutosave + EPS >= loop.autosaveSeconds) save();
-    notify();
-  };
-
-  return {
-    start() {
-      if (timer !== null) return;
-      lastTime = now();
-      timer = setInterval(tick, loop.tickMs);
-    },
-    stop() {
-      if (timer === null) return;
-      clearInterval(timer);
-      timer = null;
-      save();
-    },
-    getSnapshot: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    dispatch(action) {
-      const result = applyAction(state, action, simulation);
-      if (!result.ok) return;
-      state = result.state;
-      if (action.type === 'hardReset') {
-        storage.remove(SAVE_STORAGE_KEY);
-        save();
-      }
-      notify();
-    },
-    command(command): EngineCommandResult {
-      switch (command.type) {
-        case 'saveNow':
-          return { type: 'saved', savedAt: save() };
-        case 'exportSave':
-          return { type: 'exported', payload: encodeExport(createSaveFile(state, wallClock())) };
-        case 'importSave': {
-          const result = decodeExport(command.payload);
-          if (result.ok) {
-            state = result.save.state;
-            save();
-            notify();
-          }
-          return { type: 'imported', result };
-        }
-      }
-    },
-  };
-}
-
-/** Lê o save do armazenamento; save ausente, corrompido ou antigo vira `null` (começa do zero). */
-export function loadFromStorage(storage: SaveStorage): GameState | null {
-  const raw = storage.read(SAVE_STORAGE_KEY);
-  if (raw === null) return null;
-  const result: LoadResult = deserialize(raw);
-  return result.ok ? result.save.state : null;
 }

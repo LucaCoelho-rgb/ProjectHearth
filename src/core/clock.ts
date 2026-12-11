@@ -85,3 +85,12 @@ export function skipToDay(clock: ClockState, config: ClockConfig): ClockState | 
   if (clock.phase !== 'night') return null;
   return { phase: 'day', phaseRemaining: config.phases.day.durationSeconds, dayNumber: clock.dayNumber + 1 };
 }
+
+/**
+ * A passagem de `prev` para `next` é uma virada de fase do jogo (Dia → Noite no mesmo
+ * dia, ou Noite → Dia seguinte). Reset, import e saves antigos não contam.
+ */
+export function isPhaseAdvance(prev: ClockState, next: ClockState): boolean {
+  if (prev.phase === next.phase) return false;
+  return next.phase === 'night' ? next.dayNumber === prev.dayNumber : next.dayNumber === prev.dayNumber + 1;
+}

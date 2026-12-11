@@ -15,4 +15,5 @@ export * from './reputation';
 export * from './actions';
 export * from './save';
 export * from './loop';
+export * from './engine';
 export * from './selectors';

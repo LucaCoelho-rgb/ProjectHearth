@@ -184,6 +184,7 @@ export const LOOP: LoopConfig = {
   maxDtSeconds: 1,
   maxSubstepSeconds: 0.1,
   autosaveSeconds: 10,
+  transitionSeconds: 1.5,
 };
 
 export const SIMULATION: SimulationConfig = {
