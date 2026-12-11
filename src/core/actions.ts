@@ -40,6 +40,8 @@ export type GameAction =
   | { type: 'recruitHero'; heroId: number }
   /** Dispensa um herói da equipe. */
   | { type: 'dismissHero'; heroId: number }
+  /** Move o herói uma posição na equipe (−1 = acima, 1 = abaixo), só de Dia. A ordem define o tank. */
+  | { type: 'moveHero'; heroId: number; direction: -1 | 1 }
   /** Revive com ouro um herói caído em combate (só de Dia). */
   | { type: 'reviveHero'; heroId: number }
   /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
@@ -74,6 +76,7 @@ export type ActionErrorCode =
   | 'team-full'
   | 'unknown-hero'
   | 'hero-not-dead'
+  | 'cannot-move'
   | 'unknown-upgrade'
   | 'max-level'
   | 'nothing-to-repair'
@@ -177,6 +180,18 @@ export function applyAction(state: GameState, action: GameAction, config: Simula
         ok: true,
         state: { ...state, heroes: { ...state.heroes, team: state.heroes.team.filter((h) => h.id !== action.heroId) } },
       };
+    }
+
+    case 'moveHero': {
+      const team = state.heroes.team;
+      const from = team.findIndex((h) => h.id === action.heroId);
+      if (from < 0) return { ok: false, error: 'unknown-hero', state };
+      if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+      const to = from + action.direction;
+      if (to < 0 || to >= team.length) return { ok: false, error: 'cannot-move', state };
+      const next = team.slice();
+      [next[from], next[to]] = [next[to]!, next[from]!];
+      return { ok: true, state: { ...state, heroes: { ...state.heroes, team: next } } };
     }
 
     case 'reviveHero': {

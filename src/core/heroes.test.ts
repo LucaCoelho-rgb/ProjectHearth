@@ -17,6 +17,7 @@ import {
 } from './heroes';
 import { addItem, countItem, createInventory } from './inventory';
 import { step } from './loop';
+import { selectHeroes } from './selectors';
 import { createInitialState, type GameState } from './state';
 import { fixedRng } from './test-utils';
 
@@ -195,6 +196,27 @@ describe('recrutamento', () => {
     const s = createInitialState();
     s.heroes.team = [hero({ id: 3 })];
     expect(act(s, { type: 'dismissHero', heroId: 3 }).heroes.team).toEqual([]);
+  });
+
+  it('reordena a equipe de Dia; a ordem define o tank mostrado na Equipe', () => {
+    let s = createInitialState();
+    s.heroes.team = [hero({ id: 1, classId: 'barbaro' }), hero({ id: 2, classId: 'paladino' }), hero({ id: 3 })];
+    const tank = (x: GameState) => selectHeroes(x, SIMULATION).team.find((h) => h.isMainTank)?.id;
+    expect(tank(s)).toBe(2);
+    s = act(s, { type: 'moveHero', heroId: 3, direction: -1 });
+    s = act(s, { type: 'moveHero', heroId: 3, direction: -1 });
+    expect(s.heroes.team.map((h) => h.id)).toEqual([3, 1, 2]);
+    expect(tank(s)).toBe(3); // Druída na frente do Paladino
+    const view = selectHeroes(s, SIMULATION).team;
+    expect(view[0]).toMatchObject({ canMoveUp: false, canMoveDown: true });
+    expect(view[2]).toMatchObject({ canMoveUp: true, canMoveDown: false });
+
+    const edge = applyAction(s, { type: 'moveHero', heroId: 3, direction: -1 }, SIMULATION);
+    expect(edge.ok === false && edge.error).toBe('cannot-move');
+    const night = applyAction(s, { type: 'skipToNight' }, SIMULATION).state;
+    const r = applyAction(night, { type: 'moveHero', heroId: 1, direction: 1 }, SIMULATION);
+    expect(r.ok === false && r.error).toBe('not-day');
+    expect(selectHeroes(night, SIMULATION).team.every((h) => !h.canMoveUp && !h.canMoveDown)).toBe(true);
   });
 });
 

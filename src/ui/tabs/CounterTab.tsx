@@ -14,6 +14,7 @@ export function CounterTab({ snapshot, dispatch }: TabProps) {
         heroes={heroes}
         onDismiss={(heroId) => dispatch({ type: 'dismissHero', heroId })}
         onRevive={(heroId) => dispatch({ type: 'reviveHero', heroId })}
+        onMove={(heroId, direction) => dispatch({ type: 'moveHero', heroId, direction })}
       />
     </>
   );

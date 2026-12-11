@@ -28,7 +28,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
 | Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Concluído | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
 | Menu inicial e transições Dia/Noite (v0.2.10) | Concluído | [#23](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23) |
-| Ajustes pré-aceite: coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido (v0.2.11) | Em revisão | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
+| Ajustes pré-aceite: coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank (v0.2.11) | Em revisão | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -96,6 +96,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Menu inicial (v0.2.10):** aparece ao abrir o jogo, com Continuar (só com partida em andamento), Nova partida (segundo clique confirma se apagaria uma partida) e Importar save. O tempo de jogo fica parado com o menu aberto; botão Menu no rodapé e Voltar ao menu na derrota.
 - **Transições Dia/Noite (v0.2.10):** aviso em tela cheia de 1,5s ("Noite N: os inimigos se aproximam", "Amanhece: Dia N") com o tempo de jogo parado (escolha do Luca); vale também para os botões de pular. À noite o fundo fica azulado.
 - **Zumbi e Necromante (v0.2.11):** Zumbi provoca a cada 3 ações (vai para a frente, −15% de dano dos golpes por 6s, renova sem acumular); Necromante que entra sozinho chega com um Esqueleto invocado na frente.
+- **Ordem da equipe (v0.2.11):** reordenável de Dia (↑↓); o tank é o 1º Paladino ou Druída vivo na ordem (antes, Paladino com prioridade fixa); só ele atrai os ataques.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs

@@ -11,21 +11,21 @@ export function alive(u: Combatant): boolean {
 export const isDruid = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
   u.classId !== null && tables.classes[u.classId].special.id === 'forma';
 
+const canTank = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
+  u.classId !== null && (tables.classes[u.classId].taunt || isDruid(u, tables));
+
 /**
- * Druída "Urso tanque": sem Paladino (classe que provoca) de pé, o primeiro Druída vivo da
- * equipe. Só ele atrai os ataques entre os Druídas.
+ * Tank principal: o primeiro Paladino ou Druída vivo na ordem da equipe (o jogador escolhe
+ * a ordem de Dia). Só ele atrai os ataques; se cair, o próximo da lista assume.
  */
-export function tankDruid(heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): Combatant | null {
-  const living = heroes.filter(alive);
-  if (living.some((h) => h.classId !== null && tables.classes[h.classId].taunt)) return null;
-  return living.find((h) => isDruid(h, tables)) ?? null;
+export function mainTank(heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): Combatant | null {
+  return heroes.find((h) => alive(h) && canTank(h, tables)) ?? null;
 }
 
-/** Atrai os ataques: Paladino, ou o Urso tanque já na forma de Urso. */
+/** Atrai os ataques: o tank principal, se for Paladino ou um Druída já na forma de Urso. */
 export function isTaunting(u: Combatant, heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): boolean {
-  if (u.side !== 'hero' || u.classId === null) return false;
-  if (tables.classes[u.classId].taunt) return true;
-  return u.form === 'urso' && tankDruid(heroes, tables) === u;
+  if (u.side !== 'hero' || u.classId === null || mainTank(heroes, tables) !== u) return false;
+  return tables.classes[u.classId].taunt || u.form === 'urso';
 }
 
 /**
@@ -33,7 +33,7 @@ export function isTaunting(u: Combatant, heroes: readonly Combatant[], tables: P
  * sem atrair ataques) abaixo de `bearBelow` de vida; senão Tigre.
  */
 export function druidForm(u: Combatant, heroes: readonly Combatant[], tables: CombatTables): DruidForm {
-  if (tankDruid(heroes, tables) === u) return 'urso';
+  if (mainTank(heroes, tables) === u) return 'urso';
   return u.hp < u.maxHp * tables.combat.forms.bearBelow ? 'urso' : 'tigre';
 }
 

@@ -395,22 +395,23 @@ describe('habilidades', () => {
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[0]!.name });
 
-    // Com Paladino: Druída ferido (na frente da equipe) vira Urso só pela defesa; o Paladino segue sendo o alvo.
+    // Paladino na frente: Druída ferido vira Urso só pela defesa; o Paladino segue sendo o alvo.
     s = arena(
       [
-        ['druida', 'comum'],
         ['paladino', 'comum'],
+        ['druida', 'comum'],
       ],
       [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })],
     );
-    expect(s.defense.combat!.heroes[0]!.form).toBe('tigre');
-    s = withHero(s, 0, { bar: 1, hp: 30 });
+    expect(s.defense.combat!.heroes[1]!.form).toBe('tigre');
+    s = withHero(s, 0, { speed: 0.001 });
+    s = withHero(s, 1, { bar: 1, hp: 30 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
-    expect(s.defense.combat!.heroes[0]!.form).toBe('urso');
+    expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [{ ...c.enemies[0]!, bar: 1 }] } } };
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
-    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[1]!.name });
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
 
     // Urso tanque caiu: o próximo Druída assume na próxima ação.
     s = arena(
@@ -424,6 +425,40 @@ describe('habilidades', () => {
     s = withHero(s, 1, { bar: 1 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
+  });
+
+  it('a ordem da equipe define o tank: Druída à frente do Paladino vira Urso tanque e atrai os ataques', () => {
+    let s = arena(
+      [
+        ['druida', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })],
+    );
+    expect(s.defense.combat!.heroes.map((h) => h.form)).toEqual(['urso', null]);
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    const c = s.defense.combat!;
+    expect(c.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
+
+    // O Druída caiu: o Paladino, próximo da lista, assume e atrai os ataques.
+    s = withHero(s, 0, { hp: 0 });
+    const c2 = s.defense.combat!;
+    s = { ...s, defense: { ...s.defense, combat: { ...c2, enemies: [{ ...c2.enemies[0]!, bar: 1 }] } } };
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c2.heroes[1]!.name });
+  });
+
+  it('com dois Paladinos, só o primeiro da ordem atrai os ataques', () => {
+    let s = arena(
+      [
+        ['barbaro', 'comum'],
+        ['paladino', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })],
+    );
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[1]!.name });
   });
 
   it('Druída Urso: Regeneração cura 1% do HP máximo por segundo por 10s, renovando sem acumular', () => {
