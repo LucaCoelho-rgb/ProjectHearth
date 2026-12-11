@@ -1,5 +1,6 @@
 import type { RunSummaryView } from '../../core';
 import { Icon } from '../Icon';
+import { formatNumber } from '../format';
 
 interface Props {
   summary: RunSummaryView;
@@ -25,12 +26,12 @@ export function DefeatScreen({ summary, onRestart }: Props) {
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between border-b border-red-200 pb-1">
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>{formatNumber(value)}</dd>
           </div>
         ))}
       </dl>
       <p className="mt-4 text-xl font-bold tabular-nums" data-score>
-        <Icon name="basicos/pontuacao" size={20} /> Pontuação: {summary.score}
+        <Icon name="basicos/pontuacao" size={20} /> Pontuação: {formatNumber(summary.score)}
       </p>
       <p className="text-xs opacity-70">Noites × 100 + inimigos × 10 + ouro ganho ÷ 10</p>
       <button

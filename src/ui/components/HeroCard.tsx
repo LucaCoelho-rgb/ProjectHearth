@@ -1,5 +1,5 @@
 import type { HeroCardView } from '../../core';
-import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+import { RARITY_CLASSES, RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
 
@@ -16,9 +16,9 @@ export function HeroCard({ hero, children }: { hero: HeroCardView; children?: Re
         <span className="opacity-70">{hero.roleText}</span>
       </div>
       <div className="tabular-nums">
-        <Icon name="status/vida" size={12} title="HP" /> {hero.stats.hp} · <Icon name="status/ataque" size={12} title="Ataque" />{' '}
-        {hero.stats.attack} · <Icon name="status/defesa" size={12} title="Defesa" /> {hero.stats.defense} ·{' '}
-        <Icon name="status/acao" size={12} title="Velocidade" /> {hero.stats.speed}
+        <Icon name="status/vida" size={12} title="HP" /> {formatNumber(hero.stats.hp)} · <Icon name="status/ataque" size={12} title="Ataque" />{' '}
+        {formatNumber(hero.stats.attack)} · <Icon name="status/defesa" size={12} title="Defesa" /> {formatNumber(hero.stats.defense)} ·{' '}
+        <Icon name="status/acao" size={12} title="Velocidade" /> {formatNumber(hero.stats.speed)}
       </div>
       <div className="opacity-70">Gosta de: {hero.likes.join(', ')}</div>
       {children}

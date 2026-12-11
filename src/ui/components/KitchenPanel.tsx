@@ -1,7 +1,7 @@
 import type { RecipeView } from '../../core';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
-import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+import { RARITY_CLASSES, RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
 
@@ -38,7 +38,7 @@ export function KitchenPanel({ recipes, onCook }: Props) {
                   <div className={`font-bold ${RARITY_TEXT[o.rarity]}`}>
                     {o.rarityName}{' '}
                     <span className="font-normal opacity-70">
-                      · prontos: {o.inStock} · {o.cookSeconds.min}–{o.cookSeconds.max}s
+                      · prontos: {o.inStock} · {formatNumber(o.cookSeconds.min)}–{formatNumber(o.cookSeconds.max)}s
                     </span>
                   </div>
                   <ul>

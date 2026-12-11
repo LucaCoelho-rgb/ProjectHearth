@@ -1,5 +1,5 @@
 import type { CombatantView, DefenseView } from '../../core';
-import { RARITY_TEXT } from '../format';
+import { RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
 
@@ -68,7 +68,7 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
         </h2>
         <span className="text-sm opacity-70">
           {c.won ? 'Todos os inimigos derrotados!' : `${c.enemies.length} em campo · ${c.incoming} chegando`} · {c.kills}{' '}
-          derrotado(s) · +{c.gold} ouro
+          derrotado(s) · +{formatNumber(c.gold)} ouro
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3">
