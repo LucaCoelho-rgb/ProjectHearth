@@ -86,13 +86,14 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(3);
+    expect(r.save.schemaVersion).toBe(4);
+    expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
     expect(r.save.state.inventory).toEqual(current.inventory);
     expect(r.save.state.generators).toEqual(current.generators);
     expect(r.save.state.menu).toEqual([null, null]);
     expect(r.save.state.knownRecipes).toHaveLength(4);
     expect(r.save.state.tavern).toEqual({ nextCustomerIn: 8, diners: [] });
-    expect(r.save.state.stats).toEqual({ ...current.stats, customersPassed: 0, customersServed: 0, goldEarned: 0 });
+    expect(r.save.state.stats).toEqual({ ...current.stats, customersPassed: 0, customersServed: 0, goldEarned: 0, dishesCooked: 0 });
   });
 
   it('rejeita formas inválidas', () => {
@@ -117,6 +118,8 @@ describe('save', () => {
       { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, { recipeId: 'bife_temperado', priceFactor: 1 }] },
       { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, null] },
       { ...st, tavern: { nextCustomerIn: -1, diners: [] } },
+      { ...st, kitchen: { queue: [], timeMultiplier: 0 } },
+      { ...st, kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 } },
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
     ];
     for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });

@@ -4,6 +4,8 @@
 import type { ClockConfig } from '../core/clock';
 import type { GeneratorConfigMap } from '../core/generators';
 import type { InventoryConfig } from '../core/inventory';
+import type { CookingConfig } from '../core/kitchen';
+import type { ScarcityConfig } from '../core/scarcity';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
 import type { CustomerConfig, MenuConfig } from '../core/tavern';
@@ -80,6 +82,29 @@ export const CUSTOMERS: CustomerConfig = {
   maxChance: 0.95,
 };
 
+/**
+ * Tempo de preparo por raridade do prato, em segundos (sorteado na faixa).
+ * Upgrades de cozinha (futuros) multiplicam esse tempo por um fator < 1.
+ */
+export const COOKING: CookingConfig = {
+  secondsByRarity: {
+    comum: { min: 3, max: 5 },
+    incomum: { min: 6, max: 9 },
+    raro: { min: 10, max: 15 },
+    epico: { min: 16, max: 24 },
+  },
+  queueLimit: 20,
+  batchSizes: [5, 10],
+};
+
+/**
+ * Escassez dos ingredientes na coleta (ver src/core/scarcity.ts): peso = (1/valor)^expoente,
+ * com o valor tirado do preço dos pratos. 0 = todos iguais; 1 = moderado; 2 = forte.
+ */
+export const SCARCITY: ScarcityConfig = {
+  exponent: 1,
+};
+
 export const LOOP: LoopConfig = {
   tickMs: 100,
   maxDtSeconds: 1,
@@ -97,4 +122,6 @@ export const SIMULATION: SimulationConfig = {
   recipes: RECIPES,
   menu: MENU,
   customers: CUSTOMERS,
+  cooking: COOKING,
+  scarcity: SCARCITY,
 };

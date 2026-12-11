@@ -5,7 +5,8 @@
 import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
 import { skipToNight } from './clock';
-import { cook } from './kitchen';
+import { cancelOrder, orderCook } from './kitchen';
+import { countItem } from './inventory';
 import { discardFromSlot } from './inventory';
 import { getGeneratorCost, rollActionSeconds } from './generators';
 import type { SimulationConfig } from './loop';
@@ -19,8 +20,10 @@ export type GameAction =
   | { type: 'skipToNight' }
   /** Descarta `quantity` unidades do slot; sem `quantity`, a pilha inteira. */
   | { type: 'discardSlot'; slotIndex: number; quantity?: number | undefined }
-  /** Prepara 1 prato da receita na raridade pedida, consumindo ingredientes do estoque. */
-  | { type: 'cook'; recipeId: RecipeId; rarity: RarityId }
+  /** Pede `times` pratos (padrão 1): consome os ingredientes agora e põe na fila da cozinha. */
+  | { type: 'cook'; recipeId: RecipeId; rarity: RarityId; times?: number | undefined }
+  /** Cancela o pedido na posição `index` da fila e devolve os ingredientes. */
+  | { type: 'cancelCook'; index: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
@@ -40,7 +43,10 @@ export type ActionErrorCode =
   | 'empty-slot'
   | 'unknown-recipe'
   | 'missing-ingredients'
+  | 'queue-full'
   | 'inventory-full'
+  | 'invalid-order'
+  | 'no-stock'
   | 'invalid-menu-slot'
   | 'already-on-menu';
 
@@ -77,9 +83,28 @@ export function applyAction(
 
     case 'cook': {
       if (!state.knownRecipes.includes(action.recipeId)) return { ok: false, error: 'unknown-recipe', state };
-      const result = cook(state.inventory, config.recipes[action.recipeId], action.rarity, config);
+      const rng = createSeededRng(state.rngSeed);
+      const result = orderCook(
+        state.inventory,
+        state.kitchen,
+        config.recipes[action.recipeId],
+        action.rarity,
+        action.times ?? 1,
+        config,
+        rng.next,
+      );
       if (!result.ok) return { ok: false, error: result.error, state };
-      return { ok: true, state: { ...state, inventory: result.inventory } };
+      return {
+        ok: true,
+        state: { ...state, inventory: result.inventory, kitchen: result.kitchen, rngSeed: rng.seed() },
+      };
+    }
+
+    case 'cancelCook': {
+      if (!state.kitchen.queue[action.index]) return { ok: false, error: 'invalid-order', state };
+      const result = cancelOrder(state.inventory, state.kitchen, action.index, config.inventory);
+      if (!result) return { ok: false, error: 'inventory-full', state };
+      return { ok: true, state: { ...state, inventory: result.inventory, kitchen: result.kitchen } };
     }
 
     case 'setMenuSlot': {
@@ -97,6 +122,11 @@ export function applyAction(
         return { ok: false, error: 'already-on-menu', state };
       }
       const current = menu[slotIndex];
+      // Só entra no cardápio prato que já está pronto no estoque. Depois de entrar,
+      // continua lá mesmo se o estoque zerar (o cliente só não entra por ele).
+      if (current?.recipeId !== recipeId && countItem(state.inventory, config.recipes[recipeId].dishId) === 0) {
+        return { ok: false, error: 'no-stock', state };
+      }
       menu[slotIndex] = {
         recipeId,
         priceFactor: current?.priceFactor ?? config.menu.priceFactor.default,

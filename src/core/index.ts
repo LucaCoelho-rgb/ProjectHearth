@@ -4,6 +4,7 @@ export * from './clock';
 export * from './inventory';
 export * from './generators';
 export * from './kitchen';
+export * from './scarcity';
 export * from './tavern';
 export * from './actions';
 export * from './save';

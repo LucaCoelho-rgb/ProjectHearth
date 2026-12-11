@@ -9,6 +9,7 @@ import {
 } from '../data/balance';
 import type { RecipeId } from '../data/recipes';
 import { createInventory, type Inventory } from './inventory';
+import { createKitchen, type KitchenState } from './kitchen';
 import { normalizeSeed } from './rng';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 
@@ -21,8 +22,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * Versão atual do schema de save. Incrementar a cada mudança de forma no GameState.
  * v2 (Fase 2, Bloco 1): estoque, Caçador/Coletor com temporizadores, pausa e RNG.
  * v3 (Fase 2, Bloco 2): receitas conhecidas, cardápio, clientes e estatísticas de venda.
+ * v4 (v0.2.2): fila da cozinha com tempo de preparo e contador de pratos.
  */
-export const SCHEMA_VERSION = 3 as const;
+export const SCHEMA_VERSION = 4 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -71,6 +73,8 @@ export interface StatsState {
   customersServed: number;
   /** Ouro ganho com vendas. */
   goldEarned: number;
+  /** Pratos que saíram da cozinha para o estoque. */
+  dishesCooked: number;
 }
 
 /** Estado completo e serializável do jogo. Deve ser JSON puro (sem classes, Map, Date). */
@@ -85,6 +89,8 @@ export interface GameState {
   menu: Menu;
   /** Clientes chegando e comendo. */
   tavern: TavernState;
+  /** Fila de preparo da cozinha. */
+  kitchen: KitchenState;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -119,6 +125,7 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     knownRecipes: [...STARTING_RECIPES],
     menu: createMenu(MENU),
     tavern: createTavern(CUSTOMERS),
+    kitchen: createKitchen(),
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,
@@ -132,5 +139,5 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
 }
 
 export function createStats(): StatsState {
-  return { itemsCollected: 0, itemsLost: 0, customersPassed: 0, customersServed: 0, goldEarned: 0 };
+  return { itemsCollected: 0, itemsLost: 0, customersPassed: 0, customersServed: 0, goldEarned: 0, dishesCooked: 0 };
 }

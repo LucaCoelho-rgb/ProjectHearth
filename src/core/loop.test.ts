@@ -14,6 +14,12 @@ const running = (hunters: number, gatherers = 0, seed = 1): GameState => {
   return s;
 };
 
+const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
+  const r = applyAction(s, a, SIMULATION);
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+};
+
 describe('step', () => {
   it('o Dia 1 começa pausado e nada avança', () => {
     const s = createInitialState();
@@ -69,6 +75,33 @@ describe('step', () => {
     for (let i = 0; i < 450; i++) small = step(small, 0.1, SIMULATION);
     expect(small.stats).toEqual(big.stats);
     expect(small.inventory).toEqual(big.inventory);
+  });
+
+  it('prato pronto sem espaço espera na cozinha e entra quando abre espaço', () => {
+    let s = createInitialState(2);
+    s.isPaused = false;
+    s.inventory = addItem(s.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
+    s.inventory = addItem(s.inventory, 'ervas', 'comum', 1, SIMULATION.inventory).inventory;
+    s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
+    for (let i = 0; i < 20; i++) s.inventory = addItem(s.inventory, 'frutas', 'incomum', 10, SIMULATION.inventory).inventory;
+    s = step(s, 10, SIMULATION);
+    expect(s.kitchen.queue[0]?.remaining).toBe(0);
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(0);
+    s = act(s, { type: 'discardSlot', slotIndex: 0 });
+    s = step(s, 0.1, SIMULATION);
+    expect(s.kitchen.queue).toEqual([]);
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(1);
+  });
+
+  it('a cozinha trabalha também à noite', () => {
+    let s = createInitialState(2);
+    s.isPaused = false;
+    s = act(s, { type: 'skipToNight' });
+    s.inventory = addItem(s.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
+    s.inventory = addItem(s.inventory, 'ervas', 'comum', 1, SIMULATION.inventory).inventory;
+    s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
+    s = step(s, 5, SIMULATION);
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(1);
   });
 });
 
@@ -173,11 +206,7 @@ describe('engine', () => {
 });
 
 describe('clientes', () => {
-  const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
-    const r = applyAction(s, a, SIMULATION);
-    if (!r.ok) throw new Error(r.error);
-    return r.state;
-  };
+
 
   it('critério de aceite: Dia 1 coleta, cozinha o Bife, põe no cardápio e um cliente paga', () => {
     let s = createInitialState(3);
@@ -187,6 +216,10 @@ describe('clientes', () => {
     s = act(s, { type: 'setPaused', paused: false });
     s = step(s, 6, SIMULATION); // 1ª ação de cada um termina em até 6s
     s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(0);
+    s = step(s, 5, SIMULATION); // prato comum fica pronto em 3–5s
+    expect(countItem(s.inventory, 'bife_temperado')).toBe(1);
+    expect(s.stats.dishesCooked).toBe(1);
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
     s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 }); // 95% de chance
     let guard = 0;
@@ -230,13 +263,17 @@ describe('clientes', () => {
 
   it('com cardápio e clientes, passo grande e passos pequenos dão o mesmo resultado', () => {
     let start = running(2, 2, 11);
-    start = act(start, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
     start.inventory = addItem(start.inventory, 'bife_temperado', 'comum', 10, SIMULATION.inventory).inventory;
+    start.inventory = addItem(start.inventory, 'carne', 'comum', 3, SIMULATION.inventory).inventory;
+    start.inventory = addItem(start.inventory, 'ervas', 'comum', 3, SIMULATION.inventory).inventory;
+    start = act(start, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
+    start = act(start, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum', times: 3 });
     const big = step(start, 50, SIMULATION);
     let small = start;
     for (let i = 0; i < 100; i++) small = step(small, 0.5, SIMULATION);
     expect(small.stats).toEqual(big.stats);
     expect(small.resources).toEqual(big.resources);
     expect(small.inventory).toEqual(big.inventory);
+    expect(big.stats.dishesCooked).toBe(3);
   });
 });

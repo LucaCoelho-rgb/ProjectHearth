@@ -29,10 +29,11 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
               >
                 <option value="">— slot {slot.index + 1} vazio —</option>
                 {menu.choices
-                  .filter((c) => !taken.has(c.recipeId))
+                  // Só pratos prontos podem entrar; o prato atual do slot fica na lista mesmo sem estoque.
+                  .filter((c) => !taken.has(c.recipeId) && (c.inStock > 0 || c.recipeId === slot.recipeId))
                   .map((c) => (
                     <option key={c.recipeId} value={c.recipeId}>
-                      {c.name}
+                      {c.name} ({c.inStock} prontos)
                     </option>
                   ))}
               </select>

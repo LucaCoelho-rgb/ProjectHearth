@@ -5,12 +5,12 @@ import { RARITY_CLASSES, RARITY_TEXT } from '../format';
 
 interface Props {
   recipes: RecipeView[];
-  onCook: (recipeId: RecipeId, rarity: RarityId) => void;
+  onCook: (recipeId: RecipeId, rarity: RarityId, times: number) => void;
 }
 
 const BLOCKERS = {
   'missing-ingredients': 'faltam ingredientes',
-  'inventory-full': 'estoque cheio',
+  'queue-full': 'fila da cozinha cheia',
 } as const;
 
 export function KitchenPanel({ recipes, onCook }: Props) {
@@ -32,7 +32,10 @@ export function KitchenPanel({ recipes, onCook }: Props) {
                   data-rarity={o.rarity}
                 >
                   <div className={`font-bold ${RARITY_TEXT[o.rarity]}`}>
-                    {o.rarityName} <span className="font-normal opacity-70">· prontos: {o.inStock}</span>
+                    {o.rarityName}{' '}
+                    <span className="font-normal opacity-70">
+                      · prontos: {o.inStock} · {o.cookSeconds.min}–{o.cookSeconds.max}s
+                    </span>
                   </div>
                   <ul>
                     {o.requirements.map((req) => (
@@ -41,14 +44,19 @@ export function KitchenPanel({ recipes, onCook }: Props) {
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    disabled={!o.canCook}
-                    onClick={() => onCook(r.recipeId, o.rarity)}
-                    className="mt-1 rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Cozinhar
-                  </button>
+                  <span className="mt-1 inline-flex gap-1">
+                    {(o.batches.length > 0 ? o.batches : [1]).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        disabled={!o.canCook}
+                        onClick={() => onCook(r.recipeId, o.rarity, n)}
+                        className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {n === 1 ? 'Cozinhar' : `${n}x`}
+                      </button>
+                    ))}
+                  </span>
                   {o.blocker && <span className="ml-2 opacity-60">{BLOCKERS[o.blocker]}</span>}
                 </div>
               ))}

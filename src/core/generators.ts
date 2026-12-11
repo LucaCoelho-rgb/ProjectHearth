@@ -5,7 +5,9 @@
 import type { ItemDef, ItemId } from '../data/items';
 import { RARITY_IDS, type RarityDef, type RarityId } from '../data/rarities';
 import { addItem, type Inventory, type InventoryConfig } from './inventory';
+import type { RecipeDef, RecipeId } from '../data/recipes';
 import { pickUniform, pickWeighted, rollBetween, type Rng } from './rng';
+import { scarcityWeights, type ScarcityConfig } from './scarcity';
 import type { GeneratorId, GeneratorMap, PhaseId, ResourceId } from './state';
 
 /** Configuração declarativa de um gerador (valores vêm de `src/data`). */
@@ -35,6 +37,8 @@ export type GeneratorConfigMap = Record<GeneratorId, GeneratorConfig>;
 export interface DropTables {
   items: Record<ItemId, ItemDef>;
   rarities: Record<RarityId, RarityDef>;
+  recipes: Record<RecipeId, RecipeDef>;
+  scarcity: ScarcityConfig;
 }
 
 export interface Drop {
@@ -62,13 +66,17 @@ export function rollRarity(rng: Rng, rarities: Record<RarityId, RarityDef>): Rar
 
 /**
  * Sorteia o item de uma ação: primeiro a raridade, depois um item do gerador
- * que exista nessa raridade. Se nenhum existir, usa a raridade válida mais próxima
- * de um item sorteado.
+ * que exista nessa raridade, com peso pela hierarquia de escassez (ver scarcity.ts).
+ * Se nenhum existir, usa a raridade válida mais próxima de um item sorteado.
  */
 export function rollDrop(rng: Rng, config: GeneratorConfig, tables: DropTables): Drop {
   const rarity = rollRarity(rng, tables.rarities);
   const candidates = config.outputs.filter((id) => tables.items[id].rarities.includes(rarity));
-  if (candidates.length > 0) return { itemId: pickUniform(rng, candidates), rarity };
+  if (candidates.length === 1) return { itemId: candidates[0]!, rarity };
+  if (candidates.length > 1) {
+    const weights = scarcityWeights(candidates, rarity, tables.recipes, tables.scarcity);
+    return { itemId: pickWeighted(rng, candidates.map((value, i) => ({ value, weight: weights[i]! }))), rarity };
+  }
 
   const itemId = pickUniform(rng, config.outputs);
   const tier = tables.rarities[rarity].tier;
