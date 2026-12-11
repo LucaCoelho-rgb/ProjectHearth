@@ -2,6 +2,7 @@
  * Loop temporal. `step` é a função pura de simulação; o engine só mede tempo real
  * (performance.now) e chama `step`.
  */
+import type { AreaDef, AreaId } from '../data/areas';
 import { applyAction, type EngineCommand, type GameAction } from './actions';
 import { advanceClock, type ClockConfig } from './clock';
 import {
@@ -42,6 +43,7 @@ import {
 export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes' | 'items'> {
   clock: ClockConfig;
   generators: GeneratorConfigMap;
+  areas: Record<AreaId, AreaDef>;
   inventory: InventoryConfig;
   items: Record<ItemId, ItemDef>;
   tags: Record<TagId, { id: TagId; name: string }>;

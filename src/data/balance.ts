@@ -9,6 +9,7 @@ import type { HeroConfig } from '../core/heroes';
 import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
 import type { CombatConfig } from '../core/combat';
 import { ENEMIES } from './enemies';
+import { AREAS } from './areas';
 import type { TavernUpgradeConfig } from '../core/upgrades';
 import { UPGRADES } from './upgrades';
 import type { ScarcityConfig } from '../core/scarcity';
@@ -47,8 +48,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 3, max: 6 },
-    outputs: ['carne'],
+    actionSeconds: { min: 5, max: 7 },
     firstAction: { itemId: 'carne', rarity: 'comum' },
   },
   gatherer: {
@@ -58,8 +58,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 3, max: 6 },
-    outputs: ['ervas', 'ervas_finas', 'especiarias', 'frutas'],
+    actionSeconds: { min: 5, max: 7 },
     firstAction: { itemId: 'ervas', rarity: 'comum' },
   },
 };
@@ -132,6 +131,8 @@ export const HEROES: HeroConfig = {
 export const COMBAT: CombatConfig = {
   actionSeconds: 2.5,
   armor: 30,
+  // Cada golpe, cura, escudo e Regeneração varia ±15% (média igual ao valor base).
+  variance: 0.15,
   tavernMaxHp: 400,
   waveBudget: { base: 1, perNight: 1 },
   firstSpawnSeconds: 1,
@@ -141,7 +142,8 @@ export const COMBAT: CombatConfig = {
   maxEnemies: 8,
   victoryGold: { base: 3, perNight: 2 },
   dropChance: 0.5,
-  logSize: 8,
+  // Registro da noite inteira (limite só de segurança para o save).
+  logSize: 400,
   forms: { urso: { defense: 0.5 }, tigre: { attack: 0.5, speed: 0.2 }, bearBelow: 0.4 },
   recipeUnlocks: [
     { night: 1, recipeId: 'salada_frutas' },
@@ -170,6 +172,7 @@ export const LOOP: LoopConfig = {
 export const SIMULATION: SimulationConfig = {
   clock: CLOCK,
   generators: GENERATORS,
+  areas: AREAS,
   inventory: INVENTORY,
   items: ITEMS,
   tags: TAGS,

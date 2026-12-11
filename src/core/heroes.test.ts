@@ -29,6 +29,7 @@ const hero = (over: Partial<Hero> = {}): Hero => ({
   modifiers: [],
   hungry: false,
   dead: false,
+  mealCredit: false,
   ...over,
 });
 
@@ -149,6 +150,7 @@ describe('recrutamento', () => {
     const s = act(withReady(hero({ rarity: 'raro' })), { type: 'recruitHero', heroId: 1 });
     expect(s.resources.gold).toBe(75);
     expect(s.heroes.team.map((h) => h.id)).toEqual([1]);
+    expect(s.heroes.team[0]!.mealCredit).toBe(true);
     expect(s.stats.heroesRecruited).toBe(1);
   });
 
@@ -199,6 +201,21 @@ describe('upkeep', () => {
     expect(r.team[0]!.hungry).toBe(true);
     expect(r.gold).toBe(3);
     expect(countItem(r.inventory, 'salada_frutas')).toBe(1);
+  });
+
+  it('recém-recrutado tem a 1ª noite paga pela refeição da visita; depois, regra normal', () => {
+    let s: GameState = { ...createInitialState(4), isPaused: false };
+    s.resources.gold = 100;
+    const visitor = hero({ classId: 'barbaro', rarity: 'raro' }); // gosta de picante, 5 de ouro
+    s.heroes = { ...s.heroes, visitors: [{ hero: visitor, status: 'ready', timeLeft: 0, price: 0, dishId: 'carne_cozida_fina' }] };
+    s = act(s, { type: 'recruitHero', heroId: 1 });
+    const gold = s.resources.gold;
+    s = act(s, { type: 'skipToNight' }); // sem prato picante no estoque
+    expect(s.heroes.team[0]).toMatchObject({ hungry: false, mealCredit: false });
+    expect(s.resources.gold).toBe(gold); // não pagou a manutenção
+    s = step(s, 30, SIMULATION);
+    s = act(s, { type: 'skipToNight' }); // 2ª noite, ainda sem prato
+    expect(s.heroes.team[0]!.hungry).toBe(true);
   });
 
   it('acontece na virada para a noite (também ao pular) e a fome passa no dia seguinte', () => {

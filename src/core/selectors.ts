@@ -2,6 +2,7 @@
  * Seletores: visões derivadas do estado prontas para a UI exibir.
  * Toda conta (custo, se dá para comprar, ocupação do estoque) fica aqui, não nos componentes.
  */
+import { AREA_IDS, type AreaId } from '../data/areas';
 import type { ItemId } from '../data/items';
 import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
@@ -12,7 +13,7 @@ import { dishRarities, maxCookTimes } from './kitchen';
 import { classWeights, heroStats, menuTags, recruitFee, type Hero } from './heroes';
 import type { HeroStats } from '../data/heroes';
 import { dishPrice, entryChance } from './tavern';
-import { effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
+import { damageRange, effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
 import { UPGRADE_IDS, type UpgradeId } from '../data/upgrades';
 import { damagePenalty, repairAmount, repairCost, tavernDamageFactor, upgradeCost } from './upgrades';
 import type { SimulationConfig } from './loop';
@@ -35,10 +36,35 @@ export interface GeneratorView {
   affordable: boolean;
   /** O gerador está trabalhando agora (fase certa e jogo não pausado). */
   active: boolean;
-  /** Nomes dos itens que ele traz. */
+  /** Nomes dos itens que ele traz na área padrão ("Enviar todos para…"). */
   outputNames: string[];
   /** Segundos até a próxima entrega (menor temporizador), arredondados para cima; null sem unidades. */
   nextDeliveryIn: number | null;
+  /** Cada unidade contratada, com a área onde trabalha. */
+  units: CollectorUnitView[];
+}
+
+export interface CollectorUnitView {
+  index: number;
+  areaId: AreaId;
+  areaName: string;
+  /** Nomes dos itens que essa unidade traz na área dela. */
+  outputNames: string[];
+  /** Segundos até a entrega dessa unidade (arredondados para cima). */
+  nextDeliveryIn: number;
+}
+
+export interface CollectionAreasView {
+  areas: { id: AreaId; name: string }[];
+  /** Área do "Enviar todos para…" (novas unidades começam nela). */
+  defaultArea: AreaId;
+}
+
+export function selectCollectionAreas(state: GameSnapshot, config: SimulationConfig): CollectionAreasView {
+  return {
+    areas: AREA_IDS.map((id) => ({ id, name: config.areas[id].name })),
+    defaultArea: state.collectionArea,
+  };
 }
 
 export interface ClockView {
@@ -89,8 +115,18 @@ export function selectGenerators(state: GameSnapshot, config: SimulationConfig):
       costResource: cfg.costResource,
       affordable: state.resources[cfg.costResource] >= nextCost,
       active: !state.isPaused && cfg.activePhases.includes(state.clock.phase),
-      outputNames: cfg.outputs.map((item) => config.items[item].name),
+      outputNames: config.areas[state.collectionArea].outputs[id].map((item) => config.items[item].name),
       nextDeliveryIn: minTimer === null ? null : Math.max(0, Math.ceil(minTimer - 1e-9)),
+      units: gen.timers.map((t, index) => {
+        const area = config.areas[gen.areas[index]!];
+        return {
+          index,
+          areaId: area.id,
+          areaName: area.name,
+          outputNames: area.outputs[id].map((item) => config.items[item].name),
+          nextDeliveryIn: Math.max(0, Math.ceil(t - 1e-9)),
+        };
+      }),
     };
   });
 }
@@ -347,10 +383,14 @@ export interface HeroCardView {
   likes: string[];
   /** Stats finais (base + modificadores). */
   stats: HeroStats;
+  /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
+  attackRange: { min: number; max: number };
 }
 
 export interface TeamHeroView extends HeroCardView {
   hungry: boolean;
+  /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
+  mealCredit: boolean;
   goldUpkeep: number;
   /** Caiu em combate: precisa ser revivido. */
   dead: boolean;
@@ -383,6 +423,7 @@ export interface HeroesView {
 
 function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
   const cls = config.classes[hero.classId];
+  const stats = heroStats(hero, config);
   return {
     id: hero.id,
     classId: hero.classId,
@@ -392,7 +433,8 @@ function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
     rarity: hero.rarity,
     rarityName: config.rarities[hero.rarity].name,
     likes: cls.likes.map((t) => config.tags[t].name),
-    stats: heroStats(hero, config),
+    stats,
+    attackRange: damageRange(stats.attack, config.combat.variance),
   };
 }
 
@@ -407,6 +449,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       return {
         ...heroCard(h, config),
         hungry: h.hungry,
+        mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
         dead: h.dead,
         reviveCost: cost,
@@ -433,8 +476,9 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       chance: total > 0 ? w.weight / total : 0,
     })),
     upkeep: {
-      dishes: team.filter((h) => !h.dead).length,
-      gold: team.reduce((n, h) => n + (h.dead ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
+      // Recém-recrutados já têm a 1ª noite paga pela refeição da visita.
+      dishes: team.filter((h) => !h.dead && !h.mealCredit).length,
+      gold: team.reduce((n, h) => n + (h.dead || h.mealCredit ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
     },
   };
 }
@@ -456,6 +500,8 @@ export interface CombatantView {
   /** Forma do Druída ("Urso"/"Tigre"). */
   form: string | null;
   attack: number;
+  /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
+  attackRange: { min: number; max: number };
   defense: number;
   /** Habilidade especial e carga (null quando não usa carga). `id` = id da habilidade nos dados. */
   special: { id: string; name: string; charge: number; every: number } | null;
@@ -561,6 +607,7 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
     alive: u.hp > 0,
     form: u.form === 'urso' ? 'Urso' : u.form === 'tigre' ? 'Tigre' : null,
     attack: Math.round(eff.attack),
+    attackRange: damageRange(eff.attack, config.combat.variance),
     defense: Math.round(eff.defense),
     special,
     typeId: u.classId ?? u.enemyId ?? '',

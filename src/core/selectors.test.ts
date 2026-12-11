@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIMULATION } from '../data/balance';
 import { addItem } from './inventory';
-import { formatCombatLog, selectClock, selectDefense, selectGenerators, selectInventory, selectKitchen, selectHeroes, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
+import { formatCombatLog, selectClock, selectCollectionAreas, selectDefense, selectGenerators, selectInventory, selectKitchen, selectHeroes, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
 import { RECIPE_IDS } from '../data/recipes';
 import { createInitialState } from './state';
 
@@ -12,7 +12,7 @@ describe('selectGenerators', () => {
   it('expõe quantidade, próximo custo, itens e próxima entrega', () => {
     const state = createInitialState();
     state.isPaused = false;
-    state.generators.hunter = { owned: 1, timers: [4.2], firstActionDone: false };
+    state.generators.hunter = { owned: 1, timers: [4.2], firstActionDone: false, areas: ['floresta'] };
     state.resources.gold = 10;
     const [hunter, gatherer] = selectGenerators(state, SIMULATION);
     expect(hunter).toMatchObject({
@@ -26,6 +26,9 @@ describe('selectGenerators', () => {
       nextDeliveryIn: 5,
     });
     expect(gatherer).toMatchObject({ id: 'gatherer', name: 'Coletor', nextCost: 10, affordable: true, nextDeliveryIn: null });
+    expect(hunter!.units).toEqual([{ index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 }]);
+    expect(gatherer!.units).toEqual([]);
+    expect(selectCollectionAreas(state, SIMULATION)).toEqual({ areas: [{ id: 'floresta', name: 'Floresta' }], defaultArea: 'floresta' });
   });
 
   it('inativos à noite ou pausados', () => {
@@ -178,16 +181,21 @@ describe('heróis', () => {
     const state = createInitialState();
     state.resources.gold = 5;
     state.heroes.team = [
-      { id: 1, classId: 'sacerdote', gender: 'f', name: 'Iara', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false },
+      { id: 1, classId: 'sacerdote', gender: 'f', name: 'Iara', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false, mealCredit: false },
     ];
     state.heroes.visitors = [
-      { hero: { id: 2, classId: 'barbaro', gender: 'm', name: 'Bran', rarity: 'incomum', modifiers: [], hungry: false, dead: false }, status: 'ready', timeLeft: 0, price: 6, dishId: 'carne_cozida_fina' },
+      { hero: { id: 2, classId: 'barbaro', gender: 'm', name: 'Bran', rarity: 'incomum', modifiers: [], hungry: false, dead: false, mealCredit: false }, status: 'ready', timeLeft: 0, price: 6, dishId: 'carne_cozida_fina' },
     ];
     const v = selectHeroes(state, SIMULATION);
     expect(v.team[0]).toMatchObject({ className: 'Sacerdotisa', rarityName: 'Raro', likes: ['Doce'], hungry: true, goldUpkeep: 5 });
     expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 3, defense: 4, speed: 1 });
     expect(v.visitors[0]).toMatchObject({ className: 'Bárbaro', status: 'ready', fee: 10, canRecruit: false, blocker: 'gold', dishName: 'Carne Cozida Fina' });
     expect(v.upkeep).toEqual({ dishes: 1, gold: 5 });
+    // Recém-recrutado não entra na conta do upkeep da 1ª noite.
+    state.heroes.team = [{ ...state.heroes.team[0]!, mealCredit: true }];
+    const credited = selectHeroes(state, SIMULATION);
+    expect(credited.upkeep).toEqual({ dishes: 0, gold: 0 });
+    expect(credited.team[0]!.mealCredit).toBe(true);
     expect(v.classOdds.map((o) => o.chance)).toEqual([0.25, 0.25, 0.25, 0.25]);
     expect(v.nextHeroIn).toBe(15);
   });

@@ -1,6 +1,7 @@
 import type { HeroesView } from '../../core';
 import { HeroCard } from './HeroCard';
 import { Icon } from '../Icon';
+import { formatNumber } from '../format';
 
 interface Props {
   heroes: HeroesView;
@@ -51,7 +52,7 @@ export function VisitorsPanel({ heroes, onRecruit }: Props) {
                         {v.fee > 0 && (
                           <>
                             {' '}
-                            ({v.fee} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+                            ({formatNumber(v.fee)} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
                           </>
                         )}
                       </button>

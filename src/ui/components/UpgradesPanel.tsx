@@ -2,6 +2,7 @@ import type { UpgradeView } from '../../core';
 import type { UpgradeId } from '../../data/upgrades';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
+import { formatNumber } from '../format';
 
 interface Props {
   upgrades: UpgradeView[];
@@ -39,7 +40,7 @@ export function UpgradesPanel({ upgrades, onBuy }: Props) {
                   'Máximo'
                 ) : (
                   <>
-                    Melhorar ({u.cost} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+                    Melhorar ({formatNumber(u.cost)} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
                   </>
                 )}
               </button>

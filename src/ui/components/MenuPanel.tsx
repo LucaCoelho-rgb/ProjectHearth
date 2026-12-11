@@ -2,6 +2,7 @@ import type { MenuView, TavernView } from '../../core';
 import type { RecipeId } from '../../data/recipes';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
+import { formatNumber } from '../format';
 
 interface Props {
   menu: MenuView;
@@ -76,7 +77,7 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
                     <span className="text-xs opacity-70">do recomendado</span>
                   </div>
                   <div className="text-xs">
-                    {slot.prices.map((p) => `${p.rarityName}: ${p.price}g`).join(' · ')} · chance de entrar{' '}
+                    {slot.prices.map((p) => `${p.rarityName}: ${formatNumber(p.price)}g`).join(' · ')} · chance de entrar{' '}
                     <b data-entry-chance>{percent(slot.entryChance)}</b>
                   </div>
                   <div className={`text-xs ${slot.inStock === 0 ? 'text-red-700' : 'opacity-70'}`}>
@@ -96,11 +97,11 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
         </div>
         {tavern.diners.map((d, i) => (
           <div key={i} className="text-xs">
-            <Icon name="basicos/cliente" size={12} /> Cliente comendo {d.name} ({d.rarityName}) · paga {d.price}g em {d.secondsLeft}s
+            <Icon name="basicos/cliente" size={12} /> Cliente comendo {d.name} ({d.rarityName}) · paga {formatNumber(d.price)}g em {d.secondsLeft}s
           </div>
         ))}
         <div className="text-xs opacity-70">
-          Clientes: {tavern.customersServed} servidos de {tavern.customersPassed} que passaram · +{tavern.goldEarned}g em vendas
+          Clientes: {tavern.customersServed} servidos de {tavern.customersPassed} que passaram · +{formatNumber(tavern.goldEarned)}g em vendas
         </div>
       </div>
     </section>

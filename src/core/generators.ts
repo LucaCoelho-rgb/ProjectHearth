@@ -2,6 +2,7 @@
  * Geradores de coleta (Caçador e Coletor): custo, sorteio de tempo/raridade/item
  * e avanço dos temporizadores. Cada unidade comprada trabalha em paralelo.
  */
+import type { AreaDef, AreaId } from '../data/areas';
 import type { ItemDef, ItemId } from '../data/items';
 import { RARITY_IDS, type RarityDef, type RarityId } from '../data/rarities';
 import { addItem, type Inventory, type InventoryConfig } from './inventory';
@@ -25,8 +26,6 @@ export interface GeneratorConfig {
   activePhases: readonly PhaseId[];
   /** Duração sorteada de cada ação de coleta, em segundos. */
   actionSeconds: { min: number; max: number };
-  /** Itens que este gerador pode trazer. */
-  outputs: readonly ItemId[];
   /** Resultado garantido da primeira ação concluída (onboarding). */
   firstAction: { itemId: ItemId; rarity: RarityId };
 }
@@ -56,7 +55,7 @@ export function rollActionSeconds(rng: Rng, config: GeneratorConfig): number {
   return rollBetween(rng, config.actionSeconds.min, config.actionSeconds.max);
 }
 
-/** Sorteia uma raridade pelos pesos (50/25/15/10). */
+/** Sorteia uma raridade pelos pesos (60/25/10/5). */
 export function rollRarity(rng: Rng, rarities: Record<RarityId, RarityDef>): RarityId {
   return pickWeighted(
     rng,
@@ -65,20 +64,20 @@ export function rollRarity(rng: Rng, rarities: Record<RarityId, RarityDef>): Rar
 }
 
 /**
- * Sorteia o item de uma ação: primeiro a raridade, depois um item do gerador
- * que exista nessa raridade, com peso pela hierarquia de escassez (ver scarcity.ts).
+ * Sorteia o item de uma ação: primeiro a raridade, depois um item da lista (o que a função
+ * traz na área da unidade) que exista nessa raridade, com peso pela hierarquia de escassez (ver scarcity.ts).
  * Se nenhum existir, usa a raridade válida mais próxima de um item sorteado.
  */
-export function rollDrop(rng: Rng, config: GeneratorConfig, tables: DropTables): Drop {
+export function rollDrop(rng: Rng, outputs: readonly ItemId[], tables: DropTables): Drop {
   const rarity = rollRarity(rng, tables.rarities);
-  const candidates = config.outputs.filter((id) => tables.items[id].rarities.includes(rarity));
+  const candidates = outputs.filter((id) => tables.items[id].rarities.includes(rarity));
   if (candidates.length === 1) return { itemId: candidates[0]!, rarity };
   if (candidates.length > 1) {
     const weights = scarcityWeights(candidates, rarity, tables.recipes, tables.scarcity);
     return { itemId: pickWeighted(rng, candidates.map((value, i) => ({ value, weight: weights[i]! }))), rarity };
   }
 
-  const itemId = pickUniform(rng, config.outputs);
+  const itemId = pickUniform(rng, outputs);
   const tier = tables.rarities[rarity].tier;
   const closest = [...tables.items[itemId].rarities].sort(
     (a, b) => Math.abs(tables.rarities[a].tier - tier) - Math.abs(tables.rarities[b].tier - tier),
@@ -97,6 +96,7 @@ export interface CollectionState {
 
 export interface CollectionConfig extends DropTables {
   generators: GeneratorConfigMap;
+  areas: Record<AreaId, AreaDef>;
   inventory: InventoryConfig;
 }
 
@@ -150,7 +150,8 @@ export function completeCollection(
 ): CollectionState {
   const gen = current.generators[id];
   const cfg = config.generators[id];
-  const drop = gen.firstActionDone ? rollDrop(rng, cfg, config) : cfg.firstAction;
+  const outputs = config.areas[gen.areas[index]!].outputs[id];
+  const drop = gen.firstActionDone ? rollDrop(rng, outputs, config) : cfg.firstAction;
   const added = addItem(current.inventory, drop.itemId, drop.rarity, 1, config.inventory);
   const timers = gen.timers.slice();
   timers[index] = Math.max(0.1, rollActionSeconds(rng, cfg));

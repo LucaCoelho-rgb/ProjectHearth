@@ -1,7 +1,8 @@
 import type { CombatantView, DefenseView } from '../../core';
-import { RARITY_TEXT } from '../format';
+import { RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
+import { CombatLog } from './CombatLog';
 
 function Unit({ u }: { u: CombatantView }) {
   const hpPct = u.maxHp > 0 ? u.hp / u.maxHp : 0;
@@ -43,7 +44,7 @@ function Unit({ u }: { u: CombatantView }) {
       </div>
       <div className="mt-0.5 flex justify-between opacity-70">
         <span className="tabular-nums">
-          <Icon name="status/ataque" size={12} title="Ataque" /> {u.attack} ·{' '}
+          <Icon name="status/ataque" size={12} title="Ataque" /> {u.attackRange.min}–{u.attackRange.max} ·{' '}
           <Icon name="status/defesa" size={12} title="Defesa" /> {u.defense}
         </span>
         {u.special && (
@@ -68,7 +69,7 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
         </h2>
         <span className="text-sm opacity-70">
           {c.won ? 'Todos os inimigos derrotados!' : `${c.enemies.length} em campo · ${c.incoming} chegando`} · {c.kills}{' '}
-          derrotado(s) · +{c.gold} ouro
+          derrotado(s) · +{formatNumber(c.gold)} ouro
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -97,13 +98,7 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
           )}
         </div>
       </div>
-      {c.log.length > 0 && (
-        <ol className="mt-2 space-y-0.5 rounded bg-neutral-100 p-2 text-xs" data-log>
-          {c.log.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ol>
-      )}
+      <CombatLog lines={c.log} />
     </section>
   );
 }

@@ -29,6 +29,8 @@ export interface CombatConfig {
   actionSeconds: number;
   /** Constante de armadura A em A/(A + defesa): dano recebido e vazamento para a taverna. */
   armor: number;
+  /** Variação de cada golpe/cura/escudo: fator sorteado entre 1−variance e 1+variance. */
+  variance: number;
   tavernMaxHp: number;
   /** Orçamento da onda = base + porNoite × noite. */
   waveBudget: { base: number; perNight: number };
@@ -423,6 +425,16 @@ interface Ctx {
   rng: Rng;
 }
 
+/** Fator sorteado de um golpe, cura ou escudo (ex.: 0,85 a 1,15). */
+function roll(ctx: Ctx): number {
+  return 1 + (ctx.rng() * 2 - 1) * ctx.tables.combat.variance;
+}
+
+/** Faixa de dano de um ataque, como mostrada na UI (ex.: ATQ 14 → 12–16). */
+export function damageRange(attack: number, variance: number): { min: number; max: number } {
+  return { min: Math.round(attack * (1 - variance)), max: Math.round(attack * (1 + variance)) };
+}
+
 function log(ctx: Ctx, entry: CombatLogEntry) {
   ctx.c.log.push(entry);
   if (ctx.c.log.length > ctx.tables.combat.logSize) ctx.c.log.shift();
@@ -441,7 +453,7 @@ function hitTavern(ctx: Ctx, raw: number) {
 function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string) {
   const armor = ctx.tables.combat.armor;
   const def = effectiveStats(target, ctx.tables).defense;
-  const dmg = mitigate(attack, def, armor);
+  const dmg = mitigate(attack * roll(ctx), def, armor);
   const absorbed = Math.min(target.shield, dmg);
   target.shield -= absorbed;
   target.hp = Math.max(0, target.hp - (dmg - absorbed));
@@ -458,7 +470,7 @@ function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numbe
 
 /** Golpe de herói num inimigo; derrotado sai do combate e pode dar ouro e ingrediente. */
 function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string): number {
-  const dmg = mitigate(attack, target.defense, ctx.tables.combat.armor);
+  const dmg = mitigate(attack * roll(ctx), target.defense, ctx.tables.combat.armor);
   target.hp = Math.max(0, target.hp - dmg);
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
   if (!alive(target)) killEnemy(ctx, target, 'down');
@@ -509,9 +521,10 @@ function heroAct(ctx: Ctx, u: Combatant) {
     const attack = effectiveStats(u, ctx.tables).attack;
     if (u.charge >= special.every && u.form === 'urso') {
       // Regeneração: renova a duração, sem acumular.
-      u.regen = { perSecond: u.maxHp * special.bear.perSecond, left: special.bear.seconds };
+      const perSecond = u.maxHp * special.bear.perSecond * roll(ctx);
+      u.regen = { perSecond, left: special.bear.seconds };
       u.charge = 0;
-      log(ctx, { kind: 'regen', actor: u.name, amount: Math.round(u.maxHp * special.bear.perSecond * special.bear.seconds), ability: special.bear.name });
+      log(ctx, { kind: 'regen', actor: u.name, amount: Math.round(perSecond * special.bear.seconds), ability: special.bear.name });
       return;
     }
     if (u.charge >= special.every && u.form === 'tigre' && target) {
@@ -533,7 +546,7 @@ function heroAct(ctx: Ctx, u: Combatant) {
   if (ready && special.id === 'cura') {
     const down = ctx.c.heroes.find((h) => !alive(h));
     if (down) {
-      down.hp = Math.max(1, Math.round(down.maxHp * special.revive));
+      down.hp = Math.min(down.maxHp, Math.max(1, Math.round(down.maxHp * special.revive * roll(ctx))));
       u.charge = 0;
       log(ctx, { kind: 'revive', actor: u.name, target: down.name, amount: down.hp, ability: special.name });
       return;
@@ -545,14 +558,14 @@ function heroAct(ctx: Ctx, u: Combatant) {
     }
     if (hurt) {
       const before = hurt.hp;
-      hurt.hp = Math.min(hurt.maxHp, hurt.hp + Math.round(hurt.maxHp * special.power));
+      hurt.hp = Math.min(hurt.maxHp, hurt.hp + Math.round(hurt.maxHp * special.power * roll(ctx)));
       u.charge = 0;
       log(ctx, { kind: 'heal', actor: u.name, target: hurt.name, amount: hurt.hp - before, ability: special.name });
       return;
     }
     // Ninguém precisa de cura: ataca e guarda a carga.
   } else if (ready && special.id === 'escudo') {
-    const amount = Math.round(u.maxHp * special.power);
+    const amount = Math.round(u.maxHp * special.power * roll(ctx));
     for (const h of ctx.c.heroes) if (alive(h)) h.shield = Math.max(h.shield, amount);
     u.charge = 0;
     log(ctx, { kind: 'shield', actor: u.name, amount, ability: special.name });
@@ -581,8 +594,9 @@ function enemyAct(ctx: Ctx, u: Combatant) {
     if (special.id === 'nova') {
       u.charge = 0;
       if (living.length === 0) {
-        log(ctx, { kind: 'tavern', actor: u.name, amount: u.attack, ability: special.name });
-        hitTavern(ctx, u.attack);
+        const raw = u.attack * roll(ctx);
+        log(ctx, { kind: 'tavern', actor: u.name, amount: Math.round(raw), ability: special.name });
+        hitTavern(ctx, raw);
         return;
       }
       for (const h of living) hitHero(ctx, u, h, u.attack * special.power, special.name);
@@ -591,8 +605,9 @@ function enemyAct(ctx: Ctx, u: Combatant) {
   }
   const target = living.find((h) => isTaunting(h, ctx.c.heroes, ctx.tables)) ?? living[0];
   if (!target) {
-    log(ctx, { kind: 'tavern', actor: u.name, amount: u.attack });
-    hitTavern(ctx, u.attack);
+    const raw = u.attack * roll(ctx);
+    log(ctx, { kind: 'tavern', actor: u.name, amount: Math.round(raw) });
+    hitTavern(ctx, raw);
     return;
   }
   hitHero(ctx, u, target, u.attack);

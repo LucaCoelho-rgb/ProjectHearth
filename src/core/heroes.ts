@@ -50,6 +50,8 @@ export interface Hero {
   hungry: boolean;
   /** Caiu em combate: não luta nem paga upkeep até ser revivido. */
   dead: boolean;
+  /** Recém-recrutado: a refeição da visita paga o upkeep (prato e ouro) da 1ª noite. */
+  mealCredit: boolean;
 }
 
 /** Herói visitando a taverna. */
@@ -187,6 +189,7 @@ export function makeHero(
     modifiers: rarityModifiers(rarity, tables),
     hungry: false,
     dead: false,
+    mealCredit: false,
   };
 }
 
@@ -294,6 +297,7 @@ export interface UpkeepResult {
  * Upkeep da virada para a Noite: cada herói de pé, na ordem da equipe, come 1 prato com uma
  * tag que gosta (raridade mais baixa primeiro) e paga o ouro da raridade. Faltando
  * prato ou ouro, passa a noite com fome. O ouro só é cobrado de quem comeu.
+ * Recém-recrutado (`mealCredit`) já está pago pela refeição da visita: não come nem paga.
  */
 export function applyUpkeep(team: readonly Hero[], inventory: Inventory, gold: number, tables: HeroTables): UpkeepResult {
   let inv = inventory;
@@ -302,6 +306,7 @@ export function applyUpkeep(team: readonly Hero[], inventory: Inventory, gold: n
   const dishes = Object.values(tables.items).filter((i) => i.kind === 'dish');
   const next = team.map((hero) => {
     if (hero.dead) return hero.hungry ? { ...hero, hungry: false } : hero;
+    if (hero.mealCredit) return { ...hero, hungry: false, mealCredit: false };
     const likes = tables.classes[hero.classId].likes;
     const fee = tables.heroRarities[hero.rarity].goldUpkeep;
     const options = dishes

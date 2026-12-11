@@ -27,6 +27,7 @@ const SPECIAL_ICONS: Record<string, string> = {
 
 export const icon = {
   upgrade: (id: string) => `upgrades/${UPGRADE_ICONS[id] ?? id}`,
+  area: (id: string) => `areas/${id}`,
   generator: (id: string) => `geradores/${GENERATOR_ICONS[id] ?? id}`,
   item: (id: ItemId) => (ITEMS[id].kind === 'dish' ? `pratos/${id}` : `ingredientes/${id}`),
   recipe: (id: string) => `pratos/${id}`,

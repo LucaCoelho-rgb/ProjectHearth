@@ -3,6 +3,7 @@ import {
   selectDefense,
   selectRunSummary,
   selectUpgrades,
+  selectCollectionAreas,
   selectGenerators,
   selectHeroes,
   selectInventory,
@@ -30,11 +31,12 @@ import { TopBar } from './components/TopBar';
 import { useGame } from './useGame';
 import { useEffect, useState } from 'react';
 
-type TabId = 'taverna' | 'cozinha' | 'balcao' | 'melhorias';
+type TabId = 'taverna' | 'cozinha' | 'coleta' | 'balcao' | 'melhorias';
 
 const TABS: readonly TabItem<TabId>[] = [
   { id: 'taverna', icon: 'basicos/taverna', label: 'Taverna' },
   { id: 'cozinha', icon: 'basicos/cozinha', label: 'Cozinha' },
+  { id: 'coleta', icon: 'basicos/coleta', label: 'Coleta' },
   { id: 'balcao', icon: 'basicos/balcao', label: 'Balcão' },
   { id: 'melhorias', icon: 'basicos/melhorias', label: 'Melhorias' },
 ];
@@ -106,11 +108,16 @@ export function App({ engine }: { engine: GameEngine }) {
             inventory={inventory}
             onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}
           />
-          <GeneratorsPanel
-            generators={generators}
-            onBuy={(generatorId) => dispatch({ type: 'buyGenerator', generatorId })}
-          />
         </>
+      )}
+      {tab === 'coleta' && (
+        <GeneratorsPanel
+          generators={generators}
+          areas={selectCollectionAreas(snapshot, SIMULATION)}
+          onBuy={(generatorId) => dispatch({ type: 'buyGenerator', generatorId })}
+          onSetUnitArea={(generatorId, index, areaId) => dispatch({ type: 'setCollectorArea', generatorId, index, areaId })}
+          onSetAllAreas={(areaId) => dispatch({ type: 'setAllCollectorsArea', areaId })}
+        />
       )}
       {tab === 'balcao' && (
         <>

@@ -48,11 +48,18 @@ describe('upgrades', () => {
   });
 
   it('Reforço reduz o dano que chega à taverna', () => {
-    let s = act(rich(), { type: 'buyUpgrade', upgradeId: 'reforco' }).state;
-    s = { ...s, isPaused: false, defense: { ...s.defense, nextWave: [{ enemyId: 'esqueleto', rarity: 'comum' }] } };
-    s = act(s, { type: 'skipToNight' }).state;
-    for (let i = 0; i < 36; i++) s = step(s, 0.1, SIMULATION);
-    expect(s.defense.tavernHp).toBeCloseTo(400 - 5 * 0.9);
+    // Mesma semente com e sem Reforço: o golpe (já com a variação de ±15%) chega 10% menor.
+    const night = (withUpgrade: boolean) => {
+      const base = rich();
+      let s = withUpgrade ? act(base, { type: 'buyUpgrade', upgradeId: 'reforco' }).state : base;
+      s = { ...s, isPaused: false, defense: { ...s.defense, nextWave: [{ enemyId: 'esqueleto', rarity: 'comum' }] } };
+      s = act(s, { type: 'skipToNight' }).state;
+      for (let i = 0; i < 36; i++) s = step(s, 0.1, SIMULATION);
+      return 400 - s.defense.tavernHp;
+    };
+    const plain = night(false);
+    expect(plain).toBeGreaterThan(0);
+    expect(night(true)).toBeCloseTo(plain * 0.9);
   });
 
   it('selectUpgrades mostra nível, custo e bloqueio', () => {
@@ -130,7 +137,7 @@ describe('partida', () => {
     const st = createInitialState();
     st.stats.goldEarned = 55;
     st.heroes.team = [
-      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false },
+      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: false },
     ];
     const old = JSON.parse(serialize(st, 1));
     old.schemaVersion = 6;

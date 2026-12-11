@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { HeroesView } from '../../core';
 import { HeroCard } from './HeroCard';
 import { Icon } from '../Icon';
+import { formatNumber } from '../format';
 
 interface Props {
   heroes: HeroesView;
@@ -24,7 +25,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
       {heroes.team.length > 0 && (
         <p className="mb-2 text-xs opacity-70">
           Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói de pé
-          {heroes.upkeep.gold > 0 ? ` e ${heroes.upkeep.gold} de ouro` : ''}. Sem isso, o herói luta com fome (−50% de
+          {heroes.upkeep.gold > 0 ? ` e ${formatNumber(heroes.upkeep.gold)} de ouro` : ''}. Sem isso, o herói luta com fome (−50% de
           ataque).
         </p>
       )}
@@ -41,10 +42,12 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                       <b className="text-red-700">Caído em combate: não luta até ser revivido</b>
                     ) : h.hungry ? (
                       <b className="text-red-700">Com fome esta noite (−50% de ataque)</b>
+                    ) : h.mealCredit ? (
+                      'Comeu na visita: a 1ª noite já está paga'
                     ) : (
                       'Alimentado'
                     )}
-                    {h.goldUpkeep > 0 && <span className="opacity-70"> · manutenção {h.goldUpkeep} ouro/dia</span>}
+                    {h.goldUpkeep > 0 && <span className="opacity-70"> · manutenção {formatNumber(h.goldUpkeep)} ouro/dia</span>}
                   </span>
                   {h.dead && (
                     <button
@@ -53,7 +56,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                       onClick={() => onRevive(h.id)}
                       className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Icon name="basicos/reviver" size={12} /> Reviver ({h.reviveCost} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+                      <Icon name="basicos/reviver" size={12} /> Reviver ({formatNumber(h.reviveCost)} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
                     </button>
                   )}
                   <button

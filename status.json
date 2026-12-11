@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.6",
-    "tag": "v0.2.6",
+    "current": "0.2.7",
+    "tag": "v0.2.7",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-improvements"
+    "nextStep": "phase2-recruit-meal"
   },
   "steps": [
     {
@@ -108,12 +108,18 @@
     {
       "id": "phase2-improvements",
       "title": "Fase 2: melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6)",
-      "status": "in_review",
+      "status": "done",
       "pr": 18
     },
     {
+      "id": "phase2-recruit-meal",
+      "title": "Fase 2: refeição do recrutamento, números com 1 casa, aba Coleta e áreas, coleta 5–7s, rolagem de combate ±15% e registro completo (v0.2.7)",
+      "status": "in_review",
+      "pr": 19
+    },
+    {
       "id": "phase2-menu-transitions",
-      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.7)",
+      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.8)",
       "status": "todo",
       "pr": null
     },
@@ -230,8 +236,14 @@
     {
       "number": 18,
       "title": "Fase 2: melhorias pós-Bloco 5 (abas, Druídas, Pular para o Dia, ícones) (v0.2.6)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18"
+    },
+    {
+      "number": 19,
+      "title": "v0.2.7: refeição do recrutamento, aba Coleta, rolagem de combate e ajustes",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19"
     }
   ],
   "decisions": [
@@ -425,7 +437,7 @@
     },
     {
       "id": "phase2-extras",
-      "decision": "Consumíveis/buffs pré-noite ficam para depois. Melhorias pós-Bloco 5 = v0.2.6; menu inicial e transições Dia/Noite = v0.2.7; depois, aceite da Fase 2."
+      "decision": "Consumíveis/buffs pré-noite ficam para depois. Melhorias pós-Bloco 5 = v0.2.6; refeição do recrutamento = v0.2.7; menu inicial e transições Dia/Noite = v0.2.8; depois, aceite da Fase 2."
     },
     {
       "id": "rarity-weights-v026",
@@ -454,6 +466,26 @@
     {
       "id": "icons-in-ui",
       "decision": "Ícones SVG integrados na UI desde a v0.2.6 pelo componente Icon (máscara CSS com currentColor)."
+    },
+    {
+      "id": "recruit-meal-credit",
+      "decision": "O prato que o herói comeu como visitante paga o upkeep (prato e ouro) da 1ª noite depois do recrutamento; das noites seguintes em diante vale a regra normal."
+    },
+    {
+      "id": "ui-decimals",
+      "decision": "Todo número da UI aparece com no máximo 1 casa decimal, arredondado para o mais próximo (formatNumber em src/ui/format.ts)."
+    },
+    {
+      "id": "collection-areas",
+      "decision": "Aba Coleta própria (Taverna, Cozinha, Coleta, Balcão, Melhorias). Cada Caçador/Coletor tem uma área (dropdown por unidade); 'Enviar todos para…' muda todos e define a área dos novos contratados. A área define os itens por função; hoje só a Floresta, com os mesmos itens e probabilidades de antes."
+    },
+    {
+      "id": "collection-time",
+      "decision": "Cada ação de Caçador/Coletor dura 5–7s (antes 3–6s), desde a v0.2.7."
+    },
+    {
+      "id": "combat-variance",
+      "decision": "Rolagem ±15% (fator 0,85–1,15, média igual) em todo golpe e habilidade de dano de heróis e inimigos e também em cura, reviver, Escudo Sagrado e Regeneração. A UI mostra a faixa de ATQ (ex.: 12–16). Registro de combate guarda a noite inteira, com rolagem."
     }
   ],
   "outOfScopePhase1": [
