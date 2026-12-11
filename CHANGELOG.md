@@ -4,7 +4,15 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
-- **Ícones (rascunho v1):** 43 SVGs em `public/icons/` (ingredientes, pratos, tags, classes, funções, inimigos, geradores, atributos e básicos), com README e folha de preview. Ainda não usados na UI (#13).
+
+## [0.2.6] - 2026-12-11 — Fase 2: melhorias pós-Bloco 5
+- **Raridades 60/25/10/5%** na coleta e nos heróis (épico mais raro). Filé à Especiarias só depois da noite 5, o primeiro chefe (#18).
+- **UI em abas:** barra fixa no topo com fase, tempo, pausa, pular e ouro; abas Taverna, Cozinha, Balcão e Melhorias; Save no rodapé. Ao anoitecer, a aba Taverna (combate) abre sozinha (#18).
+- **Druídas:** só um Urso tanque atrai ataques (quando não há Paladino de pé); outros Druídas abaixo de 40% viram Urso defensivo (+50% DEF); os demais lutam como Tigre (#18).
+- **Habilidades do Druída:** Urso usa Regeneração (1% do HP máximo por segundo por 10s); Tigre usa Garras (ataque + sangramento de 50% do dano em 5s). Carga a cada 4 ações (#18).
+- **Pular para o Dia:** à noite, com a onda toda derrotada, o amanhecer vem na hora (#18).
+- **Ícones na UI:** os SVGs de `public/icons/` (#13) aparecem nas abas, ouro, itens, pratos, classes, inimigos e habilidades, pelo componente `Icon`. Ícones novos: abas Balcão/Melhorias, pausar/continuar, pular, salvar, Regeneração, Garras e sangramento (#18).
+- Save `schemaVersion` 8 com migração: o progresso da v0.2.5 é mantido (#18).
 
 ## [0.2.5] - 2026-12-11 — Fase 2, Bloco 5: upgrades, reparo e derrota
 - **Melhorias da taverna:** Muralhas (+100 HP máximo), Reforço (−10% de dano na taverna), Cardápio (+1 slot), Fogão (−15% no preparo) e Garçom (refeições 20% mais rápidas), compradas de Dia com custo crescente (#17).

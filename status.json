@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.5",
-    "tag": "v0.2.5",
+    "current": "0.2.6",
+    "tag": "v0.2.6",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-menu-transitions"
+    "nextStep": "phase2-improvements"
   },
   "steps": [
     {
@@ -102,12 +102,18 @@
     {
       "id": "phase2-block5",
       "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5)",
-      "status": "in_review",
+      "status": "done",
       "pr": 17
     },
     {
+      "id": "phase2-improvements",
+      "title": "Fase 2: melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6)",
+      "status": "in_review",
+      "pr": 18
+    },
+    {
       "id": "phase2-menu-transitions",
-      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.6)",
+      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.7)",
       "status": "todo",
       "pr": null
     },
@@ -218,8 +224,14 @@
     {
       "number": 17,
       "title": "Fase 2, Bloco 5: upgrades, reparo e tela de derrota (v0.2.5)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17"
+    },
+    {
+      "number": 18,
+      "title": "Fase 2: melhorias pós-Bloco 5 (abas, Druídas, Pular para o Dia, ícones) (v0.2.6)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18"
     }
   ],
   "decisions": [
@@ -413,7 +425,35 @@
     },
     {
       "id": "phase2-extras",
-      "decision": "Consumíveis/buffs pré-noite ficam para depois; menu inicial e transições Dia/Noite viram passo próprio (v0.2.6) antes de fechar a Fase 2."
+      "decision": "Consumíveis/buffs pré-noite ficam para depois. Melhorias pós-Bloco 5 = v0.2.6; menu inicial e transições Dia/Noite = v0.2.7; depois, aceite da Fase 2."
+    },
+    {
+      "id": "rarity-weights-v026",
+      "decision": "Raridades 60/25/10/5% (comum/incomum/raro/épico), na coleta e na raridade dos heróis. Futuro: upgrades/pratos que aumentam a chance de heróis raros."
+    },
+    {
+      "id": "file-unlock-night5",
+      "decision": "Filé à Especiarias só é aprendido ao sobreviver à noite 5 (primeiro chefe)."
+    },
+    {
+      "id": "ui-tabs",
+      "decision": "Barra fixa no topo (fase, tempo, pausa, pular, ouro) + abas Taverna (combate à noite, defesa, cardápio e salão), Cozinha (fila, receitas, estoque, equipe de coleta), Balcão (heróis na taverna, equipe de defesa) e Melhorias. Save no rodapé. Ao anoitecer, a aba Taverna abre sozinha."
+    },
+    {
+      "id": "druid-forms",
+      "decision": "Só 1 Druída 'Urso tanque' atrai ataques (só quando não há Paladino de pé; o 1º Druída vivo). Outros Druídas abaixo de 40% de HP viram 'Urso defensivo' (+50% DEF, sem atrair). Os demais são Tigre (+50% ATQ, +20% VEL)."
+    },
+    {
+      "id": "druid-abilities",
+      "decision": "Carga a cada 4 ações. Urso: Regeneração, 1% do HP máximo por segundo por 10s (renova, não acumula). Tigre: Garras, ataque + sangramento de 50% do dano em 5s (soma o restante e renova). Inimigo morto por sangramento dá ouro e drop."
+    },
+    {
+      "id": "skip-to-day",
+      "decision": "Pular para o Dia: só à noite e com a onda toda derrotada (nenhum inimigo vivo ou chegando). O amanhecer acontece na hora; o tempo pulado não conta para a cozinha."
+    },
+    {
+      "id": "icons-in-ui",
+      "decision": "Ícones SVG integrados na UI desde a v0.2.6 pelo componente Icon (máscara CSS com currentColor)."
     }
   ],
   "outOfScopePhase1": [
