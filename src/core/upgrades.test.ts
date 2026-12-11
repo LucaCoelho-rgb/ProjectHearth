@@ -130,7 +130,7 @@ describe('partida', () => {
     const st = createInitialState();
     st.stats.goldEarned = 55;
     st.heroes.team = [
-      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false },
+      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: false },
     ];
     const old = JSON.parse(serialize(st, 1));
     old.schemaVersion = 6;

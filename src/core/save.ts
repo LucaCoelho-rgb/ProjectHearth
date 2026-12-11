@@ -197,6 +197,28 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  8: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const noCredit = (h: unknown) => (isRecord(h) ? { ...h, mealCredit: false } : h);
+    return {
+      ...data,
+      schemaVersion: 9,
+      state: {
+        ...state,
+        schemaVersion: 9,
+        heroes: isRecord(state.heroes)
+          ? {
+              ...heroes,
+              team: Array.isArray(heroes.team) ? heroes.team.map(noCredit) : heroes.team,
+              visitors: Array.isArray(heroes.visitors)
+                ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: noCredit(v.hero) } : v))
+                : heroes.visitors,
+            }
+          : state.heroes,
+      },
+    };
+  },
   3: (data) => {
     const state = isRecord(data.state) ? data.state : {};
     const stats = isRecord(state.stats) ? state.stats : {};
@@ -395,6 +417,7 @@ function isHero(value: unknown): value is Hero {
     (RARITY_IDS as readonly unknown[]).includes(value.rarity) &&
     typeof value.hungry === 'boolean' &&
     typeof value.dead === 'boolean' &&
+    typeof value.mealCredit === 'boolean' &&
     Array.isArray(value.modifiers) &&
     value.modifiers.every(
       (m) =>
@@ -422,6 +445,7 @@ function pickHero(h: Hero): Hero {
     })),
     hungry: h.hungry,
     dead: h.dead,
+    mealCredit: h.mealCredit,
   };
 }
 

@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.6",
-    "tag": "v0.2.6",
+    "current": "0.2.7",
+    "tag": "v0.2.7",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-improvements"
+    "nextStep": "phase2-recruit-meal"
   },
   "steps": [
     {
@@ -108,12 +108,18 @@
     {
       "id": "phase2-improvements",
       "title": "Fase 2: melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6)",
-      "status": "in_review",
+      "status": "done",
       "pr": 18
     },
     {
+      "id": "phase2-recruit-meal",
+      "title": "Fase 2: refeição do recrutamento paga o upkeep da 1ª noite (v0.2.7)",
+      "status": "in_review",
+      "pr": 19
+    },
+    {
       "id": "phase2-menu-transitions",
-      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.7)",
+      "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.8)",
       "status": "todo",
       "pr": null
     },
@@ -230,8 +236,14 @@
     {
       "number": 18,
       "title": "Fase 2: melhorias pós-Bloco 5 (abas, Druídas, Pular para o Dia, ícones) (v0.2.6)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18"
+    },
+    {
+      "number": 19,
+      "title": "Refeição do recrutamento paga a 1ª noite do herói (v0.2.7)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19"
     }
   ],
   "decisions": [
@@ -425,7 +437,7 @@
     },
     {
       "id": "phase2-extras",
-      "decision": "Consumíveis/buffs pré-noite ficam para depois. Melhorias pós-Bloco 5 = v0.2.6; menu inicial e transições Dia/Noite = v0.2.7; depois, aceite da Fase 2."
+      "decision": "Consumíveis/buffs pré-noite ficam para depois. Melhorias pós-Bloco 5 = v0.2.6; refeição do recrutamento = v0.2.7; menu inicial e transições Dia/Noite = v0.2.8; depois, aceite da Fase 2."
     },
     {
       "id": "rarity-weights-v026",
@@ -454,6 +466,10 @@
     {
       "id": "icons-in-ui",
       "decision": "Ícones SVG integrados na UI desde a v0.2.6 pelo componente Icon (máscara CSS com currentColor)."
+    },
+    {
+      "id": "recruit-meal-credit",
+      "decision": "O prato que o herói comeu como visitante paga o upkeep (prato e ouro) da 1ª noite depois do recrutamento; das noites seguintes em diante vale a regra normal."
     }
   ],
   "outOfScopePhase1": [

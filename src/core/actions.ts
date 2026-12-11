@@ -166,7 +166,7 @@ export function applyAction(
           stats: { ...state.stats, heroesRecruited: state.stats.heroesRecruited + 1 },
           heroes: {
             ...state.heroes,
-            team: [...state.heroes.team, visitor.hero],
+            team: [...state.heroes.team, { ...visitor.hero, mealCredit: true }],
             visitors: state.heroes.visitors.filter((v) => v !== visitor),
           },
         },

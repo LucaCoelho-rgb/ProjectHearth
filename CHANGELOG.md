@@ -5,6 +5,11 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento
+- **Upkeep da 1ª noite:** o prato que o herói comeu como visitante paga o upkeep (prato e ouro) da primeira noite depois de recrutado. Antes, ele precisava de outro prato da sua tag no estoque e podia lutar com fome logo na 1ª noite. Das noites seguintes em diante, vale a regra normal (#19).
+- O painel da equipe mostra "Comeu na visita: a 1ª noite já está paga" e não conta esse herói no upkeep previsto (#19).
+- Save `schemaVersion` 9 com migração: heróis já na equipe seguem a regra normal (#19).
+
 ## [0.2.6] - 2026-12-11 — Fase 2: melhorias pós-Bloco 5
 - **Raridades 60/25/10/5%** na coleta e nos heróis (épico mais raro). Filé à Especiarias só depois da noite 5, o primeiro chefe (#18).
 - **UI em abas:** barra fixa no topo com fase, tempo, pausa, pular e ouro; abas Taverna, Cozinha, Balcão e Melhorias; Save no rodapé. Ao anoitecer, a aba Taverna (combate) abre sozinha (#18).

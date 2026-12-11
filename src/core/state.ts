@@ -33,8 +33,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * v6 (Bloco 4): defesa (HP da taverna, onda da noite, combate, relatório) e heróis caídos.
  * v7 (Bloco 5): upgrades da taverna e estatísticas da partida (ouro total, inimigos, recrutas).
  * v8 (v0.2.6): Regeneração e sangramento nas unidades do combate.
+ * v9 (v0.2.7): herói recém-recrutado com a 1ª noite paga pela refeição da visita.
  */
-export const SCHEMA_VERSION = 8 as const;
+export const SCHEMA_VERSION = 9 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

@@ -67,10 +67,24 @@ describe('save', () => {
     expect(decodeExport(payload)).toEqual({ ok: false, error });
   });
 
+  it('migra save v8: herói da equipe sem crédito de refeição', () => {
+    const state = createInitialState();
+    state.heroes.team = [
+      { id: 7, classId: 'barbaro', gender: 'f', name: 'Gaia', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: true },
+    ];
+    const v8 = JSON.parse(JSON.stringify(createSaveFile(state, 1)));
+    v8.schemaVersion = 8;
+    v8.state.schemaVersion = 8;
+    delete v8.state.heroes.team[0].mealCredit;
+    const r = migrate(v8);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.heroes.team[0]).toMatchObject({ name: 'Gaia', mealCredit: false });
+  });
+
   it('salva e carrega heróis com modificadores', () => {
     const state = createInitialState();
     state.heroes.team = [
-      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false },
+      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false, mealCredit: true },
     ];
     const r = deserialize(serialize(state, 1));
     expect(r.ok && r.save.state.heroes.team).toEqual(state.heroes.team);
@@ -95,7 +109,8 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(8);
+    expect(r.save.schemaVersion).toBe(9);
+    expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
     expect(r.save.state.inventory).toEqual(current.inventory);
@@ -143,7 +158,7 @@ describe('save', () => {
     st.knownRecipes = ['bife_temperado', 'salada_frutas', 'carne_cozida_fina', 'file_especiarias'];
     st.clock = { phase: 'day', phaseRemaining: 20, dayNumber: 3 };
     st.heroes.team = [
-      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false },
+      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false, mealCredit: false },
     ];
     const old = JSON.parse(serialize(st, 1));
     old.schemaVersion = 5;

@@ -41,6 +41,8 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                       <b className="text-red-700">Caído em combate: não luta até ser revivido</b>
                     ) : h.hungry ? (
                       <b className="text-red-700">Com fome esta noite (−50% de ataque)</b>
+                    ) : h.mealCredit ? (
+                      'Comeu na visita: a 1ª noite já está paga'
                     ) : (
                       'Alimentado'
                     )}

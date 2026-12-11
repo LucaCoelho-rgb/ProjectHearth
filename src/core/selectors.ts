@@ -351,6 +351,8 @@ export interface HeroCardView {
 
 export interface TeamHeroView extends HeroCardView {
   hungry: boolean;
+  /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
+  mealCredit: boolean;
   goldUpkeep: number;
   /** Caiu em combate: precisa ser revivido. */
   dead: boolean;
@@ -407,6 +409,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       return {
         ...heroCard(h, config),
         hungry: h.hungry,
+        mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
         dead: h.dead,
         reviveCost: cost,
@@ -433,8 +436,9 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       chance: total > 0 ? w.weight / total : 0,
     })),
     upkeep: {
-      dishes: team.filter((h) => !h.dead).length,
-      gold: team.reduce((n, h) => n + (h.dead ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
+      // Recém-recrutados já têm a 1ª noite paga pela refeição da visita.
+      dishes: team.filter((h) => !h.dead && !h.mealCredit).length,
+      gold: team.reduce((n, h) => n + (h.dead || h.mealCredit ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
     },
   };
 }
