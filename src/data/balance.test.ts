@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AREAS, AREA_IDS, STARTING_AREA } from './areas';
 import { GENERATOR_IDS, PHASE_IDS } from '../core/state';
 import { CLOCK, GENERATORS, INVENTORY, STARTING_RESOURCES } from './balance';
 import { ITEMS, ITEM_IDS } from './items';
@@ -31,16 +32,18 @@ describe('balance', () => {
 
   it('a 1ª ação garantida de cada gerador é um item/raridade válido que ele produz', () => {
     for (const id of GENERATOR_IDS) {
-      const { firstAction, outputs } = GENERATORS[id];
-      expect(outputs).toContain(firstAction.itemId);
+      const { firstAction } = GENERATORS[id];
+      expect(AREAS[STARTING_AREA].outputs[id]).toContain(firstAction.itemId);
       expect(ITEMS[firstAction.itemId].rarities).toContain(firstAction.rarity);
     }
   });
 
-  it('cada raridade tem ao menos um item possível em cada gerador', () => {
-    for (const id of GENERATOR_IDS) {
-      for (const rarity of RARITY_IDS) {
-        expect(GENERATORS[id].outputs.some((item) => ITEMS[item].rarities.includes(rarity))).toBe(true);
+  it('cada raridade tem ao menos um item possível em cada gerador, em cada área', () => {
+    for (const area of AREA_IDS) {
+      for (const id of GENERATOR_IDS) {
+        for (const rarity of RARITY_IDS) {
+          expect(AREAS[area].outputs[id].some((item) => ITEMS[item].rarities.includes(rarity))).toBe(true);
+        }
       }
     }
   });

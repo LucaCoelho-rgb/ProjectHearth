@@ -71,7 +71,8 @@
     "continuar",
     "pular_noite",
     "pular_dia",
-    "salvar"
+    "salvar",
+    "coleta"
   ],
   "habilidades": [
     "golpe_brutal",
@@ -88,5 +89,8 @@
     "cardapio_extra",
     "fogao",
     "garcom_agil"
+  ],
+  "areas": [
+    "floresta"
   ]
 }

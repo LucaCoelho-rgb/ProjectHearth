@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AREAS } from '../data/areas';
 import { GENERATORS, SIMULATION } from '../data/balance';
 import { RARITIES } from '../data/rarities';
 import { addItem, countItem, createInventory } from './inventory';
@@ -8,17 +9,26 @@ import {
   rollActionSeconds,
   rollDrop,
   rollRarity,
+  completeCollection,
   type CollectionState,
 } from './generators';
 import { createSeededRng } from './rng';
 import { fixedRng } from './test-utils';
+import { applyAction } from './actions';
+import { createInitialState, type GameState } from './state';
+
+const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
+  const r = applyAction(s, a, SIMULATION);
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+};
 
 const tables = SIMULATION;
 
 const collection = (hunterTimers: number[], gathererTimers: number[] = []): CollectionState => ({
   generators: {
-    hunter: { owned: hunterTimers.length, timers: hunterTimers, firstActionDone: false },
-    gatherer: { owned: gathererTimers.length, timers: gathererTimers, firstActionDone: false },
+    hunter: { owned: hunterTimers.length, timers: hunterTimers, firstActionDone: false, areas: hunterTimers.map(() => 'floresta' as const) },
+    gatherer: { owned: gathererTimers.length, timers: gathererTimers, firstActionDone: false, areas: gathererTimers.map(() => 'floresta' as const) },
   },
   inventory: createInventory(SIMULATION.inventory),
   itemsCollected: 0,
@@ -60,21 +70,21 @@ describe('sorteios', () => {
 
   it('Coletor respeita as raridades válidas de cada planta', () => {
     // raridade comum → Ervas ou Frutas
-    expect(rollDrop(fixedRng(0.1, 0), GENERATORS.gatherer, tables)).toEqual({ itemId: 'ervas', rarity: 'comum' });
-    expect(rollDrop(fixedRng(0.1, 0.9), GENERATORS.gatherer, tables)).toEqual({ itemId: 'frutas', rarity: 'comum' });
+    expect(rollDrop(fixedRng(0.1, 0), AREAS.floresta.outputs.gatherer, tables)).toEqual({ itemId: 'ervas', rarity: 'comum' });
+    expect(rollDrop(fixedRng(0.1, 0.9), AREAS.floresta.outputs.gatherer, tables)).toEqual({ itemId: 'frutas', rarity: 'comum' });
     // incomum → Ervas Finas ou Frutas
-    expect(rollDrop(fixedRng(0.7, 0), GENERATORS.gatherer, tables)).toEqual({ itemId: 'ervas_finas', rarity: 'incomum' });
+    expect(rollDrop(fixedRng(0.7, 0), AREAS.floresta.outputs.gatherer, tables)).toEqual({ itemId: 'ervas_finas', rarity: 'incomum' });
     // raro/épico → só Especiarias
-    expect(rollDrop(fixedRng(0.9, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'raro' });
-    expect(rollDrop(fixedRng(0.97, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'epico' });
+    expect(rollDrop(fixedRng(0.9, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'raro' });
+    expect(rollDrop(fixedRng(0.97, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'epico' });
   });
 
   it('Caçador traz Carne em qualquer raridade', () => {
-    expect(rollDrop(fixedRng(0.95, 0), GENERATORS.hunter, tables)).toEqual({ itemId: 'carne', rarity: 'epico' });
+    expect(rollDrop(fixedRng(0.95, 0), AREAS.floresta.outputs.hunter, tables)).toEqual({ itemId: 'carne', rarity: 'epico' });
   });
 
   it('sem item na raridade sorteada, usa a raridade válida mais próxima', () => {
-    const onlyErvas = { ...GENERATORS.gatherer, outputs: ['ervas'] as const };
+    const onlyErvas = ['ervas'] as const;
     expect(rollDrop(fixedRng(0.95, 0), onlyErvas, tables)).toEqual({ itemId: 'ervas', rarity: 'comum' });
   });
 });
@@ -116,5 +126,38 @@ describe('coleta', () => {
     expect(r.itemsLost).toBe(1);
     expect(r.itemsCollected).toBe(0);
     expect(r.generators.hunter.firstActionDone).toBe(true);
+  });
+});
+
+describe('áreas de coleta', () => {
+  it('cada unidade traz o que a função dela encontra na sua área', () => {
+    const areas = {
+      ...AREAS,
+      teste: { id: 'teste', name: 'Teste', outputs: { hunter: ['frutas'], gatherer: ['ervas'] } },
+    } as unknown as typeof AREAS;
+    const config = { ...SIMULATION, areas };
+    const c = collection([0, 0]);
+    c.generators.hunter = { ...c.generators.hunter, firstActionDone: true, areas: ['floresta', 'teste' as 'floresta'] };
+    const a = completeCollection(c, 'hunter', 0, config, fixedRng(0.1, 0));
+    expect(countItem(a.inventory, 'carne')).toBe(1);
+    const b = completeCollection(c, 'hunter', 1, config, fixedRng(0.1, 0));
+    expect(countItem(b.inventory, 'frutas')).toBe(1);
+  });
+
+  it('nova unidade começa na área padrão; dá para mudar uma ou todas', () => {
+    let s = createInitialState(3);
+    s.resources.gold = 100;
+    s = act(s, { type: 'buyGenerator', generatorId: 'hunter' });
+    s = act(s, { type: 'buyGenerator', generatorId: 'gatherer' });
+    expect(s.generators.hunter.areas).toEqual(['floresta']);
+    expect(s.generators.gatherer.areas).toEqual(['floresta']);
+    s = act(s, { type: 'setCollectorArea', generatorId: 'hunter', index: 0, areaId: 'floresta' });
+    expect(s.generators.hunter.areas).toEqual(['floresta']);
+    const bad = applyAction(s, { type: 'setCollectorArea', generatorId: 'hunter', index: 3, areaId: 'floresta' }, SIMULATION);
+    expect(bad.ok === false && bad.error).toBe('unknown-unit');
+    const badArea = applyAction(s, { type: 'setAllCollectorsArea', areaId: 'lua' as 'floresta' }, SIMULATION);
+    expect(badArea.ok === false && badArea.error).toBe('unknown-area');
+    s = act(s, { type: 'setAllCollectorsArea', areaId: 'floresta' });
+    expect(s.collectionArea).toBe('floresta');
   });
 });

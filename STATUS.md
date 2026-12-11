@@ -24,7 +24,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | Concluído | [#16](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16) |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Concluído | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
-| Refeição do recrutamento paga o upkeep da 1ª noite (v0.2.7) | Em revisão | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
+| Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Em revisão | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
 | Menu inicial e transições Dia/Noite (v0.2.8) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
@@ -83,6 +83,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Druídas (v0.2.6):** só 1 Urso tanque atrai ataques (sem Paladino de pé, o 1º Druída vivo); outros abaixo de 40% de HP viram Urso defensivo (+50% DEF, sem atrair); os demais são Tigre. Carga a cada 4 ações: Urso Regeneração 1% do HP máx./s por 10s (renova); Tigre Garras = ataque + sangramento de 50% do dano em 5s (soma e renova). Morte por sangramento dá ouro e drop.
 - **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha.
 - **Ícones na UI (v0.2.6):** componente `Icon` (máscara CSS com `currentColor`) usando `public/icons/`.
+- **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo.
+- **Coleta (v0.2.7):** aba própria; cada Caçador/Coletor trabalha numa área (dropdown por unidade, mais "Enviar todos para…", que também vale para os novos). Hoje só a Floresta, com os mesmos itens e probabilidades.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs

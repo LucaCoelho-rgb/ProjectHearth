@@ -81,6 +81,21 @@ describe('save', () => {
     expect(r.save.state.heroes.team[0]).toMatchObject({ name: 'Gaia', mealCredit: false });
   });
 
+  it('migra save v9: unidades de coleta vão para a Floresta', () => {
+    const state = createInitialState();
+    state.generators.hunter = { owned: 2, timers: [1, 2], firstActionDone: true, areas: ['floresta', 'floresta'] };
+    const v9 = JSON.parse(JSON.stringify(createSaveFile(state, 1)));
+    v9.schemaVersion = 9;
+    v9.state.schemaVersion = 9;
+    delete v9.state.collectionArea;
+    for (const g of Object.values(v9.state.generators) as Record<string, unknown>[]) delete g.areas;
+    const r = migrate(v9);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.collectionArea).toBe('floresta');
+    expect(r.save.state.generators.hunter.areas).toEqual(['floresta', 'floresta']);
+    expect(r.save.state.generators.gatherer.areas).toEqual([]);
+  });
+
   it('salva e carrega heróis com modificadores', () => {
     const state = createInitialState();
     state.heroes.team = [
@@ -109,7 +124,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(9);
+    expect(r.save.schemaVersion).toBe(10);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GENERATORS, SIMULATION } from '../data/balance';
+import { AREAS } from '../data/areas';
+import { SIMULATION } from '../data/balance';
 import { RECIPES } from '../data/recipes';
 import { rollDrop } from './generators';
 import { createSeededRng } from './rng';
@@ -30,7 +31,7 @@ describe('escassez pelo preço dos pratos', () => {
     const rng = createSeededRng(9);
     const counts: Record<string, number> = {};
     for (let i = 0; i < 40_000; i++) {
-      const d = rollDrop(rng.next, GENERATORS.gatherer, SIMULATION);
+      const d = rollDrop(rng.next, AREAS.floresta.outputs.gatherer, SIMULATION);
       const key = `${d.itemId}:${d.rarity}`;
       counts[key] = (counts[key] ?? 0) + 1;
     }

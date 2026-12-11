@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCK, SIMULATION } from '../data/balance';
 import { addItem } from './inventory';
-import { formatCombatLog, selectClock, selectDefense, selectGenerators, selectInventory, selectKitchen, selectHeroes, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
+import { formatCombatLog, selectClock, selectCollectionAreas, selectDefense, selectGenerators, selectInventory, selectKitchen, selectHeroes, selectKitchenQueue, selectMenu, selectTavern } from './selectors';
 import { RECIPE_IDS } from '../data/recipes';
 import { createInitialState } from './state';
 
@@ -12,7 +12,7 @@ describe('selectGenerators', () => {
   it('expõe quantidade, próximo custo, itens e próxima entrega', () => {
     const state = createInitialState();
     state.isPaused = false;
-    state.generators.hunter = { owned: 1, timers: [4.2], firstActionDone: false };
+    state.generators.hunter = { owned: 1, timers: [4.2], firstActionDone: false, areas: ['floresta'] };
     state.resources.gold = 10;
     const [hunter, gatherer] = selectGenerators(state, SIMULATION);
     expect(hunter).toMatchObject({
@@ -26,6 +26,9 @@ describe('selectGenerators', () => {
       nextDeliveryIn: 5,
     });
     expect(gatherer).toMatchObject({ id: 'gatherer', name: 'Coletor', nextCost: 10, affordable: true, nextDeliveryIn: null });
+    expect(hunter!.units).toEqual([{ index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 }]);
+    expect(gatherer!.units).toEqual([]);
+    expect(selectCollectionAreas(state, SIMULATION)).toEqual({ areas: [{ id: 'floresta', name: 'Floresta' }], defaultArea: 'floresta' });
   });
 
   it('inativos à noite ou pausados', () => {

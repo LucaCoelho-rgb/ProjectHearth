@@ -18,6 +18,7 @@ import { createDefense, rollWave, type DefenseState } from './combat';
 import { ENEMIES } from '../data/enemies';
 import { createUpgrades, type UpgradeLevels } from './upgrades';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
+import { STARTING_AREA, type AreaId } from '../data/areas';
 
 /**
  * Estado do jogo (GameState) e identificadores básicos.
@@ -34,8 +35,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * v7 (Bloco 5): upgrades da taverna e estatísticas da partida (ouro total, inimigos, recrutas).
  * v8 (v0.2.6): Regeneração e sangramento nas unidades do combate.
  * v9 (v0.2.7): herói recém-recrutado com a 1ª noite paga pela refeição da visita.
+ * v10 (v0.2.7): áreas de coleta por unidade e área padrão ("Enviar todos para…").
  */
-export const SCHEMA_VERSION = 9 as const;
+export const SCHEMA_VERSION = 10 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -60,6 +62,8 @@ export interface GeneratorState {
   timers: number[];
   /** A 1ª ação (item garantido) já foi concluída. */
   firstActionDone: boolean;
+  /** Área de coleta de cada unidade (mesmo tamanho de `timers`). */
+  areas: AreaId[];
 }
 
 export type GeneratorMap = Record<GeneratorId, GeneratorState>;
@@ -97,6 +101,8 @@ export interface GameState {
   schemaVersion: SchemaVersion;
   resources: ResourceMap;
   generators: GeneratorMap;
+  /** Área do "Enviar todos para…": novas unidades começam nela. */
+  collectionArea: AreaId;
   inventory: Inventory;
   /** Receitas que o jogador sabe cozinhar. */
   knownRecipes: RecipeId[];
@@ -141,9 +147,10 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     generators: Object.fromEntries(
       GENERATOR_IDS.map((id): [GeneratorId, GeneratorState] => [
         id,
-        { owned: 0, timers: [], firstActionDone: false },
+        { owned: 0, timers: [], firstActionDone: false, areas: [] },
       ]),
     ) as GeneratorMap,
+    collectionArea: STARTING_AREA,
     inventory: createInventory(INVENTORY),
     knownRecipes: [...STARTING_RECIPES],
     menu: createMenu(MENU),

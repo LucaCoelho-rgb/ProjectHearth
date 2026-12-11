@@ -113,7 +113,7 @@
     },
     {
       "id": "phase2-recruit-meal",
-      "title": "Fase 2: refeição do recrutamento paga o upkeep da 1ª noite (v0.2.7)",
+      "title": "Fase 2: refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7)",
       "status": "in_review",
       "pr": 19
     },
@@ -241,7 +241,7 @@
     },
     {
       "number": 19,
-      "title": "Refeição do recrutamento paga a 1ª noite do herói (v0.2.7)",
+      "title": "v0.2.7: refeição do recrutamento, números com 1 casa, aba Coleta e áreas de coleta",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19"
     }
@@ -470,6 +470,14 @@
     {
       "id": "recruit-meal-credit",
       "decision": "O prato que o herói comeu como visitante paga o upkeep (prato e ouro) da 1ª noite depois do recrutamento; das noites seguintes em diante vale a regra normal."
+    },
+    {
+      "id": "ui-decimals",
+      "decision": "Todo número da UI aparece com no máximo 1 casa decimal, arredondado para o mais próximo (formatNumber em src/ui/format.ts)."
+    },
+    {
+      "id": "collection-areas",
+      "decision": "Aba Coleta própria (Taverna, Cozinha, Coleta, Balcão, Melhorias). Cada Caçador/Coletor tem uma área (dropdown por unidade); 'Enviar todos para…' muda todos e define a área dos novos contratados. A área define os itens por função; hoje só a Floresta, com os mesmos itens e probabilidades de antes."
     }
   ],
   "outOfScopePhase1": [

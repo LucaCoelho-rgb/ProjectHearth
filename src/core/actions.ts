@@ -2,6 +2,7 @@
  * Ações (intenções) que a UI dispara contra o core.
  * Ações puras transformam o GameState; efeitos colaterais (save, import) ficam no engine.
  */
+import type { AreaId } from '../data/areas';
 import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
 import { skipToDay, skipToNight } from './clock';
@@ -21,6 +22,10 @@ import { createInitialState, type GameState, type GeneratorId } from './state';
 /** Ações puras sobre o estado. */
 export type GameAction =
   | { type: 'buyGenerator'; generatorId: GeneratorId }
+  /** Muda a área de uma unidade de coleta. */
+  | { type: 'setCollectorArea'; generatorId: GeneratorId; index: number; areaId: AreaId }
+  /** "Enviar todos para…": muda a área de todas as unidades e das próximas contratadas. */
+  | { type: 'setAllCollectorsArea'; areaId: AreaId }
   | { type: 'setPaused'; paused: boolean }
   | { type: 'skipToNight' }
   /** Pula para o amanhecer; só à Noite e com a onda toda derrotada. */
@@ -56,6 +61,8 @@ export type EngineCommand =
 export type ActionErrorCode =
   | 'insufficient-resources'
   | 'unknown-generator'
+  | 'unknown-area'
+  | 'unknown-unit'
   | 'not-day'
   | 'enemies-left'
   | 'not-night'
@@ -264,6 +271,26 @@ export function applyAction(
       return { ok: true, state: { ...state, menu } };
     }
 
+    case 'setCollectorArea': {
+      const gen = state.generators[action.generatorId];
+      if (!gen) return { ok: false, error: 'unknown-generator', state };
+      if (!config.areas[action.areaId]) return { ok: false, error: 'unknown-area', state };
+      if (!Number.isInteger(action.index) || action.index < 0 || action.index >= gen.areas.length) {
+        return { ok: false, error: 'unknown-unit', state };
+      }
+      const areas = gen.areas.slice();
+      areas[action.index] = action.areaId;
+      return { ok: true, state: { ...state, generators: { ...state.generators, [action.generatorId]: { ...gen, areas } } } };
+    }
+
+    case 'setAllCollectorsArea': {
+      if (!config.areas[action.areaId]) return { ok: false, error: 'unknown-area', state };
+      const generators = Object.fromEntries(
+        Object.entries(state.generators).map(([id, g]) => [id, { ...g, areas: g.areas.map(() => action.areaId) }]),
+      ) as GameState['generators'];
+      return { ok: true, state: { ...state, generators, collectionArea: action.areaId } };
+    }
+
     case 'buyGenerator': {
       const cfg = config.generators[action.generatorId];
       const current = state.generators[action.generatorId];
@@ -292,6 +319,7 @@ export function applyAction(
               ...current,
               owned: current.owned + 1,
               timers: [...current.timers, firstTimer],
+              areas: [...current.areas, state.collectionArea],
             },
           },
         },

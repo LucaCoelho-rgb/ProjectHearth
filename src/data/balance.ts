@@ -9,6 +9,7 @@ import type { HeroConfig } from '../core/heroes';
 import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
 import type { CombatConfig } from '../core/combat';
 import { ENEMIES } from './enemies';
+import { AREAS } from './areas';
 import type { TavernUpgradeConfig } from '../core/upgrades';
 import { UPGRADES } from './upgrades';
 import type { ScarcityConfig } from '../core/scarcity';
@@ -48,7 +49,6 @@ export const GENERATORS: GeneratorConfigMap = {
     costMultiplier: 1.15,
     activePhases: ['day'],
     actionSeconds: { min: 3, max: 6 },
-    outputs: ['carne'],
     firstAction: { itemId: 'carne', rarity: 'comum' },
   },
   gatherer: {
@@ -59,7 +59,6 @@ export const GENERATORS: GeneratorConfigMap = {
     costMultiplier: 1.15,
     activePhases: ['day'],
     actionSeconds: { min: 3, max: 6 },
-    outputs: ['ervas', 'ervas_finas', 'especiarias', 'frutas'],
     firstAction: { itemId: 'ervas', rarity: 'comum' },
   },
 };
@@ -170,6 +169,7 @@ export const LOOP: LoopConfig = {
 export const SIMULATION: SimulationConfig = {
   clock: CLOCK,
   generators: GENERATORS,
+  areas: AREAS,
   inventory: INVENTORY,
   items: ITEMS,
   tags: TAGS,

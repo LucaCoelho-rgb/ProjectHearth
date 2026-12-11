@@ -5,10 +5,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
-## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento
+## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento, números e aba Coleta
 - **Upkeep da 1ª noite:** o prato que o herói comeu como visitante paga o upkeep (prato e ouro) da primeira noite depois de recrutado. Antes, ele precisava de outro prato da sua tag no estoque e podia lutar com fome logo na 1ª noite. Das noites seguintes em diante, vale a regra normal (#19).
 - O painel da equipe mostra "Comeu na visita: a 1ª noite já está paga" e não conta esse herói no upkeep previsto (#19).
-- Save `schemaVersion` 9 com migração: heróis já na equipe seguem a regra normal (#19).
+- **Aba Coleta:** a Equipe de coleta saiu da Cozinha e ganhou aba própria (Taverna, Cozinha, Coleta, Balcão, Melhorias) (#19).
+- **Áreas de coleta:** cada Caçador e Coletor trabalha numa área escolhida no seu próprio dropdown; "Enviar todos para…" muda todos de uma vez e define onde começam os novos contratados. Por enquanto só a **Floresta**, que traz o mesmo de antes (Caçador: Carne; Coletor: Ervas, Ervas Finas, Especiarias e Frutas). Áreas novas entram em `src/data/areas.ts` (#19).
+- **Ícones novos:** aba Coleta e Floresta (#19).
+- Save `schemaVersion` 10 com migração: heróis já na equipe seguem a regra normal e toda a equipe de coleta começa na Floresta (#19).
 - **Números na UI:** tempos, stats, preços e custos aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, upgrades de tempo mostravam coisas como 2,5500000001s) (#19).
 
 ## [0.2.6] - 2026-12-11 — Fase 2: melhorias pós-Bloco 5

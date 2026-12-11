@@ -2,6 +2,7 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
+import { AREA_IDS, STARTING_AREA } from '../data/areas';
 import { COMBAT, CUSTOMERS, HEROES, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
 import { ENEMIES, ENEMY_IDS } from '../data/enemies';
 import {
@@ -197,6 +198,25 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  9: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const generators = isRecord(state.generators) ? state.generators : {};
+    return {
+      ...data,
+      schemaVersion: 10,
+      state: {
+        ...state,
+        schemaVersion: 10,
+        collectionArea: STARTING_AREA,
+        generators: Object.fromEntries(
+          Object.entries(generators).map(([id, g]) => [
+            id,
+            isRecord(g) && Array.isArray(g.timers) ? { ...g, areas: g.timers.map(() => STARTING_AREA) } : g,
+          ]),
+        ),
+      },
+    };
+  },
   8: (data) => {
     const state = isRecord(data.state) ? data.state : {};
     const heroes = isRecord(state.heroes) ? state.heroes : {};
@@ -265,6 +285,7 @@ export function isSaveFile(data: unknown): data is SaveFile {
   const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes, defense, upgrades } =
     state;
   if (!isDefense(defense)) return false;
+  if (!(AREA_IDS as readonly unknown[]).includes(state.collectionArea)) return false;
   if (
     !isRecord(upgrades) ||
     !UPGRADE_IDS.every((id) => isNonNegativeInt(upgrades[id]) && upgrades[id] <= UPGRADES[id].maxLevel)
@@ -366,7 +387,10 @@ export function isSaveFile(data: unknown): data is SaveFile {
         typeof g.firstActionDone === 'boolean' &&
         Array.isArray(g.timers) &&
         g.timers.length === g.owned &&
-        g.timers.every(isNonNegative)
+        g.timers.every(isNonNegative) &&
+        Array.isArray(g.areas) &&
+        g.areas.length === g.owned &&
+        g.areas.every((a) => (AREA_IDS as readonly unknown[]).includes(a))
       );
     })
   ) {
@@ -668,9 +692,10 @@ function pickSaveFile(save: SaveFile): SaveFile {
       generators: Object.fromEntries(
         GENERATOR_IDS.map((id) => {
           const g = state.generators[id];
-          return [id, { owned: g.owned, timers: [...g.timers], firstActionDone: g.firstActionDone }];
+          return [id, { owned: g.owned, timers: [...g.timers], firstActionDone: g.firstActionDone, areas: [...g.areas] }];
         }),
       ) as GameState['generators'],
+      collectionArea: state.collectionArea,
       inventory: state.inventory.map((slot) =>
         slot ? { itemId: slot.itemId, rarity: slot.rarity, quantity: slot.quantity } : null,
       ),
