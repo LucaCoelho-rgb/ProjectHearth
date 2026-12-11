@@ -2,7 +2,10 @@
  * Ações (intenções) que a UI dispara contra o core.
  * Ações puras transformam o GameState; efeitos colaterais (save, import) ficam no engine.
  */
+import type { RarityId } from '../data/rarities';
+import type { RecipeId } from '../data/recipes';
 import { skipToNight } from './clock';
+import { cook } from './kitchen';
 import { discardFromSlot } from './inventory';
 import { getGeneratorCost, rollActionSeconds } from './generators';
 import type { SimulationConfig } from './loop';
@@ -16,6 +19,12 @@ export type GameAction =
   | { type: 'skipToNight' }
   /** Descarta `quantity` unidades do slot; sem `quantity`, a pilha inteira. */
   | { type: 'discardSlot'; slotIndex: number; quantity?: number | undefined }
+  /** Prepara 1 prato da receita na raridade pedida, consumindo ingredientes do estoque. */
+  | { type: 'cook'; recipeId: RecipeId; rarity: RarityId }
+  /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
+  | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
+  /** Ajusta o fator de preço do slot (1 = preço recomendado). */
+  | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number }
   | { type: 'hardReset' };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
@@ -28,7 +37,12 @@ export type ActionErrorCode =
   | 'insufficient-resources'
   | 'unknown-generator'
   | 'not-day'
-  | 'empty-slot';
+  | 'empty-slot'
+  | 'unknown-recipe'
+  | 'missing-ingredients'
+  | 'inventory-full'
+  | 'invalid-menu-slot'
+  | 'already-on-menu';
 
 export type ActionResult =
   | { ok: true; state: GameState }
@@ -59,6 +73,43 @@ export function applyAction(
       const inventory = discardFromSlot(state.inventory, action.slotIndex, action.quantity);
       if (!inventory) return { ok: false, error: 'empty-slot', state };
       return { ok: true, state: { ...state, inventory } };
+    }
+
+    case 'cook': {
+      if (!state.knownRecipes.includes(action.recipeId)) return { ok: false, error: 'unknown-recipe', state };
+      const result = cook(state.inventory, config.recipes[action.recipeId], action.rarity, config);
+      if (!result.ok) return { ok: false, error: result.error, state };
+      return { ok: true, state: { ...state, inventory: result.inventory } };
+    }
+
+    case 'setMenuSlot': {
+      const { slotIndex, recipeId } = action;
+      if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= state.menu.length) {
+        return { ok: false, error: 'invalid-menu-slot', state };
+      }
+      const menu = state.menu.slice();
+      if (recipeId === null) {
+        menu[slotIndex] = null;
+        return { ok: true, state: { ...state, menu } };
+      }
+      if (!state.knownRecipes.includes(recipeId)) return { ok: false, error: 'unknown-recipe', state };
+      if (menu.some((e, i) => i !== slotIndex && e?.recipeId === recipeId)) {
+        return { ok: false, error: 'already-on-menu', state };
+      }
+      const current = menu[slotIndex];
+      menu[slotIndex] = {
+        recipeId,
+        priceFactor: current?.priceFactor ?? config.menu.priceFactor.default,
+      };
+      return { ok: true, state: { ...state, menu } };
+    }
+
+    case 'setMenuPrice': {
+      const entry = state.menu[action.slotIndex];
+      if (!entry) return { ok: false, error: 'invalid-menu-slot', state };
+      const menu = state.menu.slice();
+      menu[action.slotIndex] = { ...entry, priceFactor: clampPriceFactor(action.priceFactor, config) };
+      return { ok: true, state: { ...state, menu } };
     }
 
     case 'buyGenerator': {
@@ -95,4 +146,12 @@ export function applyAction(
       };
     }
   }
+}
+
+/** Limita o fator ao intervalo e arredonda para o passo (ex.: 1.23 → 1.2). */
+export function clampPriceFactor(value: number, config: SimulationConfig): number {
+  const { min, max, step } = config.menu.priceFactor;
+  if (!Number.isFinite(value)) return config.menu.priceFactor.default;
+  const snapped = Math.round(value / step) * step;
+  return Math.round(Math.min(max, Math.max(min, snapped)) * 100) / 100;
 }

@@ -1,6 +1,16 @@
-import { CLOCK, INVENTORY, STARTING_RESOURCES, START_PAUSED } from '../data/balance';
+import {
+  CLOCK,
+  CUSTOMERS,
+  INVENTORY,
+  MENU,
+  STARTING_RECIPES,
+  STARTING_RESOURCES,
+  START_PAUSED,
+} from '../data/balance';
+import type { RecipeId } from '../data/recipes';
 import { createInventory, type Inventory } from './inventory';
 import { normalizeSeed } from './rng';
+import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 
 /**
  * Estado do jogo (GameState) e identificadores básicos.
@@ -10,8 +20,9 @@ import { normalizeSeed } from './rng';
 /**
  * Versão atual do schema de save. Incrementar a cada mudança de forma no GameState.
  * v2 (Fase 2, Bloco 1): estoque, Caçador/Coletor com temporizadores, pausa e RNG.
+ * v3 (Fase 2, Bloco 2): receitas conhecidas, cardápio, clientes e estatísticas de venda.
  */
-export const SCHEMA_VERSION = 2 as const;
+export const SCHEMA_VERSION = 3 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -54,6 +65,12 @@ export interface StatsState {
   itemsCollected: number;
   /** Itens perdidos porque o estoque estava cheio. */
   itemsLost: number;
+  /** Clientes que passaram pela porta (entrando ou não). */
+  customersPassed: number;
+  /** Clientes que entraram e comeram. */
+  customersServed: number;
+  /** Ouro ganho com vendas. */
+  goldEarned: number;
 }
 
 /** Estado completo e serializável do jogo. Deve ser JSON puro (sem classes, Map, Date). */
@@ -62,6 +79,12 @@ export interface GameState {
   resources: ResourceMap;
   generators: GeneratorMap;
   inventory: Inventory;
+  /** Receitas que o jogador sabe cozinhar. */
+  knownRecipes: RecipeId[];
+  /** Cardápio ativo (slots fixos; `null` = vazio). */
+  menu: Menu;
+  /** Clientes chegando e comendo. */
+  tavern: TavernState;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -93,6 +116,9 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
       ]),
     ) as GeneratorMap,
     inventory: createInventory(INVENTORY),
+    knownRecipes: [...STARTING_RECIPES],
+    menu: createMenu(MENU),
+    tavern: createTavern(CUSTOMERS),
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,
@@ -100,7 +126,11 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     },
     isPaused: START_PAUSED,
     rngSeed: normalizeSeed(seed),
-    stats: { itemsCollected: 0, itemsLost: 0 },
+    stats: createStats(),
     elapsedSeconds: 0,
   };
+}
+
+export function createStats(): StatsState {
+  return { itemsCollected: 0, itemsLost: 0, customersPassed: 0, customersServed: 0, goldEarned: 0 };
 }

@@ -1,0 +1,61 @@
+import type { RecipeView } from '../../core';
+import type { RarityId } from '../../data/rarities';
+import type { RecipeId } from '../../data/recipes';
+import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+
+interface Props {
+  recipes: RecipeView[];
+  onCook: (recipeId: RecipeId, rarity: RarityId) => void;
+}
+
+const BLOCKERS = {
+  'missing-ingredients': 'faltam ingredientes',
+  'inventory-full': 'estoque cheio',
+} as const;
+
+export function KitchenPanel({ recipes, onCook }: Props) {
+  return (
+    <section className="rounded border border-neutral-400 p-4">
+      <h2 className="mb-2 font-bold">Cozinha</h2>
+      <ul className="space-y-3">
+        {recipes.map((r) => (
+          <li key={r.recipeId} data-recipe={r.recipeId}>
+            <div>
+              <span className="font-bold">{r.name}</span>
+              {r.tags.length > 0 && <span className="ml-2 text-xs opacity-60">{r.tags.join(', ')}</span>}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {r.options.map((o) => (
+                <div
+                  key={o.rarity}
+                  className={`flex-1 rounded border-2 p-2 text-xs ${RARITY_CLASSES[o.rarity]}`}
+                  data-rarity={o.rarity}
+                >
+                  <div className={`font-bold ${RARITY_TEXT[o.rarity]}`}>
+                    {o.rarityName} <span className="font-normal opacity-70">· prontos: {o.inStock}</span>
+                  </div>
+                  <ul>
+                    {o.requirements.map((req) => (
+                      <li key={req.name} className={req.have >= req.quantity ? '' : 'text-red-700'}>
+                        {req.quantity}× {req.name} ({req.rarityNames.join('/')}) · tem {req.have}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    disabled={!o.canCook}
+                    onClick={() => onCook(r.recipeId, o.rarity)}
+                    className="mt-1 rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Cozinhar
+                  </button>
+                  {o.blocker && <span className="ml-2 opacity-60">{BLOCKERS[o.blocker]}</span>}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

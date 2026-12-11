@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.0",
-    "tag": "v0.2.0",
+    "current": "0.2.1",
+    "tag": "v0.2.1",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-block2"
+    "nextStep": "phase2-block3"
   },
   "steps": [
     {
@@ -72,14 +72,14 @@
     {
       "id": "phase2-block1",
       "title": "Fase 2, Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor com RNG, schemaVersion 2 (v0.2.0)",
-      "status": "in_review",
+      "status": "done",
       "pr": 10
     },
     {
       "id": "phase2-block2",
-      "title": "Fase 2, Bloco 2: receitas, preparo, cardápio e venda a clientes (v0.2.1)",
-      "status": "todo",
-      "pr": null
+      "title": "Fase 2, Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1)",
+      "status": "in_review",
+      "pr": 11
     },
     {
       "id": "phase2-block3",
@@ -158,8 +158,14 @@
     {
       "number": 10,
       "title": "Fase 2, Bloco 1: raridades, ciclo, estoque e coleta (v0.2.0)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10"
+    },
+    {
+      "number": 11,
+      "title": "Fase 2, Bloco 2: receitas, cardápio e clientes (v0.2.1)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11"
     }
   ],
   "decisions": [
@@ -250,6 +256,26 @@
     {
       "id": "phase2-tavern-damage",
       "decision": "HP/dano da taverna no Bloco 4: vazamento 30/(30+defesa do herói atingido) do dano; 100% sem heróis de pé. Herói sem prato da sua tag no upkeep: −50% de ataque na noite. Bloco 5: reparo, upgrades e derrota."
+    },
+    {
+      "id": "known-recipes",
+      "decision": "Por enquanto o jogo começa conhecendo as 4 receitas (Luca, 2026-12-11). Quando o desbloqueio por marcos chegar (Bloco 4), passa a começar só com o Bife Temperado."
+    },
+    {
+      "id": "cooking",
+      "decision": "Cozinhar é instantâneo e pode ser feito a qualquer hora; consome ingredientes do estoque e guarda o prato nele (se não couber, nada muda). Ingredientes que não definem a raridade do prato usam a raridade mais baixa disponível."
+    },
+    {
+      "id": "menu-price",
+      "decision": "Cardápio de 2 slots; o jogador ajusta o preço de cada prato como % do recomendado (50% a 200%, passos de 10%). Preço = round(recomendado da raridade × fator), mínimo 1g. Preços recomendados: Bife 6g; Carne Cozida Fina 12g; Filé 25g (raro) / 40g (épico); Salada 5g (comum) / 10g (incomum)."
+    },
+    {
+      "id": "customers-flow",
+      "decision": "De Dia, 1 cliente passa a cada 8s, sorteia um prato do cardápio com estoque e entra com chance 60% × (1/fator)^2 (5–95%). Se nenhum prato tem estoque, passa direto. Ao entrar, tira 1 prato (raridade mais baixa), come 5s e paga ao terminar; quem está comendo termina mesmo à noite."
+    },
+    {
+      "id": "schema-3",
+      "decision": "schemaVersion 3 (Bloco 2) com migração do save v2: progresso mantido, cardápio vazio e receitas conhecidas adicionadas."
     }
   ],
   "outOfScopePhase1": [

@@ -62,3 +62,60 @@ describe('ações', () => {
     expect(r.rngSeed).not.toBe(s.rngSeed);
   });
 });
+
+describe('cozinha e cardápio', () => {
+  const withBifeIngredients = () => {
+    const s = createInitialState();
+    s.inventory = addItem(s.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
+    s.inventory = addItem(s.inventory, 'ervas', 'comum', 1, SIMULATION.inventory).inventory;
+    return s;
+  };
+
+  it('começa conhecendo as 4 receitas, com o cardápio de 2 slots vazio', () => {
+    const s = createInitialState();
+    expect(s.knownRecipes).toEqual(['bife_temperado', 'carne_cozida_fina', 'file_especiarias', 'salada_frutas']);
+    expect(s.menu).toEqual([null, null]);
+  });
+
+  it('cozinha um Bife a partir do estoque', () => {
+    const r = applyAction(withBifeIngredients(), { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' }, SIMULATION);
+    expect(r.ok).toBe(true);
+    expect(r.state.inventory.filter(Boolean)).toEqual([{ itemId: 'bife_temperado', rarity: 'comum', quantity: 1 }]);
+    const again = applyAction(r.state, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' }, SIMULATION);
+    expect(again.ok === false && again.error).toBe('missing-ingredients');
+  });
+
+  it('não cozinha receita desconhecida', () => {
+    const s = { ...withBifeIngredients(), knownRecipes: [] };
+    const r = applyAction(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' }, SIMULATION);
+    expect(r.ok === false && r.error).toBe('unknown-recipe');
+  });
+
+  it('põe receita no cardápio, ajusta preço e esvazia o slot', () => {
+    let s = createInitialState();
+    s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
+    expect(s.menu[0]).toEqual({ recipeId: 'bife_temperado', priceFactor: 1 });
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 1.23 }, SIMULATION).state;
+    expect(s.menu[0]?.priceFactor).toBe(1.2);
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 9 }, SIMULATION).state;
+    expect(s.menu[0]?.priceFactor).toBe(2);
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.1 }, SIMULATION).state;
+    expect(s.menu[0]?.priceFactor).toBe(0.5);
+    // Trocar a receita mantém o preço do slot.
+    s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'salada_frutas' }, SIMULATION).state;
+    expect(s.menu[0]).toEqual({ recipeId: 'salada_frutas', priceFactor: 0.5 });
+    s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: null }, SIMULATION).state;
+    expect(s.menu).toEqual([null, null]);
+  });
+
+  it('recusa receita repetida, slot inexistente e preço em slot vazio', () => {
+    let s = createInitialState();
+    s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
+    const dup = applyAction(s, { type: 'setMenuSlot', slotIndex: 1, recipeId: 'bife_temperado' }, SIMULATION);
+    expect(dup.ok === false && dup.error).toBe('already-on-menu');
+    const bad = applyAction(s, { type: 'setMenuSlot', slotIndex: 2, recipeId: 'salada_frutas' }, SIMULATION);
+    expect(bad.ok === false && bad.error).toBe('invalid-menu-slot');
+    const price = applyAction(s, { type: 'setMenuPrice', slotIndex: 1, priceFactor: 1 }, SIMULATION);
+    expect(price.ok === false && price.error).toBe('invalid-menu-slot');
+  });
+});
