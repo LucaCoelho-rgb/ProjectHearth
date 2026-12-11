@@ -44,9 +44,9 @@ describe('custo dos geradores', () => {
 });
 
 describe('sorteios', () => {
-  it('tempo de ação entre 3s e 6s', () => {
-    expect(rollActionSeconds(fixedRng(0), GENERATORS.hunter)).toBe(3);
-    expect(rollActionSeconds(fixedRng(0.999999), GENERATORS.hunter)).toBeCloseTo(6);
+  it('tempo de ação entre 5s e 7s', () => {
+    expect(rollActionSeconds(fixedRng(0), GENERATORS.hunter)).toBe(5);
+    expect(rollActionSeconds(fixedRng(0.999999), GENERATORS.hunter)).toBeCloseTo(7);
   });
 
   it('raridade segue 60/25/10/5', () => {
@@ -101,9 +101,9 @@ describe('coleta', () => {
 
   it('depois da 1ª ação, a raridade é sorteada', () => {
     const r = applyCollection(collection([1]), 'day', 1 + 3, SIMULATION, fixedRng(0.99, 0.99, 0));
-    // 1ª ação garantida; próxima dura 3 + 3×0.99 = 5.97s → ainda não terminou
+    // 1ª ação garantida; próxima dura 5 + 2×0.99 = 6.98s → ainda não terminou
     expect(r.itemsCollected).toBe(1);
-    const r2 = applyCollection(r, 'day', 3, SIMULATION, fixedRng(0.99, 0, 0));
+    const r2 = applyCollection(r, 'day', 4, SIMULATION, fixedRng(0.99, 0, 0));
     expect(countItem(r2.inventory, 'carne', 'epico')).toBe(1);
   });
 

@@ -48,7 +48,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 3, max: 6 },
+    actionSeconds: { min: 5, max: 7 },
     firstAction: { itemId: 'carne', rarity: 'comum' },
   },
   gatherer: {
@@ -58,7 +58,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 3, max: 6 },
+    actionSeconds: { min: 5, max: 7 },
     firstAction: { itemId: 'ervas', rarity: 'comum' },
   },
 };

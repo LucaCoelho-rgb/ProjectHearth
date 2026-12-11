@@ -59,7 +59,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Versionamento:** SemVer `0.FASE.PASSO`; versão no `package.json`, `CHANGELOG.md` e tag `vX.Y.Z` criada automaticamente ao mergear na `main`.
 - **Save da Fase 1:** o `schemaVersion` 2 não migra saves v1: o save antigo é descartado sem aviso e começa uma partida nova.
 - **Raridades:** comum/incomum/raro/épico; desde a v0.2.6 a coleta e os heróis rolam 60/25/10/5% (antes 50/25/15/10%), respeitando as raridades válidas de cada ingrediente.
-- **Caçador e Coletor:** comprados com ouro, custo `floor(10 × 1.15^n)`, cada unidade trabalha em paralelo com ações de 3–6s; a 1ª ação garante Carne Comum / Ervas.
+- **Caçador e Coletor:** comprados com ouro, custo `floor(10 × 1.15^n)`, cada unidade trabalha em paralelo com ações de 5–7s (3–6s até a v0.2.6); a 1ª ação garante Carne Comum / Ervas.
 - **Estoque:** 20 slots, pilhas de até 10 do mesmo item e raridade; com estoque cheio o item coletado se perde. Descarte de 1 unidade ou da pilha.
 - **RNG:** determinístico (mulberry32), com estado salvo em `rngSeed`; sorteios recebem um RNG injetável nos testes.
 - **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
