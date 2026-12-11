@@ -5,6 +5,17 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.8] - 2026-12-11 — Qualidade de código
+Nada muda nas regras do jogo: a mesma semente dá exatamente a mesma partida de antes.
+- **Desempenho da UI:** só a aba aberta calcula os dados dela a cada tick (antes, todas as abas calculavam 10 vezes por segundo). Cada linha do registro de combate vira texto uma vez só (#20).
+- **Combate:** o registro só é copiado quando ganha linha nova (#20).
+- **Organização:** `combat.ts`, `selectors.ts` e `save.ts` viraram pastas com um arquivo por assunto; as habilidades dos heróis são funções separadas; os eventos do Dia/Noite ficam numa lista com um tratador por tipo (#20).
+- **Save validado com zod:** a validação manual e as cópias campo a campo deram lugar a um schema. O formato do save não mudou (#20).
+- **Regeneração:** o registro mostra a duração vinda dos dados (antes, "10s" fixo no texto) (#20).
+- **Limites de segurança** dos laços da simulação avisam no console quando são atingidos (antes, paravam em silêncio) (#20).
+- **Lint e formatação:** `npm run lint` (oxlint) e `npm run format` (Prettier); o deploy roda os dois antes dos testes, e um workflow de CI checa lint, formatação, tipos e testes em todo PR (#20).
+- A troca automática para a aba Taverna ao anoitecer não usa mais efeito do React (sem render extra) (#20).
+
 ## [0.2.7] - 2026-12-11 — Fase 2: refeição do recrutamento, aba Coleta, rolagem de combate
 - **Upkeep da 1ª noite:** o prato que o herói comeu como visitante paga o upkeep (prato e ouro) da primeira noite depois de recrutado. Antes, ele precisava de outro prato da sua tag no estoque e podia lutar com fome logo na 1ª noite. Das noites seguintes em diante, vale a regra normal (#19).
 - O painel da equipe mostra "Comeu na visita: a 1ª noite já está paga" e não conta esse herói no upkeep previsto (#19).

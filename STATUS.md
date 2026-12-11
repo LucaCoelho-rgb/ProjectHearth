@@ -5,12 +5,12 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.7 (#19), depois menu inicial e transições Dia/Noite (v0.2.8) e validação do aceite da Fase 2
-**Versão:** 0.2.7 (tag `v0.2.7` ao mergear o #19, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.7 (#19) e a v0.2.8 (#20, qualidade de código), depois menu inicial e transições Dia/Noite (v0.2.9) e validação do aceite da Fase 2
+**Versão:** 0.2.8 (tags `v0.2.7` e `v0.2.8` ao mergear o #19 e o #20, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
-Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7 e o menu da 0.2.8.
+Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8 e o menu da 0.2.9.
 
 ## Passos da Fase 2
 
@@ -25,7 +25,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | Concluído | [#17](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/17) |
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
 | Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Em revisão | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
-| Menu inicial e transições Dia/Noite (v0.2.8) | A fazer | |
+| Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Em revisão | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
+| Menu inicial e transições Dia/Noite (v0.2.9) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -86,6 +87,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo.
 - **Coleta (v0.2.7):** aba própria; cada Caçador/Coletor trabalha numa área (dropdown por unidade, mais "Enviar todos para…", que também vale para os novos). Hoje só a Floresta, com os mesmos itens e probabilidades.
 - **Rolagem de combate (v0.2.7):** golpes, habilidades, cura, Escudo Sagrado e Regeneração de heróis e inimigos variam ±15% (média igual); a UI mostra a faixa de ATQ. O registro de combate guarda a noite inteira, com rolagem.
+- **Save validado com zod (v0.2.8):** escolha do Luca; a forma do save fica em `src/core/save/schema.ts`. O formato não mudou.
+- **Lint e formatação (v0.2.8):** oxlint (o plugin de TypeScript do ESLint ainda não suporta o TypeScript 7) e Prettier; o deploy roda `npm run lint` e `npm run format:check`, e o workflow `ci.yml` checa lint, formatação, tipos e testes em todo PR (aprovado por Luca).
+- **UI por aba (v0.2.8):** cada aba em `src/ui/tabs/` chama só os seus seletores; só a aba aberta roda a cada tick.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs
