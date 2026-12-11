@@ -1,0 +1,46 @@
+/** Texto do registro de combate em português (com cache: cada linha é formatada uma vez só). */
+import type { CombatLogEntry } from '../combat';
+
+/**
+ * As entradas do registro nunca mudam depois de criadas, então o texto de cada uma é
+ * guardado na primeira vez. Assim o registro da noite inteira não é reformatado a cada tick.
+ */
+const cache = new WeakMap<CombatLogEntry, string>();
+
+/** Linha do registro de combate em português. */
+export function formatCombatLog(e: CombatLogEntry): string {
+  let text = cache.get(e);
+  if (text === undefined) {
+    text = describe(e);
+    cache.set(e, text);
+  }
+  return text;
+}
+
+function describe(e: CombatLogEntry): string {
+  const n = e.amount ?? 0;
+  switch (e.kind) {
+    case 'hit':
+      return `${e.actor} acerta ${e.target} (${n})`;
+    case 'special':
+      return `${e.actor} usa ${e.ability} em ${e.target} (${n})`;
+    case 'down':
+      return `${e.actor} caiu`;
+    case 'heal':
+      return `${e.actor} usa ${e.ability}: ${e.target} +${n} HP`;
+    case 'revive':
+      return `${e.actor} usa ${e.ability}: ${e.target} volta com ${n} HP`;
+    case 'shield':
+      return `${e.actor} usa ${e.ability}: escudo de ${n} na equipe`;
+    case 'summon':
+      return `${e.actor} usa ${e.ability}: surge um ${e.target}`;
+    case 'form':
+      return `${e.actor} vira ${e.ability}`;
+    case 'tavern':
+      return e.ability ? `${e.actor} usa ${e.ability} na taverna (${n})` : `${e.actor} ataca a taverna (${n})`;
+    case 'regen':
+      return `${e.actor} usa ${e.ability}: +${n} HP${e.seconds !== undefined ? ` em ${e.seconds}s` : ''}`;
+    case 'bleed-down':
+      return `${e.actor} sangrou até cair`;
+  }
+}

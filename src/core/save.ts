@@ -584,6 +584,7 @@ function pickLog(e: CombatLogEntry): CombatLogEntry {
     ...(typeof e.target === 'string' ? { target: e.target } : {}),
     ...(typeof e.amount === 'number' ? { amount: e.amount } : {}),
     ...(typeof e.ability === 'string' ? { ability: e.ability } : {}),
+    ...(typeof e.seconds === 'number' ? { seconds: e.seconds } : {}),
   };
 }
 

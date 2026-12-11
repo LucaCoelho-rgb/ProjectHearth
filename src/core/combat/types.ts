@@ -1,0 +1,156 @@
+/** Tipos do combate: configuração, unidades, estado da noite e relatório. */
+import type { EnemyId } from '../../data/enemies';
+import type { HeroClassId } from '../../data/heroes';
+import type { RarityId } from '../../data/rarities';
+import type { RecipeId } from '../../data/recipes';
+import type { SimulationConfig } from '../loop';
+
+export interface CombatConfig {
+  /** Segundos para encher a barra de ação com velocidade 1. */
+  actionSeconds: number;
+  /** Constante de armadura A em A/(A + defesa): dano recebido e vazamento para a taverna. */
+  armor: number;
+  /** Variação de cada golpe/cura/escudo: fator sorteado entre 1−variance e 1+variance. */
+  variance: number;
+  tavernMaxHp: number;
+  /** Orçamento da onda = base + porNoite × noite. */
+  waveBudget: { base: number; perNight: number };
+  /** Primeiro inimigo entra aos X s da noite; os outros, a cada Y s. */
+  firstSpawnSeconds: number;
+  spawnIntervalSeconds: number;
+  /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
+  scalingPerNight: number;
+  /** Noites de chefe: múltiplos deste número. */
+  bossEvery: number;
+  /** Máximo de inimigos de pé ao mesmo tempo (limita invocações). */
+  maxEnemies: number;
+  /** Ouro por vencer a noite = base + porNoite × noite. */
+  victoryGold: { base: number; perNight: number };
+  /** Chance de um inimigo (não invocado) deixar 1 ingrediente da raridade dele. */
+  dropChance: number;
+  /** Linhas guardadas do registro de combate. */
+  logSize: number;
+  /** Formas do Druída: percentuais aplicados sobre os stats da noite. */
+  forms: {
+    urso: { defense: number };
+    tigre: { attack: number; speed: number };
+    /** Vira Urso abaixo desta fração de vida, mesmo com outro tanque de pé. */
+    bearBelow: number;
+  };
+  /** Receitas liberadas ao sobreviver à noite N. */
+  recipeUnlocks: readonly { night: number; recipeId: RecipeId }[];
+}
+
+export interface WaveEntry {
+  enemyId: EnemyId;
+  rarity: RarityId;
+}
+
+export type DruidForm = 'urso' | 'tigre';
+
+export interface Combatant {
+  uid: number;
+  side: 'hero' | 'enemy';
+  /** Herói da equipe (lado hero). */
+  heroId: number | null;
+  classId: HeroClassId | null;
+  enemyId: EnemyId | null;
+  name: string;
+  rarity: RarityId;
+  maxHp: number;
+  hp: number;
+  attack: number;
+  defense: number;
+  speed: number;
+  /** Barra de ação, de 0 a 1. */
+  bar: number;
+  /** Ações desde a última habilidade especial. */
+  charge: number;
+  /** Absorve dano antes do HP. */
+  shield: number;
+  form: DruidForm | null;
+  /** Invocado por outro inimigo: não dá ouro nem drop. */
+  summoned: boolean;
+  /** Cura contínua (Regeneração do Druída Urso): HP por segundo e segundos restantes. */
+  regen: TimedEffect | null;
+  /** Dano contínuo (sangramento das Garras do Druída Tigre). */
+  bleed: TimedEffect | null;
+}
+
+export interface TimedEffect {
+  perSecond: number;
+  left: number;
+}
+
+export interface PendingSpawn extends WaveEntry {
+  /** Segundos até entrar. */
+  in: number;
+}
+
+export type CombatLogKind =
+  | 'hit'
+  | 'special'
+  | 'down'
+  | 'heal'
+  | 'revive'
+  | 'shield'
+  | 'summon'
+  | 'form'
+  | 'tavern'
+  | 'regen'
+  | 'bleed-down';
+
+export interface CombatLogEntry {
+  kind: CombatLogKind;
+  actor: string;
+  target?: string | undefined;
+  amount?: number | undefined;
+  ability?: string | undefined;
+  /** Duração do efeito, em segundos (Regeneração). */
+  seconds?: number | undefined;
+}
+
+export interface CombatState {
+  night: number;
+  heroes: Combatant[];
+  enemies: Combatant[];
+  pending: PendingSpawn[];
+  nextUid: number;
+  log: CombatLogEntry[];
+  kills: number;
+  /** Ouro ganho nesta noite (inimigos derrotados). */
+  gold: number;
+  drops: number;
+  tavernDamage: number;
+}
+
+export interface NightReport {
+  night: number;
+  /** Todos os inimigos derrotados antes do amanhecer. */
+  won: boolean;
+  kills: number;
+  /** Ouro dos inimigos + bônus de vitória. */
+  gold: number;
+  drops: number;
+  tavernDamage: number;
+  /** Nomes dos heróis que caíram. */
+  fallen: string[];
+  unlocked: RecipeId[];
+}
+
+export interface DefenseState {
+  tavernHp: number;
+  tavernMaxHp: number;
+  nightsSurvived: number;
+  /** Onda da próxima noite (sorteada no amanhecer). */
+  nextWave: WaveEntry[];
+  combat: CombatState | null;
+  lastReport: NightReport | null;
+  /** HP da taverna chegou a 0: a partida acabou. */
+  defeated: boolean;
+}
+
+export type CombatTables = Pick<
+  SimulationConfig,
+  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory'
+>;

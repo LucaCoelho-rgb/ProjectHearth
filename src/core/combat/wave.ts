@@ -1,0 +1,66 @@
+/** Defesa inicial, stats de inimigos e sorteio da onda de cada noite. */
+import { ENEMY_IDS, type EnemyDef, type EnemyId } from '../../data/enemies';
+import type { HeroStats } from '../../data/heroes';
+import type { RarityId } from '../../data/rarities';
+import { computeStats, rarityModifiers, type StatModifier } from '../heroes';
+import { LOOP_GUARDS, guardExceeded } from '../guards';
+import { pickUniform, type Rng } from '../rng';
+import type { CombatConfig, CombatTables, DefenseState, WaveEntry } from './types';
+
+export function createDefense(config: CombatConfig, nextWave: WaveEntry[]): DefenseState {
+  return {
+    tavernHp: config.tavernMaxHp,
+    tavernMaxHp: config.tavernMaxHp,
+    nightsSurvived: 0,
+    nextWave,
+    combat: null,
+    lastReport: null,
+    defeated: false,
+  };
+}
+
+/** Raridade do inimigo naquela noite. */
+export function enemyRarity(def: EnemyDef, night: number): RarityId {
+  return def.upgrade && night >= def.upgrade.night ? def.upgrade.rarity : def.rarity;
+}
+
+/** Stats do inimigo: base + raridade (mesma tabela dos heróis) + escala da noite. */
+export function enemyStats(
+  enemyId: EnemyId,
+  rarity: RarityId,
+  night: number,
+  tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat'>,
+): HeroStats {
+  const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
+  const mods: StatModifier[] = [...rarityModifiers(rarity, tables)];
+  if (scale > 0) {
+    mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
+  }
+  return computeStats(tables.enemies[enemyId].base, mods);
+}
+
+/**
+ * Sorteia a onda da noite `night`: chefe nas noites múltiplas de `bossEvery` (no fim) e
+ * inimigos liberados até gastar o orçamento. Com uma só opção, não consome RNG.
+ */
+export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | 'combat'>, rng: Rng): WaveEntry[] {
+  const { waveBudget, bossEvery } = tables.combat;
+  const defs = ENEMY_IDS.map((id) => tables.enemies[id]);
+  let budget = waveBudget.base + waveBudget.perNight * night;
+  const wave: WaveEntry[] = [];
+  for (let guard = 0; ; guard++) {
+    const options = defs.filter((d) => !d.boss && d.unlockNight <= night && d.cost > 0 && d.cost <= budget);
+    if (options.length === 0) break;
+    if (guard >= LOOP_GUARDS.waveEntries) {
+      guardExceeded('rollWave', LOOP_GUARDS.waveEntries, wave);
+      break;
+    }
+    const def = options.length === 1 ? options[0]! : pickUniform(rng, options);
+    wave.push({ enemyId: def.id, rarity: enemyRarity(def, night) });
+    budget -= def.cost;
+  }
+  if (bossEvery > 0 && night % bossEvery === 0) {
+    for (const d of defs) if (d.boss && d.unlockNight <= night) wave.push({ enemyId: d.id, rarity: enemyRarity(d, night) });
+  }
+  return wave;
+}
