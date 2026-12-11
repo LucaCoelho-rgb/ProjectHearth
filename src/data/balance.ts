@@ -140,7 +140,8 @@ export const COMBAT: CombatConfig = {
   maxEnemies: 8,
   victoryGold: { base: 3, perNight: 2 },
   dropChance: 0.5,
-  logSize: 8,
+  // Registro da noite inteira (limite só de segurança para o save).
+  logSize: 400,
   forms: { urso: { defense: 0.5 }, tigre: { attack: 0.5, speed: 0.2 }, bearBelow: 0.4 },
   recipeUnlocks: [
     { night: 1, recipeId: 'salada_frutas' },

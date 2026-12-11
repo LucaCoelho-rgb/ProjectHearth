@@ -2,6 +2,7 @@ import type { CombatantView, DefenseView } from '../../core';
 import { RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
+import { CombatLog } from './CombatLog';
 
 function Unit({ u }: { u: CombatantView }) {
   const hpPct = u.maxHp > 0 ? u.hp / u.maxHp : 0;
@@ -97,13 +98,7 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
           )}
         </div>
       </div>
-      {c.log.length > 0 && (
-        <ol className="mt-2 space-y-0.5 rounded bg-neutral-100 p-2 text-xs" data-log>
-          {c.log.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ol>
-      )}
+      <CombatLog lines={c.log} />
     </section>
   );
 }
