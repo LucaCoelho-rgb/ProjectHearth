@@ -6,6 +6,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - **Ícones (rascunho v1):** 43 SVGs em `public/icons/` (ingredientes, pratos, tags, classes, funções, inimigos, geradores, atributos e básicos), com README e folha de preview. Ainda não usados na UI (#13).
 
+## [0.2.4] - 2026-12-11 — Fase 2, Bloco 4: combate noturno
+- **Combate automático à noite:** a equipe viva enfrenta a onda da noite, ação a ação (barra de ação por velocidade). Dano = ataque × 30/(30+defesa) (#16).
+- **Habilidades:** Bárbaro Golpe Brutal, Paladino Escudo Sagrado (e provoca), Sacerdote Luz Restauradora (cura ou revive no combate), Druída alterna sozinho entre Urso e Tigre (#16).
+- **Inimigos:** Esqueleto, Zumbi, Necromante (invoca Esqueletos) e Lich (chefe nas noites 5, 10...). A onda cresce e escala a cada noite e é mostrada durante o Dia (#16).
+- **HP da taverna (400):** golpe em herói vaza 30/(30+defesa) do dano; sem heróis de pé, a taverna leva o golpe inteiro. HP 0 = derrota (aviso simples; tela completa no Bloco 5) (#16).
+- **Morte e recompensas:** herói caído fica caído até reviver com ouro de Dia; inimigos dão ouro e às vezes ingredientes; vencer a noite dá ouro extra; relatório da noite no amanhecer (#16).
+- **Receitas por marco:** partida nova começa só com o Bife Temperado; as outras chegam ao sobreviver às noites 1, 2 e 3 (#16).
+- **Ícones novos:** habilidades, escudo, reviver e derrota em `public/icons/` (#16).
+- Save `schemaVersion` 6 com migração: o progresso da v0.2.3 é mantido (#16).
+
 ## [0.2.3] - 2026-12-11 — Fase 2, Bloco 3: heróis
 - Classes Bárbaro, Druída, Sacerdote e Paladino, com stats base e raridade. Stats finais = base + modificadores (raridade, fome; raças e equipamentos depois) (#14).
 - Heróis aparecem de Dia (chances aos 15s, 35s e 55s). As tags dos pratos prontos no cardápio aumentam a chance das classes que gostam delas; o painel mostra as chances atuais (#14).

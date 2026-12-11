@@ -23,9 +23,10 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `classes/` | barbaro, druida, druida_urso, druida_tigre, sacerdote, paladino |
 | `funcoes/` | tank, dps, healer |
 | `inimigos/` | esqueleto, zumbi, necromante, lich |
+| `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria |
 | `geradores/` | cacador, coletor, garcom |
-| `status/` | vida, ataque, defesa, acao (barra de ação) |
-| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade |
+| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano) |
+| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota |
 
 ## Tinta por raridade
 

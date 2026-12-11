@@ -18,6 +18,8 @@ import type { ScarcityConfig } from './scarcity';
 import type { HeroTables } from './heroes';
 import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroVisits';
 import { onPhaseStart } from './phases';
+import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';
+import type { EnemyDef, EnemyId } from '../data/enemies';
 import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -47,6 +49,8 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   customers: CustomerConfig;
   cooking: CookingConfig;
   scarcity: ScarcityConfig;
+  combat: CombatConfig;
+  enemies: Record<EnemyId, EnemyDef>;
 }
 
 export interface LoopConfig {
@@ -67,7 +71,7 @@ export interface LoopConfig {
  * ordem cronológica, então o resultado não depende do tamanho do passo.
  */
 export function step(state: GameState, dtSeconds: number, config: SimulationConfig): GameState {
-  if (!(dtSeconds > 0) || state.isPaused) return state;
+  if (!(dtSeconds > 0) || state.isPaused || state.defense.defeated) return state;
 
   const rng = createSeededRng(state.rngSeed);
   let s = state;
@@ -76,15 +80,16 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
   for (let guard = 0; remaining > 1e-9 && guard < 10_000; guard++) {
     const advanced = advanceClock(s.clock, remaining, config.clock);
     s = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
+    if (s.defense.defeated) break;
     s = { ...s, clock: advanced.clock };
-    if (advanced.phaseChanged) s = onPhaseStart(s, advanced.clock.phase, config);
+    if (advanced.phaseChanged) s = onPhaseStart(s, advanced.clock.phase, config, rng.next);
     remaining -= advanced.consumedSeconds;
   }
 
   return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
 }
 
-type EventKind = 'diner' | 'kitchen' | 'hero' | 'collection' | 'customer' | 'heroArrival';
+type EventKind = 'diner' | 'kitchen' | 'hero' | 'collection' | 'customer' | 'heroArrival' | 'combat';
 
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
 function simulatePhase(
@@ -115,6 +120,8 @@ function simulatePhase(
     const heroEvent = nextHeroEvent(s.heroes);
     if (heroEvent) candidates.push({ kind: 'hero', t: heroEvent.t });
     if (customersActive) candidates.push({ kind: 'heroArrival', t: s.heroes.nextHeroIn });
+    const combat = nextCombatEvent(s.defense.combat, config);
+    if (combat !== null) candidates.push({ kind: 'combat', t: combat });
     let next: { kind: EventKind; t: number } | null = null;
     for (const c of candidates) if (next === null || c.t < next.t - 1e-9) next = c;
 
@@ -139,6 +146,9 @@ function simulatePhase(
       };
     } else if (next.kind === 'hero' || next.kind === 'heroArrival') {
       s = resolveHeroEvent(s, next.kind === 'heroArrival' ? 'arrival' : heroEvent!.index, config, rng);
+    } else if (next.kind === 'combat') {
+      s = resolveCombatEvent(s, config, rng);
+      if (s.defense.defeated) return s;
     } else if (next.kind === 'kitchen') {
       // O tempo já zerou o pedido; a entrega acontece logo abaixo.
     } else if (next.kind === 'collection' && collection) {
@@ -203,6 +213,7 @@ function elapse(
     ...s,
     kitchen: elapseKitchen(s.kitchen, t),
     heroes: elapseHeroes(s.heroes, t, customersActive),
+    defense: s.defense.combat ? { ...s.defense, combat: elapseCombat(s.defense.combat, t, config) } : s.defense,
     generators: elapseCollection(s.generators, phase, t, config.generators),
     tavern: {
       nextCustomerIn: customersActive

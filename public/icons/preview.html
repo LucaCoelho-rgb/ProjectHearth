@@ -31,12 +31,13 @@ const NAMES = {
   tags: { terroso: 'Terroso', picante: 'Picante', salgado: 'Salgado', doce: 'Doce' },
   classes: { barbaro: 'Bárbaro', druida: 'Druída', druida_urso: 'Druída (Urso)', druida_tigre: 'Druída (Tigre)', sacerdote: 'Sacerdote', paladino: 'Paladino' },
   funcoes: { tank: 'Tank', dps: 'DPS', healer: 'Healer' },
+  habilidades: { golpe_brutal: 'Golpe Brutal', escudo_sagrado: 'Escudo Sagrado', luz_restauradora: 'Luz Restauradora', erguer_mortos: 'Erguer os Mortos', nova_sombria: 'Nova Sombria' },
   inimigos: { esqueleto: 'Esqueleto', zumbi: 'Zumbi', necromante: 'Necromante', lich: 'Lich' },
   geradores: { cacador: 'Caçador', coletor: 'Coletor', garcom: 'Garçom' },
-  status: { vida: 'Vida (HP)', ataque: 'Ataque', defesa: 'Defesa', acao: 'Barra de ação' },
-  basicos: { ouro: 'Ouro', dia: 'Dia', noite: 'Noite', taverna: 'Taverna', cozinha: 'Cozinha', estoque: 'Estoque', cardapio: 'Cardápio', cliente: 'Cliente', tempo: 'Tempo', raridade: 'Raridade' },
+  status: { vida: 'Vida (HP)', ataque: 'Ataque', defesa: 'Defesa', acao: 'Barra de ação', escudo: 'Escudo (absorve dano)' },
+  basicos: { ouro: 'Ouro', dia: 'Dia', noite: 'Noite', taverna: 'Taverna', cozinha: 'Cozinha', estoque: 'Estoque', cardapio: 'Cardápio', cliente: 'Cliente', tempo: 'Tempo', raridade: 'Raridade', reviver: 'Reviver', derrota: 'Derrota' },
 };
-const TITLES = { ingredientes: 'Ingredientes', pratos: 'Pratos', tags: 'Tags de sabor', classes: 'Classes de heróis', funcoes: 'Funções', inimigos: 'Inimigos', geradores: 'Geradores', status: 'Atributos', basicos: 'Básicos / UI' };
+const TITLES = { ingredientes: 'Ingredientes', pratos: 'Pratos', tags: 'Tags de sabor', classes: 'Classes de heróis', funcoes: 'Funções', inimigos: 'Inimigos', habilidades: 'Habilidades', geradores: 'Geradores', status: 'Atributos', basicos: 'Básicos / UI' };
 const svg = {};
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const cell = (cat, id, cls = '') => {

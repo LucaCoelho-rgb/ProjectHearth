@@ -46,7 +46,8 @@
     "vida",
     "ataque",
     "defesa",
-    "acao"
+    "acao",
+    "escudo"
   ],
   "basicos": [
     "ouro",
@@ -58,6 +59,15 @@
     "cardapio",
     "cliente",
     "tempo",
-    "raridade"
+    "raridade",
+    "reviver",
+    "derrota"
+  ],
+  "habilidades": [
+    "golpe_brutal",
+    "escudo_sagrado",
+    "luz_restauradora",
+    "erguer_mortos",
+    "nova_sombria"
   ]
 }

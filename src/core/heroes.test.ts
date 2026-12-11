@@ -28,6 +28,7 @@ const hero = (over: Partial<Hero> = {}): Hero => ({
   rarity: 'comum',
   modifiers: [],
   hungry: false,
+  dead: false,
   ...over,
 });
 

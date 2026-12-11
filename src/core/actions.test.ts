@@ -3,6 +3,7 @@ import { SIMULATION } from '../data/balance';
 import { applyAction } from './actions';
 import { addItem } from './inventory';
 import { createInitialState } from './state';
+import { RECIPE_IDS } from '../data/recipes';
 
 describe('ações', () => {
   it('contratar desconta o custo, adiciona unidade e já começa uma ação de 3–6s', () => {
@@ -71,9 +72,9 @@ describe('cozinha e cardápio', () => {
     return s;
   };
 
-  it('começa conhecendo as 4 receitas, com o cardápio de 2 slots vazio', () => {
+  it('começa conhecendo só o Bife Temperado, com o cardápio de 2 slots vazio', () => {
     const s = createInitialState();
-    expect(s.knownRecipes).toEqual(['bife_temperado', 'carne_cozida_fina', 'file_especiarias', 'salada_frutas']);
+    expect(s.knownRecipes).toEqual(['bife_temperado']);
     expect(s.menu).toEqual([null, null]);
   });
 
@@ -96,7 +97,7 @@ describe('cozinha e cardápio', () => {
   });
 
   const withDishes = () => {
-    const s = createInitialState();
+    const s = { ...createInitialState(), knownRecipes: [...RECIPE_IDS] };
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
     s.inventory = addItem(s.inventory, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
     return s;

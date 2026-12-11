@@ -2,7 +2,18 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
-import { CUSTOMERS, HEROES, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
+import { COMBAT, CUSTOMERS, HEROES, INVENTORY, MENU, STARTING_RECIPES } from '../data/balance';
+import { ENEMIES, ENEMY_IDS } from '../data/enemies';
+import {
+  createDefense,
+  rollWave,
+  type Combatant,
+  type CombatLogEntry,
+  type CombatState,
+  type DefenseState,
+  type NightReport,
+} from './combat';
+import { createSeededRng } from './rng';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../data/heroes';
 import { createHeroes, type Hero, type HeroVisitor } from './heroes';
 import { ITEMS, ITEM_IDS } from '../data/items';
@@ -88,7 +99,9 @@ export function deserialize(raw: string): LoadResult {
  * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
  * 2 → 3 (Bloco 2): mantém o progresso e acrescenta receitas, cardápio vazio, clientes e
  * contadores de venda. 3 → 4 (v0.2.2): cozinha com fila vazia. 4 → 5 (Bloco 3): heróis.
- * O herói garantido só vem para quem ainda está no Dia 1.
+ * O herói garantido só vem para quem ainda está no Dia 1. 5 → 6 (Bloco 4): taverna com HP
+ * cheio, heróis de pé e onda sorteada para a noite atual; quem está no meio da noite
+ * termina a noite sem combate. As receitas já conhecidas continuam conhecidas.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -113,6 +126,33 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     // Quem já passou do Dia 1 não recebe o herói garantido do começo.
     const heroes = { ...createHeroes(HEROES), guaranteedDone: Number(clock.dayNumber) > 1 };
     return { ...data, schemaVersion: 5, state: { ...state, schemaVersion: 5, heroes } };
+  },
+  5: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const clock = isRecord(state.clock) ? state.clock : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const night = Number.isInteger(clock.dayNumber) && Number(clock.dayNumber) >= 1 ? Number(clock.dayNumber) : 1;
+    const seed = isNonNegativeInt(state.rngSeed) ? state.rngSeed : 0;
+    const rng = createSeededRng(seed);
+    const defense = createDefense(COMBAT, rollWave(night, { enemies: ENEMIES, combat: COMBAT }, rng.next));
+    const withDead = (h: unknown) => (isRecord(h) ? { ...h, dead: false } : h);
+    return {
+      ...data,
+      schemaVersion: 6,
+      state: {
+        ...state,
+        schemaVersion: 6,
+        rngSeed: rng.seed(),
+        defense,
+        heroes: {
+          ...heroes,
+          team: Array.isArray(heroes.team) ? heroes.team.map(withDead) : heroes.team,
+          visitors: Array.isArray(heroes.visitors)
+            ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: withDead(v.hero) } : v))
+            : heroes.visitors,
+        },
+      },
+    };
   },
   3: (data) => {
     const state = isRecord(data.state) ? data.state : {};
@@ -157,7 +197,8 @@ export function isSaveFile(data: unknown): data is SaveFile {
   if (typeof state.isPaused !== 'boolean') return false;
   if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes } = state;
+  const { resources, generators, clock, inventory, stats, knownRecipes, menu, tavern, kitchen, heroes, defense } = state;
+  if (!isDefense(defense)) return false;
   if (
     !isRecord(heroes) ||
     !Array.isArray(heroes.team) ||
@@ -293,6 +334,7 @@ function isHero(value: unknown): value is Hero {
     typeof value.name === 'string' &&
     (RARITY_IDS as readonly unknown[]).includes(value.rarity) &&
     typeof value.hungry === 'boolean' &&
+    typeof value.dead === 'boolean' &&
     Array.isArray(value.modifiers) &&
     value.modifiers.every(
       (m) =>
@@ -319,6 +361,151 @@ function pickHero(h: Hero): Hero {
       ...(m.percent !== undefined ? { percent: m.percent } : {}),
     })),
     hungry: h.hungry,
+    dead: h.dead,
+  };
+}
+
+const isEnemyId = (v: unknown) => (ENEMY_IDS as readonly unknown[]).includes(v);
+const isRarity = (v: unknown) => (RARITY_IDS as readonly unknown[]).includes(v);
+const isWaveEntry = (w: unknown) => isRecord(w) && isEnemyId(w.enemyId) && isRarity(w.rarity);
+
+function isCombatant(u: unknown): u is Combatant {
+  return (
+    isRecord(u) &&
+    isNonNegativeInt(u.uid) &&
+    (u.side === 'hero' || u.side === 'enemy') &&
+    (u.heroId === null || isNonNegativeInt(u.heroId)) &&
+    (u.classId === null || (HERO_CLASS_IDS as readonly unknown[]).includes(u.classId)) &&
+    (u.enemyId === null || isEnemyId(u.enemyId)) &&
+    (u.side === 'hero' ? u.classId !== null && u.heroId !== null : u.enemyId !== null) &&
+    typeof u.name === 'string' &&
+    isRarity(u.rarity) &&
+    ['maxHp', 'hp', 'attack', 'defense', 'speed', 'bar', 'shield'].every((k) => isNonNegative(u[k])) &&
+    isNonNegativeInt(u.charge) &&
+    (u.form === null || u.form === 'urso' || u.form === 'tigre') &&
+    typeof u.summoned === 'boolean'
+  );
+}
+
+function isCombat(c: unknown): c is CombatState {
+  return (
+    isRecord(c) &&
+    isNonNegativeInt(c.night) &&
+    Array.isArray(c.heroes) &&
+    c.heroes.every(isCombatant) &&
+    Array.isArray(c.enemies) &&
+    c.enemies.every(isCombatant) &&
+    Array.isArray(c.pending) &&
+    c.pending.every((p) => isWaveEntry(p) && isNonNegative((p as Record<string, unknown>).in)) &&
+    isNonNegativeInt(c.nextUid) &&
+    Array.isArray(c.log) &&
+    c.log.every((e) => isRecord(e) && typeof e.kind === 'string' && typeof e.actor === 'string') &&
+    isNonNegativeInt(c.kills) &&
+    isNonNegative(c.gold) &&
+    isNonNegativeInt(c.drops) &&
+    isNonNegative(c.tavernDamage)
+  );
+}
+
+function isReport(r: unknown): r is NightReport {
+  return (
+    isRecord(r) &&
+    isNonNegativeInt(r.night) &&
+    typeof r.won === 'boolean' &&
+    isNonNegativeInt(r.kills) &&
+    isNonNegative(r.gold) &&
+    isNonNegativeInt(r.drops) &&
+    isNonNegative(r.tavernDamage) &&
+    Array.isArray(r.fallen) &&
+    r.fallen.every((n) => typeof n === 'string') &&
+    Array.isArray(r.unlocked) &&
+    r.unlocked.every((id) => (RECIPE_IDS as readonly unknown[]).includes(id))
+  );
+}
+
+function isDefense(d: unknown): d is DefenseState {
+  return (
+    isRecord(d) &&
+    isNonNegative(d.tavernHp) &&
+    isNonNegative(d.tavernMaxHp) &&
+    d.tavernMaxHp > 0 &&
+    d.tavernHp <= d.tavernMaxHp &&
+    isNonNegativeInt(d.nightsSurvived) &&
+    Array.isArray(d.nextWave) &&
+    d.nextWave.every(isWaveEntry) &&
+    (d.combat === null || isCombat(d.combat)) &&
+    (d.lastReport === null || isReport(d.lastReport)) &&
+    typeof d.defeated === 'boolean'
+  );
+}
+
+function pickCombatant(u: Combatant): Combatant {
+  return {
+    uid: u.uid,
+    side: u.side,
+    heroId: u.heroId,
+    classId: u.classId,
+    enemyId: u.enemyId,
+    name: u.name,
+    rarity: u.rarity,
+    maxHp: u.maxHp,
+    hp: u.hp,
+    attack: u.attack,
+    defense: u.defense,
+    speed: u.speed,
+    bar: u.bar,
+    charge: u.charge,
+    shield: u.shield,
+    form: u.form,
+    summoned: u.summoned,
+  };
+}
+
+function pickLog(e: CombatLogEntry): CombatLogEntry {
+  return {
+    kind: e.kind,
+    actor: e.actor,
+    ...(typeof e.target === 'string' ? { target: e.target } : {}),
+    ...(typeof e.amount === 'number' ? { amount: e.amount } : {}),
+    ...(typeof e.ability === 'string' ? { ability: e.ability } : {}),
+  };
+}
+
+function pickDefense(d: DefenseState): DefenseState {
+  const c = d.combat;
+  const r = d.lastReport;
+  return {
+    tavernHp: d.tavernHp,
+    tavernMaxHp: d.tavernMaxHp,
+    nightsSurvived: d.nightsSurvived,
+    nextWave: d.nextWave.map((w) => ({ enemyId: w.enemyId, rarity: w.rarity })),
+    combat: c
+      ? {
+          night: c.night,
+          heroes: c.heroes.map(pickCombatant),
+          enemies: c.enemies.map(pickCombatant),
+          pending: c.pending.map((p) => ({ enemyId: p.enemyId, rarity: p.rarity, in: p.in })),
+          nextUid: c.nextUid,
+          log: c.log.map(pickLog),
+          kills: c.kills,
+          gold: c.gold,
+          drops: c.drops,
+          tavernDamage: c.tavernDamage,
+        }
+      : null,
+    lastReport: r
+      ? {
+          night: r.night,
+          won: r.won,
+          kills: r.kills,
+          gold: r.gold,
+          drops: r.drops,
+          tavernDamage: r.tavernDamage,
+          fallen: [...r.fallen],
+          unlocked: [...r.unlocked],
+        }
+      : null,
+    defeated: d.defeated,
   };
 }
 
@@ -428,6 +615,7 @@ function pickSaveFile(save: SaveFile): SaveFile {
         nextId: state.heroes.nextId,
         guaranteedDone: state.heroes.guaranteedDone,
       },
+      defense: pickDefense(state.defense),
       kitchen: {
         timeMultiplier: state.kitchen.timeMultiplier,
         queue: state.kitchen.queue.map((o) => ({
