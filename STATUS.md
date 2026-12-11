@@ -23,7 +23,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Concluído | [#14](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14) |
 | Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | A fazer | |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
-| Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Em revisão | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
+| Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
 ## Passos da Fase 1 (concluída)
 
@@ -77,7 +77,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: mergeado
 - [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) Versionamento: mergeado
 - [#9](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9) Status: Fase 1 concluída: mergeado
-- [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) Ícones: rascunho v1 do conjunto SVG: aberto
+- [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) Ícones: rascunho v1 do conjunto SVG em `public/icons/` (sem integração na UI até fechar a v0.2): mergeado
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

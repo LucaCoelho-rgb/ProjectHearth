@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Project Hearth: ícones</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #262626; background: #fafafa; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: #737373; margin: 24px 0 8px; }
+  p { margin: 0; color: #525252; font-size: 13px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cell { width: 96px; padding: 10px 4px 8px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; text-align: center; font-size: 11px; }
+  .cell svg { width: 32px; height: 32px; display: block; margin: 0 auto 6px; }
+  .cell code { color: #a3a3a3; font-size: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .sizes svg { margin-right: 12px; vertical-align: middle; }
+  .dark { background: #171717; color: #e5e5e5; padding: 12px; border-radius: 8px; }
+  /* Mesma paleta de raridade da UI greybox (src/ui/format.ts). */
+  .r-comum { color: #525252; } .r-incomum { color: #15803d; } .r-raro { color: #1d4ed8; } .r-epico { color: #7e22ce; }
+  .c-ouro { color: #ca8a04; } .c-vida { color: #dc2626; }
+</style>
+</head>
+<body>
+<h1>Project Hearth: ícones (rascunho v1)</h1>
+<p>SVG 24×24, traço 2px, cor via <code>currentColor</code>. Fonte: <code>public/icons/&lt;categoria&gt;/&lt;id&gt;.svg</code>. Abra pelo <code>npm run dev</code> (em <code>/icons/preview.html</code>) ou pelo site.</p>
+<div id="root"></div>
+<script>
+const NAMES = {
+  ingredientes: { carne: 'Carne', ervas: 'Ervas', ervas_finas: 'Ervas Finas', especiarias: 'Especiarias', frutas: 'Frutas' },
+  pratos: { bife_temperado: 'Bife Temperado', carne_cozida_fina: 'Carne Cozida Fina', file_especiarias: 'Filé à Especiarias', salada_frutas: 'Salada de Frutas' },
+  tags: { terroso: 'Terroso', picante: 'Picante', salgado: 'Salgado', doce: 'Doce' },
+  classes: { barbaro: 'Bárbaro', druida: 'Druída', druida_urso: 'Druída (Urso)', druida_tigre: 'Druída (Tigre)', sacerdote: 'Sacerdote', paladino: 'Paladino' },
+  funcoes: { tank: 'Tank', dps: 'DPS', healer: 'Healer' },
+  inimigos: { esqueleto: 'Esqueleto', zumbi: 'Zumbi', necromante: 'Necromante', lich: 'Lich' },
+  geradores: { cacador: 'Caçador', coletor: 'Coletor', garcom: 'Garçom' },
+  status: { vida: 'Vida (HP)', ataque: 'Ataque', defesa: 'Defesa', acao: 'Barra de ação' },
+  basicos: { ouro: 'Ouro', dia: 'Dia', noite: 'Noite', taverna: 'Taverna', cozinha: 'Cozinha', estoque: 'Estoque', cardapio: 'Cardápio', cliente: 'Cliente', tempo: 'Tempo', raridade: 'Raridade' },
+};
+const TITLES = { ingredientes: 'Ingredientes', pratos: 'Pratos', tags: 'Tags de sabor', classes: 'Classes de heróis', funcoes: 'Funções', inimigos: 'Inimigos', geradores: 'Geradores', status: 'Atributos', basicos: 'Básicos / UI' };
+const svg = {};
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const cell = (cat, id, cls = '') => {
+  const c = el('div', 'cell ' + cls);
+  c.innerHTML = svg[cat + '/' + id] + `<div>${NAMES[cat]?.[id] ?? id}</div><code>${id}</code>`;
+  return c;
+};
+(async () => {
+  const manifest = await (await fetch('icons.json')).json();
+  await Promise.all(Object.entries(manifest).flatMap(([cat, ids]) => ids.map(async (id) => {
+    svg[cat + '/' + id] = await (await fetch(`${cat}/${id}.svg`)).text();
+  })));
+  const root = document.getElementById('root');
+  for (const [cat, ids] of Object.entries(manifest)) {
+    root.append(el('h2', '', TITLES[cat] ?? cat));
+    const g = el('div', 'grid');
+    ids.forEach((id) => g.append(cell(cat, id, id === 'ouro' ? 'c-ouro' : id === 'vida' ? 'c-vida' : '')));
+    root.append(g);
+  }
+  root.append(el('h2', '', 'Tinta por raridade (comum, incomum, raro, épico)'));
+  for (const [cat, id] of [['ingredientes', 'carne'], ['pratos', 'file_especiarias'], ['basicos', 'raridade']]) {
+    const g = el('div', 'grid');
+    ['comum', 'incomum', 'raro', 'epico'].forEach((r) => { const c = cell(cat, id, 'r-' + r); c.querySelector('code').textContent = r; g.append(c); });
+    root.append(g); g.style.marginBottom = '8px';
+  }
+  root.append(el('h2', '', 'Tamanhos (16, 20, 24, 32, 48px) e fundo escuro'));
+  const s = el('div', 'sizes');
+  [16, 20, 24, 32, 48].forEach((n) => { const w = el('span', '', svg['classes/druida_urso']); w.firstChild.setAttribute('width', n); w.firstChild.setAttribute('height', n); s.append(w); });
+  root.append(s);
+  const d = el('div', 'grid dark'); d.style.marginTop = '12px';
+  ['taverna', 'dia', 'noite', 'ouro', 'cozinha', 'estoque'].forEach((id) => { const w = el('span', '', svg['basicos/' + id]); w.firstChild.setAttribute('width', 28); w.firstChild.setAttribute('height', 28); d.append(w); });
+  root.append(d);
+})();
+</script>
+</body>
+</html>

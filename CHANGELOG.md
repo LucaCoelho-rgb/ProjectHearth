@@ -4,6 +4,7 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
+- **Ícones (rascunho v1):** 43 SVGs em `public/icons/` (ingredientes, pratos, tags, classes, funções, inimigos, geradores, atributos e básicos), com README e folha de preview. Ainda não usados na UI (#13).
 
 ## [0.2.3] - 2026-12-11 — Fase 2, Bloco 3: heróis
 - Classes Bárbaro, Druída, Sacerdote e Paladino, com stats base e raridade. Stats finais = base + modificadores (raridade, fome; raças e equipamentos depois) (#14).
