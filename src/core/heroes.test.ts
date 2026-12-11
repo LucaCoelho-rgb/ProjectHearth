@@ -251,8 +251,8 @@ describe('upkeep', () => {
     s.heroes.team = [hero({ classId: 'paladino' })];
     s = act(s, { type: 'skipToNight' });
     expect(s.heroes.team[0]!.hungry).toBe(true);
-    // A Noite acaba quando a onda cai (ou no teto de 90s).
-    for (let t = 0; s.clock.phase === 'night' && t < 90; t += 0.1) s = step(s, 0.1, SIMULATION);
+    // A Noite acaba quando a onda cai (ou no teto de 45s).
+    for (let t = 0; s.clock.phase === 'night' && t < 45; t += 0.1) s = step(s, 0.1, SIMULATION);
     expect(s.clock.phase).toBe('day');
     expect(s.heroes.team[0]!.hungry).toBe(false);
     expect(s.heroes.nextHeroIn).toBeGreaterThan(HEROES.firstArrivalSeconds - 0.1 - 1e-9);

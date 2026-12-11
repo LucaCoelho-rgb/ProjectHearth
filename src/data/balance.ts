@@ -28,7 +28,7 @@ export const CLOCK: ClockConfig = {
   phases: {
     day: { id: 'day', durationSeconds: 60, productionActive: true },
     // Teto da Noite: ela acaba antes, quando a onda cai (COMBAT.endNightWhenWaveCleared).
-    night: { id: 'night', durationSeconds: 90, productionActive: false },
+    night: { id: 'night', durationSeconds: 45, productionActive: false },
   },
   order: ['day', 'night'],
 };

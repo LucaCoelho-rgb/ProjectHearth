@@ -26,7 +26,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Melhorias pós-Bloco 5: raridades 60/25/10/5, UI em abas, Druídas Urso/Tigre com habilidades, Pular para o Dia e ícones na UI (v0.2.6) | Concluído | [#18](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/18) |
 | Refeição do recrutamento paga a 1ª noite, números com 1 casa decimal, aba Coleta e áreas de coleta (v0.2.7) | Concluído | [#19](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/19) |
 | Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
-| Ajustes de QoL e Longevidade: noite acaba com a onda (teto 90s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Em revisão | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
+| Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Em revisão | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
 | Menu inicial e transições Dia/Noite (v0.2.10) | A fazer | |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
@@ -51,7 +51,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Ouro inicial:** 20g (era 10g).
 - **Garçom:** na Fase 2 deixou de ser gerador (sem conversão automática); volta depois como upgrade que acelera o consumo dos clientes.
 - **Custo de gerador:** `floor(base × 1.15^quantidade)`.
-- **Ciclo (Fase 2):** Dia 60s com coleta, Noite sem coleta (30s até a v0.2.8; desde a v0.2.9 acaba quando a onda cai, teto de 90s). O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia).
+- **Ciclo (Fase 2):** Dia 60s com coleta, Noite sem coleta (30s até a v0.2.8; desde a v0.2.9 acaba quando a onda cai, teto de 45s). O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia).
 - **Tick:** 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s.
 - **Autosave:** a cada 10s no `localStorage`.
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
@@ -83,7 +83,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Equipe e upkeep:** até 4 heróis; taxa 0/10/25/50 ouro por raridade. Na virada para a noite cada um come 1 prato com sua tag e paga 0/2/5/10 ouro; sem isso, fome (−50% ataque) até o dia seguinte. Desde a v0.2.7, a refeição da visita paga o upkeep (prato e ouro) da 1ª noite do recém-recrutado.
 - **UI em abas (v0.2.6):** barra fixa no topo (fase, tempo, pausa, pular, ouro) e abas Taverna (combate à noite, defesa, cardápio), Cozinha (fila, receitas, estoque, coleta), Balcão (heróis) e Melhorias; Save no rodapé; ao anoitecer a aba Taverna abre sozinha.
 - **Druídas (v0.2.6):** só 1 Urso tanque atrai ataques (sem Paladino de pé, o 1º Druída vivo); outros abaixo de 40% de HP viram Urso defensivo (+50% DEF, sem atrair); os demais são Tigre. Carga a cada 4 ações: Urso Regeneração 1% do HP máx./s por 10s (renova); Tigre Garras = ataque + sangramento de 50% do dano em 5s (soma e renova). Morte por sangramento dá ouro e drop.
-- **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha. Desde a v0.2.9 a Noite já acaba sozinha quando a onda cai (teto de 90s).
+- **Pular para o Dia (v0.2.6):** só com a onda toda derrotada; amanhecer na hora, o tempo pulado não conta para a cozinha. Desde a v0.2.9 a Noite já acaba sozinha quando a onda cai (teto de 45s).
 - **QoL e Longevidade (v0.2.9, playtest com bot):** reputação conta as vendas (sem efeito ainda); cliente escolhe o prato com peso pelo preço recomendado; chance de entrar = 60% × e^−(fator − 1) (ótimo no preço recomendado; regras com `kind` para estilos de clientes); receitas nas noites 2/4/7; coleta só de ingredientes de receitas conhecidas (`COLLECTION`); primeiro chefe na noite 7, depois a cada 5. Leveling fica para o início da Fase 3.
 - **Ícones na UI (v0.2.6):** componente `Icon` (máscara CSS com `currentColor`) usando `public/icons/`.
 - **Números na UI (v0.2.7):** no máximo 1 casa decimal, arredondado para o mais próximo. Desde a v0.2.9, também no registro de combate.

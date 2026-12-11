@@ -175,7 +175,7 @@ describe('noite completa', () => {
     const gold = s.resources.gold;
     s = run(s, 30.5);
     expect(s.clock.phase).toBe('day');
-    // A Noite acabou quando a onda caiu, bem antes do teto de 90s: o Dia já andou um pouco.
+    // A Noite acabou quando a onda caiu, bem antes do teto de 45s: o Dia já andou um pouco.
     expect(s.clock.phaseRemaining).toBeLessThan(60);
     expect(s.clock.phaseRemaining).toBeGreaterThan(30);
     expect(s.defense.combat).toBeNull();

@@ -28,11 +28,11 @@ describe('step', () => {
     expect(step(s, 10, SIMULATION)).toBe(s);
   });
 
-  it('alterna Dia (60s) → Noite (teto de 90s sem ninguém para vencer a onda) → Dia', () => {
+  it('alterna Dia (60s) → Noite (teto de 45s sem ninguém para vencer a onda) → Dia', () => {
     let s = running(0);
     s = step(s, 60, SIMULATION);
     expect(s.clock.phase).toBe('night');
-    s = step(s, 89, SIMULATION);
+    s = step(s, 44, SIMULATION);
     expect(s.clock.phase).toBe('night');
     s = step(s, 1, SIMULATION);
     expect(s.clock).toEqual({ phase: 'day', phaseRemaining: 60, dayNumber: 2 });
