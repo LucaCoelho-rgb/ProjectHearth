@@ -12,3 +12,7 @@
 - PR que conclui um passo (código do jogo) sobe a versão em `package.json` (e `package-lock.json`), adiciona a entrada em `CHANGELOG.md` e atualiza `version` em `status.json`/`STATUS.md`. PRs só de documentação não sobem a versão; registram em "Não lançado" do `CHANGELOG.md`, se relevante.
 - Ao mergear na `main`, o workflow `.github/workflows/tag-release.yml` cria a tag `v<versão>`. Não crie tags à mão.
 - Para voltar atrás, use o botão "Revert" do PR no GitHub, ou compare/baixe o código de uma tag em Releases/Tags. Não reescreva o histórico da `main`.
+
+## UI
+- Cada painel da UI greybox é um componente React próprio em `src/ui/components/` (ex.: `PhasePanel`, `KitchenPanel`, `MenuPanel`), recebendo só views dos seletores e callbacks de ação. Assim cada um pode virar aba/menu com arte depois sem mexer no core.
+- Não junte painéis num componente só nem coloque regra de jogo neles; um painel novo de um bloco novo entra como componente novo.
