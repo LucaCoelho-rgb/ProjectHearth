@@ -22,11 +22,7 @@ export interface ScarcityConfig {
 }
 
 /** Menor preço por unidade entre os pratos que aceitam `itemId` em `rarity`; null se nenhum. */
-export function ingredientValue(
-  itemId: ItemId,
-  rarity: RarityId,
-  recipes: Record<RecipeId, RecipeDef>,
-): number | null {
+export function ingredientValue(itemId: ItemId, rarity: RarityId, recipes: Record<RecipeId, RecipeDef>): number | null {
   let best: number | null = null;
   for (const recipe of Object.values(recipes)) {
     const units = recipe.requirements.reduce((n, r) => n + r.quantity, 0);

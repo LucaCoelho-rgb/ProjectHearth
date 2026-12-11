@@ -25,8 +25,8 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
       {heroes.team.length > 0 && (
         <p className="mb-2 text-xs opacity-70">
           Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói de pé
-          {heroes.upkeep.gold > 0 ? ` e ${formatNumber(heroes.upkeep.gold)} de ouro` : ''}. Sem isso, o herói luta com fome (−50% de
-          ataque).
+          {heroes.upkeep.gold > 0 ? ` e ${formatNumber(heroes.upkeep.gold)} de ouro` : ''}. Sem isso, o herói luta com
+          fome (−50% de ataque).
         </p>
       )}
       {heroes.team.length === 0 ? (
@@ -47,7 +47,9 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                     ) : (
                       'Alimentado'
                     )}
-                    {h.goldUpkeep > 0 && <span className="opacity-70"> · manutenção {formatNumber(h.goldUpkeep)} ouro/dia</span>}
+                    {h.goldUpkeep > 0 && (
+                      <span className="opacity-70"> · manutenção {formatNumber(h.goldUpkeep)} ouro/dia</span>
+                    )}
                   </span>
                   {h.dead && (
                     <button
@@ -56,7 +58,8 @@ export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
                       onClick={() => onRevive(h.id)}
                       className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Icon name="basicos/reviver" size={12} /> Reviver ({formatNumber(h.reviveCost)} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+                      <Icon name="basicos/reviver" size={12} /> Reviver ({formatNumber(h.reviveCost)}{' '}
+                      <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
                     </button>
                   )}
                   <button

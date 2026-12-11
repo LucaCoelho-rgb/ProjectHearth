@@ -26,7 +26,8 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
-          <Icon name={isDay ? 'basicos/dia' : 'basicos/noite'} size={20} /> {PHASE_LABELS[clock.phase]} {clock.dayNumber}
+          <Icon name={isDay ? 'basicos/dia' : 'basicos/noite'} size={20} /> {PHASE_LABELS[clock.phase]}{' '}
+          {clock.dayNumber}
           <span className="ml-2 text-base font-normal tabular-nums">
             {clock.isPaused && <span className="mr-1 text-xs font-bold">PAUSADO</span>}
             <Icon name="basicos/tempo" size={14} /> {clock.secondsRemaining}s

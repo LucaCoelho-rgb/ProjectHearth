@@ -1,0 +1,205 @@
+/**
+ * Migrações do save: cada uma leva um save da versão N para N+1. Depois de migrar,
+ * o resultado é validado pelo schema (src/core/save/schema.ts).
+ */
+import { STARTING_AREA } from '../../data/areas';
+import { COMBAT, CUSTOMERS, HEROES, MENU, STARTING_RECIPES } from '../../data/balance';
+import { ENEMIES } from '../../data/enemies';
+import { createDefense, rollWave } from '../combat';
+import { createHeroes } from '../heroes';
+import { createKitchen } from '../kitchen';
+import { createSeededRng } from '../rng';
+import { SCHEMA_VERSION } from '../state';
+import { createMenu, createTavern } from '../tavern';
+import { createUpgrades } from '../upgrades';
+import { saveFileSchema } from './schema';
+import type { LoadResult, SaveFile } from './types';
+
+/**
+ * Migrações por versão de origem: cada uma leva um save da versão N para N+1.
+ * Não há migração 1 → 2: por decisão do Luca, saves da Fase 1 são descartados
+ * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
+ * 2 → 3 (Bloco 2): mantém o progresso e acrescenta receitas, cardápio vazio, clientes e
+ * contadores de venda. 3 → 4 (v0.2.2): cozinha com fila vazia. 4 → 5 (Bloco 3): heróis.
+ * O herói garantido só vem para quem ainda está no Dia 1. 5 → 6 (Bloco 4): taverna com HP
+ * cheio, heróis de pé e onda sorteada para a noite atual; quem está no meio da noite
+ * termina a noite sem combate. As receitas já conhecidas continuam conhecidas.
+ * 6 → 7 (Bloco 5): upgrades no nível 0; ouro total da partida começa no ouro de vendas já
+ * registrado, inimigos derrotados em 0 e recrutas igual ao tamanho da equipe.
+ * 7 → 8 (v0.2.6): unidades do combate ganham Regeneração e sangramento (vazios).
+ * 8 → 9: heróis ganham `mealCredit` (falso). 9 → 10: área de coleta por unidade (Floresta).
+ */
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  2: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    return {
+      ...data,
+      schemaVersion: 3,
+      state: {
+        ...state,
+        schemaVersion: 3,
+        knownRecipes: [...STARTING_RECIPES],
+        menu: createMenu(MENU),
+        tavern: createTavern(CUSTOMERS),
+        stats: { ...stats, customersPassed: 0, customersServed: 0, goldEarned: 0 },
+      },
+    };
+  },
+  3: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    return {
+      ...data,
+      schemaVersion: 4,
+      state: { ...state, schemaVersion: 4, kitchen: createKitchen(), stats: { ...stats, dishesCooked: 0 } },
+    };
+  },
+  4: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const clock = isRecord(state.clock) ? state.clock : {};
+    // Quem já passou do Dia 1 não recebe o herói garantido do começo.
+    const heroes = { ...createHeroes(HEROES), guaranteedDone: Number(clock.dayNumber) > 1 };
+    return { ...data, schemaVersion: 5, state: { ...state, schemaVersion: 5, heroes } };
+  },
+  5: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const clock = isRecord(state.clock) ? state.clock : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const night = Number.isInteger(clock.dayNumber) && Number(clock.dayNumber) >= 1 ? Number(clock.dayNumber) : 1;
+    const seed = isNonNegativeInt(state.rngSeed) ? state.rngSeed : 0;
+    const rng = createSeededRng(seed);
+    const defense = createDefense(COMBAT, rollWave(night, { enemies: ENEMIES, combat: COMBAT }, rng.next));
+    const withDead = (h: unknown) => (isRecord(h) ? { ...h, dead: false } : h);
+    return {
+      ...data,
+      schemaVersion: 6,
+      state: {
+        ...state,
+        schemaVersion: 6,
+        rngSeed: rng.seed(),
+        defense,
+        heroes: {
+          ...heroes,
+          team: Array.isArray(heroes.team) ? heroes.team.map(withDead) : heroes.team,
+          visitors: Array.isArray(heroes.visitors)
+            ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: withDead(v.hero) } : v))
+            : heroes.visitors,
+        },
+      },
+    };
+  },
+  6: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    return {
+      ...data,
+      schemaVersion: 7,
+      state: {
+        ...state,
+        schemaVersion: 7,
+        upgrades: createUpgrades(),
+        stats: {
+          ...stats,
+          totalGold: isNonNegativeInt(stats.goldEarned) ? stats.goldEarned : 0,
+          enemiesDefeated: 0,
+          heroesRecruited: Array.isArray(heroes.team) ? heroes.team.length : 0,
+        },
+      },
+    };
+  },
+  7: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : {};
+    const combat = isRecord(defense.combat) ? defense.combat : null;
+    const withEffects = (list: unknown) =>
+      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, regen: null, bleed: null } : u)) : list;
+    return {
+      ...data,
+      schemaVersion: 8,
+      state: {
+        ...state,
+        schemaVersion: 8,
+        defense: combat
+          ? {
+              ...defense,
+              combat: { ...combat, heroes: withEffects(combat.heroes), enemies: withEffects(combat.enemies) },
+            }
+          : state.defense,
+      },
+    };
+  },
+  8: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const noCredit = (h: unknown) => (isRecord(h) ? { ...h, mealCredit: false } : h);
+    return {
+      ...data,
+      schemaVersion: 9,
+      state: {
+        ...state,
+        schemaVersion: 9,
+        heroes: isRecord(state.heroes)
+          ? {
+              ...heroes,
+              team: Array.isArray(heroes.team) ? heroes.team.map(noCredit) : heroes.team,
+              visitors: Array.isArray(heroes.visitors)
+                ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: noCredit(v.hero) } : v))
+                : heroes.visitors,
+            }
+          : state.heroes,
+      },
+    };
+  },
+  9: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const generators = isRecord(state.generators) ? state.generators : {};
+    return {
+      ...data,
+      schemaVersion: 10,
+      state: {
+        ...state,
+        schemaVersion: 10,
+        collectionArea: STARTING_AREA,
+        generators: Object.fromEntries(
+          Object.entries(generators).map(([id, g]) => [
+            id,
+            isRecord(g) && Array.isArray(g.timers) ? { ...g, areas: g.timers.map(() => STARTING_AREA) } : g,
+          ]),
+        ),
+      },
+    };
+  },
+};
+
+/** Converte um save de qualquer versão conhecida para a atual. */
+export function migrate(data: unknown): LoadResult {
+  if (!isRecord(data)) return { ok: false, error: 'invalid-shape' };
+  let current = data;
+  let version = current.schemaVersion;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    return { ok: false, error: 'invalid-shape' };
+  }
+  if (version > SCHEMA_VERSION) return { ok: false, error: 'unsupported-version' };
+
+  while (version < SCHEMA_VERSION) {
+    const migration = MIGRATIONS[version];
+    if (!migration) return { ok: false, error: 'unsupported-version' };
+    current = migration(current);
+    version += 1;
+  }
+
+  const parsed = saveFileSchema.safeParse(current);
+  if (!parsed.success) return { ok: false, error: 'invalid-shape' };
+  const save: SaveFile = parsed.data;
+  return { ok: true, save };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}

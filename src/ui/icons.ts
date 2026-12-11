@@ -35,4 +35,3 @@ export const icon = {
   enemy: (id: string) => `inimigos/${id}`,
   special: (id: string) => `habilidades/${SPECIAL_ICONS[id] ?? id}`,
 };
-

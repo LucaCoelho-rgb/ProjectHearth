@@ -1,0 +1,119 @@
+/** Seletores do Balcão: equipe, visitantes, chances de classe e upkeep. */
+import type { HeroStats } from '../../data/heroes';
+import type { RarityId } from '../../data/rarities';
+import { damageRange, reviveCost } from '../combat';
+import { classWeights, heroStats, menuTags, recruitFee, type Hero } from '../heroes';
+import type { SimulationConfig } from '../loop';
+import type { GameSnapshot } from '../state';
+
+export interface HeroCardView {
+  id: number;
+  classId: Hero['classId'];
+  name: string;
+  className: string;
+  roleText: string;
+  rarity: RarityId;
+  rarityName: string;
+  /** Tags que a classe gosta, por nome. */
+  likes: string[];
+  /** Stats finais (base + modificadores). */
+  stats: HeroStats;
+  /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
+  attackRange: { min: number; max: number };
+}
+
+export interface TeamHeroView extends HeroCardView {
+  hungry: boolean;
+  /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
+  mealCredit: boolean;
+  goldUpkeep: number;
+  /** Caiu em combate: precisa ser revivido. */
+  dead: boolean;
+  reviveCost: number;
+  /** Dá para reviver agora (de Dia e com ouro). */
+  canRevive: boolean;
+}
+
+export interface VisitorView extends HeroCardView {
+  status: 'waiting' | 'eating' | 'ready';
+  /** Segundos de espera ou refeição restantes (null quando pronto). */
+  secondsLeft: number | null;
+  dishName: string | null;
+  fee: number;
+  canRecruit: boolean;
+  blocker: 'team-full' | 'gold' | null;
+}
+
+export interface HeroesView {
+  team: TeamHeroView[];
+  teamLimit: number;
+  visitors: VisitorView[];
+  /** Segundos até a próxima chance de herói; null à noite. */
+  nextHeroIn: number | null;
+  /** Chance de cada classe se um herói aparecer agora (guiada pelas tags do cardápio). */
+  classOdds: { className: string; chance: number }[];
+  /** Upkeep da próxima noite: pratos e ouro necessários. */
+  upkeep: { dishes: number; gold: number };
+}
+
+function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
+  const cls = config.classes[hero.classId];
+  const stats = heroStats(hero, config);
+  return {
+    id: hero.id,
+    classId: hero.classId,
+    name: hero.name,
+    className: cls.names[hero.gender],
+    roleText: cls.roleText,
+    rarity: hero.rarity,
+    rarityName: config.rarities[hero.rarity].name,
+    likes: cls.likes.map((t) => config.tags[t].name),
+    stats,
+    attackRange: damageRange(stats.attack, config.combat.variance),
+  };
+}
+
+export function selectHeroes(state: GameSnapshot, config: SimulationConfig): HeroesView {
+  const { team, visitors } = state.heroes;
+  const full = team.length >= config.heroes.teamLimit;
+  const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
+  const total = weights.reduce((n, w) => n + w.weight, 0);
+  return {
+    team: team.map((h) => {
+      const cost = reviveCost(h.rarity, config);
+      return {
+        ...heroCard(h, config),
+        hungry: h.hungry,
+        mealCredit: h.mealCredit,
+        goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
+        dead: h.dead,
+        reviveCost: cost,
+        canRevive: h.dead && state.clock.phase === 'day' && state.resources.gold >= cost,
+      };
+    }),
+    teamLimit: config.heroes.teamLimit,
+    visitors: visitors.map((v) => {
+      const fee = recruitFee(v.hero, config);
+      const blocker = full ? 'team-full' : state.resources.gold < fee ? 'gold' : null;
+      return {
+        ...heroCard(v.hero, config),
+        status: v.status,
+        secondsLeft: v.status === 'ready' ? null : Math.max(0, Math.ceil(v.timeLeft - 1e-9)),
+        dishName: v.dishId ? config.items[v.dishId].name : null,
+        fee,
+        canRecruit: v.status === 'ready' && blocker === null,
+        blocker: v.status === 'ready' ? blocker : null,
+      };
+    }),
+    nextHeroIn: state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.heroes.nextHeroIn - 1e-9)) : null,
+    classOdds: weights.map((w) => ({
+      className: config.classes[w.value].names.m,
+      chance: total > 0 ? w.weight / total : 0,
+    })),
+    upkeep: {
+      // Recém-recrutados já têm a 1ª noite paga pela refeição da visita.
+      dishes: team.filter((h) => !h.dead && !h.mealCredit).length,
+      gold: team.reduce((n, h) => n + (h.dead || h.mealCredit ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
+    },
+  };
+}

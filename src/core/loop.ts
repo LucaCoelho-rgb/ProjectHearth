@@ -5,20 +5,16 @@
 import type { AreaDef, AreaId } from '../data/areas';
 import { applyAction, type EngineCommand, type GameAction } from './actions';
 import { advanceClock, type ClockConfig } from './clock';
-import {
-  completeCollection,
-  elapseCollection,
-  nextCollection,
-  type GeneratorConfigMap,
-} from './generators';
+import { completeCollection, elapseCollection, nextCollection, type GeneratorConfigMap } from './generators';
 import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
-import { createInitialState, type GameSnapshot, type GameState, type PhaseId } from './state';
+import { createInitialState, type GameSnapshot, type GameState, type GeneratorId, type PhaseId } from './state';
 import { deliverReady, elapseKitchen, type CookingConfig } from './kitchen';
 import type { ScarcityConfig } from './scarcity';
 import type { HeroTables } from './heroes';
 import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroVisits';
 import { onPhaseStart } from './phases';
+import { EPS, LOOP_GUARDS, guardExceeded } from './guards';
 import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';
 import type { EnemyDef, EnemyId } from '../data/enemies';
 import type { UpgradeDef, UpgradeId } from '../data/upgrades';
@@ -82,8 +78,12 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
   const rng = createSeededRng(state.rngSeed);
   let s = state;
   let remaining = dtSeconds;
-  // Limite de segurança: cada volta consome até a próxima fronteira de fase.
-  for (let guard = 0; remaining > 1e-9 && guard < 10_000; guard++) {
+  // Cada volta consome até a próxima fronteira de fase.
+  for (let guard = 0; remaining > EPS; guard++) {
+    if (guard >= LOOP_GUARDS.phasesPerStep) {
+      s = guardExceeded('step', LOOP_GUARDS.phasesPerStep, s);
+      break;
+    }
     const advanced = advanceClock(s.clock, remaining, config.clock);
     s = simulatePhase(s, s.clock.phase, advanced.consumedSeconds, config, rng.next);
     if (s.defense.defeated) break;
@@ -95,7 +95,43 @@ export function step(state: GameState, dtSeconds: number, config: SimulationConf
   return { ...s, rngSeed: rng.seed(), elapsedSeconds: state.elapsedSeconds + dtSeconds };
 }
 
-type EventKind = 'diner' | 'kitchen' | 'hero' | 'collection' | 'customer' | 'heroArrival' | 'combat';
+/** Próximo evento de uma fase: quando acontece e como resolvê-lo. */
+interface PhaseEvent {
+  t: number;
+  resolve: (s: GameState) => GameState;
+}
+
+/**
+ * Lista os próximos eventos possíveis, na ordem de desempate (empates: refeição termina,
+ * prato fica pronto, coleta, cliente chega, herói, combate).
+ */
+function upcomingEvents(s: GameState, phase: PhaseId, config: SimulationConfig, rng: Rng): PhaseEvent[] {
+  const events: PhaseEvent[] = [];
+  const day = phase === 'day';
+
+  const diner = firstDiner(s);
+  if (diner >= 0) events.push({ t: s.tavern.diners[diner]!.remaining, resolve: (x) => finishMeal(x, diner, config) });
+
+  // Prato pronto esperando espaço (remaining 0) não gera evento: sai quando abrir espaço.
+  // A entrega em si acontece depois de cada evento, em `deliver`.
+  const cooking = s.kitchen.queue[0];
+  if (cooking && cooking.remaining > EPS) events.push({ t: cooking.remaining, resolve: (x) => x });
+
+  const collection = nextCollection(s.generators, phase, config.generators);
+  if (collection)
+    events.push({ t: collection.t, resolve: (x) => collect(x, collection.id, collection.index, config, rng) });
+
+  if (day) events.push({ t: s.tavern.nextCustomerIn, resolve: (x) => customerArrives(x, config, rng) });
+
+  const hero = nextHeroEvent(s.heroes);
+  if (hero) events.push({ t: hero.t, resolve: (x) => resolveHeroEvent(x, hero.index, config, rng) });
+  if (day) events.push({ t: s.heroes.nextHeroIn, resolve: (x) => resolveHeroEvent(x, 'arrival', config, rng) });
+
+  const combat = nextCombatEvent(s.defense.combat, config);
+  if (combat !== null) events.push({ t: combat, resolve: (x) => resolveCombatEvent(x, config, rng) });
+
+  return events;
+}
 
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
 function simulatePhase(
@@ -112,92 +148,82 @@ function simulatePhase(
   let s = seatHeroes(deliver(state, config), config);
   let left = dt;
 
-  for (let guard = 0; guard < 100_000; guard++) {
-    // Próximo evento. Empates: refeição termina, prato fica pronto, coleta, cliente chega.
-    const collection = nextCollection(s.generators, phase, config.generators);
-    let diner = -1;
-    s.tavern.diners.forEach((d, i) => {
-      if (diner < 0 || d.remaining < s.tavern.diners[diner]!.remaining - 1e-9) diner = i;
-    });
-    const candidates: { kind: EventKind; t: number }[] = [];
-    if (diner >= 0) candidates.push({ kind: 'diner', t: s.tavern.diners[diner]!.remaining });
-    const cooking = s.kitchen.queue[0];
-    // Prato pronto esperando espaço (remaining 0) não gera evento: sai quando abrir espaço.
-    if (cooking && cooking.remaining > 1e-9) candidates.push({ kind: 'kitchen', t: cooking.remaining });
-    if (collection) candidates.push({ kind: 'collection', t: collection.t });
-    if (customersActive) candidates.push({ kind: 'customer', t: s.tavern.nextCustomerIn });
-    const heroEvent = nextHeroEvent(s.heroes);
-    if (heroEvent) candidates.push({ kind: 'hero', t: heroEvent.t });
-    if (customersActive) candidates.push({ kind: 'heroArrival', t: s.heroes.nextHeroIn });
-    const combat = nextCombatEvent(s.defense.combat, config);
-    if (combat !== null) candidates.push({ kind: 'combat', t: combat });
-    let next: { kind: EventKind; t: number } | null = null;
-    for (const c of candidates) if (next === null || c.t < next.t - 1e-9) next = c;
+  for (let guard = 0; guard < LOOP_GUARDS.eventsPerPhaseStep; guard++) {
+    let next: PhaseEvent | null = null;
+    for (const e of upcomingEvents(s, phase, config, rng)) if (next === null || e.t < next.t - EPS) next = e;
 
-    if (next === null || next.t > left + 1e-9) {
+    if (next === null || next.t > left + EPS) {
       return deliver(elapse(s, phase, left, customersActive, config), config);
     }
     const t = Math.max(0, next.t);
-    s = elapse(s, phase, t, customersActive, config);
+    s = next.resolve(elapse(s, phase, t, customersActive, config));
     left -= t;
-
-    if (next.kind === 'diner') {
-      const done = s.tavern.diners[diner]!;
-      // Taverna danificada vende por menos.
-      const paid = penalizedPrice(done.price, s.defense, config.tavern);
-      s = {
-        ...s,
-        resources: { ...s.resources, gold: s.resources.gold + paid },
-        tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== diner) },
-        stats: {
-          ...s.stats,
-          customersServed: s.stats.customersServed + 1,
-          goldEarned: s.stats.goldEarned + paid,
-          totalGold: s.stats.totalGold + paid,
-        },
-      };
-    } else if (next.kind === 'hero' || next.kind === 'heroArrival') {
-      s = resolveHeroEvent(s, next.kind === 'heroArrival' ? 'arrival' : heroEvent!.index, config, rng);
-    } else if (next.kind === 'combat') {
-      s = resolveCombatEvent(s, config, rng);
-      if (s.defense.defeated) return s;
-    } else if (next.kind === 'kitchen') {
-      // O tempo já zerou o pedido; a entrega acontece logo abaixo.
-    } else if (next.kind === 'collection' && collection) {
-      const c = completeCollection(
-        {
-          generators: s.generators,
-          inventory: s.inventory,
-          itemsCollected: s.stats.itemsCollected,
-          itemsLost: s.stats.itemsLost,
-        },
-        collection.id,
-        collection.index,
-        config,
-        rng,
-      );
-      s = {
-        ...s,
-        generators: c.generators,
-        inventory: c.inventory,
-        stats: { ...s.stats, itemsCollected: c.itemsCollected, itemsLost: c.itemsLost },
-      };
-    } else {
-      const arrival = resolveArrival(s.inventory, s.menu, config, rng);
-      s = {
-        ...s,
-        inventory: arrival.inventory,
-        tavern: {
-          nextCustomerIn: config.customers.arrivalSeconds,
-          diners: arrival.diner ? [...s.tavern.diners, arrival.diner] : s.tavern.diners,
-        },
-        stats: { ...s.stats, customersPassed: s.stats.customersPassed + 1 },
-      };
-    }
+    if (s.defense.defeated) return s;
     // Qualquer evento pode liberar espaço ou trazer prato: tenta entregar e servir heróis.
     s = seatHeroes(deliver(s, config), config);
   }
-  return s;
+  return guardExceeded('simulatePhase', LOOP_GUARDS.eventsPerPhaseStep, s);
+}
+
+/** Índice do cliente que termina de comer primeiro (-1 sem clientes). */
+function firstDiner(s: GameState): number {
+  let best = -1;
+  s.tavern.diners.forEach((d, i) => {
+    if (best < 0 || d.remaining < s.tavern.diners[best]!.remaining - EPS) best = i;
+  });
+  return best;
+}
+
+/** Cliente termina a refeição e paga (menos, se a taverna estiver danificada). */
+function finishMeal(s: GameState, index: number, config: SimulationConfig): GameState {
+  const paid = penalizedPrice(s.tavern.diners[index]!.price, s.defense, config.tavern);
+  return {
+    ...s,
+    resources: { ...s.resources, gold: s.resources.gold + paid },
+    tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== index) },
+    stats: {
+      ...s.stats,
+      customersServed: s.stats.customersServed + 1,
+      goldEarned: s.stats.goldEarned + paid,
+      totalGold: s.stats.totalGold + paid,
+    },
+  };
+}
+
+/** Uma unidade de coleta entrega o que trouxe (item perdido se o estoque estiver cheio). */
+function collect(s: GameState, id: GeneratorId, index: number, config: SimulationConfig, rng: Rng): GameState {
+  const c = completeCollection(
+    {
+      generators: s.generators,
+      inventory: s.inventory,
+      itemsCollected: s.stats.itemsCollected,
+      itemsLost: s.stats.itemsLost,
+    },
+    id,
+    index,
+    config,
+    rng,
+  );
+  return {
+    ...s,
+    generators: c.generators,
+    inventory: c.inventory,
+    stats: { ...s.stats, itemsCollected: c.itemsCollected, itemsLost: c.itemsLost },
+  };
+}
+
+/** Um cliente passa na porta: entra (e senta) ou vai embora. */
+function customerArrives(s: GameState, config: SimulationConfig, rng: Rng): GameState {
+  const arrival = resolveArrival(s.inventory, s.menu, config, rng);
+  return {
+    ...s,
+    inventory: arrival.inventory,
+    tavern: {
+      nextCustomerIn: config.customers.arrivalSeconds,
+      diners: arrival.diner ? [...s.tavern.diners, arrival.diner] : s.tavern.diners,
+    },
+    stats: { ...s.stats, customersPassed: s.stats.customersPassed + 1 },
+  };
 }
 
 /** Entrega no estoque os pratos prontos que couberem. */
@@ -228,9 +254,7 @@ function elapse(
     defense: s.defense.combat ? { ...s.defense, combat: elapseCombat(s.defense.combat, t, config) } : s.defense,
     generators: elapseCollection(s.generators, phase, t, config.generators),
     tavern: {
-      nextCustomerIn: customersActive
-        ? Math.max(0, s.tavern.nextCustomerIn - t)
-        : s.tavern.nextCustomerIn,
+      nextCustomerIn: customersActive ? Math.max(0, s.tavern.nextCustomerIn - t) : s.tavern.nextCustomerIn,
       diners: s.tavern.diners.map((d) => ({ ...d, remaining: Math.max(0, d.remaining - t) })),
     },
   };
@@ -248,7 +272,7 @@ export function advance(
 ): GameState {
   let remaining = Math.min(Math.max(0, rawDtSeconds), loop.maxDtSeconds);
   let next = state;
-  while (remaining > 1e-9) {
+  while (remaining > EPS) {
     const dt = Math.min(remaining, loop.maxSubstepSeconds);
     next = step(next, dt, simulation);
     remaining -= dt;
@@ -318,7 +342,7 @@ export function createEngine(options: EngineOptions): GameEngine {
     lastTime = t;
     state = advance(state, rawDt, simulation, loop);
     sinceAutosave += Math.min(Math.max(0, rawDt), loop.maxDtSeconds);
-    if (sinceAutosave + 1e-9 >= loop.autosaveSeconds) save();
+    if (sinceAutosave + EPS >= loop.autosaveSeconds) save();
     notify();
   };
 

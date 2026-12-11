@@ -16,3 +16,11 @@
 ## UI
 - Cada painel da UI greybox é um componente React próprio em `src/ui/components/` (ex.: `PhasePanel`, `KitchenPanel`, `MenuPanel`), recebendo só views dos seletores e callbacks de ação. Assim cada um pode virar aba/menu com arte depois sem mexer no core.
 - Não junte painéis num componente só nem coloque regra de jogo neles; um painel novo de um bloco novo entra como componente novo.
+
+## Qualidade de código
+- Antes de abrir ou atualizar um PR, rode `npm run format`, `npm run lint`, `npm run typecheck` e `npm test`. O workflow `.github/workflows/ci.yml` roda as mesmas checagens (com `format:check`) em todo PR e falha se algo não passar.
+- Lint é o oxlint (`.oxlintrc.json`), porque o plugin de TypeScript do ESLint ainda não suporta o TypeScript 7. Formatação é o Prettier (`.prettierrc.json`).
+- Não desligue regras de lint para passar no CI; se uma regra não fizer sentido num trecho, use `// oxlint-disable-next-line <regra>` com um comentário explicando o motivo.
+- Arquivos com mais de 400 linhas ou funções muito longas devem ser divididos por assunto (como `src/core/combat/`, `src/core/selectors/` e `src/core/save/`).
+- A UI segue a regra da seção UI: cada aba em `src/ui/tabs/` chama só os seletores dela.
+
