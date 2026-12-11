@@ -24,10 +24,20 @@ import { DefeatScreen } from './components/DefeatScreen';
 import { UpgradesPanel } from './components/UpgradesPanel';
 import { DefensePanel } from './components/DefensePanel';
 import { VisitorsPanel } from './components/VisitorsPanel';
-import { PhasePanel } from './components/PhasePanel';
-import { ResourcesPanel } from './components/ResourcesPanel';
 import { SavePanel } from './components/SavePanel';
+import { TabBar, type TabItem } from './components/TabBar';
+import { TopBar } from './components/TopBar';
 import { useGame } from './useGame';
+import { useEffect, useState } from 'react';
+
+type TabId = 'taverna' | 'cozinha' | 'balcao' | 'melhorias';
+
+const TABS: readonly TabItem<TabId>[] = [
+  { id: 'taverna', label: 'Taverna' },
+  { id: 'cozinha', label: 'Cozinha' },
+  { id: 'balcao', label: 'Balcão' },
+  { id: 'melhorias', label: 'Melhorias' },
+];
 
 export function App({ engine }: { engine: GameEngine }) {
   const { snapshot, dispatch, command } = useGame(engine);
@@ -41,6 +51,12 @@ export function App({ engine }: { engine: GameEngine }) {
   const heroes = selectHeroes(snapshot, SIMULATION);
   const defense = selectDefense(snapshot, SIMULATION);
   const upgrades = selectUpgrades(snapshot, SIMULATION);
+  const [tab, setTab] = useState<TabId>('taverna');
+
+  // Ao anoitecer, leva o jogador para a Taverna, onde fica o combate.
+  useEffect(() => {
+    if (clock.phase === 'night') setTab('taverna');
+  }, [clock.phase]);
 
   if (defense.defeated) {
     return (
@@ -54,46 +70,64 @@ export function App({ engine }: { engine: GameEngine }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl space-y-4 p-6 font-mono">
-      <header>
+    <main className="mx-auto min-h-screen max-w-2xl space-y-4 px-6 pb-6 font-mono">
+      <TopBar
+        clock={clock}
+        gold={snapshot.resources.gold}
+        onTogglePause={() => dispatch({ type: 'setPaused', paused: !clock.isPaused })}
+        onSkipToNight={() => dispatch({ type: 'skipToNight' })}
+        onSkipToDay={() => dispatch({ type: 'skipToDay' })}
+      />
+      <header className="flex items-baseline justify-between">
         <h1 className="text-xl font-bold">Hearth</h1>
         <p className="text-sm opacity-70">Greybox da Fase 2 · v{__APP_VERSION__}</p>
       </header>
-      <PhasePanel
-        clock={clock}
-        onTogglePause={() => dispatch({ type: 'setPaused', paused: !clock.isPaused })}
-        onSkipToNight={() => dispatch({ type: 'skipToNight' })}
-      />
-      <ResourcesPanel resources={snapshot.resources} />
-      <CombatPanel defense={defense} />
-      <DefensePanel defense={defense} onRepair={(fraction) => dispatch({ type: 'repairTavern', fraction })} />
-      <UpgradesPanel upgrades={upgrades} onBuy={(upgradeId) => dispatch({ type: 'buyUpgrade', upgradeId })} />
-      <GeneratorsPanel
-        generators={generators}
-        onBuy={(generatorId) => dispatch({ type: 'buyGenerator', generatorId })}
-      />
-      <MenuPanel
-        menu={menu}
-        tavern={tavern}
-        onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId })}
-        onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor })}
-      />
-      <VisitorsPanel heroes={heroes} onRecruit={(heroId) => dispatch({ type: 'recruitHero', heroId })} />
-      <TeamPanel
-        heroes={heroes}
-        onDismiss={(heroId) => dispatch({ type: 'dismissHero', heroId })}
-        onRevive={(heroId) => dispatch({ type: 'reviveHero', heroId })}
-      />
-      <KitchenQueuePanel queue={kitchenQueue} onCancel={(index) => dispatch({ type: 'cancelCook', index })} />
-      <KitchenPanel
-        recipes={kitchen}
-        onCook={(recipeId, rarity, times) => dispatch({ type: 'cook', recipeId, rarity, times })}
-      />
-      <InventoryPanel
-        inventory={inventory}
-        onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}
-      />
-      <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} />
+      <TabBar tabs={TABS} active={tab} onSelect={setTab} />
+      {tab === 'taverna' && (
+        <>
+          <CombatPanel defense={defense} />
+          <DefensePanel defense={defense} onRepair={(fraction) => dispatch({ type: 'repairTavern', fraction })} />
+          <MenuPanel
+            menu={menu}
+            tavern={tavern}
+            onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId })}
+            onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor })}
+          />
+        </>
+      )}
+      {tab === 'cozinha' && (
+        <>
+          <KitchenQueuePanel queue={kitchenQueue} onCancel={(index) => dispatch({ type: 'cancelCook', index })} />
+          <KitchenPanel
+            recipes={kitchen}
+            onCook={(recipeId, rarity, times) => dispatch({ type: 'cook', recipeId, rarity, times })}
+          />
+          <InventoryPanel
+            inventory={inventory}
+            onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}
+          />
+          <GeneratorsPanel
+            generators={generators}
+            onBuy={(generatorId) => dispatch({ type: 'buyGenerator', generatorId })}
+          />
+        </>
+      )}
+      {tab === 'balcao' && (
+        <>
+          <VisitorsPanel heroes={heroes} onRecruit={(heroId) => dispatch({ type: 'recruitHero', heroId })} />
+          <TeamPanel
+            heroes={heroes}
+            onDismiss={(heroId) => dispatch({ type: 'dismissHero', heroId })}
+            onRevive={(heroId) => dispatch({ type: 'reviveHero', heroId })}
+          />
+        </>
+      )}
+      {tab === 'melhorias' && (
+        <UpgradesPanel upgrades={upgrades} onBuy={(upgradeId) => dispatch({ type: 'buyUpgrade', upgradeId })} />
+      )}
+      <footer className="border-t-2 border-neutral-300 pt-4">
+        <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} />
+      </footer>
     </main>
   );
 }
