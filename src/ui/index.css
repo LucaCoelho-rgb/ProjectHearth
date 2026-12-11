@@ -1,1 +1,21 @@
 @import 'tailwindcss';
+
+/* Aviso de transição Dia/Noite: entra e sai escurecendo (duração vem do componente). */
+@keyframes phase-transition {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.phase-transition {
+  animation-name: phase-transition;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}

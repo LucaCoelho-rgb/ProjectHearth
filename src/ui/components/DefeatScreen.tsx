@@ -5,10 +5,11 @@ import { formatNumber } from '../format';
 interface Props {
   summary: RunSummaryView;
   onRestart: () => void;
+  onMenu: () => void;
 }
 
 /** Tela de derrota: resumo da partida, pontuação e reinício. */
-export function DefeatScreen({ summary, onRestart }: Props) {
+export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
   const rows: [string, number][] = [
     ['Noites sobrevividas', summary.nightsSurvived],
     ['Inimigos derrotados', summary.enemiesDefeated],
@@ -40,6 +41,13 @@ export function DefeatScreen({ summary, onRestart }: Props) {
         className="mt-4 rounded border border-red-700 bg-white px-4 py-2 font-bold hover:bg-red-100"
       >
         Nova partida
+      </button>
+      <button
+        type="button"
+        onClick={onMenu}
+        className="mt-4 ml-2 rounded border border-red-700 px-4 py-2 hover:bg-red-100"
+      >
+        <Icon name="basicos/menu" /> Voltar ao menu
       </button>
     </section>
   );

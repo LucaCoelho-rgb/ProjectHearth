@@ -1,0 +1,165 @@
+/**
+ * Engine: dono do estado vivo, do timer, da persistência e das pausas da UI (menu e
+ * aviso de transição). Mede tempo real e chama `advance`; a simulação fica em `loop.ts`.
+ */
+import { applyAction, type EngineCommand, type GameAction } from './actions';
+import { isPhaseAdvance } from './clock';
+import { EPS } from './guards';
+import { advance, type LoopConfig, type SimulationConfig } from './loop';
+import {
+  SAVE_STORAGE_KEY,
+  createSaveFile,
+  decodeExport,
+  deserialize,
+  encodeExport,
+  serialize,
+  type ExportString,
+  type LoadResult,
+  type SaveStorage,
+} from './save';
+import { createInitialState, type GameSnapshot, type GameState } from './state';
+
+/** Fonte de tempo em ms (performance.now em produção, falsa nos testes). */
+export type TimeSource = () => number;
+
+export type EngineListener = (snapshot: GameSnapshot) => void;
+
+export type EngineCommandResult =
+  | { type: 'saved'; savedAt: number }
+  | { type: 'exported'; payload: ExportString }
+  | { type: 'imported'; result: LoadResult };
+
+/** Engine: dono do estado vivo, do timer e da persistência. */
+export interface GameEngine {
+  start(): void;
+  stop(): void;
+  getSnapshot(): GameSnapshot;
+  subscribe(listener: EngineListener): () => void;
+  dispatch(action: GameAction): void;
+  command(command: EngineCommand): EngineCommandResult;
+  /**
+   * Segura (ou solta) o tempo por um motivo da UI, como o menu inicial aberto. Enquanto
+   * houver algum motivo ativo, o tempo real não entra na simulação nem no autosave.
+   */
+  setHold(reason: string, held: boolean): void;
+}
+
+export interface EngineOptions {
+  simulation: SimulationConfig;
+  loop: LoopConfig;
+  storage: SaveStorage;
+  /** Relógio monotônico em ms para medir dt (padrão: performance.now). */
+  now?: TimeSource;
+  /** Relógio de parede em ms para carimbar saves (padrão: Date.now). */
+  wallClock?: TimeSource;
+  /** Semente de uma partida nova (padrão: aleatória). */
+  newSeed?: () => number;
+}
+
+export function createEngine(options: EngineOptions): GameEngine {
+  const { simulation, loop, storage } = options;
+  const now = options.now ?? (() => performance.now());
+  const wallClock = options.wallClock ?? (() => Date.now());
+  const newSeed = options.newSeed ?? (() => Math.floor(Math.random() * 2 ** 32));
+
+  // Save ausente, corrompido ou de versão antiga (Fase 1) vira partida nova, sem aviso.
+  let state: GameState = loadFromStorage(storage) ?? createInitialState(newSeed());
+  const listeners = new Set<EngineListener>();
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let lastTime = 0;
+  let sinceAutosave = 0;
+  const holds = new Set<string>();
+  /** Até quando (em `now()`) o jogo fica parado no aviso de transição de fase. */
+  let transitionUntil = -Infinity;
+
+  /** Começa o aviso de transição se o estado acabou de virar de fase. */
+  const holdOnPhaseAdvance = (before: GameState, t: number) => {
+    if (loop.transitionSeconds > 0 && isPhaseAdvance(before.clock, state.clock))
+      transitionUntil = t + loop.transitionSeconds * 1000;
+  };
+
+  const notify = () => {
+    for (const listener of listeners) listener(state);
+  };
+
+  const save = (): number => {
+    const savedAt = wallClock();
+    storage.write(SAVE_STORAGE_KEY, serialize(state, savedAt));
+    sinceAutosave = 0;
+    return savedAt;
+  };
+
+  const tick = () => {
+    const t = now();
+    const rawDt = (t - lastTime) / 1000;
+    lastTime = t;
+    // Menu aberto ou aviso de transição na tela: o tempo real passa sem virar tempo de jogo.
+    if (holds.size > 0 || t < transitionUntil) return;
+    const before = state;
+    state = advance(state, rawDt, simulation, loop, { stopAtPhaseChange: loop.transitionSeconds > 0 });
+    holdOnPhaseAdvance(before, t);
+    sinceAutosave += Math.min(Math.max(0, rawDt), loop.maxDtSeconds);
+    if (sinceAutosave + EPS >= loop.autosaveSeconds) save();
+    notify();
+  };
+
+  return {
+    start() {
+      if (timer !== null) return;
+      lastTime = now();
+      timer = setInterval(tick, loop.tickMs);
+    },
+    stop() {
+      if (timer === null) return;
+      clearInterval(timer);
+      timer = null;
+      save();
+    },
+    getSnapshot: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    dispatch(action) {
+      const result = applyAction(state, action, simulation);
+      if (!result.ok) return;
+      const before = state;
+      state = result.state;
+      holdOnPhaseAdvance(before, now()); // botões de pular também mostram a transição
+      if (action.type === 'hardReset') {
+        storage.remove(SAVE_STORAGE_KEY);
+        save();
+      }
+      notify();
+    },
+    command(command): EngineCommandResult {
+      switch (command.type) {
+        case 'saveNow':
+          return { type: 'saved', savedAt: save() };
+        case 'exportSave':
+          return { type: 'exported', payload: encodeExport(createSaveFile(state, wallClock())) };
+        case 'importSave': {
+          const result = decodeExport(command.payload);
+          if (result.ok) {
+            state = result.save.state;
+            save();
+            notify();
+          }
+          return { type: 'imported', result };
+        }
+      }
+    },
+    setHold(reason, held) {
+      if (held) holds.add(reason);
+      else holds.delete(reason);
+    },
+  };
+}
+
+/** Lê o save do armazenamento; save ausente, corrompido ou antigo vira `null` (começa do zero). */
+export function loadFromStorage(storage: SaveStorage): GameState | null {
+  const raw = storage.read(SAVE_STORAGE_KEY);
+  if (raw === null) return null;
+  const result: LoadResult = deserialize(raw);
+  return result.ok ? result.save.state : null;
+}

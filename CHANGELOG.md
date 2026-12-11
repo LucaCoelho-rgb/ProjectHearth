@@ -5,6 +5,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.10] - 2026-12-11 — Menu inicial e transições Dia/Noite
+Proposta aprovada por Luca, com o tempo parado durante a transição.
+- **Menu inicial:** o jogo abre num menu com Continuar (só aparece com uma partida em andamento e mostra o dia), Nova partida (pede um segundo clique se for apagar uma partida em andamento) e Importar save. O tempo de jogo fica parado enquanto o menu está aberto. Botão Menu no rodapé, ao lado do Save (#23).
+- **Transições Dia/Noite:** na virada de fase aparece um aviso em tela cheia por 1,5s, com escurecimento suave: "Noite N / Os inimigos se aproximam" e "Amanhece / Dia N". O tempo de jogo fica parado durante o aviso, e o resto do tick que passou da virada é descartado, para ser justo com o jogador. Vale também para Pular para a Noite/Dia (`LOOP.transitionSeconds`) (#23).
+- **Tema da noite:** enquanto dura a noite, o fundo da interface fica num tom azulado mais escuro (#23).
+- **Tela de derrota:** ganhou "Voltar ao menu", além de "Nova partida" (#23).
+- Core: o engine saiu de `loop.ts` para `src/core/engine.ts` e ganhou `setHold` (pausas da UI); `step`/`advance` aceitam `stopAtPhaseChange`; `isPhaseAdvance` em `clock.ts`; seletores `selectStartMenu` e `selectPhaseTransition`. Save sem mudança de formato (#23).
+- Ícones novos: `basicos/menu`, `basicos/nova_partida` e `basicos/importar` (#23).
+- Status: registra o merge do #21 e o PR #22 (nomes dos heróis, do Luca).
+
 ## [0.2.9] - 2026-12-11 — Ajustes de QoL e Longevidade
 Ajustes aprovados por Luca a partir do playtest com bot (240 partidas na v0.2.8).
 - **Noite acaba quando a onda cai:** assim que o último inimigo cai, o Dia começa na hora. A Noite tem teto de 45s (antes, 30s fixos; 45s escolhido pelo Luca depois do playtest, contra 90s e 60s). Desligável com `COMBAT.endNightWhenWaveCleared` (#21).
@@ -17,7 +27,6 @@ Ajustes aprovados por Luca a partir do playtest com bot (240 partidas na v0.2.8)
 - **Primeiro chefe na noite 7**, a mesma que libera a última receita; depois a cada 5 noites (12, 17...). Antes: noites 5, 10, 15 (`COMBAT.firstBossNight`) (#21).
 - **Registro de combate:** dano, cura, reviver, escudo, Regeneração e golpes na taverna aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, uma cura podia aparecer como `20.00000007`). O registro usa o mesmo formatador do resto da UI, agora em `src/core/selectors/number.ts` (#21).
 - Save `schemaVersion` 11 com migração: a reputação começa com as vendas a clientes já registradas (#21).
-- **Registro de combate:** dano, cura, reviver, escudo, Regeneração e golpes na taverna aparecem com no máximo 1 casa decimal, arredondados para o mais próximo (antes, uma cura podia aparecer como `20.00000007`). O registro usa o mesmo formatador do resto da UI, agora em `src/core/selectors/number.ts` (#21).
 
 ## [0.2.8] - 2026-12-11 — Qualidade de código
 Nada muda nas regras do jogo: a mesma semente dá exatamente a mesma partida de antes.

@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOOP, SIMULATION } from '../data/balance';
 import { applyAction } from './actions';
 import { addItem, countItem, countUsedSlots } from './inventory';
-import { advance, createEngine, step } from './loop';
+import { createEngine } from './engine';
+import { advance, step } from './loop';
 import { SAVE_STORAGE_KEY, createMemoryStorage, deserialize } from './save';
 import { createInitialState, type GameState } from './state';
 

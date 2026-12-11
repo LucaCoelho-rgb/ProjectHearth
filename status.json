@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.9",
-    "tag": "v0.2.9",
+    "current": "0.2.10",
+    "tag": "v0.2.10",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "combat-log-rounding"
+    "nextStep": "phase2-menu-transitions"
   },
   "steps": [
     {
@@ -126,14 +126,14 @@
     {
       "id": "combat-log-rounding",
       "title": "Ajustes de QoL e Longevidade (v0.2.9): noite acaba com a onda (teto 45s), reputação, escolha do prato por preço, nova fórmula de preço, receitas mais tarde, coleta só do útil, bônus de tag 1,5, chefe na noite 7, registro de combate arredondado",
-      "status": "in_review",
+      "status": "done",
       "pr": 21
     },
     {
       "id": "phase2-menu-transitions",
       "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.10)",
-      "status": "todo",
-      "pr": null
+      "status": "in_review",
+      "pr": 23
     },
     {
       "id": "phase2-acceptance",
@@ -266,8 +266,20 @@
     {
       "number": 21,
       "title": "Atualizações QoL e Longevidade (v0.2.9)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21"
+    },
+    {
+      "number": 22,
+      "title": "Nomes dos heróis (PR do Luca)",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22"
+    },
+    {
+      "number": 23,
+      "title": "v0.2.10: menu inicial e transições Dia/Noite",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23"
     }
   ],
   "decisions": [
@@ -526,6 +538,14 @@
     {
       "id": "qol-longevity-v029",
       "decision": "Após o playtest com bot (v0.2.8), Luca aprovou em 2026-12-11: leveling fica para o início da Fase 3; a Noite acaba quando a onda cai, com teto de 45s (Luca escolheu 45s em vez de 90s após o bot mostrar 27% de mortes até a noite 4 com 90s); reputação simples que conta as vendas (efeitos depois); cliente escolhe o prato com peso pelo preço recomendado; chance de entrar = 60% × e^−(fator−1) (ótimo no preço recomendado), com regras por kind para estilos de clientes no futuro; receitas nas noites 2/4/7; coleta só de ingredientes de receitas conhecidas (reversível por flag); bônus de tag 3 → 1,5 (reversível); primeiro chefe na noite da última receita (7), depois a cada 5."
+    },
+    {
+      "id": "start-menu",
+      "decision": "Menu inicial ao abrir o jogo (v0.2.10): Continuar (só com partida em andamento), Nova partida (segundo clique confirma se apagaria uma partida em andamento) e Importar save. O tempo de jogo fica parado com o menu aberto; botão Menu no rodapé e Voltar ao menu na tela de derrota."
+    },
+    {
+      "id": "phase-transitions",
+      "decision": "Virada Dia/Noite (v0.2.10): aviso em tela cheia de 1,5s (LOOP.transitionSeconds) com escurecimento suave, 'Noite N: os inimigos se aproximam' e 'Amanhece: Dia N'. O tempo de jogo fica parado durante o aviso (escolha do Luca, para ser justo); o resto do tick que passou da virada é descartado. Vale também para os botões de pular. À noite o fundo da interface fica azulado/escuro."
     }
   ],
   "outOfScopePhase1": [

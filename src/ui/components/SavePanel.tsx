@@ -1,19 +1,12 @@
 import { useState } from 'react';
-import type { EngineCommand, EngineCommandResult, LoadErrorCode } from '../../core';
+import type { EngineCommand, EngineCommandResult } from '../../core';
 import { Icon } from '../Icon';
+import { LOAD_ERRORS } from '../loadErrors';
 
 interface Props {
   command: (command: EngineCommand) => EngineCommandResult;
   onHardReset: () => void;
 }
-
-const LOAD_ERRORS: Record<LoadErrorCode, string> = {
-  empty: 'Cole um save antes de importar.',
-  'invalid-base64': 'Texto inválido: não é um save exportado.',
-  'invalid-json': 'Save corrompido (JSON inválido).',
-  'invalid-shape': 'Save com formato inesperado.',
-  'unsupported-version': 'Versão de save não suportada.',
-};
 
 export function SavePanel({ command, onHardReset }: Props) {
   const [text, setText] = useState('');

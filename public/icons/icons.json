@@ -72,7 +72,10 @@
     "pular_noite",
     "pular_dia",
     "salvar",
-    "coleta"
+    "coleta",
+    "menu",
+    "nova_partida",
+    "importar"
   ],
   "habilidades": [
     "golpe_brutal",

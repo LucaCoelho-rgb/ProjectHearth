@@ -9,6 +9,8 @@ export interface UseGameResult {
   snapshot: GameSnapshot;
   dispatch: (action: GameAction) => void;
   command: (command: EngineCommand) => EngineCommandResult;
+  /** Segura o tempo de jogo por um motivo da UI (ex.: menu aberto). */
+  setHold: (reason: string, held: boolean) => void;
 }
 
 export function useGame(engine: GameEngine): UseGameResult {
@@ -29,6 +31,7 @@ export function useGame(engine: GameEngine): UseGameResult {
 
   const dispatch = useCallback((action: GameAction) => engine.dispatch(action), [engine]);
   const command = useCallback((cmd: EngineCommand) => engine.command(cmd), [engine]);
+  const setHold = useCallback((reason: string, held: boolean) => engine.setHold(reason, held), [engine]);
 
-  return { snapshot, dispatch, command };
+  return { snapshot, dispatch, command, setHold };
 }
