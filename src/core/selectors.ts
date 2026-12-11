@@ -12,6 +12,7 @@ import { dishRarities, maxCookTimes } from './kitchen';
 import { classWeights, heroStats, menuTags, recruitFee, type Hero } from './heroes';
 import type { HeroStats } from '../data/heroes';
 import { dishPrice, entryChance } from './tavern';
+import { effectiveStats, reviveCost, type Combatant, type CombatLogEntry } from './combat';
 import type { SimulationConfig } from './loop';
 import {
   GENERATOR_IDS,
@@ -336,6 +337,11 @@ export interface HeroCardView {
 export interface TeamHeroView extends HeroCardView {
   hungry: boolean;
   goldUpkeep: number;
+  /** Caiu em combate: precisa ser revivido. */
+  dead: boolean;
+  reviveCost: number;
+  /** Dá para reviver agora (de Dia e com ouro). */
+  canRevive: boolean;
 }
 
 export interface VisitorView extends HeroCardView {
@@ -380,11 +386,17 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
   const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
   const total = weights.reduce((n, w) => n + w.weight, 0);
   return {
-    team: team.map((h) => ({
-      ...heroCard(h, config),
-      hungry: h.hungry,
-      goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
-    })),
+    team: team.map((h) => {
+      const cost = reviveCost(h.rarity, config);
+      return {
+        ...heroCard(h, config),
+        hungry: h.hungry,
+        goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
+        dead: h.dead,
+        reviveCost: cost,
+        canRevive: h.dead && state.clock.phase === 'day' && state.resources.gold >= cost,
+      };
+    }),
     teamLimit: config.heroes.teamLimit,
     visitors: visitors.map((v) => {
       const fee = recruitFee(v.hero, config);
@@ -405,8 +417,181 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       chance: total > 0 ? w.weight / total : 0,
     })),
     upkeep: {
-      dishes: team.length,
-      gold: team.reduce((n, h) => n + config.heroRarities[h.rarity].goldUpkeep, 0),
+      dishes: team.filter((h) => !h.dead).length,
+      gold: team.reduce((n, h) => n + (h.dead ? 0 : config.heroRarities[h.rarity].goldUpkeep), 0),
     },
+  };
+}
+
+export interface CombatantView {
+  uid: number;
+  side: 'hero' | 'enemy';
+  name: string;
+  /** Classe do herói ou nome do inimigo. */
+  kind: string;
+  rarity: RarityId;
+  rarityName: string;
+  hp: number;
+  maxHp: number;
+  shield: number;
+  /** Barra de ação de 0 a 1. */
+  bar: number;
+  alive: boolean;
+  /** Forma do Druída ("Urso"/"Tigre"). */
+  form: string | null;
+  attack: number;
+  defense: number;
+  /** Habilidade especial e carga (null quando não usa carga). */
+  special: { name: string; charge: number; every: number } | null;
+}
+
+export interface WaveGroupView {
+  name: string;
+  rarity: RarityId;
+  rarityName: string;
+  count: number;
+  boss: boolean;
+}
+
+export interface NightReportView {
+  night: number;
+  won: boolean;
+  kills: number;
+  gold: number;
+  drops: number;
+  tavernDamage: number;
+  fallen: string[];
+  unlocked: string[];
+}
+
+export interface DefenseView {
+  tavernHp: number;
+  tavernMaxHp: number;
+  nightsSurvived: number;
+  defeated: boolean;
+  /** Número da próxima noite (ou da atual, durante o combate). */
+  night: number;
+  /** Quem vem na próxima noite, agrupado. */
+  nextWave: WaveGroupView[];
+  /** Próxima receita liberada por noites sobrevividas. */
+  nextUnlock: { night: number; recipeName: string } | null;
+  combat: {
+    night: number;
+    heroes: CombatantView[];
+    enemies: CombatantView[];
+    /** Inimigos que ainda vão entrar. */
+    incoming: number;
+    kills: number;
+    gold: number;
+    /** Todos os inimigos derrotados. */
+    won: boolean;
+    log: string[];
+  } | null;
+  lastReport: NightReportView | null;
+}
+
+function combatantView(u: Combatant, config: SimulationConfig, team: readonly Hero[] = []): CombatantView {
+  let special: CombatantView['special'] = null;
+  let kind = '';
+  if (u.side === 'hero' && u.classId) {
+    const cls = config.classes[u.classId];
+    kind = cls.names[team.find((h) => h.id === u.heroId)?.gender ?? 'm'];
+    if (cls.special.id !== 'forma') special = { name: cls.special.name, charge: Math.min(u.charge, cls.special.every), every: cls.special.every };
+  } else if (u.enemyId) {
+    const def = config.enemies[u.enemyId];
+    kind = def.name;
+    if (def.special) special = { name: def.special.name, charge: Math.min(u.charge, def.special.every), every: def.special.every };
+  }
+  const eff = effectiveStats(u, config);
+  return {
+    uid: u.uid,
+    side: u.side,
+    name: u.name,
+    kind,
+    rarity: u.rarity,
+    rarityName: config.rarities[u.rarity].name,
+    hp: Math.ceil(u.hp - 1e-9),
+    maxHp: u.maxHp,
+    shield: Math.round(u.shield),
+    bar: u.bar,
+    alive: u.hp > 0,
+    form: u.form === 'urso' ? 'Urso' : u.form === 'tigre' ? 'Tigre' : null,
+    attack: Math.round(eff.attack),
+    defense: Math.round(eff.defense),
+    special,
+  };
+}
+
+/** Linha do registro de combate em português. */
+export function formatCombatLog(e: CombatLogEntry): string {
+  const n = e.amount ?? 0;
+  switch (e.kind) {
+    case 'hit':
+      return `${e.actor} acerta ${e.target} (${n})`;
+    case 'special':
+      return `${e.actor} usa ${e.ability} em ${e.target} (${n})`;
+    case 'down':
+      return `${e.actor} caiu`;
+    case 'heal':
+      return `${e.actor} usa ${e.ability}: ${e.target} +${n} HP`;
+    case 'revive':
+      return `${e.actor} usa ${e.ability}: ${e.target} volta com ${n} HP`;
+    case 'shield':
+      return `${e.actor} usa ${e.ability}: escudo de ${n} na equipe`;
+    case 'summon':
+      return `${e.actor} usa ${e.ability}: surge um ${e.target}`;
+    case 'form':
+      return `${e.actor} vira ${e.ability}`;
+    case 'tavern':
+      return e.ability ? `${e.actor} usa ${e.ability} na taverna (${n})` : `${e.actor} ataca a taverna (${n})`;
+  }
+}
+
+export function selectDefense(state: GameSnapshot, config: SimulationConfig): DefenseView {
+  const d = state.defense;
+  const groups: WaveGroupView[] = [];
+  for (const w of d.nextWave) {
+    const def = config.enemies[w.enemyId];
+    const g = groups.find((x) => x.name === def.name && x.rarity === w.rarity);
+    if (g) g.count += 1;
+    else groups.push({ name: def.name, rarity: w.rarity, rarityName: config.rarities[w.rarity].name, count: 1, boss: def.boss });
+  }
+  const unlock = config.combat.recipeUnlocks.find(
+    (u) => u.night > d.nightsSurvived && !state.knownRecipes.includes(u.recipeId),
+  );
+  const c = d.combat;
+  const r = d.lastReport;
+  return {
+    tavernHp: Math.ceil(d.tavernHp - 1e-9),
+    tavernMaxHp: d.tavernMaxHp,
+    nightsSurvived: d.nightsSurvived,
+    defeated: d.defeated,
+    night: state.clock.dayNumber,
+    nextWave: groups,
+    nextUnlock: unlock ? { night: unlock.night, recipeName: config.recipes[unlock.recipeId].name } : null,
+    combat: c
+      ? {
+          night: c.night,
+          heroes: c.heroes.map((u) => combatantView(u, config, state.heroes.team)),
+          enemies: c.enemies.map((u) => combatantView(u, config)),
+          incoming: c.pending.length,
+          kills: c.kills,
+          gold: c.gold,
+          won: c.enemies.length === 0 && c.pending.length === 0,
+          log: c.log.map(formatCombatLog),
+        }
+      : null,
+    lastReport: r
+      ? {
+          night: r.night,
+          won: r.won,
+          kills: r.kills,
+          gold: r.gold,
+          drops: r.drops,
+          tavernDamage: Math.round(r.tavernDamage),
+          fallen: [...r.fallen],
+          unlocked: r.unlocked.map((id) => config.recipes[id].name),
+        }
+      : null,
   };
 }

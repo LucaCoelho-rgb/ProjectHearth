@@ -1,0 +1,83 @@
+/**
+ * Inimigos da noite. Apenas dados: nenhuma lógica aqui.
+ * Stats finais = base × bônus da raridade (mesma tabela dos heróis) × escala da noite.
+ * Ver src/core/combat.ts.
+ */
+import type { HeroStats } from './heroes';
+import type { RarityId } from './rarities';
+
+export const ENEMY_IDS = ['esqueleto', 'zumbi', 'necromante', 'lich'] as const;
+export type EnemyId = (typeof ENEMY_IDS)[number];
+
+/** Habilidade especial de inimigo (usada a cada `every` ações). */
+export type EnemySpecial =
+  /** Invoca um inimigo (sem recompensa nem drop) no lugar do ataque. */
+  | { id: 'invocar'; name: string; every: number; summon: EnemyId }
+  /** Golpe em todos os heróis de pé, com `power` × ataque. */
+  | { id: 'nova'; name: string; every: number; power: number };
+
+export interface EnemyDef {
+  id: EnemyId;
+  name: string;
+  rarity: RarityId;
+  /** A partir desta noite o inimigo vem com outra raridade (ex.: Necromante vira raro). */
+  upgrade?: { night: number; rarity: RarityId };
+  base: HeroStats;
+  /** Custo no orçamento da onda. */
+  cost: number;
+  /** Primeira noite em que pode aparecer. */
+  unlockNight: number;
+  /** Chefe: não entra no orçamento; aparece nas noites de chefe, no fim da onda. */
+  boss: boolean;
+  /** Ouro ao ser derrotado. */
+  gold: number;
+  special: EnemySpecial | null;
+}
+
+export const ENEMIES: Record<EnemyId, EnemyDef> = {
+  esqueleto: {
+    id: 'esqueleto',
+    name: 'Esqueleto',
+    rarity: 'comum',
+    base: { hp: 24, attack: 5, defense: 2, speed: 1 },
+    cost: 1,
+    unlockNight: 1,
+    boss: false,
+    gold: 1,
+    special: null,
+  },
+  zumbi: {
+    id: 'zumbi',
+    name: 'Zumbi',
+    rarity: 'incomum',
+    base: { hp: 50, attack: 6, defense: 4, speed: 0.7 },
+    cost: 2,
+    unlockNight: 2,
+    boss: false,
+    gold: 3,
+    special: null,
+  },
+  necromante: {
+    id: 'necromante',
+    name: 'Necromante',
+    rarity: 'incomum',
+    upgrade: { night: 6, rarity: 'raro' },
+    base: { hp: 36, attack: 5, defense: 3, speed: 0.9 },
+    cost: 3,
+    unlockNight: 3,
+    boss: false,
+    gold: 5,
+    special: { id: 'invocar', name: 'Erguer os Mortos', every: 3, summon: 'esqueleto' },
+  },
+  lich: {
+    id: 'lich',
+    name: 'Lich',
+    rarity: 'epico',
+    base: { hp: 140, attack: 9, defense: 10, speed: 0.8 },
+    cost: 0,
+    unlockNight: 5,
+    boss: true,
+    gold: 20,
+    special: { id: 'nova', name: 'Nova Sombria', every: 4, power: 0.6 },
+  },
+};

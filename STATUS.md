@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Fase 2, Bloco 4: combate noturno e HP/dano da taverna
-**Versão:** 0.2.3 (tag `v0.2.3`, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota
+**Versão:** 0.2.4 (tag `v0.2.4` ao mergear o #16, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -21,7 +21,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Concluído | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
 | Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Concluído | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
 | Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Concluído | [#14](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14) |
-| Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | A fazer | |
+| Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | Em revisão | [#16](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16) |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -60,7 +60,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **RNG:** determinístico (mulberry32), com estado salvo em `rngSeed`; sorteios recebem um RNG injetável nos testes.
 - **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
 - **Taverna (Bloco 4):** o dano vaza para a taverna em `30/(30+defesa)` do golpe no herói, 100% sem heróis de pé; herói sem prato da sua tag no upkeep luta com −50% de ataque. Bloco 5: reparo, upgrades e derrota.
-- **Receitas conhecidas:** por enquanto as 4 desde o início; com o desbloqueio por marcos (Bloco 4), passa a começar só com o Bife Temperado.
+- **Receitas conhecidas (Bloco 4):** partida nova começa só com o Bife Temperado; Salada de Frutas ao sobreviver à noite 1, Carne Cozida Fina à 2, Filé à Especiarias à 3.
 - **Cozinha (v0.2.2):** pedir consome os ingredientes e põe na fila (até 20); um prato por vez, também à noite. Tempo por raridade: comum 3–5s, incomum 6–9s, raro 10–15s, épico 16–24s, vezes o multiplicador da cozinha (upgrades futuros). Pronto sem espaço, espera. Cancelar devolve os ingredientes. Botões 5x/10x só com ingredientes para o lote todo.
 - **Escassez da coleta:** depois da raridade, o item sai com peso (1/valor)^1, com valor = menor preço por ingrediente entre os pratos que o usam. Hoje: Ervas 45% / Frutas 55% na raridade comum; Ervas Finas 45% / Frutas 55% na incomum.
 - **Cardápio:** só aceita prato pronto; depois de entrar, fica mesmo se o estoque zerar.
@@ -68,6 +68,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Clientes:** de Dia, 1 a cada 8s sorteia um prato do cardápio com estoque e entra com chance 60% × (1/fator)², de 5% a 95%; sem prato pronto, passa direto. Serve a raridade mais baixa, come 5s e paga ao terminar (termina mesmo se a noite chegar).
 - **Save v3:** migra o save da v0.2.0 mantendo o progresso.
 - **Heróis (Bloco 3):** stats = (base + flat) × (1 + %), com raridade (+0/15/30/50%) e fome (−50% ataque) como modificadores; raças/equipamentos entram igual. Base HP/ATQ/DEF/VEL: Bárbaro 90/14/4/1.1, Druída 100/10/8/1, Sacerdote 70/6/4/1, Paladino 130/8/12/0.9.
+- **Combate (Bloco 4):** ação a cada 2,5s/velocidade; dano = ataque × 30/(30+defesa). Habilidades: Golpe Brutal (Bárbaro), Escudo Sagrado (Paladino), Luz Restauradora (Sacerdote, cura/revive), Urso/Tigre automático (Druída). Inimigos Esqueleto, Zumbi, Necromante (invoca), Lich (chefe nas noites 5, 10...); onda = 1 + noite pontos, +8%/noite.
+- **Taverna e morte (Bloco 4):** 400 HP; HP 0 = derrota. Herói caído revive com ouro de Dia (30/60/100/160) ou pelo Sacerdote. Ouro por inimigo, 50% de ingrediente, vitória = 3 + 2×noite.
 - **Chegada de heróis:** de Dia aos 15s, 35s e 55s (50% cada); classe com peso 1 + 3 × tags que gosta nos pratos prontos do cardápio; espera 20s por prato, come 5s, paga e fica recrutável até a noite. A primeira chance da partida traz um Druída comum garantido.
 - **Equipe e upkeep:** até 4 heróis; taxa 0/10/25/50 ouro por raridade. Na virada para a noite cada um come 1 prato com sua tag e paga 0/2/5/10 ouro; sem isso, fome (−50% ataque) até o dia seguinte.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.

@@ -34,7 +34,7 @@ export function PhasePanel({ clock, onTogglePause, onSkipToNight }: Props) {
           ? 'O tempo está parado. Prepare-se e aperte Continuar.'
           : isDay
             ? 'Dia: caçadores e coletores trazem ingredientes para o estoque.'
-            : 'Noite: a coleta está parada.'}
+            : 'Noite: a coleta está parada e a equipe defende a taverna.'}
       </p>
       <div className="mt-2 h-2 w-full overflow-hidden rounded bg-black/15">
         <div

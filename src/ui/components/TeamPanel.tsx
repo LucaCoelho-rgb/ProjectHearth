@@ -5,9 +5,10 @@ import { HeroCard } from './HeroCard';
 interface Props {
   heroes: HeroesView;
   onDismiss: (heroId: number) => void;
+  onRevive: (heroId: number) => void;
 }
 
-export function TeamPanel({ heroes, onDismiss }: Props) {
+export function TeamPanel({ heroes, onDismiss, onRevive }: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
     <section className="rounded border border-neutral-400 p-4" data-team>
@@ -19,7 +20,7 @@ export function TeamPanel({ heroes, onDismiss }: Props) {
       </div>
       {heroes.team.length > 0 && (
         <p className="mb-2 text-xs opacity-70">
-          Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói
+          Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói de pé
           {heroes.upkeep.gold > 0 ? ` e ${heroes.upkeep.gold} de ouro` : ''}. Sem isso, o herói luta com fome (−50% de
           ataque).
         </p>
@@ -33,9 +34,25 @@ export function TeamPanel({ heroes, onDismiss }: Props) {
               <HeroCard hero={h}>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span>
-                    {h.hungry ? <b className="text-red-700">Com fome esta noite (−50% de ataque)</b> : 'Alimentado'}
+                    {h.dead ? (
+                      <b className="text-red-700">Caído em combate: não luta até ser revivido</b>
+                    ) : h.hungry ? (
+                      <b className="text-red-700">Com fome esta noite (−50% de ataque)</b>
+                    ) : (
+                      'Alimentado'
+                    )}
                     {h.goldUpkeep > 0 && <span className="opacity-70"> · manutenção {h.goldUpkeep} ouro/dia</span>}
                   </span>
+                  {h.dead && (
+                    <button
+                      type="button"
+                      disabled={!h.canRevive}
+                      onClick={() => onRevive(h.id)}
+                      className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Reviver ({h.reviveCost} Ouro)
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => (confirm === h.id ? (onDismiss(h.id), setConfirm(null)) : setConfirm(h.id))}

@@ -70,7 +70,7 @@ describe('save', () => {
   it('salva e carrega heróis com modificadores', () => {
     const state = createInitialState();
     state.heroes.team = [
-      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true },
+      { id: 7, classId: 'paladino', gender: 'f', name: 'Hilda', rarity: 'raro', modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }], hungry: true, dead: false },
     ];
     const r = deserialize(serialize(state, 1));
     expect(r.ok && r.save.state.heroes.team).toEqual(state.heroes.team);
@@ -95,13 +95,13 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(5);
+    expect(r.save.schemaVersion).toBe(6);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
     expect(r.save.state.inventory).toEqual(current.inventory);
     expect(r.save.state.generators).toEqual(current.generators);
     expect(r.save.state.menu).toEqual([null, null]);
-    expect(r.save.state.knownRecipes).toHaveLength(4);
+    expect(r.save.state.knownRecipes).toEqual(['bife_temperado']);
     expect(r.save.state.tavern).toEqual({ nextCustomerIn: 8, diners: [] });
     expect(r.save.state.stats).toEqual({ ...current.stats, customersPassed: 0, customersServed: 0, goldEarned: 0, dishesCooked: 0 });
   });
@@ -136,5 +136,41 @@ describe('save', () => {
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
     ];
     for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });
+  });
+
+  it('migra save da v0.2.3 (schema 5): taverna cheia, heróis de pé, onda da noite atual', () => {
+    const st = createInitialState();
+    st.knownRecipes = ['bife_temperado', 'salada_frutas', 'carne_cozida_fina', 'file_especiarias'];
+    st.clock = { phase: 'day', phaseRemaining: 20, dayNumber: 3 };
+    st.heroes.team = [
+      { id: 1, classId: 'druida', gender: 'f', name: 'Hilda', rarity: 'comum', modifiers: [], hungry: false, dead: false },
+    ];
+    const old = JSON.parse(serialize(st, 1));
+    old.schemaVersion = 5;
+    old.state.schemaVersion = 5;
+    delete old.state.defense;
+    delete old.state.heroes.team[0].dead;
+    const r = migrate(old);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.save.state.heroes.team[0]!.dead).toBe(false);
+    expect(r.save.state.knownRecipes).toHaveLength(4);
+    expect(r.save.state.defense).toMatchObject({ tavernHp: 400, nightsSurvived: 0, combat: null, defeated: false });
+    // Onda da noite 3: orçamento 1 + 3.
+    const cost = r.save.state.defense.nextWave.reduce((n, w) => n + SIMULATION.enemies[w.enemyId].cost, 0);
+    expect(cost).toBe(4);
+  });
+
+  it('rejeita defesa inválida', () => {
+    const st = createInitialState();
+    const base = JSON.parse(serialize(st, 1));
+    for (const defense of [
+      { ...st.defense, tavernHp: 999 },
+      { ...st.defense, nextWave: [{ enemyId: 'dragao', rarity: 'comum' }] },
+      { ...st.defense, combat: { night: 1 } },
+      { ...st.defense, defeated: 'sim' },
+    ]) {
+      expect(migrate({ ...base, state: { ...base.state, defense } })).toEqual({ ok: false, error: 'invalid-shape' });
+    }
   });
 });

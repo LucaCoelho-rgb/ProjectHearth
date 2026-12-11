@@ -26,9 +26,27 @@ export interface HeroClassDef {
   roleText: string;
   /** Tags de prato que a classe gosta: atraem a classe e pagam o upkeep. */
   likes: readonly TagId[];
-  /** Stats base. `speed` = velocidade da barra de ação (1 = normal), usada no Bloco 4. */
+  /** Stats base. `speed` = velocidade da barra de ação (1 = normal). */
   base: HeroStats;
+  /** Inimigos miram primeiro em quem provoca (tanque). */
+  taunt: boolean;
+  /** Habilidade especial da classe no combate (Bloco 4). */
+  special: HeroSpecial;
 }
+
+/**
+ * Habilidade especial de cada classe. `every` = a cada quantas ações ela sai.
+ * - golpe: ataque com `power` × ataque.
+ * - escudo: escudo em todos os heróis de pé, igual a `power` × HP máximo de quem usa.
+ * - cura: revive um aliado caído com `revive` do HP máximo; senão cura `power` do HP máximo
+ *   de quem estiver abaixo de `below` da vida. Sem ninguém para cuidar, ataca e guarda a carga.
+ * - forma: Druída troca sozinho entre Urso (tanque) e Tigre (dano) a cada ação, sem carga.
+ */
+export type HeroSpecial =
+  | { id: 'golpe'; name: string; every: number; power: number }
+  | { id: 'escudo'; name: string; every: number; power: number }
+  | { id: 'cura'; name: string; every: number; power: number; revive: number; below: number }
+  | { id: 'forma'; name: string };
 
 export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   barbaro: {
@@ -38,6 +56,8 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     roleText: 'Dano',
     likes: ['picante'],
     base: { hp: 90, attack: 14, defense: 4, speed: 1.1 },
+    taunt: false,
+    special: { id: 'golpe', name: 'Golpe Brutal', every: 4, power: 2.5 },
   },
   druida: {
     id: 'druida',
@@ -46,6 +66,8 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     roleText: 'Urso (tanque) / Tigre (dano)',
     likes: ['terroso'],
     base: { hp: 100, attack: 10, defense: 8, speed: 1 },
+    taunt: false,
+    special: { id: 'forma', name: 'Urso / Tigre' },
   },
   sacerdote: {
     id: 'sacerdote',
@@ -54,6 +76,8 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     roleText: 'Cura',
     likes: ['doce'],
     base: { hp: 70, attack: 6, defense: 4, speed: 1 },
+    taunt: false,
+    special: { id: 'cura', name: 'Luz Restauradora', every: 3, power: 0.3, revive: 0.35, below: 0.7 },
   },
   paladino: {
     id: 'paladino',
@@ -62,6 +86,8 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     roleText: 'Tanque',
     likes: ['picante', 'salgado'],
     base: { hp: 130, attack: 8, defense: 12, speed: 0.9 },
+    taunt: true,
+    special: { id: 'escudo', name: 'Escudo Sagrado', every: 4, power: 0.2 },
   },
 };
 
@@ -73,13 +99,15 @@ export interface HeroRarityDef {
   recruitFee: number;
   /** Ouro de manutenção por dia, além do prato. */
   goldUpkeep: number;
+  /** Ouro para reviver um herói caído (de Dia). */
+  reviveCost: number;
 }
 
 export const HERO_RARITIES: Record<RarityId, HeroRarityDef> = {
-  comum: { statBonus: 0, recruitFee: 0, goldUpkeep: 0 },
-  incomum: { statBonus: 0.15, recruitFee: 10, goldUpkeep: 2 },
-  raro: { statBonus: 0.3, recruitFee: 25, goldUpkeep: 5 },
-  epico: { statBonus: 0.5, recruitFee: 50, goldUpkeep: 10 },
+  comum: { statBonus: 0, recruitFee: 0, goldUpkeep: 0, reviveCost: 30 },
+  incomum: { statBonus: 0.15, recruitFee: 10, goldUpkeep: 2, reviveCost: 60 },
+  raro: { statBonus: 0.3, recruitFee: 25, goldUpkeep: 5, reviveCost: 100 },
+  epico: { statBonus: 0.5, recruitFee: 50, goldUpkeep: 10, reviveCost: 160 },
 };
 
 /** Nomes sorteados para os heróis. */

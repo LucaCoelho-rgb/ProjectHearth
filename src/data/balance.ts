@@ -7,6 +7,8 @@ import type { InventoryConfig } from '../core/inventory';
 import type { CookingConfig } from '../core/kitchen';
 import type { HeroConfig } from '../core/heroes';
 import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
+import type { CombatConfig } from '../core/combat';
+import { ENEMIES } from './enemies';
 import type { ScarcityConfig } from '../core/scarcity';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
@@ -60,13 +62,11 @@ export const GENERATORS: GeneratorConfigMap = {
   },
 };
 
-/** Receitas conhecidas no início da partida. */
-export const STARTING_RECIPES: readonly RecipeId[] = [
-  'bife_temperado',
-  'carne_cozida_fina',
-  'file_especiarias',
-  'salada_frutas',
-];
+/**
+ * Receitas conhecidas no início da partida. As outras chegam por marcos de noites
+ * sobrevividas (`COMBAT.recipeUnlocks`).
+ */
+export const STARTING_RECIPES: readonly RecipeId[] = ['bife_temperado'];
 
 export const MENU: MenuConfig = {
   slots: 2,
@@ -123,6 +123,31 @@ export const HEROES: HeroConfig = {
   guaranteed: { classId: 'druida', rarity: 'comum' },
 };
 
+/**
+ * Combate noturno (Bloco 4). Ver src/core/combat.ts e src/data/enemies.ts.
+ * Noite 1 = 2 Esqueletos; o orçamento cresce 1 por noite; Lich nas noites 5, 10, 15...
+ */
+export const COMBAT: CombatConfig = {
+  actionSeconds: 2.5,
+  armor: 30,
+  tavernMaxHp: 400,
+  waveBudget: { base: 1, perNight: 1 },
+  firstSpawnSeconds: 1,
+  spawnIntervalSeconds: 2,
+  scalingPerNight: 0.08,
+  bossEvery: 5,
+  maxEnemies: 8,
+  victoryGold: { base: 3, perNight: 2 },
+  dropChance: 0.5,
+  logSize: 8,
+  forms: { urso: { defense: 0.5 }, tigre: { attack: 0.5, speed: 0.2 }, bearBelow: 0.4 },
+  recipeUnlocks: [
+    { night: 1, recipeId: 'salada_frutas' },
+    { night: 2, recipeId: 'carne_cozida_fina' },
+    { night: 3, recipeId: 'file_especiarias' },
+  ],
+};
+
 export const LOOP: LoopConfig = {
   tickMs: 100,
   maxDtSeconds: 1,
@@ -146,4 +171,6 @@ export const SIMULATION: SimulationConfig = {
   heroRarities: HERO_RARITIES,
   heroNames: HERO_NAMES,
   heroes: HEROES,
+  combat: COMBAT,
+  enemies: ENEMIES,
 };

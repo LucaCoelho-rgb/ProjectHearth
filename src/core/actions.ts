@@ -7,6 +7,7 @@ import type { RecipeId } from '../data/recipes';
 import { skipToNight } from './clock';
 import { cancelOrder, orderCook } from './kitchen';
 import { recruitFee } from './heroes';
+import { reviveCost } from './combat';
 import { onPhaseStart } from './phases';
 import { countItem } from './inventory';
 import { discardFromSlot } from './inventory';
@@ -30,6 +31,8 @@ export type GameAction =
   | { type: 'recruitHero'; heroId: number }
   /** Dispensa um herói da equipe. */
   | { type: 'dismissHero'; heroId: number }
+  /** Revive com ouro um herói caído em combate (só de Dia). */
+  | { type: 'reviveHero'; heroId: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
@@ -56,6 +59,8 @@ export type ActionErrorCode =
   | 'hero-not-ready'
   | 'team-full'
   | 'unknown-hero'
+  | 'hero-not-dead'
+  | 'defeated'
   | 'invalid-menu-slot'
   | 'already-on-menu';
 
@@ -68,6 +73,10 @@ export function applyAction(
   action: GameAction,
   config: SimulationConfig,
 ): ActionResult {
+  // Derrota: a partida acabou; só reiniciar (e pausar) continuam valendo.
+  if (state.defense.defeated && action.type !== 'hardReset' && action.type !== 'setPaused') {
+    return { ok: false, error: 'defeated', state };
+  }
   switch (action.type) {
     case 'hardReset': {
       // Nova semente derivada da atual: a nova partida não repete a anterior.
@@ -81,8 +90,10 @@ export function applyAction(
     case 'skipToNight': {
       const clock = skipToNight(state.clock, config.clock);
       if (!clock) return { ok: false, error: 'not-day', state };
-      // A virada pulada também cobra o upkeep e manda os visitantes embora.
-      return { ok: true, state: onPhaseStart({ ...state, clock }, 'night', config) };
+      // A virada pulada também cobra o upkeep, manda os visitantes embora e começa o combate.
+      const rng = createSeededRng(state.rngSeed);
+      const next = onPhaseStart({ ...state, clock }, 'night', config, rng.next);
+      return { ok: true, state: { ...next, rngSeed: rng.seed() } };
     }
 
     case 'discardSlot': {
@@ -142,6 +153,26 @@ export function applyAction(
       return {
         ok: true,
         state: { ...state, heroes: { ...state.heroes, team: state.heroes.team.filter((h) => h.id !== action.heroId) } },
+      };
+    }
+
+    case 'reviveHero': {
+      const hero = state.heroes.team.find((h) => h.id === action.heroId);
+      if (!hero) return { ok: false, error: 'unknown-hero', state };
+      if (!hero.dead) return { ok: false, error: 'hero-not-dead', state };
+      if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+      const cost = reviveCost(hero.rarity, config);
+      if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, gold: state.resources.gold - cost },
+          heroes: {
+            ...state.heroes,
+            team: state.heroes.team.map((h) => (h.id === hero.id ? { ...h, dead: false } : h)),
+          },
+        },
       };
     }
 

@@ -1,5 +1,6 @@
 import {
   CLOCK,
+  COMBAT,
   CUSTOMERS,
   HEROES,
   INVENTORY,
@@ -12,7 +13,9 @@ import type { RecipeId } from '../data/recipes';
 import { createInventory, type Inventory } from './inventory';
 import { createKitchen, type KitchenState } from './kitchen';
 import { createHeroes, type HeroesState } from './heroes';
-import { normalizeSeed } from './rng';
+import { createSeededRng, normalizeSeed } from './rng';
+import { createDefense, rollWave, type DefenseState } from './combat';
+import { ENEMIES } from '../data/enemies';
 import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
 
 /**
@@ -26,8 +29,9 @@ import { createMenu, createTavern, type Menu, type TavernState } from './tavern'
  * v3 (Fase 2, Bloco 2): receitas conhecidas, cardápio, clientes e estatísticas de venda.
  * v4 (v0.2.2): fila da cozinha com tempo de preparo e contador de pratos.
  * v5 (Bloco 3): heróis (equipe, visitantes, garantia do Dia 1).
+ * v6 (Bloco 4): defesa (HP da taverna, onda da noite, combate, relatório) e heróis caídos.
  */
-export const SCHEMA_VERSION = 5 as const;
+export const SCHEMA_VERSION = 6 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -96,6 +100,8 @@ export interface GameState {
   kitchen: KitchenState;
   /** Equipe de heróis e heróis visitando a taverna. */
   heroes: HeroesState;
+  /** HP da taverna, onda da próxima noite e combate em andamento. */
+  defense: DefenseState;
   clock: ClockState;
   /** Simulação parada (o Dia 1 começa pausado). */
   isPaused: boolean;
@@ -117,6 +123,8 @@ export const DEFAULT_SEED = 0x48454152; // "HEAR"
 /** Cria o estado inicial a partir do balanceamento (`src/data/balance.ts`). */
 export function createInitialState(seed: number = DEFAULT_SEED): GameState {
   const firstPhase = CLOCK.order[0] ?? 'day';
+  const rng = createSeededRng(normalizeSeed(seed));
+  const defense = createDefense(COMBAT, rollWave(1, { enemies: ENEMIES, combat: COMBAT }, rng.next));
   return {
     schemaVersion: SCHEMA_VERSION,
     resources: { ...STARTING_RESOURCES },
@@ -132,13 +140,14 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     tavern: createTavern(CUSTOMERS),
     kitchen: createKitchen(),
     heroes: createHeroes(HEROES),
+    defense,
     clock: {
       phase: firstPhase,
       phaseRemaining: CLOCK.phases[firstPhase].durationSeconds,
       dayNumber: 1,
     },
     isPaused: START_PAUSED,
-    rngSeed: normalizeSeed(seed),
+    rngSeed: rng.seed(),
     stats: createStats(),
     elapsedSeconds: 0,
   };

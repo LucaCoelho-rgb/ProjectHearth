@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.3",
-    "tag": "v0.2.3",
+    "current": "0.2.4",
+    "tag": "v0.2.4",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-block4"
+    "nextStep": "phase2-block5"
   },
   "steps": [
     {
@@ -96,8 +96,8 @@
     {
       "id": "phase2-block4",
       "title": "Fase 2, Bloco 4: combate noturno e HP/dano da taverna (v0.2.4)",
-      "status": "todo",
-      "pr": null
+      "status": "in_review",
+      "pr": 16
     },
     {
       "id": "phase2-block5",
@@ -196,6 +196,12 @@
       "title": "Ícones: rascunho v1 do conjunto SVG (sem integração)",
       "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13"
+    },
+    {
+      "number": 16,
+      "title": "Fase 2, Bloco 4: combate noturno e HP da taverna (v0.2.4)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/16"
     }
   ],
   "decisions": [
@@ -346,6 +352,30 @@
     {
       "id": "icons",
       "decision": "Ícones do jogo em public/icons/<categoria>/<id>.svg (24x24, traço 2px, currentColor para tinta por raridade). Integração na UI só depois de fechar a v0.2."
+    },
+    {
+      "id": "combat-model",
+      "decision": "Combate noturno determinístico ação a ação: barra de ação enche em 2,5s/velocidade; dano = ataque × 30/(30+defesa), mínimo 1. Inimigos miram primeiro em quem provoca (Paladino, Druída Urso); heróis focam o primeiro inimigo."
+    },
+    {
+      "id": "hero-specials",
+      "decision": "Habilidades: Bárbaro Golpe Brutal (2,5× a cada 4 ações); Paladino Escudo Sagrado (escudo de 20% do HP dele na equipe a cada 4); Sacerdote Luz Restauradora (a cada 3: revive caído com 35% ou cura 30% de quem está abaixo de 70%); Druída troca sozinho entre Urso (+50% DEF, provoca) e Tigre (+50% ATQ, +20% VEL)."
+    },
+    {
+      "id": "enemies-waves",
+      "decision": "Inimigos: Esqueleto 24/5/2 (custo 1), Zumbi 50/6/4 incomum (noite 2+, custo 2), Necromante 36/5/3 incomum/raro na noite 6+ (noite 3+, custo 3, invoca Esqueleto), Lich 140/9/10 épico chefe nas noites 5, 10... (Nova Sombria em todos). Orçamento da onda = 1 + noite; +8% HP/ATQ por noite. A onda é sorteada no amanhecer e mostrada antes."
+    },
+    {
+      "id": "tavern-hp",
+      "decision": "Taverna com 400 HP. Vazamento 30/(30+defesa) do dano no herói; sem heróis de pé, golpe inteiro. HP 0 = derrota (jogo para; só reiniciar). Reparo e tela de derrota no Bloco 5."
+    },
+    {
+      "id": "death-rewards",
+      "decision": "Herói caído fica caído até reviver com ouro de Dia (30/60/100/160 por raridade) ou pelo Sacerdote no combate; não luta nem paga upkeep. Inimigo dá ouro ao cair e 50% de chance de 1 ingrediente da raridade dele; vencer a noite dá 3 + 2×noite de ouro."
+    },
+    {
+      "id": "recipe-unlocks",
+      "decision": "Partida nova começa só com o Bife Temperado. Salada de Frutas ao sobreviver à noite 1, Carne Cozida Fina à noite 2, Filé à Especiarias à noite 3. Saves antigos mantêm as receitas."
     }
   ],
   "outOfScopePhase1": [
