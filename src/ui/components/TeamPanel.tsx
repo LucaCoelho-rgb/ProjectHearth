@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import type { HeroesView } from '../../core';
+import { HeroCard } from './HeroCard';
+
+interface Props {
+  heroes: HeroesView;
+  onDismiss: (heroId: number) => void;
+}
+
+export function TeamPanel({ heroes, onDismiss }: Props) {
+  const [confirm, setConfirm] = useState<number | null>(null);
+  return (
+    <section className="rounded border border-neutral-400 p-4" data-team>
+      <div className="mb-2 flex items-baseline justify-between">
+        <h2 className="font-bold">Equipe de defesa</h2>
+        <span className="text-sm tabular-nums opacity-70">
+          {heroes.team.length}/{heroes.teamLimit} heróis
+        </span>
+      </div>
+      {heroes.team.length > 0 && (
+        <p className="mb-2 text-xs opacity-70">
+          Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói
+          {heroes.upkeep.gold > 0 ? ` e ${heroes.upkeep.gold} de ouro` : ''}. Sem isso, o herói luta com fome (−50% de
+          ataque).
+        </p>
+      )}
+      {heroes.team.length === 0 ? (
+        <p className="text-sm opacity-60">Ninguém recrutado ainda. Sirva um prato que um herói goste e recrute.</p>
+      ) : (
+        <ul className="space-y-2">
+          {heroes.team.map((h) => (
+            <li key={h.id}>
+              <HeroCard hero={h}>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span>
+                    {h.hungry ? <b className="text-red-700">Com fome esta noite (−50% de ataque)</b> : 'Alimentado'}
+                    {h.goldUpkeep > 0 && <span className="opacity-70"> · manutenção {h.goldUpkeep} ouro/dia</span>}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => (confirm === h.id ? (onDismiss(h.id), setConfirm(null)) : setConfirm(h.id))}
+                    onBlur={() => setConfirm(null)}
+                    className="rounded border border-red-500 px-2 py-0.5 text-red-700 hover:bg-red-50"
+                  >
+                    {confirm === h.id ? 'Confirmar?' : 'Dispensar'}
+                  </button>
+                </div>
+              </HeroCard>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

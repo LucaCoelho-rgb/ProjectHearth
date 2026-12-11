@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis
-**Versão:** 0.2.2 (tag `v0.2.2` ao mergear o #12, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Fase 2, Bloco 4: combate noturno e HP/dano da taverna
+**Versão:** 0.2.3 (tag `v0.2.3` ao mergear o #14, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -19,8 +19,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Definir escopo e especificação da Fase 2 | Concluído | |
 | Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor, schemaVersion 2 (v0.2.0) | Concluído | [#10](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10) |
 | Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Concluído | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
-| Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Em revisão | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
-| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | A fazer | |
+| Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Concluído | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
+| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Em revisão | [#14](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14) |
 | Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | A fazer | |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
 
@@ -66,6 +66,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Cardápio:** 2 slots; preço de cada prato em % do recomendado (50–200%, passos de 10%). Recomendados: Bife 6g, Carne Cozida Fina 12g, Filé 25g/40g (raro/épico), Salada 5g/10g (comum/incomum).
 - **Clientes:** de Dia, 1 a cada 8s sorteia um prato do cardápio com estoque e entra com chance 60% × (1/fator)², de 5% a 95%; sem prato pronto, passa direto. Serve a raridade mais baixa, come 5s e paga ao terminar (termina mesmo se a noite chegar).
 - **Save v3:** migra o save da v0.2.0 mantendo o progresso.
+- **Heróis (Bloco 3):** stats = (base + flat) × (1 + %), com raridade (+0/15/30/50%) e fome (−50% ataque) como modificadores; raças/equipamentos entram igual. Base HP/ATQ/DEF/VEL: Bárbaro 90/14/4/1.1, Druída 100/10/8/1, Sacerdote 70/6/4/1, Paladino 130/8/12/0.9.
+- **Chegada de heróis:** de Dia aos 15s, 35s e 55s (50% cada); classe com peso 1 + 3 × tags que gosta nos pratos prontos do cardápio; espera 20s por prato, come 5s, paga e fica recrutável até a noite. A primeira chance da partida traz um Druída comum garantido.
+- **Equipe e upkeep:** até 4 heróis; taxa 0/10/25/50 ouro por raridade. Na virada para a noite cada um come 1 prato com sua tag e paga 0/2/5/10 ouro; sem isso, fome (−50% ataque) até o dia seguinte.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs
