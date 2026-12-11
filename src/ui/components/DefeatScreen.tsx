@@ -1,4 +1,5 @@
 import type { RunSummaryView } from '../../core';
+import { Icon } from '../Icon';
 
 interface Props {
   summary: RunSummaryView;
@@ -16,7 +17,9 @@ export function DefeatScreen({ summary, onRestart }: Props) {
   ];
   return (
     <section className="rounded border-2 border-red-600 bg-red-50 p-6 text-red-950" role="alert" data-defeat>
-      <h2 className="text-2xl font-bold">A taverna caiu</h2>
+      <h2 className="text-2xl font-bold">
+        <Icon name="basicos/derrota" size={24} /> A taverna caiu
+      </h2>
       <p className="mt-1 text-sm">Os mortos tomaram o salão. Fim da partida.</p>
       <dl className="mt-4 space-y-1 text-sm tabular-nums">
         {rows.map(([label, value]) => (
@@ -27,7 +30,7 @@ export function DefeatScreen({ summary, onRestart }: Props) {
         ))}
       </dl>
       <p className="mt-4 text-xl font-bold tabular-nums" data-score>
-        Pontuação: {summary.score}
+        <Icon name="basicos/pontuacao" size={20} /> Pontuação: {summary.score}
       </p>
       <p className="text-xs opacity-70">Noites × 100 + inimigos × 10 + ouro ganho ÷ 10</p>
       <button

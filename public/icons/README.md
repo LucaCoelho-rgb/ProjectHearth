@@ -1,6 +1,6 @@
 # Ícones do Hearth (rascunho v1)
 
-Conjunto simples de ícones SVG para representar e separar os conceitos do jogo. **Ainda não estão ligados à UI**: a integração entra depois de fechar a v0.2.
+Conjunto simples de ícones SVG para representar e separar os conceitos do jogo. Desde a v0.2.6 eles aparecem na UI pelo componente `Icon` (`src/ui/Icon.tsx`).
 
 - **Ver todos:** abra `/icons/preview.html` com `npm run dev` (ou, depois do merge, em https://lucacoelho-rgb.github.io/ProjectHearth/icons/preview.html). A página lê `icons.json`, então precisa de servidor; abrir o arquivo direto do disco não carrega os ícones.
 - **Onde ficam:** `public/icons/<categoria>/<id>.svg`. O nome do arquivo é o mesmo id usado em `src/data/` (ex.: `ingredientes/ervas_finas.svg`, `pratos/file_especiarias.svg`).
@@ -24,10 +24,10 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `funcoes/` | tank, dps, healer |
 | `inimigos/` | esqueleto, zumbi, necromante, lich |
 | `upgrades/` | muralhas, reforco, cardapio_extra, fogao, garcom_agil |
-| `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria |
+| `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras |
 | `geradores/` | cacador, coletor, garcom |
-| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano) |
-| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao |
+| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento |
+| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar |
 
 ## Tinta por raridade
 
@@ -42,17 +42,15 @@ Use as mesmas cores da greybox (`RARITY_TEXT` em `src/ui/format.ts`):
 
 Sugestões fixas: ouro `#ca8a04` (`text-yellow-600`), vida `#dc2626` (`text-red-600`).
 
-## Como integrar depois (sugestão)
+## Como a UI usa
 
-Para o `currentColor` funcionar, o SVG precisa estar inline (um `<img src>` não herda a cor). O caminho mais simples no Vite:
+`src/ui/Icon.tsx` desenha o SVG como máscara CSS (`mask-image: url(...)`) pintada com `currentColor`, então o ícone herda a cor do texto ao redor (ex.: `text-blue-700` para raro) sem colocar o SVG no bundle:
 
 ```tsx
-// src/ui/Icon.tsx (futuro)
-import carne from '../../public/icons/ingredientes/carne.svg?raw';
-<span className="text-blue-700" dangerouslySetInnerHTML={{ __html: carne }} />
+<Icon name="ingredientes/carne" />
 ```
 
-Ou mover a pasta para `src/assets/icons/` e importar com `import.meta.glob('./**/*.svg', { query: '?raw', eager: true })`, montando um mapa `categoria/id -> svg`. Um componente `Icon` pequeno (`<Icon name="ingredientes/carne" />`) mantém os painéis sem saber de arquivos.
+O mapa de ids do jogo para ícones fica em `src/ui/icons.ts` (ex.: upgrade `cardapio` -> `upgrades/cardapio_extra`, gerador `hunter` -> `geradores/cacador`).
 
 ## Como adicionar um ícone
 

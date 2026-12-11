@@ -106,6 +106,7 @@ export function deserialize(raw: string): LoadResult {
  * termina a noite sem combate. As receitas já conhecidas continuam conhecidas.
  * 6 → 7 (Bloco 5): upgrades no nível 0; ouro total da partida começa no ouro de vendas já
  * registrado, inimigos derrotados em 0 e recrutas igual ao tamanho da equipe.
+ * 7 → 8 (v0.2.6): unidades do combate ganham Regeneração e sangramento (vazios).
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -175,6 +176,24 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
           enemiesDefeated: 0,
           heroesRecruited: Array.isArray(heroes.team) ? heroes.team.length : 0,
         },
+      },
+    };
+  },
+  7: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : {};
+    const combat = isRecord(defense.combat) ? defense.combat : null;
+    const withEffects = (list: unknown) =>
+      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, regen: null, bleed: null } : u)) : list;
+    return {
+      ...data,
+      schemaVersion: 8,
+      state: {
+        ...state,
+        schemaVersion: 8,
+        defense: combat
+          ? { ...defense, combat: { ...combat, heroes: withEffects(combat.heroes), enemies: withEffects(combat.enemies) } }
+          : state.defense,
       },
     };
   },
@@ -424,8 +443,14 @@ function isCombatant(u: unknown): u is Combatant {
     ['maxHp', 'hp', 'attack', 'defense', 'speed', 'bar', 'shield'].every((k) => isNonNegative(u[k])) &&
     isNonNegativeInt(u.charge) &&
     (u.form === null || u.form === 'urso' || u.form === 'tigre') &&
-    typeof u.summoned === 'boolean'
+    typeof u.summoned === 'boolean' &&
+    isEffect(u.regen) &&
+    isEffect(u.bleed)
   );
+}
+
+function isEffect(e: unknown): boolean {
+  return e === null || (isRecord(e) && isNonNegative(e.perSecond) && isNonNegative(e.left));
 }
 
 function isCombat(c: unknown): c is CombatState {
@@ -499,6 +524,8 @@ function pickCombatant(u: Combatant): Combatant {
     shield: u.shield,
     form: u.form,
     summoned: u.summoned,
+    regen: u.regen ? { perSecond: u.regen.perSecond, left: u.regen.left } : null,
+    bleed: u.bleed ? { perSecond: u.bleed.perSecond, left: u.bleed.left } : null,
   };
 }
 

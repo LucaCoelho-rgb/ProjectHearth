@@ -1,5 +1,6 @@
 import type { HeroesView } from '../../core';
 import { HeroCard } from './HeroCard';
+import { Icon } from '../Icon';
 
 interface Props {
   heroes: HeroesView;
@@ -12,7 +13,9 @@ export function VisitorsPanel({ heroes, onRecruit }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-visitors>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="font-bold">Heróis na taverna</h2>
+        <h2 className="font-bold">
+          <Icon name="basicos/balcao" /> Heróis na taverna
+        </h2>
         <span className="text-sm opacity-70">
           {heroes.nextHeroIn === null ? 'À noite não chegam heróis' : `Próxima chance em ${heroes.nextHeroIn}s`}
         </span>
@@ -44,7 +47,13 @@ export function VisitorsPanel({ heroes, onRecruit }: Props) {
                         onClick={() => onRecruit(v.id)}
                         className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        Recrutar{v.fee > 0 ? ` (${v.fee} Ouro)` : ''}
+                        Recrutar
+                        {v.fee > 0 && (
+                          <>
+                            {' '}
+                            ({v.fee} <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+                          </>
+                        )}
                       </button>
                     </span>
                   )}

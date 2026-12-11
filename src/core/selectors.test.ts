@@ -46,7 +46,21 @@ describe('selectClock', () => {
       dayNumber: 1,
       isPaused: true,
       canSkipToNight: true,
+      canSkipToDay: false,
     });
+  });
+
+  it('Pular para o Dia só à noite e com a onda toda derrotada', () => {
+    const state = createInitialState();
+    state.clock.phase = 'night';
+    const cleared = { night: 1, heroes: [], enemies: [], pending: [], nextUid: 1, log: [], kills: 2, gold: 0, drops: 0, tavernDamage: 0 };
+    state.defense.combat = cleared;
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(true);
+    state.defense.combat = { ...cleared, pending: [{ enemyId: 'esqueleto', in: 1 } as never] };
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(false);
+    state.clock.phase = 'day';
+    state.defense.combat = null;
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(false);
   });
 
   it('arredonda o tempo restante para cima e calcula o progresso', () => {
@@ -85,8 +99,8 @@ describe('cozinha, cardápio e salão', () => {
     expect(bife).toMatchObject({ recipeId: 'bife_temperado', name: 'Bife Temperado', tags: ['Terroso'] });
     expect(bife!.options[0]).toMatchObject({ rarity: 'comum', canCook: true, blocker: null, inStock: 0 });
     expect(bife!.options[0]!.requirements).toEqual([
-      { name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },
-      { name: 'Ervas', quantity: 1, rarityNames: ['Comum'], have: 2 },
+      { itemId: 'carne', name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },
+      { itemId: 'ervas', name: 'Ervas', quantity: 1, rarityNames: ['Comum'], have: 2 },
     ]);
     expect(file!.options.map((o) => [o.rarity, o.canCook, o.blocker])).toEqual([
       ['raro', false, 'missing-ingredients'],
@@ -184,7 +198,7 @@ describe('defesa', () => {
     const state = createInitialState();
     const v = selectDefense(state, SIMULATION);
     expect(v).toMatchObject({ tavernHp: 400, tavernMaxHp: 400, nightsSurvived: 0, defeated: false, night: 1, combat: null });
-    expect(v.nextWave).toEqual([{ name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false }]);
+    expect(v.nextWave).toEqual([{ enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false }]);
     expect(v.nextUnlock).toEqual({ night: 1, recipeName: 'Salada de Frutas' });
   });
 

@@ -47,7 +47,8 @@
     "ataque",
     "defesa",
     "acao",
-    "escudo"
+    "escudo",
+    "sangramento"
   ],
   "basicos": [
     "ouro",
@@ -63,14 +64,23 @@
     "reviver",
     "derrota",
     "reparar",
-    "pontuacao"
+    "pontuacao",
+    "balcao",
+    "melhorias",
+    "pausar",
+    "continuar",
+    "pular_noite",
+    "pular_dia",
+    "salvar"
   ],
   "habilidades": [
     "golpe_brutal",
     "escudo_sagrado",
     "luz_restauradora",
     "erguer_mortos",
-    "nova_sombria"
+    "nova_sombria",
+    "regeneracao",
+    "garras"
   ],
   "upgrades": [
     "muralhas",

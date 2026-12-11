@@ -51,6 +51,8 @@ export interface ClockView {
   isPaused: boolean;
   /** Pular para a Noite está disponível. */
   canSkipToNight: boolean;
+  /** Pular para o Dia está disponível: é noite e a onda toda foi derrotada. */
+  canSkipToDay: boolean;
 }
 
 export interface SlotView {
@@ -104,7 +106,13 @@ export function selectClock(state: GameSnapshot, config: ClockConfig): ClockView
     dayNumber,
     isPaused: state.isPaused,
     canSkipToNight: phase === 'day',
+    canSkipToDay: phase === 'night' && waveCleared(state),
   };
+}
+
+function waveCleared(state: GameSnapshot): boolean {
+  const combat = state.defense.combat;
+  return combat !== null && combat.enemies.length === 0 && combat.pending.length === 0;
 }
 
 export function selectInventory(state: GameSnapshot, config: SimulationConfig): InventoryView {
@@ -130,6 +138,7 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
 }
 
 export interface RequirementView {
+  itemId: ItemId;
   name: string;
   quantity: number;
   /** Raridades aceitas, por nome. */
@@ -184,6 +193,7 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
                 ? [rarity]
                 : [...req.rarities];
             return {
+              itemId: req.itemId,
               name: config.items[req.itemId].name,
               quantity: req.quantity,
               rarityNames: accepted.map((r) => config.rarities[r].name),
@@ -288,6 +298,7 @@ export function selectTavern(state: GameSnapshot, config: SimulationConfig): Tav
 
 export interface CookOrderView {
   index: number;
+  recipeId: RecipeId;
   name: string;
   rarity: RarityId;
   rarityName: string;
@@ -309,6 +320,7 @@ export interface KitchenQueueView {
 export function selectKitchenQueue(state: GameSnapshot, config: SimulationConfig): KitchenQueueView {
   const orders = state.kitchen.queue.map((o, index) => ({
     index,
+    recipeId: o.recipeId,
     name: config.recipes[o.recipeId].name,
     rarity: o.rarity,
     rarityName: config.rarities[o.rarity].name,
@@ -325,6 +337,7 @@ export function selectKitchenQueue(state: GameSnapshot, config: SimulationConfig
 
 export interface HeroCardView {
   id: number;
+  classId: Hero['classId'];
   name: string;
   className: string;
   roleText: string;
@@ -372,6 +385,7 @@ function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
   const cls = config.classes[hero.classId];
   return {
     id: hero.id,
+    classId: hero.classId,
     name: hero.name,
     className: cls.names[hero.gender],
     roleText: cls.roleText,
@@ -443,11 +457,20 @@ export interface CombatantView {
   form: string | null;
   attack: number;
   defense: number;
-  /** Habilidade especial e carga (null quando não usa carga). */
-  special: { name: string; charge: number; every: number } | null;
+  /** Habilidade especial e carga (null quando não usa carga). `id` = id da habilidade nos dados. */
+  special: { id: string; name: string; charge: number; every: number } | null;
+  /** Classe do herói ou id do inimigo (para ícones). */
+  typeId: string;
+  /** Forma do Druída por id ("urso"/"tigre"). */
+  formId: 'urso' | 'tigre' | null;
+  /** Segundos restantes de Regeneração (null sem efeito). */
+  regenSeconds: number | null;
+  /** Segundos restantes de sangramento (null sem efeito). */
+  bleedSeconds: number | null;
 }
 
 export interface WaveGroupView {
+  enemyId: string;
   name: string;
   rarity: RarityId;
   rarityName: string;
@@ -513,11 +536,15 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
   if (u.side === 'hero' && u.classId) {
     const cls = config.classes[u.classId];
     kind = cls.names[team.find((h) => h.id === u.heroId)?.gender ?? 'm'];
-    if (cls.special.id !== 'forma') special = { name: cls.special.name, charge: Math.min(u.charge, cls.special.every), every: cls.special.every };
+    const sp = cls.special;
+    const tiger = sp.id === 'forma' && u.form === 'tigre';
+    const name = sp.id === 'forma' ? (tiger ? sp.tiger.name : sp.bear.name) : sp.name;
+    const id = sp.id === 'forma' ? (tiger ? 'garras' : 'regeneracao') : sp.id;
+    special = { id, name, charge: Math.min(u.charge, sp.every), every: sp.every };
   } else if (u.enemyId) {
     const def = config.enemies[u.enemyId];
     kind = def.name;
-    if (def.special) special = { name: def.special.name, charge: Math.min(u.charge, def.special.every), every: def.special.every };
+    if (def.special) special = { id: def.special.id, name: def.special.name, charge: Math.min(u.charge, def.special.every), every: def.special.every };
   }
   const eff = effectiveStats(u, config);
   return {
@@ -536,6 +563,10 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
     attack: Math.round(eff.attack),
     defense: Math.round(eff.defense),
     special,
+    typeId: u.classId ?? u.enemyId ?? '',
+    formId: u.form === 'urso' || u.form === 'tigre' ? u.form : null,
+    regenSeconds: u.regen && u.regen.left > 0 ? Math.ceil(u.regen.left - 1e-9) : null,
+    bleedSeconds: u.bleed && u.bleed.left > 0 ? Math.ceil(u.bleed.left - 1e-9) : null,
   };
 }
 
@@ -561,6 +592,10 @@ export function formatCombatLog(e: CombatLogEntry): string {
       return `${e.actor} vira ${e.ability}`;
     case 'tavern':
       return e.ability ? `${e.actor} usa ${e.ability} na taverna (${n})` : `${e.actor} ataca a taverna (${n})`;
+    case 'regen':
+      return `${e.actor} usa ${e.ability}: +${n} HP em 10s`;
+    case 'bleed-down':
+      return `${e.actor} sangrou até cair`;
   }
 }
 
@@ -571,7 +606,7 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
     const def = config.enemies[w.enemyId];
     const g = groups.find((x) => x.name === def.name && x.rarity === w.rarity);
     if (g) g.count += 1;
-    else groups.push({ name: def.name, rarity: w.rarity, rarityName: config.rarities[w.rarity].name, count: 1, boss: def.boss });
+    else groups.push({ enemyId: w.enemyId, name: def.name, rarity: w.rarity, rarityName: config.rarities[w.rarity].name, count: 1, boss: def.boss });
   }
   const unlock = config.combat.recipeUnlocks.find(
     (u) => u.night > d.nightsSurvived && !state.knownRecipes.includes(u.recipeId),

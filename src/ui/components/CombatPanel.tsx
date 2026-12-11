@@ -1,5 +1,7 @@
 import type { CombatantView, DefenseView } from '../../core';
 import { RARITY_TEXT } from '../format';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 function Unit({ u }: { u: CombatantView }) {
   const hpPct = u.maxHp > 0 ? u.hp / u.maxHp : 0;
@@ -7,6 +9,10 @@ function Unit({ u }: { u: CombatantView }) {
     <li className={`rounded border p-1 text-xs ${u.alive ? '' : 'opacity-40'}`} data-unit={u.uid}>
       <div className="flex justify-between gap-1">
         <span>
+          <Icon
+            name={u.side === 'hero' ? icon.heroClass(u.typeId, u.formId) : icon.enemy(u.typeId)}
+            className={RARITY_TEXT[u.rarity]}
+          />{' '}
           <b>{u.name}</b>
           {u.side === 'hero' && <span className="opacity-70"> · {u.kind}</span>}
           {u.form && <span className="text-amber-700"> ({u.form})</span>}{' '}
@@ -15,6 +21,18 @@ function Unit({ u }: { u: CombatantView }) {
         <span className="tabular-nums">
           {u.alive ? `${u.hp}/${u.maxHp}` : 'caído'}
           {u.shield > 0 && <span className="text-sky-700"> +{u.shield}</span>}
+          {u.regenSeconds !== null && (
+            <span className="ml-1 text-green-700" data-effect="regen" title="Regeneração">
+              <Icon name="habilidades/regeneracao" size={12} />
+              {u.regenSeconds}s
+            </span>
+          )}
+          {u.bleedSeconds !== null && (
+            <span className="ml-1 text-red-700" data-effect="bleed" title="Sangramento">
+              <Icon name="status/sangramento" size={12} />
+              {u.bleedSeconds}s
+            </span>
+          )}
         </span>
       </div>
       <div className="mt-0.5 h-1.5 overflow-hidden rounded bg-neutral-200">
@@ -25,11 +43,12 @@ function Unit({ u }: { u: CombatantView }) {
       </div>
       <div className="mt-0.5 flex justify-between opacity-70">
         <span className="tabular-nums">
-          ATQ {u.attack} · DEF {u.defense}
+          <Icon name="status/ataque" size={12} title="Ataque" /> {u.attack} ·{' '}
+          <Icon name="status/defesa" size={12} title="Defesa" /> {u.defense}
         </span>
         {u.special && (
           <span>
-            {u.special.name} {u.special.charge}/{u.special.every}
+            <Icon name={icon.special(u.special.id)} size={12} /> {u.special.name} {u.special.charge}/{u.special.every}
           </span>
         )}
       </div>
@@ -44,7 +63,9 @@ export function CombatPanel({ defense }: { defense: DefenseView }) {
   return (
     <section className="rounded border-2 border-indigo-400 p-4" data-combat>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="font-bold">Combate · Noite {c.night}</h2>
+        <h2 className="font-bold">
+          <Icon name="basicos/noite" /> Combate · Noite {c.night}
+        </h2>
         <span className="text-sm opacity-70">
           {c.won ? 'Todos os inimigos derrotados!' : `${c.enemies.length} em campo · ${c.incoming} chegando`} · {c.kills}{' '}
           derrotado(s) · +{c.gold} ouro

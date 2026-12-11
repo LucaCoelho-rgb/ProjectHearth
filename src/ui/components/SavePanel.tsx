@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { EngineCommand, EngineCommandResult, LoadErrorCode } from '../../core';
+import { Icon } from '../Icon';
 
 interface Props {
   command: (command: EngineCommand) => EngineCommandResult;
@@ -59,7 +60,9 @@ export function SavePanel({ command, onHardReset }: Props) {
 
   return (
     <section className="rounded border border-neutral-400 p-4">
-      <h2 className="mb-2 font-bold">Save</h2>
+      <h2 className="mb-2 font-bold">
+        <Icon name="basicos/salvar" /> Save
+      </h2>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} onClick={saveNow}>
           Salvar agora

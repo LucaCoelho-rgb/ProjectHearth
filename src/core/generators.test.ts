@@ -39,12 +39,12 @@ describe('sorteios', () => {
     expect(rollActionSeconds(fixedRng(0.999999), GENERATORS.hunter)).toBeCloseTo(6);
   });
 
-  it('raridade segue 50/25/15/10', () => {
-    expect(rollRarity(fixedRng(0.49), RARITIES)).toBe('comum');
-    expect(rollRarity(fixedRng(0.5), RARITIES)).toBe('incomum');
-    expect(rollRarity(fixedRng(0.74), RARITIES)).toBe('incomum');
-    expect(rollRarity(fixedRng(0.75), RARITIES)).toBe('raro');
-    expect(rollRarity(fixedRng(0.9), RARITIES)).toBe('epico');
+  it('raridade segue 60/25/10/5', () => {
+    expect(rollRarity(fixedRng(0.59), RARITIES)).toBe('comum');
+    expect(rollRarity(fixedRng(0.6), RARITIES)).toBe('incomum');
+    expect(rollRarity(fixedRng(0.84), RARITIES)).toBe('incomum');
+    expect(rollRarity(fixedRng(0.85), RARITIES)).toBe('raro');
+    expect(rollRarity(fixedRng(0.95), RARITIES)).toBe('epico');
   });
 
   it('distribuição aproximada em muitas rolagens', () => {
@@ -52,10 +52,10 @@ describe('sorteios', () => {
     const counts = { comum: 0, incomum: 0, raro: 0, epico: 0 };
     const n = 20_000;
     for (let i = 0; i < n; i++) counts[rollRarity(rng.next, RARITIES)]++;
-    expect(counts.comum / n).toBeCloseTo(0.5, 1);
+    expect(counts.comum / n).toBeCloseTo(0.6, 1);
     expect(counts.incomum / n).toBeCloseTo(0.25, 1);
-    expect(counts.raro / n).toBeCloseTo(0.15, 1);
-    expect(counts.epico / n).toBeCloseTo(0.1, 1);
+    expect(counts.raro / n).toBeCloseTo(0.1, 1);
+    expect(counts.epico / n).toBeCloseTo(0.05, 1);
   });
 
   it('Coletor respeita as raridades válidas de cada planta', () => {
@@ -63,10 +63,10 @@ describe('sorteios', () => {
     expect(rollDrop(fixedRng(0.1, 0), GENERATORS.gatherer, tables)).toEqual({ itemId: 'ervas', rarity: 'comum' });
     expect(rollDrop(fixedRng(0.1, 0.9), GENERATORS.gatherer, tables)).toEqual({ itemId: 'frutas', rarity: 'comum' });
     // incomum → Ervas Finas ou Frutas
-    expect(rollDrop(fixedRng(0.6, 0), GENERATORS.gatherer, tables)).toEqual({ itemId: 'ervas_finas', rarity: 'incomum' });
+    expect(rollDrop(fixedRng(0.7, 0), GENERATORS.gatherer, tables)).toEqual({ itemId: 'ervas_finas', rarity: 'incomum' });
     // raro/épico → só Especiarias
-    expect(rollDrop(fixedRng(0.8, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'raro' });
-    expect(rollDrop(fixedRng(0.95, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'epico' });
+    expect(rollDrop(fixedRng(0.9, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'raro' });
+    expect(rollDrop(fixedRng(0.97, 0.5), GENERATORS.gatherer, tables)).toEqual({ itemId: 'especiarias', rarity: 'epico' });
   });
 
   it('Caçador traz Carne em qualquer raridade', () => {

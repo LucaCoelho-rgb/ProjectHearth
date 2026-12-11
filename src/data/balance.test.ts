@@ -25,8 +25,8 @@ describe('balance', () => {
     for (const id of RARITY_IDS) expect(RARITIES[id].id).toBe(id);
   });
 
-  it('pesos de raridade são 50/25/15/10', () => {
-    expect(RARITY_IDS.map((id) => RARITIES[id].dropWeight)).toEqual([50, 25, 15, 10]);
+  it('pesos de raridade são 60/25/10/5', () => {
+    expect(RARITY_IDS.map((id) => RARITIES[id].dropWeight)).toEqual([60, 25, 10, 5]);
   });
 
   it('a 1ª ação garantida de cada gerador é um item/raridade válido que ele produz', () => {

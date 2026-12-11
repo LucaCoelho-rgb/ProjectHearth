@@ -2,6 +2,8 @@ import type { RecipeView } from '../../core';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
 import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+import { Icon } from '../Icon';
+import { icon } from '../icons';
 
 interface Props {
   recipes: RecipeView[];
@@ -16,12 +18,14 @@ const BLOCKERS = {
 export function KitchenPanel({ recipes, onCook }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4">
-      <h2 className="mb-2 font-bold">Cozinha</h2>
+      <h2 className="mb-2 font-bold">
+        <Icon name="basicos/cozinha" /> Receitas
+      </h2>
       <ul className="space-y-3">
         {recipes.map((r) => (
           <li key={r.recipeId} data-recipe={r.recipeId}>
             <div>
-              <span className="font-bold">{r.name}</span>
+              <Icon name={icon.recipe(r.recipeId)} size={18} /> <span className="font-bold">{r.name}</span>
               {r.tags.length > 0 && <span className="ml-2 text-xs opacity-60">{r.tags.join(', ')}</span>}
             </div>
             <div className="mt-1 flex flex-wrap gap-2">
@@ -40,7 +44,7 @@ export function KitchenPanel({ recipes, onCook }: Props) {
                   <ul>
                     {o.requirements.map((req) => (
                       <li key={req.name} className={req.have >= req.quantity ? '' : 'text-red-700'}>
-                        {req.quantity}× {req.name} ({req.rarityNames.join('/')}) · tem {req.have}
+                        {req.quantity}× <Icon name={icon.item(req.itemId)} size={12} /> {req.name} ({req.rarityNames.join('/')}) · tem {req.have}
                       </li>
                     ))}
                   </ul>
