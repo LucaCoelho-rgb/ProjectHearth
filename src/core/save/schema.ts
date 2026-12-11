@@ -104,6 +104,7 @@ const heroes = z.object({
 
 const waveEntry = z.object({ enemyId: z.enum(ENEMY_IDS), rarity });
 const effect = z.object({ perSecond: nonNegative, left: nonNegative }).nullable();
+const taunt = z.object({ reduction: nonNegative, left: nonNegative }).nullable();
 
 const combatant = z
   .object({
@@ -126,6 +127,7 @@ const combatant = z
     summoned: z.boolean(),
     regen: effect,
     bleed: effect,
+    taunt,
   })
   .refine(
     (u) => (u.side === 'hero' ? u.classId !== null && u.heroId !== null : u.enemyId !== null),

@@ -149,7 +149,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(11);
+    expect(r.save.schemaVersion).toBe(12);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
@@ -274,5 +274,21 @@ describe('save', () => {
     ]) {
       expect(migrate({ ...base, state: { ...base.state, defense } })).toEqual({ ok: false, error: 'invalid-shape' });
     }
+  });
+
+  it('migra save da v0.2.10 (schema 11) no meio da noite: combatentes ganham taunt null', () => {
+    let s: GameState = { ...createInitialState(3), isPaused: false };
+    s = applyAction(s, { type: 'skipToNight' }, SIMULATION).state;
+    s = step(s, 4, SIMULATION);
+    const c = s.defense.combat!;
+    expect(c.enemies.length).toBeGreaterThan(0);
+    const strip = (list: typeof c.enemies) => list.map(({ taunt: _taunt, ...rest }) => rest);
+    const old = JSON.parse(serialize(s, 1));
+    old.schemaVersion = 11;
+    old.state.schemaVersion = 11;
+    old.state.defense.combat = { ...old.state.defense.combat, heroes: strip(c.heroes), enemies: strip(c.enemies) };
+    const r = migrate(old);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.defense.combat!.enemies.every((e) => e.taunt === null)).toBe(true);
   });
 });

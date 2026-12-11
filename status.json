@@ -137,7 +137,7 @@
     },
     {
       "id": "pre-acceptance-fixes",
-      "title": "Ajustes pré-aceite da Fase 2 (v0.2.11): coleta lista só os ingredientes possíveis",
+      "title": "Ajustes pré-aceite da Fase 2 (v0.2.11): coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido",
       "status": "in_review",
       "pr": 24
     },
@@ -558,6 +558,10 @@
     {
       "id": "phase-transitions",
       "decision": "Virada Dia/Noite (v0.2.10): aviso em tela cheia de 1,5s (LOOP.transitionSeconds) com escurecimento suave, 'Noite N: os inimigos se aproximam' e 'Amanhece: Dia N'. O tempo de jogo fica parado durante o aviso (escolha do Luca, para ser justo); o resto do tick que passou da virada é descartado. Vale também para os botões de pular. À noite o fundo da interface fica azulado/escuro."
+    },
+    {
+      "id": "zombie-taunt-necro-escort",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.11): Zumbi ganha Provocar a cada 3 ações, no lugar do ataque: vai para a 1ª posição e recebe 15% menos dano dos golpes por 6s (renova, não acumula; o último a provocar fica na frente). Necromante que entra sem outro inimigo vivo chega com um Esqueleto invocado (sem ouro/drop) na frente."
     }
   ],
   "outOfScopePhase1": [

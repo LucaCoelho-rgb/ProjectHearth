@@ -37,6 +37,8 @@ export interface CombatantView {
   regenSeconds: number | null;
   /** Segundos restantes de sangramento (null sem efeito). */
   bleedSeconds: number | null;
+  /** Segundos restantes da Provocação (Zumbi), ou null. */
+  tauntSeconds: number | null;
 }
 
 export interface WaveGroupView {
@@ -144,6 +146,7 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
     formId: u.form === 'urso' || u.form === 'tigre' ? u.form : null,
     regenSeconds: u.regen && u.regen.left > 0 ? Math.ceil(u.regen.left - 1e-9) : null,
     bleedSeconds: u.bleed && u.bleed.left > 0 ? Math.ceil(u.bleed.left - 1e-9) : null,
+    tauntSeconds: u.taunt && u.taunt.left > 0 ? Math.ceil(u.taunt.left - 1e-9) : null,
   };
 }
 

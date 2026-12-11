@@ -28,6 +28,16 @@ function Unit({ u }: { u: CombatantView }) {
               {u.regenSeconds}s
             </span>
           )}
+          {u.tauntSeconds !== null && (
+            <span
+              className="ml-1 text-amber-700"
+              data-effect="taunt"
+              title="Provocar: atrai os golpes, recebe menos dano"
+            >
+              <Icon name="habilidades/provocar" size={12} />
+              {u.tauntSeconds}s
+            </span>
+          )}
           {u.bleedSeconds !== null && (
             <span className="ml-1 text-red-700" data-effect="bleed" title="Sangramento">
               <Icon name="status/sangramento" size={12} />

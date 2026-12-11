@@ -39,7 +39,7 @@ import { STARTING_AREA, type AreaId } from '../data/areas';
  * v10 (v0.2.7): áreas de coleta por unidade e área padrão ("Enviar todos para…").
  * v11 (v0.2.9): reputação da taverna (vendas feitas).
  */
-export const SCHEMA_VERSION = 11 as const;
+export const SCHEMA_VERSION = 12 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

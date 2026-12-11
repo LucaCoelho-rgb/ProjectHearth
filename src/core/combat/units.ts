@@ -79,5 +79,6 @@ export function makeEnemy(
     summoned,
     regen: null,
     bleed: null,
+    taunt: null,
   };
 }

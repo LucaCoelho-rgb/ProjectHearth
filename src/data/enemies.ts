@@ -14,7 +14,12 @@ export type EnemySpecial =
   /** Invoca um inimigo (sem recompensa nem drop) no lugar do ataque. */
   | { id: 'invocar'; name: string; every: number; summon: EnemyId }
   /** Golpe em todos os heróis de pé, com `power` × ataque. */
-  | { id: 'nova'; name: string; every: number; power: number };
+  | { id: 'nova'; name: string; every: number; power: number }
+  /**
+   * Provoca os heróis no lugar do ataque: vai para a 1ª posição (os heróis batem no primeiro
+   * inimigo) e recebe `reduction` a menos de dano dos golpes por `seconds` (renova, não acumula).
+   */
+  | { id: 'provocar'; name: string; every: number; reduction: number; seconds: number };
 
 export interface EnemyDef {
   id: EnemyId;
@@ -32,6 +37,8 @@ export interface EnemyDef {
   /** Ouro ao ser derrotado. */
   gold: number;
   special: EnemySpecial | null;
+  /** Se entrar sem nenhum outro inimigo vivo em campo, chega com este inimigo invocado na frente. */
+  escortWhenAlone?: EnemyId;
 }
 
 export const ENEMIES: Record<EnemyId, EnemyDef> = {
@@ -55,7 +62,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     unlockNight: 2,
     boss: false,
     gold: 3,
-    special: null,
+    special: { id: 'provocar', name: 'Provocar', every: 3, reduction: 0.15, seconds: 6 },
   },
   necromante: {
     id: 'necromante',
@@ -68,6 +75,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     boss: false,
     gold: 5,
     special: { id: 'invocar', name: 'Erguer os Mortos', every: 3, summon: 'esqueleto' },
+    escortWhenAlone: 'esqueleto',
   },
   lich: {
     id: 'lich',
