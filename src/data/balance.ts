@@ -7,7 +7,7 @@ import type { InventoryConfig } from '../core/inventory';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
 import type { CustomerConfig, MenuConfig } from '../core/tavern';
-import { ITEMS } from './items';
+import { ITEMS, TAGS } from './items';
 import { RARITIES } from './rarities';
 import { RECIPES, type RecipeId } from './recipes';
 
@@ -92,6 +92,7 @@ export const SIMULATION: SimulationConfig = {
   generators: GENERATORS,
   inventory: INVENTORY,
   items: ITEMS,
+  tags: TAGS,
   rarities: RARITIES,
   recipes: RECIPES,
   menu: MENU,

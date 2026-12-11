@@ -55,6 +55,7 @@ export interface SlotView {
   rarity: RarityId;
   rarityName: string;
   quantity: number;
+  /** Nomes de exibição das tags (ex.: "Terroso"). */
   tags: string[];
 }
 
@@ -113,7 +114,7 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
         rarity: slot.rarity,
         rarityName: config.rarities[slot.rarity].name,
         quantity: slot.quantity,
-        tags: [...item.tags],
+        tags: item.tags.map((t) => config.tags[t].name),
       };
     }),
     used: countUsedSlots(state.inventory),
@@ -146,6 +147,7 @@ export interface CookOptionView {
 export interface RecipeView {
   recipeId: RecipeId;
   name: string;
+  /** Nomes de exibição das tags (ex.: "Terroso"). */
   tags: string[];
   options: CookOptionView[];
 }
@@ -156,7 +158,7 @@ export function selectKitchen(state: GameSnapshot, config: SimulationConfig): Re
     return {
       recipeId,
       name: recipe.name,
-      tags: [...config.items[recipe.dishId].tags],
+      tags: config.items[recipe.dishId].tags.map((t) => config.tags[t].name),
       options: dishRarities(recipe).map((rarity) => {
         const result = cook(state.inventory as Inventory, recipe, rarity, config);
         return {

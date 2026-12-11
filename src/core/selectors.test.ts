@@ -66,7 +66,7 @@ describe('selectInventory', () => {
       rarity: 'comum',
       rarityName: 'Comum',
       quantity: 3,
-      tags: ['terroso'],
+      tags: ['Terroso'],
     });
     expect(view.slots[1]).toBeNull();
   });
@@ -78,7 +78,7 @@ describe('cozinha, cardápio e salão', () => {
     state.inventory = addItem(state.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
     state.inventory = addItem(state.inventory, 'ervas', 'comum', 2, SIMULATION.inventory).inventory;
     const [bife, , file] = selectKitchen(state, SIMULATION);
-    expect(bife).toMatchObject({ recipeId: 'bife_temperado', name: 'Bife Temperado', tags: ['terroso'] });
+    expect(bife).toMatchObject({ recipeId: 'bife_temperado', name: 'Bife Temperado', tags: ['Terroso'] });
     expect(bife!.options[0]).toMatchObject({ rarity: 'comum', canCook: true, blocker: null, inStock: 0 });
     expect(bife!.options[0]!.requirements).toEqual([
       { name: 'Carne', quantity: 1, rarityNames: ['Comum'], have: 1 },

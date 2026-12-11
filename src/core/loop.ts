@@ -14,7 +14,7 @@ import type { InventoryConfig } from './inventory';
 import { createSeededRng, type Rng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState, type PhaseId } from './state';
 import { resolveArrival, type CustomerConfig, type MenuConfig } from './tavern';
-import type { ItemDef, ItemId } from '../data/items';
+import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
 import type { RecipeDef, RecipeId } from '../data/recipes';
 import {
@@ -35,6 +35,7 @@ export interface SimulationConfig {
   generators: GeneratorConfigMap;
   inventory: InventoryConfig;
   items: Record<ItemId, ItemDef>;
+  tags: Record<TagId, { id: TagId; name: string }>;
   rarities: Record<RarityId, RarityDef>;
   recipes: Record<RecipeId, RecipeDef>;
   menu: MenuConfig;
