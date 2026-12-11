@@ -6,18 +6,17 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.1.1",
-    "tag": "v0.1.1",
+    "current": "0.2.0",
+    "tag": "v0.2.0",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "currentPhase": {
-    "id": 1,
-    "name": "Greybox matemático",
-    "goal": "Validar loop por deltaTime, ciclo Dia/Noite, geração/conversão de recursos e Save/Load numa UI minimalista.",
-    "status": "done",
-    "nextStep": "phase2-planning",
-    "completedAt": "2026-12-10"
+    "id": 2,
+    "name": "Sistemas de Manager e Combate",
+    "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
+    "status": "in_progress",
+    "nextStep": "phase2-block2"
   },
   "steps": [
     {
@@ -66,6 +65,37 @@
     {
       "id": "phase2-planning",
       "title": "Definir escopo e especificação da Fase 2",
+      "status": "done",
+      "pr": null,
+      "note": "PHASE_2_SPEC.md aprovado por Luca em 2026-12-11, com as decisões em PHASE_2_SPEC.md §6."
+    },
+    {
+      "id": "phase2-block1",
+      "title": "Fase 2, Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor com RNG, schemaVersion 2 (v0.2.0)",
+      "status": "in_review",
+      "pr": 10
+    },
+    {
+      "id": "phase2-block2",
+      "title": "Fase 2, Bloco 2: receitas, preparo, cardápio e venda a clientes (v0.2.1)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase2-block3",
+      "title": "Fase 2, Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.2)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase2-block4",
+      "title": "Fase 2, Bloco 4: combate noturno e HP/dano da taverna (v0.2.3)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase2-block5",
+      "title": "Fase 2, Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.4)",
       "status": "todo",
       "pr": null
     }
@@ -122,8 +152,14 @@
     {
       "number": 9,
       "title": "Status: Fase 1 concluída",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9"
+    },
+    {
+      "number": 10,
+      "title": "Fase 2, Bloco 1: raridades, ciclo, estoque e coleta (v0.2.0)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10"
     }
   ],
   "decisions": [
@@ -137,7 +173,7 @@
     },
     {
       "id": "data-shape",
-      "decision": "Recursos e geradores como Record indexado por id; balanceamento declarativo em src/data/balance.ts."
+      "decision": "Recursos e geradores como Record indexado por id; catálogos declarativos em src/data (balance.ts, rarities.ts, items.ts)."
     },
     {
       "id": "starting-gold",
@@ -145,7 +181,7 @@
     },
     {
       "id": "waiter-cost",
-      "decision": "Garçom custa 10g de base, igual ao Caçador."
+      "decision": "Fase 2: o Garçom deixou de ser gerador (sem conversão automática). Volta depois como upgrade que acelera o consumo dos clientes. (Fase 1: custava 10g.)"
     },
     {
       "id": "cost-formula",
@@ -153,7 +189,7 @@
     },
     {
       "id": "day-night",
-      "decision": "Dia 30s com produção ativa, Noite 15s sem produção."
+      "decision": "Fase 2: Dia 60s com coleta, Noite 30s sem coleta. O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia). (Fase 1 era 30s/15s.)"
     },
     {
       "id": "tick",
@@ -186,6 +222,34 @@
     {
       "id": "github-pages",
       "decision": "A main é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ por GitHub Action a cada merge; a base /ProjectHearth/ é passada só no build do workflow. PRs de infraestrutura não sobem a versão."
+    },
+    {
+      "id": "phase2-save-reset",
+      "decision": "schemaVersion 2 não migra saves da Fase 1: o save antigo é descartado sem aviso e começa uma partida nova; importar um save v1 dá 'versão não suportada'."
+    },
+    {
+      "id": "rarities",
+      "decision": "Raridades comum/incomum/raro/epico; coleta rola 50/25/15/10% respeitando as raridades válidas de cada ingrediente."
+    },
+    {
+      "id": "collectors",
+      "decision": "Caçador (Carne) e Coletor (Ervas, Ervas Finas, Especiarias, Frutas) comprados com ouro, custo floor(10 × 1.15^n); cada unidade trabalha em paralelo com ações de 3–6s. A 1ª ação garante Carne Comum / Ervas."
+    },
+    {
+      "id": "inventory",
+      "decision": "Estoque unificado de 20 slots, pilhas de até 10 do mesmo item e raridade; com estoque cheio o item coletado se perde (contado em stats.itemsLost). Descarte de 1 unidade ou da pilha."
+    },
+    {
+      "id": "rng",
+      "decision": "RNG determinístico (mulberry32) com estado em GameState.rngSeed; funções de sorteio recebem um Rng injetável nos testes. Entregas processadas em ordem cronológica, independentes do tamanho do passo."
+    },
+    {
+      "id": "phase2-customers",
+      "decision": "Bloco 2: 1 cliente a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)^2, limitada a 5–95%."
+    },
+    {
+      "id": "phase2-tavern-damage",
+      "decision": "HP/dano da taverna no Bloco 4: vazamento 30/(30+defesa do herói atingido) do dano; 100% sem heróis de pé. Herói sem prato da sua tag no upkeep: −50% de ataque na noite. Bloco 5: reparo, upgrades e derrota."
     }
   ],
   "outOfScopePhase1": [

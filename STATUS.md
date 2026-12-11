@@ -3,16 +3,27 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-10
-**Fase atual:** 1, Greybox matemático (concluída em 2026-12-10, aceite validado no site ao vivo)
-**Próximo passo:** Definir escopo e especificação da Fase 2
-**Versão:** 0.1.1 (tag `v0.1.1`, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Atualizado em:** 2026-12-11
+**Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
+**Próximo passo:** Fase 2, Bloco 2: receitas, preparo, cardápio e venda a clientes
+**Versão:** 0.2.0 (tag `v0.2.0` ao mergear o #10, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
-## Objetivo da Fase 1
-Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de recursos e o Save/Load numa UI minimalista. Especificação completa em `PHASE_1_SPEC.md` (arquivos do projeto).
+## Objetivo da Fase 2
+Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco, versões 0.2.0 a 0.2.4.
 
-## Passos
+## Passos da Fase 2
+
+| Passo | Status | PR |
+|---|---|---|
+| Definir escopo e especificação da Fase 2 | Concluído | |
+| Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor, schemaVersion 2 (v0.2.0) | Em revisão | [#10](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10) |
+| Bloco 2: receitas, preparo, cardápio e venda a clientes (v0.2.1) | A fazer | |
+| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.2) | A fazer | |
+| Bloco 4: combate noturno e HP/dano da taverna (v0.2.3) | A fazer | |
+| Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.4) | A fazer | |
+
+## Passos da Fase 1 (concluída)
 
 | Passo | Status | PR |
 |---|---|---|
@@ -23,17 +34,16 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 | UI greybox: recursos, Caçador/Garçom com compra, Dia/Noite, save/export/import/reset | Concluído | [#7](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/7) |
 | Deploy automático da `main` no GitHub Pages | Concluído | [#8](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/8) |
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
-| Definir escopo e especificação da Fase 2 | A fazer | |
 
 ## Decisões
 
 - **Stack:** Vite + React + TypeScript + Tailwind + Vitest.
 - **Core puro:** `src/core` sem React/DOM; `step(state, dt)` é função pura. A UI só lê snapshots e dispara ações.
-- **Dados:** recursos e geradores como `Record` por id; balanceamento declarativo em `src/data/balance.ts`.
+- **Dados:** recursos e geradores como `Record` por id; catálogos declarativos em `src/data` (`balance.ts`, `rarities.ts`, `items.ts`).
 - **Ouro inicial:** 20g (era 10g).
-- **Garçom:** custo base 10g, igual ao Caçador.
+- **Garçom:** na Fase 2 deixou de ser gerador (sem conversão automática); volta depois como upgrade que acelera o consumo dos clientes.
 - **Custo de gerador:** `floor(base × 1.15^quantidade)`.
-- **Ciclo:** Dia 30s com produção, Noite 15s sem produção.
+- **Ciclo (Fase 2):** Dia 60s com coleta, Noite 30s sem coleta. O Dia 1 começa pausado; há Pausar/Continuar e Pular para a Noite (só de Dia).
 - **Tick:** 100ms; dt real limitado a 1s por tick (tempo de aba em segundo plano é descartado), sub-passos de 0,1s.
 - **Autosave:** a cada 10s no `localStorage`.
 - **Save:** JSON com `schemaVersion` + `migrate()`; export/import em Base64 de JSON.
@@ -41,13 +51,20 @@ Validar o loop por `deltaTime`, o ciclo Dia/Noite, a geração e conversão de r
 - **Seletores da UI:** próximo custo, "dá para comprar", segundos restantes e progresso da fase vêm de `src/core/selectors.ts`; a UI só formata.
 - **Save pela UI:** também em `beforeunload`/`pagehide`; hard reset pede um segundo clique de confirmação.
 - **Versionamento:** SemVer `0.FASE.PASSO`; versão no `package.json`, `CHANGELOG.md` e tag `vX.Y.Z` criada automaticamente ao mergear na `main`.
+- **Save da Fase 1:** o `schemaVersion` 2 não migra saves v1: o save antigo é descartado sem aviso e começa uma partida nova.
+- **Raridades:** comum/incomum/raro/épico; a coleta rola 50/25/15/10% respeitando as raridades válidas de cada ingrediente.
+- **Caçador e Coletor:** comprados com ouro, custo `floor(10 × 1.15^n)`, cada unidade trabalha em paralelo com ações de 3–6s; a 1ª ação garante Carne Comum / Ervas.
+- **Estoque:** 20 slots, pilhas de até 10 do mesmo item e raridade; com estoque cheio o item coletado se perde. Descarte de 1 unidade ou da pilha.
+- **RNG:** determinístico (mulberry32), com estado salvo em `rngSeed`; sorteios recebem um RNG injetável nos testes.
+- **Clientes (Bloco 2):** 1 a cada 8s, 5s comendo; chance de entrar = 60% × (preço recomendado / preço escolhido)², limitada a 5–95%.
+- **Taverna (Bloco 4):** o dano vaza para a taverna em `30/(30+defesa)` do golpe no herói, 100% sem heróis de pé; herói sem prato da sua tag no upkeep luta com −50% de ataque. Bloco 5: reparo, upgrades e derrota.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
 - [#5](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/5) Regra de atualização do status a cada PR: mergeado
 - [#6](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/6) Versionamento: mergeado
-- [#9](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9) Status: Fase 1 concluída: aberto
+- [#9](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9) Status: Fase 1 concluída: mergeado
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

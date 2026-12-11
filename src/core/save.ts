@@ -2,6 +2,10 @@
  * Serialização, migração e persistência do save.
  * Formato de export: Base64 de JSON (`SaveFile`).
  */
+import { INVENTORY } from '../data/balance';
+import { ITEMS, ITEM_IDS } from '../data/items';
+import { RARITY_IDS } from '../data/rarities';
+import type { ItemStack } from './inventory';
 import {
   GENERATOR_IDS,
   PHASE_IDS,
@@ -75,7 +79,8 @@ export function deserialize(raw: string): LoadResult {
 
 /**
  * Migrações por versão de origem: cada uma leva um save da versão N para N+1.
- * Vazio enquanto só existe a versão 1.
+ * Não há migração 1 → 2: por decisão do Luca, saves da Fase 1 são descartados
+ * (o engine começa uma partida nova sem aviso; o import responde `unsupported-version`).
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
 
@@ -108,8 +113,10 @@ export function isSaveFile(data: unknown): data is SaveFile {
   const state = data.state;
   if (!isRecord(state) || state.schemaVersion !== SCHEMA_VERSION) return false;
   if (!isNonNegative(state.elapsedSeconds)) return false;
+  if (typeof state.isPaused !== 'boolean') return false;
+  if (!isNonNegativeInt(state.rngSeed) || state.rngSeed > 0xffffffff) return false;
 
-  const { resources, generators, clock } = state;
+  const { resources, generators, clock, inventory, stats } = state;
   if (!isRecord(resources) || !RESOURCE_IDS.every((id) => isNonNegative(resources[id]))) {
     return false;
   }
@@ -117,9 +124,26 @@ export function isSaveFile(data: unknown): data is SaveFile {
     !isRecord(generators) ||
     !GENERATOR_IDS.every((id) => {
       const g = generators[id];
-      return isRecord(g) && isNonNegative(g.owned) && Number.isInteger(g.owned);
+      return (
+        isRecord(g) &&
+        isNonNegativeInt(g.owned) &&
+        typeof g.firstActionDone === 'boolean' &&
+        Array.isArray(g.timers) &&
+        g.timers.length === g.owned &&
+        g.timers.every(isNonNegative)
+      );
     })
   ) {
+    return false;
+  }
+  if (
+    !Array.isArray(inventory) ||
+    inventory.length !== INVENTORY.slotCount ||
+    !inventory.every((slot) => slot === null || isItemStack(slot))
+  ) {
+    return false;
+  }
+  if (!isRecord(stats) || !isNonNegativeInt(stats.itemsCollected) || !isNonNegativeInt(stats.itemsLost)) {
     return false;
   }
   return (
@@ -129,6 +153,19 @@ export function isSaveFile(data: unknown): data is SaveFile {
     typeof clock.dayNumber === 'number' &&
     Number.isInteger(clock.dayNumber) &&
     clock.dayNumber >= 1
+  );
+}
+
+function isItemStack(value: unknown): value is ItemStack {
+  if (!isRecord(value)) return false;
+  const { itemId, rarity, quantity } = value;
+  return (
+    (ITEM_IDS as readonly unknown[]).includes(itemId) &&
+    (RARITY_IDS as readonly unknown[]).includes(rarity) &&
+    ITEMS[itemId as ItemStack['itemId']].rarities.includes(rarity as ItemStack['rarity']) &&
+    isNonNegativeInt(quantity) &&
+    quantity >= 1 &&
+    quantity <= INVENTORY.maxStack
   );
 }
 
@@ -164,6 +201,10 @@ function isNonNegative(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
+function isNonNegativeInt(value: unknown): value is number {
+  return isNonNegative(value) && Number.isInteger(value);
+}
+
 /** Copia só os campos conhecidos, descartando lixo extra vindo de import. */
 function pickSaveFile(save: SaveFile): SaveFile {
   const { state } = save;
@@ -176,13 +217,22 @@ function pickSaveFile(save: SaveFile): SaveFile {
         RESOURCE_IDS.map((id) => [id, state.resources[id]]),
       ) as GameState['resources'],
       generators: Object.fromEntries(
-        GENERATOR_IDS.map((id) => [id, { owned: state.generators[id].owned }]),
+        GENERATOR_IDS.map((id) => {
+          const g = state.generators[id];
+          return [id, { owned: g.owned, timers: [...g.timers], firstActionDone: g.firstActionDone }];
+        }),
       ) as GameState['generators'],
+      inventory: state.inventory.map((slot) =>
+        slot ? { itemId: slot.itemId, rarity: slot.rarity, quantity: slot.quantity } : null,
+      ),
       clock: {
         phase: state.clock.phase,
         phaseRemaining: state.clock.phaseRemaining,
         dayNumber: state.clock.dayNumber,
       },
+      isPaused: state.isPaused,
+      rngSeed: state.rngSeed,
+      stats: { itemsCollected: state.stats.itemsCollected, itemsLost: state.stats.itemsLost },
       elapsedSeconds: state.elapsedSeconds,
     },
   };

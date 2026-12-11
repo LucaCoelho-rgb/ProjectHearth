@@ -1,0 +1,63 @@
+/**
+ * Catálogo de itens do estoque (por enquanto só ingredientes) e tags de sabor.
+ * Apenas dados: nenhuma lógica aqui. Pratos entram no Bloco 2 como outro `kind`.
+ */
+import type { RarityId } from './rarities';
+
+export const TAG_IDS = ['terroso', 'picante', 'salgado', 'doce'] as const;
+export type TagId = (typeof TAG_IDS)[number];
+
+export const TAGS: Record<TagId, { id: TagId; name: string }> = {
+  terroso: { id: 'terroso', name: 'Terroso' },
+  picante: { id: 'picante', name: 'Picante' },
+  salgado: { id: 'salgado', name: 'Salgado' },
+  doce: { id: 'doce', name: 'Doce' },
+};
+
+export const ITEM_IDS = ['carne', 'ervas', 'ervas_finas', 'especiarias', 'frutas'] as const;
+export type ItemId = (typeof ITEM_IDS)[number];
+
+export type ItemKind = 'ingredient';
+
+export interface ItemDef {
+  id: ItemId;
+  kind: ItemKind;
+  /** Nome exibido na UI. */
+  name: string;
+  /** Raridades em que o item pode existir. */
+  rarities: readonly RarityId[];
+  /** Tags de sabor (vazio = sem tag). */
+  tags: readonly TagId[];
+}
+
+export const ITEMS: Record<ItemId, ItemDef> = {
+  carne: {
+    id: 'carne',
+    kind: 'ingredient',
+    name: 'Carne',
+    rarities: ['comum', 'incomum', 'raro', 'epico'],
+    tags: [],
+  },
+  ervas: { id: 'ervas', kind: 'ingredient', name: 'Ervas', rarities: ['comum'], tags: ['terroso'] },
+  ervas_finas: {
+    id: 'ervas_finas',
+    kind: 'ingredient',
+    name: 'Ervas Finas',
+    rarities: ['incomum'],
+    tags: ['picante'],
+  },
+  especiarias: {
+    id: 'especiarias',
+    kind: 'ingredient',
+    name: 'Especiarias',
+    rarities: ['raro', 'epico'],
+    tags: ['salgado'],
+  },
+  frutas: {
+    id: 'frutas',
+    kind: 'ingredient',
+    name: 'Frutas',
+    rarities: ['comum', 'incomum'],
+    tags: ['doce'],
+  },
+};

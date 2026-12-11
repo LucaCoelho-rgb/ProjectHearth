@@ -6,9 +6,9 @@ import type { ClockState, PhaseId } from './state';
 /** Configuração de uma fase. */
 export interface PhaseConfig {
   id: PhaseId;
-  /** Duração em segundos (Dia 30s, Noite 15s na Fase 1). */
+  /** Duração em segundos (Dia 60s, Noite 30s na Fase 2). */
   durationSeconds: number;
-  /** Se a produção automática dos geradores roda nesta fase. */
+  /** Informativo: se a fase é de produção (os geradores usam `activePhases`). */
   productionActive: boolean;
 }
 
@@ -76,4 +76,10 @@ export function advanceClock(
     consumedSeconds: remaining,
     phaseChanged: true,
   };
+}
+
+/** Pula direto para o início da Noite. Só vale durante o Dia; senão devolve `null`. */
+export function skipToNight(clock: ClockState, config: ClockConfig): ClockState | null {
+  if (clock.phase !== 'day') return null;
+  return { ...clock, phase: 'night', phaseRemaining: config.phases.night.durationSeconds };
 }
