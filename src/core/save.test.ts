@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/balance';
+import { applyAction } from './actions';
 import { step } from './loop';
 import {
   createSaveFile,
@@ -11,18 +12,26 @@ import {
 } from './save';
 import { createInitialState, type GameState } from './state';
 
-const played = (): GameState =>
-  step(
-    { ...createInitialState(), generators: { hunter: { owned: 2 }, waiter: { owned: 1 } } },
-    37.5,
-    SIMULATION,
-  );
+const played = (): GameState => {
+  let s: GameState = { ...createInitialState(5), isPaused: false };
+  s = applyAction(s, { type: 'buyGenerator', generatorId: 'hunter' }, SIMULATION).state;
+  s = applyAction(s, { type: 'buyGenerator', generatorId: 'gatherer' }, SIMULATION).state;
+  return step(s, 37.5, SIMULATION);
+};
 
 describe('save', () => {
-  it('serialize → deserialize preserva o estado', () => {
+  it('serialize → deserialize preserva o estado (estoque, temporizadores, RNG)', () => {
     const state = played();
+    expect(state.stats.itemsCollected).toBeGreaterThan(0);
     const r = deserialize(serialize(state, 42));
     expect(r).toEqual({ ok: true, save: createSaveFile(state, 42) });
+  });
+
+  it('após carregar, a simulação continua igual (RNG retomado)', () => {
+    const state = played();
+    const r = deserialize(serialize(state, 1));
+    if (!r.ok) throw new Error('esperava ok');
+    expect(step(r.save.state, 20, SIMULATION)).toEqual(step(state, 20, SIMULATION));
   });
 
   it('export Base64 → import preserva o estado', () => {
@@ -50,21 +59,31 @@ describe('save', () => {
     ['   ', 'empty'],
     ['%%%', 'invalid-base64'],
     [btoa('{nope'), 'invalid-json'],
-    [btoa('{"schemaVersion":1}'), 'invalid-shape'],
+    [btoa('{"schemaVersion":2}'), 'invalid-shape'],
     [btoa('[]'), 'invalid-shape'],
+    [btoa('{"schemaVersion":1,"savedAt":0,"state":{}}'), 'unsupported-version'],
     [btoa('{"schemaVersion":99,"savedAt":0,"state":{}}'), 'unsupported-version'],
   ])('rejeita import inválido %j → %s', (payload, error) => {
     expect(decodeExport(payload)).toEqual({ ok: false, error });
   });
 
-  it('rejeita valores negativos ou não numéricos', () => {
+  it('rejeita formas inválidas', () => {
     const base = createSaveFile(createInitialState(), 1);
+    const st = base.state;
+    const slot = (s: unknown) => [s, ...st.inventory.slice(1)];
     const bad = [
-      { ...base, state: { ...base.state, resources: { ingredients: -1, gold: 0 } } },
-      { ...base, state: { ...base.state, resources: { ingredients: 0, gold: 'x' } } },
-      { ...base, state: { ...base.state, generators: { hunter: { owned: 1.5 }, waiter: { owned: 0 } } } },
-      { ...base, state: { ...base.state, clock: { ...base.state.clock, phase: 'dusk' } } },
+      { ...st, resources: { gold: -1 } },
+      { ...st, generators: { ...st.generators, hunter: { owned: 1, timers: [], firstActionDone: false } } },
+      { ...st, generators: { ...st.generators, hunter: { owned: 1.5, timers: [1], firstActionDone: false } } },
+      { ...st, clock: { ...st.clock, phase: 'dusk' } },
+      { ...st, isPaused: 'sim' },
+      { ...st, rngSeed: -3 },
+      { ...st, inventory: st.inventory.slice(1) },
+      { ...st, inventory: slot({ itemId: 'carne', rarity: 'comum', quantity: 11 }) },
+      { ...st, inventory: slot({ itemId: 'ervas', rarity: 'epico', quantity: 1 }) },
+      { ...st, inventory: slot({ itemId: 'pao', rarity: 'comum', quantity: 1 }) },
+      { ...st, stats: { itemsCollected: 0 } },
     ];
-    for (const data of bad) expect(migrate(data)).toEqual({ ok: false, error: 'invalid-shape' });
+    for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });
   });
 });

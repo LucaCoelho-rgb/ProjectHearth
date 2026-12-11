@@ -4,8 +4,12 @@
  */
 import { applyAction, type EngineCommand, type GameAction } from './actions';
 import { advanceClock, type ClockConfig } from './clock';
-import { applyProduction, type GeneratorConfigMap } from './generators';
+import { applyCollection, type GeneratorConfigMap } from './generators';
+import type { InventoryConfig } from './inventory';
+import { createSeededRng } from './rng';
 import { createInitialState, type GameSnapshot, type GameState } from './state';
+import type { ItemDef, ItemId } from '../data/items';
+import type { RarityDef, RarityId } from '../data/rarities';
 import {
   SAVE_STORAGE_KEY,
   createSaveFile,
@@ -22,6 +26,9 @@ import {
 export interface SimulationConfig {
   clock: ClockConfig;
   generators: GeneratorConfigMap;
+  inventory: InventoryConfig;
+  items: Record<ItemId, ItemDef>;
+  rarities: Record<RarityId, RarityDef>;
 }
 
 export interface LoopConfig {
@@ -36,30 +43,39 @@ export interface LoopConfig {
 }
 
 /**
- * Avança a simulação em `dtSeconds`. Pura e determinística.
- * Divide o passo nas fronteiras de fase; Caçador produz antes do Garçom converter.
+ * Avança a simulação em `dtSeconds`. Pura e determinística (o RNG vem de `state.rngSeed`).
+ * Pausado, não faz nada. Divide o passo nas fronteiras de fase; a coleta só corre no Dia.
  */
 export function step(state: GameState, dtSeconds: number, config: SimulationConfig): GameState {
-  if (!(dtSeconds > 0)) return state;
+  if (!(dtSeconds > 0) || state.isPaused) return state;
 
-  let { resources, clock } = state;
+  const rng = createSeededRng(state.rngSeed);
+  let clock = state.clock;
+  let collection = {
+    generators: state.generators,
+    inventory: state.inventory,
+    itemsCollected: state.stats.itemsCollected,
+    itemsLost: state.stats.itemsLost,
+  };
   let remaining = dtSeconds;
   // Limite de segurança: cada volta consome até a próxima fronteira de fase.
   for (let guard = 0; remaining > 1e-9 && guard < 10_000; guard++) {
     const phase = clock.phase;
     const advanced = advanceClock(clock, remaining, config.clock);
-    resources = applyProduction(
-      resources,
-      state.generators,
-      phase,
-      advanced.consumedSeconds,
-      config.generators,
-    );
+    collection = applyCollection(collection, phase, advanced.consumedSeconds, config, rng.next);
     clock = advanced.clock;
     remaining -= advanced.consumedSeconds;
   }
 
-  return { ...state, resources, clock, elapsedSeconds: state.elapsedSeconds + dtSeconds };
+  return {
+    ...state,
+    generators: collection.generators,
+    inventory: collection.inventory,
+    stats: { itemsCollected: collection.itemsCollected, itemsLost: collection.itemsLost },
+    clock,
+    rngSeed: rng.seed(),
+    elapsedSeconds: state.elapsedSeconds + dtSeconds,
+  };
 }
 
 /**
@@ -110,14 +126,18 @@ export interface EngineOptions {
   now?: TimeSource;
   /** Relógio de parede em ms para carimbar saves (padrão: Date.now). */
   wallClock?: TimeSource;
+  /** Semente de uma partida nova (padrão: aleatória). */
+  newSeed?: () => number;
 }
 
 export function createEngine(options: EngineOptions): GameEngine {
   const { simulation, loop, storage } = options;
   const now = options.now ?? (() => performance.now());
   const wallClock = options.wallClock ?? (() => Date.now());
+  const newSeed = options.newSeed ?? (() => Math.floor(Math.random() * 2 ** 32));
 
-  let state: GameState = loadFromStorage(storage) ?? createInitialState();
+  // Save ausente, corrompido ou de versão antiga (Fase 1) vira partida nova, sem aviso.
+  let state: GameState = loadFromStorage(storage) ?? createInitialState(newSeed());
   const listeners = new Set<EngineListener>();
   let timer: ReturnType<typeof setInterval> | null = null;
   let lastTime = 0;
@@ -162,7 +182,7 @@ export function createEngine(options: EngineOptions): GameEngine {
       return () => void listeners.delete(listener);
     },
     dispatch(action) {
-      const result = applyAction(state, action, simulation.generators);
+      const result = applyAction(state, action, simulation);
       if (!result.ok) return;
       state = result.state;
       if (action.type === 'hardReset') {
@@ -191,7 +211,7 @@ export function createEngine(options: EngineOptions): GameEngine {
   };
 }
 
-/** Lê o save do armazenamento; save ausente ou corrompido vira `null` (começa do zero). */
+/** Lê o save do armazenamento; save ausente, corrompido ou antigo vira `null` (começa do zero). */
 export function loadFromStorage(storage: SaveStorage): GameState | null {
   const raw = storage.read(SAVE_STORAGE_KEY);
   if (raw === null) return null;
