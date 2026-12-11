@@ -83,3 +83,9 @@ export function skipToNight(clock: ClockState, config: ClockConfig): ClockState 
   if (clock.phase !== 'day') return null;
   return { ...clock, phase: 'night', phaseRemaining: config.phases.night.durationSeconds };
 }
+
+/** Pula direto para o amanhecer (próximo Dia). Só vale durante a Noite; senão devolve `null`. */
+export function skipToDay(clock: ClockState, config: ClockConfig): ClockState | null {
+  if (clock.phase !== 'night') return null;
+  return { phase: 'day', phaseRemaining: config.phases.day.durationSeconds, dayNumber: clock.dayNumber + 1 };
+}

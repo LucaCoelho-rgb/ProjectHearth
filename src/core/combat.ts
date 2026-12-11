@@ -88,6 +88,15 @@ export interface Combatant {
   form: DruidForm | null;
   /** Invocado por outro inimigo: não dá ouro nem drop. */
   summoned: boolean;
+  /** Cura contínua (Regeneração do Druída Urso): HP por segundo e segundos restantes. */
+  regen: TimedEffect | null;
+  /** Dano contínuo (sangramento das Garras do Druída Tigre). */
+  bleed: TimedEffect | null;
+}
+
+export interface TimedEffect {
+  perSecond: number;
+  left: number;
 }
 
 export interface PendingSpawn extends WaveEntry {
@@ -95,7 +104,18 @@ export interface PendingSpawn extends WaveEntry {
   in: number;
 }
 
-export type CombatLogKind = 'hit' | 'special' | 'down' | 'heal' | 'revive' | 'shield' | 'summon' | 'form' | 'tavern';
+export type CombatLogKind =
+  | 'hit'
+  | 'special'
+  | 'down'
+  | 'heal'
+  | 'revive'
+  | 'shield'
+  | 'summon'
+  | 'form'
+  | 'tavern'
+  | 'regen'
+  | 'bleed-down';
 
 export interface CombatLogEntry {
   kind: CombatLogKind;
@@ -206,18 +226,37 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
   return wave;
 }
 
-function isTaunting(u: Combatant, tables: Pick<CombatTables, 'classes'>): boolean {
-  return u.side === 'hero' && ((u.classId !== null && tables.classes[u.classId].taunt) || u.form === 'urso');
-}
-
 function alive(u: Combatant): boolean {
   return u.hp > 0;
 }
 
-/** Forma que o Druída quer agora: Urso sem outro tanque de pé ou com pouca vida; senão Tigre. */
+const isDruid = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
+  u.classId !== null && tables.classes[u.classId].special.id === 'forma';
+
+/**
+ * Druída "Urso tanque": sem Paladino (classe que provoca) de pé, o primeiro Druída vivo da
+ * equipe. Só ele atrai os ataques entre os Druídas.
+ */
+export function tankDruid(heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): Combatant | null {
+  const living = heroes.filter(alive);
+  if (living.some((h) => h.classId !== null && tables.classes[h.classId].taunt)) return null;
+  return living.find((h) => isDruid(h, tables)) ?? null;
+}
+
+/** Atrai os ataques: Paladino, ou o Urso tanque já na forma de Urso. */
+function isTaunting(u: Combatant, heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): boolean {
+  if (u.side !== 'hero' || u.classId === null) return false;
+  if (tables.classes[u.classId].taunt) return true;
+  return u.form === 'urso' && tankDruid(heroes, tables) === u;
+}
+
+/**
+ * Forma que o Druída quer agora: Urso se for o Urso tanque; Urso defensivo (só a defesa,
+ * sem atrair ataques) abaixo de `bearBelow` de vida; senão Tigre.
+ */
 function druidForm(u: Combatant, heroes: readonly Combatant[], tables: CombatTables): DruidForm {
-  const otherTank = heroes.some((h) => h !== u && alive(h) && h.classId !== null && tables.classes[h.classId].taunt);
-  return !otherTank || u.hp < u.maxHp * tables.combat.forms.bearBelow ? 'urso' : 'tigre';
+  if (tankDruid(heroes, tables) === u) return 'urso';
+  return u.hp < u.maxHp * tables.combat.forms.bearBelow ? 'urso' : 'tigre';
 }
 
 /** Ataque, defesa e velocidade efetivos (forma do Druída). */
@@ -260,10 +299,12 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         shield: 0,
         form: null,
         summoned: false,
+        regen: null,
+        bleed: null,
       };
     });
   for (const h of heroes) {
-    if (h.classId !== null && config.classes[h.classId].special.id === 'forma') h.form = druidForm(h, heroes, config);
+    if (isDruid(h, config)) h.form = druidForm(h, heroes, config);
   }
   const { firstSpawnSeconds, spawnIntervalSeconds } = config.combat;
   const pending = s.defense.nextWave.map((w, i) => ({ ...w, in: firstSpawnSeconds + i * spawnIntervalSeconds }));
@@ -302,6 +343,8 @@ function makeEnemy(uid: number, w: WaveEntry, night: number, summoned: boolean, 
     shield: 0,
     form: null,
     summoned,
+    regen: null,
+    bleed: null,
   };
 }
 
@@ -323,14 +366,43 @@ export function nextCombatEvent(c: CombatState | null, tables: CombatTables): nu
     const a = timeToAct(u, c, tables);
     if (a !== null && (t === null || a < t)) t = a;
   }
+  for (const e of c.enemies) {
+    const b = bleedDeathIn(e);
+    if (b !== null && (t === null || b < t)) t = b;
+  }
   return t;
+}
+
+/** Segundos até o sangramento derrubar o inimigo (null se não derruba). */
+function bleedDeathIn(u: Combatant): number | null {
+  if (!u.bleed || !(u.bleed.perSecond > 0)) return null;
+  if (u.hp <= EPS) return 0;
+  const t = u.hp / u.bleed.perSecond;
+  return t <= u.bleed.left + EPS ? t : null;
+}
+
+/** Aplica `t` segundos de um efeito contínuo; devolve o quanto rendeu e o efeito restante. */
+function tickEffect(e: TimedEffect | null, t: number): { amount: number; next: TimedEffect | null } {
+  if (!e) return { amount: 0, next: null };
+  const used = Math.min(t, e.left);
+  const left = e.left - used;
+  return { amount: e.perSecond * used, next: left > EPS ? { ...e, left } : null };
 }
 
 /** Desconta `t` segundos: entradas se aproximam e as barras enchem. */
 export function elapseCombat(c: CombatState | null, t: number, tables: CombatTables): CombatState | null {
   if (!c || !(t > 0)) return c;
-  const fill = (u: Combatant): Combatant => {
-    if (!alive(u)) return u;
+  const fill = (u0: Combatant): Combatant => {
+    if (!alive(u0)) return u0;
+    let u = u0;
+    if (u.regen) {
+      const r = tickEffect(u.regen, t);
+      u = { ...u, hp: Math.min(u.maxHp, u.hp + r.amount), regen: r.next };
+    }
+    if (u.bleed) {
+      const b = tickEffect(u.bleed, t);
+      u = { ...u, hp: Math.max(0, u.hp - b.amount), bleed: b.next };
+    }
     if (u.side === 'hero' && c.enemies.length === 0) return u;
     const speed = effectiveStats(u, tables).speed;
     return { ...u, bar: Math.min(1, u.bar + (t * speed) / tables.combat.actionSeconds) };
@@ -379,20 +451,26 @@ function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numbe
     target.bar = 0;
     target.charge = 0;
     target.shield = 0;
+    target.regen = null;
     log(ctx, { kind: 'down', actor: target.name });
   }
 }
 
 /** Golpe de herói num inimigo; derrotado sai do combate e pode dar ouro e ingrediente. */
-function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string) {
+function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string): number {
   const dmg = mitigate(attack, target.defense, ctx.tables.combat.armor);
   target.hp = Math.max(0, target.hp - dmg);
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
-  if (alive(target)) return;
+  if (!alive(target)) killEnemy(ctx, target, 'down');
+  return dmg;
+}
+
+/** Inimigo derrotado (golpe ou sangramento): sai do combate, dá ouro e talvez um ingrediente. */
+function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-down') {
   ctx.c.enemies = ctx.c.enemies.filter((e) => e !== target);
   ctx.c.kills += 1;
   ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };
-  log(ctx, { kind: 'down', actor: target.name });
+  log(ctx, { kind, actor: target.name });
   if (target.summoned || target.enemyId === null) return;
   const gold = ctx.tables.enemies[target.enemyId].gold;
   ctx.c.gold += gold;
@@ -421,16 +499,37 @@ function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numb
 function heroAct(ctx: Ctx, u: Combatant) {
   const cls = ctx.tables.classes[u.classId!];
   const special = cls.special;
+  const target = ctx.c.enemies[0];
   if (special.id === 'forma') {
     const form = druidForm(u, ctx.c.heroes, ctx.tables);
     if (form !== u.form) {
       u.form = form;
       log(ctx, { kind: 'form', actor: u.name, ability: form === 'urso' ? 'Urso' : 'Tigre' });
     }
+    const attack = effectiveStats(u, ctx.tables).attack;
+    if (u.charge >= special.every && u.form === 'urso') {
+      // Regeneração: renova a duração, sem acumular.
+      u.regen = { perSecond: u.maxHp * special.bear.perSecond, left: special.bear.seconds };
+      u.charge = 0;
+      log(ctx, { kind: 'regen', actor: u.name, amount: Math.round(u.maxHp * special.bear.perSecond * special.bear.seconds), ability: special.bear.name });
+      return;
+    }
+    if (u.charge >= special.every && u.form === 'tigre' && target) {
+      // Garras: ataque que deixa sangramento; soma com o que ainda falta sangrar.
+      u.charge = 0;
+      const dmg = hitEnemy(ctx, u, target, attack, special.tiger.name);
+      if (alive(target)) {
+        const rest = target.bleed ? target.bleed.perSecond * target.bleed.left : 0;
+        const total = rest + dmg * special.tiger.bleed;
+        target.bleed = { perSecond: total / special.tiger.seconds, left: special.tiger.seconds };
+      }
+      return;
+    }
+    if (target) hitEnemy(ctx, u, target, attack);
+    return;
   }
-  const target = ctx.c.enemies[0];
   const attack = effectiveStats(u, ctx.tables).attack;
-  const ready = special.id !== 'forma' && u.charge >= special.every;
+  const ready = u.charge >= special.every;
   if (ready && special.id === 'cura') {
     const down = ctx.c.heroes.find((h) => !alive(h));
     if (down) {
@@ -490,7 +589,7 @@ function enemyAct(ctx: Ctx, u: Combatant) {
       return;
     }
   }
-  const target = living.find((h) => isTaunting(h, ctx.tables)) ?? living[0];
+  const target = living.find((h) => isTaunting(h, ctx.c.heroes, ctx.tables)) ?? living[0];
   if (!target) {
     log(ctx, { kind: 'tavern', actor: u.name, amount: u.attack });
     hitTavern(ctx, u.attack);
@@ -514,6 +613,14 @@ export function resolveCombatEvent(state: GameState, config: SimulationConfig, r
     log: c0.log.slice(),
   };
   const ctx: Ctx = { s: state, c, tables: config, rng };
+
+  // Inimigo que o sangramento zerou cai antes de qualquer outra coisa.
+  const bled = c.enemies.find((e) => !alive(e) || (e.bleed !== null && e.hp <= EPS));
+  if (bled) {
+    bled.hp = 0;
+    killEnemy(ctx, bled, 'bleed-down');
+    return { ...ctx.s, defense: { ...ctx.s.defense, combat: c } };
+  }
 
   let best: { u: Combatant; t: number } | null = null;
   for (const u of [...c.heroes, ...c.enemies]) {

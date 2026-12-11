@@ -40,13 +40,22 @@ export interface HeroClassDef {
  * - escudo: escudo em todos os heróis de pé, igual a `power` × HP máximo de quem usa.
  * - cura: revive um aliado caído com `revive` do HP máximo; senão cura `power` do HP máximo
  *   de quem estiver abaixo de `below` da vida. Sem ninguém para cuidar, ataca e guarda a carga.
- * - forma: Druída troca sozinho entre Urso (tanque) e Tigre (dano) a cada ação, sem carga.
+ * - forma: Druída troca sozinho entre Urso e Tigre a cada ação. A habilidade (a cada
+ *   `every` ações) depende da forma: Urso = Regeneração (`bear.perSecond` do HP máximo por
+ *   segundo durante `bear.seconds`, renova sem acumular); Tigre = Garras (ataque que deixa
+ *   sangramento de `tiger.bleed` × dano ao longo de `tiger.seconds`, soma com o restante).
  */
 export type HeroSpecial =
   | { id: 'golpe'; name: string; every: number; power: number }
   | { id: 'escudo'; name: string; every: number; power: number }
   | { id: 'cura'; name: string; every: number; power: number; revive: number; below: number }
-  | { id: 'forma'; name: string };
+  | {
+      id: 'forma';
+      name: string;
+      every: number;
+      bear: { name: string; perSecond: number; seconds: number };
+      tiger: { name: string; bleed: number; seconds: number };
+    };
 
 export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   barbaro: {
@@ -67,7 +76,13 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     likes: ['terroso'],
     base: { hp: 100, attack: 10, defense: 8, speed: 1 },
     taunt: false,
-    special: { id: 'forma', name: 'Urso / Tigre' },
+    special: {
+      id: 'forma',
+      name: 'Urso / Tigre',
+      every: 4,
+      bear: { name: 'Regeneração', perSecond: 0.01, seconds: 10 },
+      tiger: { name: 'Garras', bleed: 0.5, seconds: 5 },
+    },
   },
   sacerdote: {
     id: 'sacerdote',

@@ -4,7 +4,7 @@
  */
 import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
-import { skipToNight } from './clock';
+import { skipToDay, skipToNight } from './clock';
 import { cancelOrder, orderCook } from './kitchen';
 import { recruitFee } from './heroes';
 import { reviveCost } from './combat';
@@ -23,6 +23,8 @@ export type GameAction =
   | { type: 'buyGenerator'; generatorId: GeneratorId }
   | { type: 'setPaused'; paused: boolean }
   | { type: 'skipToNight' }
+  /** Pula para o amanhecer; só à Noite e com a onda toda derrotada. */
+  | { type: 'skipToDay' }
   /** Descarta `quantity` unidades do slot; sem `quantity`, a pilha inteira. */
   | { type: 'discardSlot'; slotIndex: number; quantity?: number | undefined }
   /** Pede `times` pratos (padrão 1): consome os ingredientes agora e põe na fila da cozinha. */
@@ -55,6 +57,8 @@ export type ActionErrorCode =
   | 'insufficient-resources'
   | 'unknown-generator'
   | 'not-day'
+  | 'enemies-left'
+  | 'not-night'
   | 'empty-slot'
   | 'unknown-recipe'
   | 'missing-ingredients'
@@ -102,6 +106,17 @@ export function applyAction(
       // A virada pulada também cobra o upkeep, manda os visitantes embora e começa o combate.
       const rng = createSeededRng(state.rngSeed);
       const next = onPhaseStart({ ...state, clock }, 'night', config, rng.next);
+      return { ok: true, state: { ...next, rngSeed: rng.seed() } };
+    }
+
+    case 'skipToDay': {
+      const clock = skipToDay(state.clock, config.clock);
+      const c = state.defense.combat;
+      if (!clock || !c) return { ok: false, error: 'not-night', state };
+      if (c.enemies.length > 0 || c.pending.length > 0) return { ok: false, error: 'enemies-left', state };
+      // Amanhecer na hora: relatório, recompensas e nova onda, como no fim normal da noite.
+      const rng = createSeededRng(state.rngSeed);
+      const next = onPhaseStart({ ...state, clock }, 'day', config, rng.next);
       return { ok: true, state: { ...next, rngSeed: rng.seed() } };
     }
 

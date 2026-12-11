@@ -35,10 +35,10 @@ describe('escassez pelo preço dos pratos', () => {
       counts[key] = (counts[key] ?? 0) + 1;
     }
     const pct = (k: string) => (counts[k] ?? 0) / 40_000;
-    expect(pct('ervas:comum')).toBeCloseTo(0.5 * (2.5 / 5.5), 1);
-    expect(pct('frutas:comum')).toBeCloseTo(0.5 * (3 / 5.5), 1);
+    expect(pct('ervas:comum')).toBeCloseTo(0.6 * (2.5 / 5.5), 1);
+    expect(pct('frutas:comum')).toBeCloseTo(0.6 * (3 / 5.5), 1);
     expect(pct('ervas_finas:incomum')).toBeCloseTo(0.25 * (5 / 11), 1);
-    expect(pct('especiarias:raro')).toBeCloseTo(0.15, 1);
-    expect(pct('especiarias:epico')).toBeCloseTo(0.1, 1);
+    expect(pct('especiarias:raro')).toBeCloseTo(0.1, 1);
+    expect(pct('especiarias:epico')).toBeCloseTo(0.05, 1);
   });
 });

@@ -51,6 +51,8 @@ export interface ClockView {
   isPaused: boolean;
   /** Pular para a Noite está disponível. */
   canSkipToNight: boolean;
+  /** Pular para o Dia está disponível: é noite e a onda toda foi derrotada. */
+  canSkipToDay: boolean;
 }
 
 export interface SlotView {
@@ -104,7 +106,13 @@ export function selectClock(state: GameSnapshot, config: ClockConfig): ClockView
     dayNumber,
     isPaused: state.isPaused,
     canSkipToNight: phase === 'day',
+    canSkipToDay: phase === 'night' && waveCleared(state),
   };
+}
+
+function waveCleared(state: GameSnapshot): boolean {
+  const combat = state.defense.combat;
+  return combat !== null && combat.enemies.length === 0 && combat.pending.length === 0;
 }
 
 export function selectInventory(state: GameSnapshot, config: SimulationConfig): InventoryView {
@@ -513,7 +521,9 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
   if (u.side === 'hero' && u.classId) {
     const cls = config.classes[u.classId];
     kind = cls.names[team.find((h) => h.id === u.heroId)?.gender ?? 'm'];
-    if (cls.special.id !== 'forma') special = { name: cls.special.name, charge: Math.min(u.charge, cls.special.every), every: cls.special.every };
+    const sp = cls.special;
+    const name = sp.id === 'forma' ? (u.form === 'tigre' ? sp.tiger.name : sp.bear.name) : sp.name;
+    special = { name, charge: Math.min(u.charge, sp.every), every: sp.every };
   } else if (u.enemyId) {
     const def = config.enemies[u.enemyId];
     kind = def.name;
@@ -561,6 +571,10 @@ export function formatCombatLog(e: CombatLogEntry): string {
       return `${e.actor} vira ${e.ability}`;
     case 'tavern':
       return e.ability ? `${e.actor} usa ${e.ability} na taverna (${n})` : `${e.actor} ataca a taverna (${n})`;
+    case 'regen':
+      return `${e.actor} usa ${e.ability}: +${n} HP em 10s`;
+    case 'bleed-down':
+      return `${e.actor} sangrou até cair`;
   }
 }
 

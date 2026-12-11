@@ -146,7 +146,7 @@ export const COMBAT: CombatConfig = {
   recipeUnlocks: [
     { night: 1, recipeId: 'salada_frutas' },
     { night: 2, recipeId: 'carne_cozida_fina' },
-    { night: 3, recipeId: 'file_especiarias' },
+    { night: 5, recipeId: 'file_especiarias' },
   ],
 };
 

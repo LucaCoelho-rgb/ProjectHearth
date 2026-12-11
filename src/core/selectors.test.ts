@@ -46,7 +46,21 @@ describe('selectClock', () => {
       dayNumber: 1,
       isPaused: true,
       canSkipToNight: true,
+      canSkipToDay: false,
     });
+  });
+
+  it('Pular para o Dia só à noite e com a onda toda derrotada', () => {
+    const state = createInitialState();
+    state.clock.phase = 'night';
+    const cleared = { night: 1, heroes: [], enemies: [], pending: [], nextUid: 1, log: [], kills: 2, gold: 0, drops: 0, tavernDamage: 0 };
+    state.defense.combat = cleared;
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(true);
+    state.defense.combat = { ...cleared, pending: [{ enemyId: 'esqueleto', in: 1 } as never] };
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(false);
+    state.clock.phase = 'day';
+    state.defense.combat = null;
+    expect(selectClock(state, CLOCK).canSkipToDay).toBe(false);
   });
 
   it('arredonda o tempo restante para cima e calcula o progresso', () => {
