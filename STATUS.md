@@ -6,7 +6,7 @@
 **Atualizado em:** 2026-12-11
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Fase 2, Bloco 4: combate noturno e HP/dano da taverna
-**Versão:** 0.2.3 (tag `v0.2.3` ao mergear o #13, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Versão:** 0.2.3 (tag `v0.2.3` ao mergear o #14, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -20,7 +20,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Bloco 1: raridades, Dia 60s/Noite 30s com pausa e pular para a Noite, estoque 20×10, Caçador/Coletor, schemaVersion 2 (v0.2.0) | Concluído | [#10](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/10) |
 | Bloco 2: receitas, preparo, cardápio com preço e venda a clientes (v0.2.1) | Concluído | [#11](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/11) |
 | Cozinha e coleta: escassez por preço, tempo de preparo com fila, lotes 5x/10x, cardápio só com pratos prontos (v0.2.2) | Concluído | [#12](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/12) |
-| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Em revisão | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
+| Bloco 3: atração, recrutamento e upkeep de heróis (v0.2.3) | Em revisão | [#14](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/14) |
 | Bloco 4: combate noturno e HP/dano da taverna (v0.2.4) | A fazer | |
 | Bloco 5: upgrades, reparo da taverna e tela de derrota (v0.2.5) | A fazer | |
 
