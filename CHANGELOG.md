@@ -12,6 +12,7 @@ Atualização da parte idle aprovada por Luca.
 - **Lotação:** a taverna tem 3 lugares, ocupados por clientes e heróis que esperam, são atendidos ou comem; herói pronto para recrutar libera o lugar. Lotada, o cliente vai embora (conta como "lotado") e a chance de herói daquela vez se perde (o herói garantido tenta de novo). Upgrade novo Salão: +1 lugar por nível, 3 níveis, base 45g. Painel novo Salão na aba Taverna (#25).
 - **Garçom vira gerador:** cada pessoa (cliente ou herói) passa por 3s de atendimento antes de começar a comer, por ordem de chegada. O taverneiro é 1 atendente grátis e cada Garçom contratado soma 1 (20g, ×1,5 por contratação). O upgrade antigo Garçom saiu: no save, cada nível vira 1 Garçom contratado. Painel novo Garçons na aba Taverna (#25).
 - **Cozinha:** fila de pratos com 10 lugares (era 20). Upgrade novo Linhas de produção: +1 prato preparado ao mesmo tempo, 2 níveis, base 60g (×1,6). Fogão e Linhas valem só para pratos (#25).
+- **Botão Menu na barra do topo:** saiu do rodapé e foi para a barra fixa, ao lado de Pausar e Pular (#25).
 - Save `schemaVersion` 13 com migração: clientes que estavam comendo seguem comendo, fila de bebidas e cardápio de bebidas vazios, Garçom → Garçons, Linhas e Salão no nível 0 (#25).
 - Ícones novos: `ingredientes/cevada`, `bebidas/cerveja`, `tags/maltado`, `upgrades/linhas`, `upgrades/salao`, `basicos/bebidas`, `basicos/lotacao`. Saiu `upgrades/garcom_agil` (#25).
 - Status: registra o merge do #24.
