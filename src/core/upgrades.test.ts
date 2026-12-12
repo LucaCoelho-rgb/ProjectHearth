@@ -3,6 +3,7 @@ import { SIMULATION } from '../data/balance';
 import { applyAction } from './actions';
 import { addItem } from './inventory';
 import { step } from './loop';
+import { capacity } from './service';
 import { deserialize, migrate, serialize } from './save';
 import { selectDefense, selectRunSummary, selectUpgrades } from './selectors';
 import { createInitialState, type GameState } from './state';
@@ -37,17 +38,18 @@ describe('upgrades', () => {
     expect(poor.ok === false && poor.error).toBe('insufficient-resources');
   });
 
-  it('Cardápio abre slot (e o save aceita), Fogão acelera a cozinha, Garçom acelera as refeições', () => {
+  it('Cardápio abre slot (e o save aceita), Fogão acelera os pratos, Linhas e Salão entram na config', () => {
     let s = act(rich(), { type: 'buyUpgrade', upgradeId: 'cardapio' }).state;
     expect(s.menu).toEqual([null, null, null]);
     const loaded = deserialize(serialize(s, 1));
     expect(loaded.ok && loaded.save.state.menu).toHaveLength(3);
     s = act(s, { type: 'buyUpgrade', upgradeId: 'fogao' }).state;
     expect(s.kitchen.timeMultiplier).toBeCloseTo(0.85);
-    s = act(s, { type: 'buyUpgrade', upgradeId: 'garcom' }).state;
-    const cfg = effectiveConfig(SIMULATION, s);
-    expect(cfg.customers.eatingSeconds).toBeCloseTo(4);
-    expect(cfg.heroes.eatingSeconds).toBeCloseTo(4);
+    s = act(s, { type: 'buyUpgrade', upgradeId: 'linhas' }).state;
+    expect(effectiveConfig(SIMULATION, s).cooking.lines).toBe(2);
+    expect(effectiveConfig(SIMULATION, s).cooking.drinkLines).toBe(1);
+    s = act(s, { type: 'buyUpgrade', upgradeId: 'salao' }).state;
+    expect(capacity(SIMULATION.customers, s.upgrades, SIMULATION.upgrades)).toBe(4);
   });
 
   it('Reforço reduz o dano que chega à taverna', () => {
@@ -114,7 +116,16 @@ describe('reparo e penalidade', () => {
       isPaused: false,
       tavern: {
         nextCustomerIn: 99,
-        diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 8, remaining: 0.05 }],
+        nextTicket: 2,
+        diners: [
+          {
+            items: [{ itemId: 'bife_temperado', rarity: 'comum', price: 8 }],
+            price: 8,
+            status: 'eating',
+            ticket: 1,
+            remaining: 0.05,
+          },
+        ],
       },
     };
     g = step(g, 0.1, SIMULATION);
@@ -171,7 +182,8 @@ describe('partida', () => {
     const r = migrate(old);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.save.state.upgrades).toEqual({ muralhas: 0, reforco: 0, cardapio: 0, fogao: 0, garcom: 0 });
+    expect(r.save.state.upgrades).toEqual({ muralhas: 0, reforco: 0, cardapio: 0, fogao: 0, linhas: 0, salao: 0 });
+    expect(r.save.state.staff).toEqual({ waiters: 0 });
     expect(r.save.state.stats).toMatchObject({ totalGold: 55, enemiesDefeated: 0, heroesRecruited: 1 });
   });
 });

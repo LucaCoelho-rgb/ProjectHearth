@@ -237,6 +237,8 @@ describe('clientes', () => {
     expect(s.stats.dishesCooked).toBe(1);
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
     s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 }); // 95% de chance
+    // O 1º cliente também chega aos 15s e levaria o único Bife: aqui ele atrasa.
+    s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
     // O herói garantido (Druída, gosta de terroso) chega aos 15s e come o Bife.
     let guard = 0;
     while (!s.heroes.visitors.some((v) => v.status === 'ready') && guard++ < 60) s = step(s, 1, SIMULATION);
@@ -248,31 +250,47 @@ describe('clientes', () => {
     expect(s.heroes.visitors).toHaveLength(0);
   });
 
-  it('cliente passa a cada 8s de Dia e come por 5s antes de pagar', () => {
+  it('cliente passa a cada 15s de Dia, é atendido em 3s e come por 5s antes de pagar', () => {
     let s = createInitialState(1);
     s.isPaused = false;
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 5, SIMULATION.inventory).inventory;
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
     s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 });
-    s = step(s, 7.9, SIMULATION);
+    s.heroes.nextHeroIn = 1000; // sem herói ocupando o taverneiro
+    s = step(s, 14.9, SIMULATION);
     expect(s.stats.customersPassed).toBe(0);
     s = step(s, 0.2, SIMULATION);
     expect(s.stats.customersPassed).toBe(1);
-    const entered = s.tavern.diners.length;
-    expect(entered).toBe(1); // com 95% de chance, esta semente entra
+    expect(s.tavern.diners).toHaveLength(1); // com 95% de chance, esta semente entra
+    expect(s.tavern.diners[0]!.status).toBe('ordered');
     expect(countItem(s.inventory, 'bife_temperado')).toBe(4);
+    s = step(s, 3, SIMULATION); // atendimento
+    expect(s.tavern.diners[0]!.status).toBe('eating');
     s = step(s, 4.8, SIMULATION);
     expect(s.resources.gold).toBe(20);
     s = step(s, 0.2, SIMULATION);
     expect(s.resources.gold).toBe(23);
     expect(s.tavern.diners).toEqual([]);
+    expect(s.reputation.sales).toBe(1);
   });
 
   it('à noite nenhum cliente passa, mas quem está comendo termina e paga', () => {
     let s = createInitialState(1);
     s.isPaused = false;
     s.clock = { phase: 'day', phaseRemaining: 1, dayNumber: 1 };
-    s.tavern = { nextCustomerIn: 50, diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 3 }] };
+    s.tavern = {
+      nextCustomerIn: 50,
+      nextTicket: 2,
+      diners: [
+        {
+          items: [{ itemId: 'bife_temperado', rarity: 'comum', price: 6 }],
+          price: 6,
+          status: 'eating',
+          ticket: 1,
+          remaining: 3,
+        },
+      ],
+    };
     s = step(s, 25, SIMULATION);
     expect(s.clock.phase).toBe('night');
     expect(s.resources.gold).toBe(26);

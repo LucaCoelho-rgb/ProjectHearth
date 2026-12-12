@@ -46,6 +46,13 @@ describe('cliente na porta', () => {
     { recipeId: 'bife_temperado', priceFactor: 1 },
     { recipeId: 'salada_frutas', priceFactor: 2 },
   ];
+  const noDrinks: Menu = [null];
+  const order = (itemId: string, rarity: string, price: number) => ({
+    items: [{ itemId, rarity, price }],
+    price,
+    status: 'ordered',
+    remaining: SIMULATION.customers.serviceSeconds,
+  });
 
   it('sem prato pronto no cardápio, passa direto e não usa o RNG', () => {
     let calls = 0;
@@ -54,7 +61,7 @@ describe('cliente na porta', () => {
       return 0;
     };
     const empty = createInventory(SIMULATION.inventory);
-    expect(resolveArrival(empty, menu, SIMULATION, rng)).toEqual({
+    expect(resolveArrival(empty, menu, noDrinks, SIMULATION, rng)).toEqual({
       outcome: 'no-stock',
       inventory: empty,
       diner: null,
@@ -63,15 +70,15 @@ describe('cliente na porta', () => {
   });
 
   it('entra, tira 1 prato do estoque e vai pagar o preço', () => {
-    const r = resolveArrival(withDishes(), menu, SIMULATION, fixedRng(0, 0.59));
+    const r = resolveArrival(withDishes(), menu, noDrinks, SIMULATION, fixedRng(0, 0.59));
     expect(r.outcome).toBe('entered');
-    expect(r.diner).toEqual({ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 5 });
+    expect(r.diner).toEqual(order('bife_temperado', 'comum', 6));
     expect(countItem(r.inventory, 'bife_temperado')).toBe(1);
   });
 
   it('desiste quando o sorteio passa da chance', () => {
     const start = withDishes();
-    const r = resolveArrival(start, menu, SIMULATION, fixedRng(0, 0.6));
+    const r = resolveArrival(start, menu, noDrinks, SIMULATION, fixedRng(0, 0.6));
     expect(r).toEqual({ outcome: 'declined', inventory: start, diner: null });
   });
 
@@ -84,23 +91,72 @@ describe('cliente na porta', () => {
       { recipeId: 'file_especiarias', priceFactor: 1 },
     ];
     // Pesos 6 e 25 (total 31): 0,19 × 31 = 5,9 → Bife; 0,2 × 31 = 6,2 → Filé.
-    expect(resolveArrival(inv, two, SIMULATION, fixedRng(0.19, 0)).diner?.dishId).toBe('bife_temperado');
-    expect(resolveArrival(inv, two, SIMULATION, fixedRng(0.2, 0)).diner?.dishId).toBe('file_especiarias');
+    expect(resolveArrival(inv, two, noDrinks, SIMULATION, fixedRng(0.19, 0)).diner?.items[0]?.itemId).toBe(
+      'bife_temperado',
+    );
+    expect(resolveArrival(inv, two, noDrinks, SIMULATION, fixedRng(0.2, 0)).diner?.items[0]?.itemId).toBe(
+      'file_especiarias',
+    );
     // Com a regra uniforme, 0,2 cairia no Bife (primeira metade).
     const uniform = { ...SIMULATION, customers: { ...SIMULATION.customers, choice: { kind: 'uniform' as const } } };
-    expect(resolveArrival(inv, two, uniform, fixedRng(0.2, 0)).diner?.dishId).toBe('bife_temperado');
+    expect(resolveArrival(inv, two, noDrinks, uniform, fixedRng(0.2, 0)).diner?.items[0]?.itemId).toBe(
+      'bife_temperado',
+    );
   });
 
   it('serve a raridade mais baixa primeiro e cobra pela raridade servida', () => {
-    const r = resolveArrival(withDishes(), menu, SIMULATION, fixedRng(0.99, 0.1));
-    expect(r.diner).toEqual({ dishId: 'salada_frutas', rarity: 'comum', price: 10, remaining: 5 });
+    const r = resolveArrival(withDishes(), menu, noDrinks, SIMULATION, fixedRng(0.99, 0.1));
+    expect(r.diner).toEqual(order('salada_frutas', 'comum', 10));
     expect(countItem(r.inventory, 'salada_frutas', 'incomum')).toBe(1);
   });
 
   it('ignora slots vazios e pratos sem estoque', () => {
     let i = createInventory(SIMULATION.inventory);
     i = addItem(i, 'salada_frutas', 'comum', 1, SIMULATION.inventory).inventory;
-    const r = resolveArrival(i, [null, ...menu], SIMULATION, fixedRng(0, 0));
-    expect(r.diner?.dishId).toBe('salada_frutas');
+    const r = resolveArrival(i, [null, ...menu], noDrinks, SIMULATION, fixedRng(0, 0));
+    expect(r.diner?.items[0]?.itemId).toBe('salada_frutas');
+  });
+});
+
+describe('bebidas no pedido', () => {
+  const dishes: Menu = [{ recipeId: 'bife_temperado', priceFactor: 1 }, null];
+  const drinks: Menu = [{ recipeId: 'cerveja', priceFactor: 1 }];
+  const stock = () => {
+    let i = createInventory(SIMULATION.inventory);
+    i = addItem(i, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
+    i = addItem(i, 'cerveja', 'comum', 2, SIMULATION.inventory).inventory;
+    return i;
+  };
+  const items = (r: ReturnType<typeof resolveArrival>) => r.diner?.items.map((item) => item.itemId);
+
+  it('com os dois disponíveis: 45% só prato, 30% só bebida, 25% os dois', () => {
+    // 1º sorteio = tipo do pedido; depois a escolha de cada item e a chance de entrar.
+    expect(items(resolveArrival(stock(), dishes, drinks, SIMULATION, fixedRng(0.44, 0, 0)))).toEqual([
+      'bife_temperado',
+    ]);
+    expect(items(resolveArrival(stock(), dishes, drinks, SIMULATION, fixedRng(0.46, 0, 0)))).toEqual(['cerveja']);
+    expect(items(resolveArrival(stock(), dishes, drinks, SIMULATION, fixedRng(0.74, 0, 0)))).toEqual(['cerveja']);
+    const both = resolveArrival(stock(), dishes, drinks, SIMULATION, fixedRng(0.76, 0, 0, 0));
+    expect(items(both)).toEqual(['bife_temperado', 'cerveja']);
+    expect(both.diner?.price).toBe(6 + 4);
+    expect(countItem(both.inventory, 'cerveja')).toBe(1);
+  });
+
+  it('só bebida no estoque: pede bebida sem sortear o tipo', () => {
+    let i = createInventory(SIMULATION.inventory);
+    i = addItem(i, 'cerveja', 'comum', 1, SIMULATION.inventory).inventory;
+    expect(items(resolveArrival(i, dishes, drinks, SIMULATION, fixedRng(0, 0)))).toEqual(['cerveja']);
+  });
+
+  it('pedido duplo: chance de entrar = média das chances dos itens', () => {
+    const cheapBeer: Menu = [{ recipeId: 'cerveja', priceFactor: 2 }];
+    // Bife a 100% (60%) + Cerveja a 200% (≈22,1%): média ≈ 41%.
+    const mean = (0.6 + 0.6 * Math.exp(-1)) / 2;
+    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, mean - 0.01)).outcome).toBe(
+      'entered',
+    );
+    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, mean + 0.01)).outcome).toBe(
+      'declined',
+    );
   });
 });

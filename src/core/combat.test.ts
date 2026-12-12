@@ -182,8 +182,8 @@ describe('noite completa', () => {
     expect(s.clock.phaseRemaining).toBeGreaterThan(30);
     expect(s.defense.combat).toBeNull();
     const r = s.defense.lastReport!;
-    // A Salada só chega na noite 2.
-    expect(r).toMatchObject({ night: 1, won: true, kills: 2, fallen: [], unlocked: [] });
+    // A Noite 1 libera a Cerveja; a Salada só chega na noite 2.
+    expect(r).toMatchObject({ night: 1, won: true, kills: 2, fallen: [], unlocked: ['cerveja'] });
     expect(r.gold).toBe(2 * SIMULATION.enemies.esqueleto.gold + C.victoryGold.base + C.victoryGold.perNight);
     expect(s.resources.gold).toBe(gold + r.gold);
     expect(s.stats).toMatchObject({ totalGold: r.gold, enemiesDefeated: 2 });
@@ -191,6 +191,7 @@ describe('noite completa', () => {
     expect(r.tavernDamage).toBeGreaterThan(0);
     expect(s.defense.nightsSurvived).toBe(1);
     expect(s.knownRecipes).not.toContain('salada_frutas');
+    expect(s.knownRecipes).toContain('cerveja');
     expect(s.defense.nextWave.length).toBeGreaterThan(0);
   });
 

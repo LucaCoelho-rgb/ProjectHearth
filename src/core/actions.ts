@@ -6,7 +6,8 @@ import type { AreaId } from '../data/areas';
 import type { RarityId } from '../data/rarities';
 import type { RecipeId } from '../data/recipes';
 import { skipToDay, skipToNight } from './clock';
-import { cancelOrder, orderCook } from './kitchen';
+import { cancelOrder, orderCook, queueOf, type KitchenQueueId } from './kitchen';
+import { waiterCost } from './service';
 import { recruitFee } from './heroes';
 import { reviveCost } from './combat';
 import type { UpgradeId } from '../data/upgrades';
@@ -35,7 +36,9 @@ export type GameAction =
   /** Pede `times` pratos (padrão 1): consome os ingredientes agora e põe na fila da cozinha. */
   | { type: 'cook'; recipeId: RecipeId; rarity: RarityId; times?: number | undefined }
   /** Cancela o pedido na posição `index` da fila e devolve os ingredientes. */
-  | { type: 'cancelCook'; index: number }
+  | { type: 'cancelCook'; index: number; queue?: KitchenQueueId | undefined }
+  /** Contrata um Garçom (+1 atendente). */
+  | { type: 'hireWaiter' }
   /** Recruta o herói visitante `heroId` (precisa estar pronto, com vaga e taxa paga). */
   | { type: 'recruitHero'; heroId: number }
   /** Dispensa um herói da equipe. */
@@ -49,9 +52,9 @@ export type GameAction =
   /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */
   | { type: 'repairTavern'; fraction: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
-  | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null }
+  | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null; section?: KitchenQueueId | undefined }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
-  | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number }
+  | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number; section?: KitchenQueueId | undefined }
   | { type: 'hardReset' };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
@@ -82,7 +85,8 @@ export type ActionErrorCode =
   | 'nothing-to-repair'
   | 'defeated'
   | 'invalid-menu-slot'
-  | 'already-on-menu';
+  | 'already-on-menu'
+  | 'wrong-section';
 
 export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
 
@@ -147,8 +151,9 @@ export function applyAction(state: GameState, action: GameAction, config: Simula
     }
 
     case 'cancelCook': {
-      if (!state.kitchen.queue[action.index]) return { ok: false, error: 'invalid-order', state };
-      const result = cancelOrder(state.inventory, state.kitchen, action.index, config.inventory);
+      const queue = action.queue ?? 'dish';
+      if (!queueOf(state.kitchen, queue)[action.index]) return { ok: false, error: 'invalid-order', state };
+      const result = cancelOrder(state.inventory, state.kitchen, action.index, config.inventory, queue);
       if (!result) return { ok: false, error: 'inventory-full', state };
       return { ok: true, state: { ...state, inventory: result.inventory, kitchen: result.kitchen } };
     }
@@ -244,15 +249,18 @@ export function applyAction(state: GameState, action: GameAction, config: Simula
 
     case 'setMenuSlot': {
       const { slotIndex, recipeId } = action;
-      if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= state.menu.length) {
+      const section = action.section ?? 'dish';
+      const key = section === 'drink' ? 'drinkMenu' : 'menu';
+      if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= state[key].length) {
         return { ok: false, error: 'invalid-menu-slot', state };
       }
-      const menu = state.menu.slice();
+      const menu = state[key].slice();
       if (recipeId === null) {
         menu[slotIndex] = null;
-        return { ok: true, state: { ...state, menu } };
+        return { ok: true, state: { ...state, [key]: menu } };
       }
       if (!state.knownRecipes.includes(recipeId)) return { ok: false, error: 'unknown-recipe', state };
+      if (config.recipes[recipeId].category !== section) return { ok: false, error: 'wrong-section', state };
       if (menu.some((e, i) => i !== slotIndex && e?.recipeId === recipeId)) {
         return { ok: false, error: 'already-on-menu', state };
       }
@@ -266,15 +274,29 @@ export function applyAction(state: GameState, action: GameAction, config: Simula
         recipeId,
         priceFactor: current?.priceFactor ?? config.menu.priceFactor.default,
       };
-      return { ok: true, state: { ...state, menu } };
+      return { ok: true, state: { ...state, [key]: menu } };
     }
 
     case 'setMenuPrice': {
-      const entry = state.menu[action.slotIndex];
+      const key = action.section === 'drink' ? 'drinkMenu' : 'menu';
+      const entry = state[key][action.slotIndex];
       if (!entry) return { ok: false, error: 'invalid-menu-slot', state };
-      const menu = state.menu.slice();
+      const menu = state[key].slice();
       menu[action.slotIndex] = { ...entry, priceFactor: clampPriceFactor(action.priceFactor, config) };
-      return { ok: true, state: { ...state, menu } };
+      return { ok: true, state: { ...state, [key]: menu } };
+    }
+
+    case 'hireWaiter': {
+      const cost = waiterCost(config.staff, state.staff.waiters);
+      if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+      return {
+        ok: true,
+        state: {
+          ...state,
+          resources: { ...state.resources, gold: state.resources.gold - cost },
+          staff: { ...state.staff, waiters: state.staff.waiters + 1 },
+        },
+      };
     }
 
     case 'setCollectorArea': {

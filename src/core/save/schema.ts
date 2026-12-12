@@ -10,7 +10,7 @@ import { ENEMY_IDS } from '../../data/enemies';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
 import { RARITY_IDS } from '../../data/rarities';
-import { RECIPE_IDS } from '../../data/recipes';
+import { RECIPES, RECIPE_IDS } from '../../data/recipes';
 import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
 import { COMBAT_LOG_KINDS } from '../combat';
 import { GENERATOR_IDS, PHASE_IDS, RESOURCE_IDS, SCHEMA_VERSION } from '../state';
@@ -32,16 +32,17 @@ const itemStack = z
   .object({ itemId, rarity, quantity: z.int().min(1).max(INVENTORY.maxStack) })
   .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem');
 
+const cookOrder = z.object({
+  recipeId,
+  rarity,
+  ingredients: z.array(z.object({ itemId, rarity, quantity: nonNegativeInt })),
+  remaining: nonNegative,
+});
+
 const kitchen = z.object({
   timeMultiplier: z.number().positive(),
-  queue: z.array(
-    z.object({
-      recipeId,
-      rarity,
-      ingredients: z.array(z.object({ itemId, rarity, quantity: nonNegativeInt })),
-      remaining: nonNegative,
-    }),
-  ),
+  queue: z.array(cookOrder).refine((q) => q.every((o) => RECIPES[o.recipeId].category === 'dish'), 'só pratos'),
+  drinks: z.array(cookOrder).refine((q) => q.every((o) => RECIPES[o.recipeId].category === 'drink'), 'só bebidas'),
 });
 
 const menuEntry = z.object({
@@ -51,7 +52,16 @@ const menuEntry = z.object({
 
 const tavern = z.object({
   nextCustomerIn: nonNegative,
-  diners: z.array(z.object({ dishId: itemId, rarity, price: nonNegative, remaining: nonNegative })),
+  diners: z.array(
+    z.object({
+      items: z.array(z.object({ itemId, rarity, price: nonNegative })).min(1),
+      price: nonNegative,
+      status: z.enum(['ordered', 'eating']),
+      ticket: nonNegativeInt,
+      remaining: nonNegative,
+    }),
+  ),
+  nextTicket: nonNegativeInt,
 });
 
 const generator = z
@@ -89,10 +99,11 @@ const heroes = z.object({
   visitors: z.array(
     z.object({
       hero,
-      status: z.enum(['waiting', 'eating', 'ready']),
+      status: z.enum(['waiting', 'ordered', 'eating', 'ready']),
       timeLeft: nonNegative,
       price: nonNegative,
       dishId: itemId.nullable(),
+      ticket: nonNegativeInt,
     }),
   ),
   nextHeroIn: nonNegative,
@@ -186,6 +197,7 @@ const stats = z.object({
   itemsLost: nonNegativeInt,
   customersPassed: nonNegativeInt,
   customersServed: nonNegativeInt,
+  customersTurnedAway: nonNegativeInt,
   goldEarned: nonNegativeInt,
   dishesCooked: nonNegativeInt,
   totalGold: nonNegativeInt,
@@ -208,6 +220,8 @@ const gameState = z
     inventory: z.array(itemStack.nullable()).length(INVENTORY.slotCount),
     knownRecipes: z.array(recipeId),
     menu: z.array(menuEntry.nullable()),
+    drinkMenu: z.array(menuEntry.nullable()).length(MENU.drinkSlots),
+    staff: z.object({ waiters: nonNegativeInt }),
     tavern,
     kitchen,
     heroes,
@@ -228,9 +242,17 @@ const gameState = z
     if (s.menu.length !== MENU.slots + s.upgrades.cardapio * UPGRADES.cardapio.perLevel) {
       ctx.addIssue({ code: 'custom', path: ['menu'], message: 'número de slots não bate com o upgrade' });
     }
-    const onMenu = s.menu.filter((e) => e !== null).map((e) => e.recipeId);
-    if (onMenu.some((id) => !s.knownRecipes.includes(id)) || new Set(onMenu).size !== onMenu.length) {
-      ctx.addIssue({ code: 'custom', path: ['menu'], message: 'receita desconhecida ou repetida no cardápio' });
+    for (const [key, category] of [
+      ['menu', 'dish'],
+      ['drinkMenu', 'drink'],
+    ] as const) {
+      const onMenu = s[key].filter((e) => e !== null).map((e) => e.recipeId);
+      if (
+        onMenu.some((id) => !s.knownRecipes.includes(id) || RECIPES[id].category !== category) ||
+        new Set(onMenu).size !== onMenu.length
+      ) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'receita desconhecida, repetida ou da seção errada' });
+      }
     }
   });
 

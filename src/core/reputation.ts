@@ -13,5 +13,10 @@ export function createReputation(): ReputationState {
 
 /** Registra uma venda. */
 export function recordSale(reputation: ReputationState): ReputationState {
-  return { ...reputation, sales: reputation.sales + 1 };
+  return recordSales(reputation, 1);
+}
+
+/** Registra `count` itens vendidos (um cliente pode pagar prato e bebida). */
+export function recordSales(reputation: ReputationState, count: number): ReputationState {
+  return { ...reputation, sales: reputation.sales + count };
 }

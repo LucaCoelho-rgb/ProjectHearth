@@ -5,6 +5,17 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.12] - 2026-12-12 — Ajustes pré-aceite pt.2
+Atualização da parte idle aprovada por Luca.
+- **Bebidas:** ingrediente novo Cevada (comum, tag Maltado), trazido pelo Coletor da Floresta quando a Cerveja é conhecida. Bebida nova Cerveja: 2 Cevada comum, 4g recomendado, 3–5s de preparo, liberada ao sobreviver à noite 1. A Cozinha ganha uma fila de bebidas separada (5 lugares, 1 por vez) e a seção "Receitas: bebidas"; o Cardápio vira duas seções: Pratos (2 slots + upgrade) e Bebidas (1 slot). Com prato e bebida disponíveis, o cliente pede só prato (45%), só bebida (30%) ou os dois (25%); a chance de entrar é a média das chances dos itens. Heróis continuam pedindo só pratos. Cada item vendido conta 1 de reputação (#25).
+- **Fluxo de clientes pela reputação:** o intervalo entre clientes é 15s ÷ (1 + 2% × vendas), com mínimo de 5s (antes, 8s fixos). O painel Reputação mostra o intervalo atual (#25).
+- **Lotação:** a taverna tem 3 lugares, ocupados por clientes e heróis que esperam, são atendidos ou comem; herói pronto para recrutar libera o lugar. Lotada, o cliente vai embora (conta como "lotado") e a chance de herói daquela vez se perde (o herói garantido tenta de novo). Upgrade novo Salão: +1 lugar por nível, 3 níveis, base 45g. Painel novo Salão na aba Taverna (#25).
+- **Garçom vira gerador:** cada pessoa (cliente ou herói) passa por 3s de atendimento antes de começar a comer, por ordem de chegada. O taverneiro é 1 atendente grátis e cada Garçom contratado soma 1 (20g, ×1,5 por contratação). O upgrade antigo Garçom saiu: no save, cada nível vira 1 Garçom contratado. Painel novo Garçons na aba Taverna (#25).
+- **Cozinha:** fila de pratos com 10 lugares (era 20). Upgrade novo Linhas de produção: +1 prato preparado ao mesmo tempo, 2 níveis, base 60g (×1,6). Fogão e Linhas valem só para pratos (#25).
+- Save `schemaVersion` 13 com migração: clientes que estavam comendo seguem comendo, fila de bebidas e cardápio de bebidas vazios, Garçom → Garçons, Linhas e Salão no nível 0 (#25).
+- Ícones novos: `ingredientes/cevada`, `bebidas/cerveja`, `tags/maltado`, `upgrades/linhas`, `upgrades/salao`, `basicos/bebidas`, `basicos/lotacao`. Saiu `upgrades/garcom_agil` (#25).
+- Status: registra o merge do #24.
+
 ## [0.2.11] - 2026-12-11 — Ajustes pré-aceite da Fase 2
 Pontos do Luca antes do aceite.
 - **Coleta:** o "Traz:" de cada Caçador/Coletor lista só os ingredientes que ele pode trazer agora, ou seja, os usados pelas receitas conhecidas (regra `COLLECTION.onlyKnownRecipeIngredients` da v0.2.9). Se a regra for desligada, volta a listar tudo da área. A lista e a coleta usam a mesma função (`collectableOutputs` em `generators.ts`) (#24).

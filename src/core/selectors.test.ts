@@ -70,6 +70,7 @@ describe('selectGenerators', () => {
       'Ervas Finas',
       'Especiarias',
       'Frutas',
+      'Cevada',
     ]);
   });
 
@@ -177,19 +178,42 @@ describe('cozinha, cardápio e salão', () => {
     expect(view.choices).toHaveLength(4);
   });
 
-  it('selectTavern mostra o próximo cliente, quem está comendo e o total de vendas', () => {
+  it('selectTavern mostra o próximo cliente, quem está no salão e a lotação', () => {
     const state = createInitialState();
+    const bife = { itemId: 'bife_temperado' as const, rarity: 'comum' as const, price: 6 };
     state.tavern = {
       nextCustomerIn: 3.2,
-      diners: [{ dishId: 'bife_temperado', rarity: 'comum', price: 6, remaining: 1.5 }],
+      nextTicket: 3,
+      diners: [
+        { items: [bife], price: 6, status: 'eating', ticket: 1, remaining: 1.5 },
+        {
+          items: [bife, { itemId: 'cerveja', rarity: 'comum', price: 4 }],
+          price: 10,
+          status: 'ordered',
+          ticket: 2,
+          remaining: 3,
+        },
+      ],
     };
     expect(selectTavern(state, SIMULATION)).toEqual({
       nextCustomerIn: 4,
-      diners: [{ name: 'Bife Temperado', rarityName: 'Comum', price: 6, secondsLeft: 2 }],
+      diners: [
+        { names: 'Bife Temperado (Comum)', price: 6, status: 'eating', queued: false, secondsLeft: 2 },
+        {
+          names: 'Bife Temperado (Comum) + Cerveja (Comum)',
+          price: 10,
+          status: 'ordered',
+          queued: false,
+          secondsLeft: 3,
+        },
+      ],
       customersPassed: 0,
       customersServed: 0,
+      customersTurnedAway: 0,
       goldEarned: 0,
       menuHasStock: false,
+      occupancy: 2,
+      capacity: 3,
     });
     state.clock.phase = 'night';
     expect(selectTavern(state, SIMULATION).nextCustomerIn).toBeNull();
@@ -266,6 +290,7 @@ describe('heróis', () => {
         timeLeft: 0,
         price: 6,
         dishId: 'carne_cozida_fina',
+        ticket: 0,
       },
     ];
     const v = selectHeroes(state, SIMULATION);
@@ -311,7 +336,7 @@ describe('defesa', () => {
     expect(v.nextWave).toEqual([
       { enemyId: 'esqueleto', name: 'Esqueleto', rarity: 'comum', rarityName: 'Comum', count: 2, boss: false },
     ]);
-    expect(v.nextUnlock).toEqual({ night: 2, recipeName: 'Salada de Frutas' });
+    expect(v.nextUnlock).toEqual({ night: 1, recipeName: 'Cerveja' });
   });
 
   it('formata o registro de combate', () => {

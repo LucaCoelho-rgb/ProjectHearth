@@ -4,6 +4,7 @@ import type { RarityId } from '../../data/rarities';
 import { damageRange, reviveCost } from '../combat';
 import { classWeights, heroStats, menuTags, recruitFee, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
+import { attendants, servingTickets } from '../service';
 import type { GameSnapshot } from '../state';
 
 export interface HeroCardView {
@@ -40,8 +41,10 @@ export interface TeamHeroView extends HeroCardView {
 }
 
 export interface VisitorView extends HeroCardView {
-  status: 'waiting' | 'eating' | 'ready';
-  /** Segundos de espera ou refeição restantes (null quando pronto). */
+  status: 'waiting' | 'ordered' | 'eating' | 'ready';
+  /** Esperando atendimento sem atendente livre (na fila). */
+  queued: boolean;
+  /** Segundos de espera, atendimento ou refeição restantes (null quando pronto). */
   secondsLeft: number | null;
   dishName: string | null;
   fee: number;
@@ -83,6 +86,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
   const full = team.length >= config.heroes.teamLimit;
   const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
   const total = weights.reduce((n, w) => n + w.weight, 0);
+  const serving = servingTickets(state.tavern, state.heroes, attendants(state.staff, config.staff));
   // Mesma regra do combate: 1º Paladino (provoca) ou Druída (forma) de pé na ordem.
   const tankId =
     team.find((h) => {
@@ -113,6 +117,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       return {
         ...heroCard(v.hero, config),
         status: v.status,
+        queued: v.status === 'ordered' && !serving.has(v.ticket),
         secondsLeft: v.status === 'ready' ? null : Math.max(0, Math.ceil(v.timeLeft - 1e-9)),
         dishName: v.dishId ? config.items[v.dishId].name : null,
         fee,

@@ -149,15 +149,15 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(12);
+    expect(r.save.schemaVersion).toBe(13);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
-    expect(r.save.state.kitchen).toEqual({ queue: [], timeMultiplier: 1 });
+    expect(r.save.state.kitchen).toEqual({ queue: [], drinks: [], timeMultiplier: 1 });
     expect(r.save.state.inventory).toEqual(current.inventory);
     expect(r.save.state.generators).toEqual(current.generators);
     expect(r.save.state.menu).toEqual([null, null]);
     expect(r.save.state.knownRecipes).toEqual(['bife_temperado']);
-    expect(r.save.state.tavern).toEqual({ nextCustomerIn: 8, diners: [] });
+    expect(r.save.state.tavern).toEqual({ nextCustomerIn: 15, diners: [], nextTicket: 1 });
     expect(r.save.state.stats).toEqual({
       ...current.stats,
       customersPassed: 0,

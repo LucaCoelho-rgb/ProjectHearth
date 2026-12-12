@@ -1,11 +1,12 @@
 /**
  * Cozinha: preparo prévio de pratos a partir do estoque. Funções puras.
  *
- * Pedir um prato consome os ingredientes na hora e põe o pedido numa fila. A cozinha
- * prepara um pedido por vez; o tempo é sorteado numa faixa que cresce com a raridade
- * do prato e multiplicado por `timeMultiplier` (upgrades futuros reduzem esse fator).
- * Pronto, o prato vai para o estoque unificado; se não couber, a cozinha espera
- * com o prato pronto até abrir espaço.
+ * Pedir um prato consome os ingredientes na hora e põe o pedido numa fila. Há duas filas:
+ * pratos e bebidas (v0.2.12), cada uma com seu limite e suas linhas (pedidos preparados ao
+ * mesmo tempo: os primeiros da fila). O tempo é sorteado numa faixa que cresce com a
+ * raridade e, nos pratos, multiplicado por `timeMultiplier` (Fogão).
+ * Pronto, o item vai para o estoque unificado; se não couber, a linha espera com ele
+ * pronto até abrir espaço.
  */
 import type { ItemDef, ItemId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -66,13 +67,19 @@ export function planCook(
 export interface CookingConfig {
   /** Faixa de tempo de preparo (segundos) por raridade do prato. */
   secondsByRarity: Record<RarityId, { min: number; max: number }>;
-  /** Máximo de pedidos na fila (incluindo o que está no fogo). */
+  /** Máximo de pedidos na fila de pratos (incluindo os que estão no fogo). */
   queueLimit: number;
+  /** Pratos preparados ao mesmo tempo (Linhas de produção somam). */
+  lines: number;
+  /** Máximo de pedidos na fila de bebidas. */
+  drinkQueueLimit: number;
+  /** Bebidas preparadas ao mesmo tempo. */
+  drinkLines: number;
   /** Tamanhos de lote oferecidos além de 1 (ex.: 5x e 10x). */
   batchSizes: readonly number[];
 }
 
-/** Pedido na fila da cozinha. O primeiro da fila é o que está sendo preparado. */
+/** Pedido numa fila da cozinha. Os primeiros (até o número de linhas) estão sendo preparados. */
 export interface CookOrder {
   recipeId: RecipeId;
   rarity: RarityId;
@@ -82,14 +89,20 @@ export interface CookOrder {
   remaining: number;
 }
 
+/** Qual fila: pratos ou bebidas. */
+export type KitchenQueueId = 'dish' | 'drink';
+
 export interface KitchenState {
+  /** Fila de pratos. */
   queue: CookOrder[];
+  /** Fila de bebidas. */
+  drinks: CookOrder[];
   /** Multiplicador do tempo de preparo (1 = normal; upgrades reduzem). */
   timeMultiplier: number;
 }
 
 export function createKitchen(): KitchenState {
-  return { queue: [], timeMultiplier: 1 };
+  return { queue: [], drinks: [], timeMultiplier: 1 };
 }
 
 /** Sorteia o tempo de preparo de um prato. */
@@ -137,7 +150,24 @@ export function consumeIngredients(
 
 export type OrderResult = { ok: true; inventory: Inventory; kitchen: KitchenState } | { ok: false; error: CookError };
 
-/** Pede `times` pratos: consome todos os ingredientes agora e põe os pedidos na fila. Tudo ou nada. */
+/** Fila, limite, linhas e multiplicador de tempo de uma categoria de receita. */
+export function queueOf(kitchen: KitchenState, id: KitchenQueueId): CookOrder[] {
+  return id === 'drink' ? kitchen.drinks : kitchen.queue;
+}
+
+function withQueue(kitchen: KitchenState, id: KitchenQueueId, orders: CookOrder[]): KitchenState {
+  return id === 'drink' ? { ...kitchen, drinks: orders } : { ...kitchen, queue: orders };
+}
+
+export function queueLimit(id: KitchenQueueId, config: CookingConfig): number {
+  return id === 'drink' ? config.drinkQueueLimit : config.queueLimit;
+}
+
+export function queueLines(id: KitchenQueueId, config: CookingConfig): number {
+  return Math.max(1, id === 'drink' ? config.drinkLines : config.lines);
+}
+
+/** Pede `times` itens da receita: consome todos os ingredientes agora e põe os pedidos na fila dela. Tudo ou nada. */
 export function orderCook(
   inventory: Inventory,
   kitchen: KitchenState,
@@ -149,7 +179,11 @@ export function orderCook(
 ): OrderResult {
   const n = Math.floor(times);
   if (!(n >= 1)) return { ok: false, error: 'missing-ingredients' };
-  if (kitchen.queue.length + n > tables.cooking.queueLimit) return { ok: false, error: 'queue-full' };
+  const id: KitchenQueueId = recipe.category;
+  const current = queueOf(kitchen, id);
+  if (current.length + n > queueLimit(id, tables.cooking)) return { ok: false, error: 'queue-full' };
+  // O Fogão acelera só os pratos.
+  const multiplier = id === 'dish' ? kitchen.timeMultiplier : 1;
   let inv = inventory;
   const orders: CookOrder[] = [];
   for (let i = 0; i < n; i++) {
@@ -160,20 +194,22 @@ export function orderCook(
       recipeId: recipe.id,
       rarity,
       ingredients: consumed.ingredients,
-      remaining: rollCookSeconds(rng, rarity, tables.cooking, kitchen.timeMultiplier),
+      remaining: rollCookSeconds(rng, rarity, tables.cooking, multiplier),
     });
   }
-  return { ok: true, inventory: inv, kitchen: { ...kitchen, queue: [...kitchen.queue, ...orders] } };
+  return { ok: true, inventory: inv, kitchen: withQueue(kitchen, id, [...current, ...orders]) };
 }
 
-/** Cancela o pedido `index` e devolve os ingredientes. Recusa se não couberem no estoque. */
+/** Cancela o pedido `index` da fila `id` e devolve os ingredientes. Recusa se não couberem no estoque. */
 export function cancelOrder(
   inventory: Inventory,
   kitchen: KitchenState,
   index: number,
   config: InventoryConfig,
+  id: KitchenQueueId = 'dish',
 ): { inventory: Inventory; kitchen: KitchenState } | null {
-  const order = kitchen.queue[index];
+  const orders = queueOf(kitchen, id);
+  const order = orders[index];
   if (!order) return null;
   let inv = inventory;
   for (const ing of order.ingredients) {
@@ -181,40 +217,68 @@ export function cancelOrder(
     if (added.lost > 0) return null;
     inv = added.inventory;
   }
-  return { inventory: inv, kitchen: { ...kitchen, queue: kitchen.queue.filter((_, i) => i !== index) } };
-}
-
-/** Desconta tempo do pedido no fogo. */
-export function elapseKitchen(kitchen: KitchenState, seconds: number): KitchenState {
-  const head = kitchen.queue[0];
-  if (!head || !(seconds > 0) || head.remaining <= 0) return kitchen;
   return {
-    ...kitchen,
-    queue: [{ ...head, remaining: Math.max(0, head.remaining - seconds) }, ...kitchen.queue.slice(1)],
+    inventory: inv,
+    kitchen: withQueue(
+      kitchen,
+      id,
+      orders.filter((_, i) => i !== index),
+    ),
   };
 }
 
+/** Desconta tempo dos pedidos nas linhas ativas (os primeiros de cada fila). */
+export function elapseKitchen(kitchen: KitchenState, seconds: number, config: CookingConfig): KitchenState {
+  if (!(seconds > 0)) return kitchen;
+  const tick = (orders: CookOrder[], lines: number) =>
+    orders.some((o, i) => i < lines && o.remaining > 0)
+      ? orders.map((o, i) =>
+          i < lines && o.remaining > 0 ? { ...o, remaining: Math.max(0, o.remaining - seconds) } : o,
+        )
+      : orders;
+  const queue = tick(kitchen.queue, queueLines('dish', config));
+  const drinks = tick(kitchen.drinks, queueLines('drink', config));
+  return queue === kitchen.queue && drinks === kitchen.drinks ? kitchen : { ...kitchen, queue, drinks };
+}
+
+/** Segundos até o próximo pedido ficar pronto numa linha ativa, ou null. */
+export function nextKitchenEvent(kitchen: KitchenState, config: CookingConfig): number | null {
+  let t: number | null = null;
+  for (const id of ['dish', 'drink'] as const) {
+    queueOf(kitchen, id).forEach((o, i) => {
+      if (i < queueLines(id, config) && o.remaining > 1e-9 && (t === null || o.remaining < t)) t = o.remaining;
+    });
+  }
+  return t;
+}
+
 /**
- * Entrega no estoque os pratos prontos do começo da fila, enquanto couberem.
+ * Entrega no estoque os itens prontos das linhas ativas, na ordem da fila, enquanto couberem.
  * Devolve quantos foram entregues.
  */
 export function deliverReady(
   inventory: Inventory,
   kitchen: KitchenState,
-  tables: KitchenTables,
+  tables: KitchenTables & { cooking: CookingConfig },
 ): { inventory: Inventory; kitchen: KitchenState; delivered: number } {
   let inv = inventory;
-  let queue = kitchen.queue;
+  let next = kitchen;
   let delivered = 0;
-  while (queue.length > 0 && queue[0]!.remaining <= 1e-9) {
-    const head = queue[0]!;
-    const added = addItem(inv, tables.recipes[head.recipeId].dishId, head.rarity, 1, tables.inventory);
-    if (added.lost > 0) break;
-    inv = added.inventory;
-    queue = queue.slice(1);
-    delivered++;
+  for (const id of ['dish', 'drink'] as const) {
+    let orders = queueOf(next, id);
+    for (let i = 0; i < Math.min(orders.length, queueLines(id, tables.cooking));) {
+      const order = orders[i]!;
+      if (order.remaining > 1e-9) {
+        i++;
+        continue;
+      }
+      const added = addItem(inv, tables.recipes[order.recipeId].dishId, order.rarity, 1, tables.inventory);
+      if (added.lost > 0) break;
+      inv = added.inventory;
+      orders = orders.filter((_, j) => j !== i);
+      delivered++;
+    }
+    if (orders !== queueOf(next, id)) next = withQueue(next, id, orders);
   }
-  return delivered > 0
-    ? { inventory: inv, kitchen: { ...kitchen, queue }, delivered }
-    : { inventory, kitchen, delivered };
+  return delivered > 0 ? { inventory: inv, kitchen: next, delivered } : { inventory, kitchen, delivered };
 }

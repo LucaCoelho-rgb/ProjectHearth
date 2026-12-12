@@ -1,4 +1,4 @@
-import type { MenuView, TavernView } from '../../core';
+import type { MenuView } from '../../core';
 import type { RecipeId } from '../../data/recipes';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
@@ -6,20 +6,22 @@ import { formatNumber } from '../format';
 
 interface Props {
   menu: MenuView;
-  tavern: TavernView;
   onSetSlot: (slotIndex: number, recipeId: RecipeId | null) => void;
   onSetPrice: (slotIndex: number, priceFactor: number) => void;
 }
 
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
-export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
+/** Uma seção do cardápio (pratos ou bebidas): o que está em cada slot e o preço. */
+export function MenuPanel({ menu, onSetSlot, onSetPrice }: Props) {
+  const drink = menu.section === 'drink';
+  const noun = drink ? 'Bebida' : 'Prato';
   const button =
     'rounded border border-neutral-600 px-2 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40';
   return (
-    <section className="rounded border border-neutral-400 p-4">
+    <section className="rounded border border-neutral-400 p-4" data-menu={menu.section}>
       <h2 className="mb-2 font-bold">
-        <Icon name="basicos/cardapio" /> Cardápio e salão
+        <Icon name={drink ? 'basicos/bebidas' : 'basicos/cardapio'} /> Cardápio: {drink ? 'Bebidas' : 'Pratos'}
       </h2>
       <ul className="space-y-3">
         {menu.slots.map((slot) => {
@@ -28,23 +30,23 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
             <li key={slot.index} data-menu-slot={slot.index} className="rounded border border-neutral-300 p-2 text-sm">
               <div className="flex items-center gap-2">
                 <Icon
-                  name={slot.recipeId ? icon.recipe(slot.recipeId) : 'basicos/cardapio'}
+                  name={slot.recipeId ? icon.recipe(slot.recipeId) : drink ? 'basicos/bebidas' : 'basicos/cardapio'}
                   size={20}
                   className={slot.recipeId ? '' : 'opacity-30'}
                 />
                 <select
-                  aria-label={`Prato do slot ${slot.index + 1}`}
+                  aria-label={`${noun} do slot ${slot.index + 1}`}
                   value={slot.recipeId ?? ''}
                   onChange={(e) => onSetSlot(slot.index, (e.target.value || null) as RecipeId | null)}
                   className="w-full rounded border border-neutral-400 p-1"
                 >
                   <option value="">— slot {slot.index + 1} vazio —</option>
                   {menu.choices
-                    // Só pratos prontos podem entrar; o prato atual do slot fica na lista mesmo sem estoque.
+                    // Só itens prontos podem entrar; o atual do slot fica na lista mesmo sem estoque.
                     .filter((c) => !taken.has(c.recipeId) && (c.inStock > 0 || c.recipeId === slot.recipeId))
                     .map((c) => (
                       <option key={c.recipeId} value={c.recipeId}>
-                        {c.name} ({c.inStock} prontos)
+                        {c.name} ({c.inStock} {c.inStock === 1 ? 'pronto' : 'prontos'})
                       </option>
                     ))}
                 </select>
@@ -89,23 +91,6 @@ export function MenuPanel({ menu, tavern, onSetSlot, onSetPrice }: Props) {
           );
         })}
       </ul>
-      <div className="mt-3 text-sm" data-tavern>
-        <div>
-          {tavern.nextCustomerIn === null
-            ? 'Noite: nenhum cliente passa.'
-            : `Próximo cliente passa em ${tavern.nextCustomerIn}s${tavern.menuHasStock ? '' : ' (sem prato pronto no cardápio, ele não entra)'}.`}
-        </div>
-        {tavern.diners.map((d, i) => (
-          <div key={i} className="text-xs">
-            <Icon name="basicos/cliente" size={12} /> Cliente comendo {d.name} ({d.rarityName}) · paga{' '}
-            {formatNumber(d.price)}g em {d.secondsLeft}s
-          </div>
-        ))}
-        <div className="text-xs opacity-70">
-          Clientes: {tavern.customersServed} servidos de {tavern.customersPassed} que passaram · +
-          {formatNumber(tavern.goldEarned)}g em vendas
-        </div>
-      </div>
     </section>
   );
 }

@@ -4,7 +4,8 @@
     "ervas",
     "ervas_finas",
     "especiarias",
-    "frutas"
+    "frutas",
+    "cevada"
   ],
   "pratos": [
     "bife_temperado",
@@ -12,11 +13,15 @@
     "file_especiarias",
     "salada_frutas"
   ],
+  "bebidas": [
+    "cerveja"
+  ],
   "tags": [
     "terroso",
     "picante",
     "salgado",
-    "doce"
+    "doce",
+    "maltado"
   ],
   "classes": [
     "barbaro",
@@ -75,7 +80,9 @@
     "coleta",
     "menu",
     "nova_partida",
-    "importar"
+    "importar",
+    "bebidas",
+    "lotacao"
   ],
   "habilidades": [
     "golpe_brutal",
@@ -92,7 +99,8 @@
     "reforco",
     "cardapio_extra",
     "fogao",
-    "garcom_agil"
+    "linhas",
+    "salao"
   ],
   "areas": [
     "floresta"

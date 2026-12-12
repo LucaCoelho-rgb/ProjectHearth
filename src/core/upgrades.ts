@@ -49,11 +49,6 @@ export function kitchenTimeMultiplier(levels: UpgradeLevels, tables: Pick<Upgrad
   return Math.max(0.1, 1 - tables.upgrades.fogao.perLevel * levels.fogao);
 }
 
-/** Multiplicador do tempo de refeição de clientes e heróis (Garçom). */
-export function eatingMultiplier(levels: UpgradeLevels, tables: Pick<UpgradeTables, 'upgrades'>): number {
-  return Math.max(0.1, 1 - tables.upgrades.garcom.perLevel * levels.garcom);
-}
-
 /** Fator sobre vendas e chance de herói: 1 com a taverna inteira, 1 − maxPenalty em 0 HP. */
 export function damagePenalty(
   defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
@@ -78,17 +73,14 @@ export function effectiveConfig(
   config: SimulationConfig,
   state: Pick<GameState, 'upgrades' | 'defense'>,
 ): SimulationConfig {
-  const eat = eatingMultiplier(state.upgrades, config);
+  const extraLines = state.upgrades.linhas * config.upgrades.linhas.perLevel;
   const penalty = damagePenalty(state.defense, config.tavern);
-  if (eat === 1 && penalty === 1) return config;
+  if (extraLines === 0 && penalty === 1) return config;
   return {
     ...config,
-    customers: { ...config.customers, eatingSeconds: config.customers.eatingSeconds * eat },
-    heroes: {
-      ...config.heroes,
-      eatingSeconds: config.heroes.eatingSeconds * eat,
-      arrivalChance: config.heroes.arrivalChance * penalty,
-    },
+    // Linhas de produção: mais pratos preparados ao mesmo tempo (bebidas não).
+    cooking: { ...config.cooking, lines: config.cooking.lines + extraLines },
+    heroes: { ...config.heroes, arrivalChance: config.heroes.arrivalChance * penalty },
   };
 }
 
