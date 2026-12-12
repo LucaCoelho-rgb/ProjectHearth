@@ -249,6 +249,12 @@
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13"
     },
     {
+      "number": 15,
+      "title": "Status: sincronização diária (2026-12-11)",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/15"
+    },
+    {
       "number": 16,
       "title": "Fase 2, Bloco 4: combate noturno e HP da taverna (v0.2.4)",
       "state": "merged",
@@ -311,7 +317,7 @@
     {
       "number": 26,
       "title": "Status: Fase 2 concluída",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26"
     }
   ],
