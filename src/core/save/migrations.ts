@@ -197,6 +197,42 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  12: (data) => {
+    // v0.2.12: bebidas, atendimento por senha, Garçons e lotação. O upgrade antigo Garçom
+    // (comer mais rápido) vira Garçons contratados, 1 por nível; quem já comia segue comendo.
+    const state = isRecord(data.state) ? data.state : {};
+    const tavern = isRecord(state.tavern) ? state.tavern : {};
+    const kitchen = isRecord(state.kitchen) ? state.kitchen : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const stats = isRecord(state.stats) ? state.stats : {};
+    const { garcom, ...upgrades } = isRecord(state.upgrades) ? state.upgrades : {};
+    let ticket = 1;
+    const diners = Array.isArray(tavern.diners)
+      ? tavern.diners.map((d) => {
+          if (!isRecord(d)) return d;
+          const { dishId, rarity, price, ...rest } = d;
+          return { ...rest, items: [{ itemId: dishId, rarity, price }], price, status: 'eating', ticket: ticket++ };
+        })
+      : tavern.diners;
+    const visitors = Array.isArray(heroes.visitors)
+      ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, ticket: 0 } : v))
+      : heroes.visitors;
+    return {
+      ...data,
+      schemaVersion: 13,
+      state: {
+        ...state,
+        schemaVersion: 13,
+        tavern: { ...tavern, diners, nextTicket: ticket },
+        kitchen: { ...kitchen, drinks: [] },
+        heroes: { ...heroes, visitors },
+        drinkMenu: [null],
+        staff: { waiters: isNonNegativeInt(garcom) ? garcom : 0 },
+        upgrades: { ...upgrades, linhas: 0, salao: 0 },
+        stats: { ...stats, customersTurnedAway: 0 },
+      },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

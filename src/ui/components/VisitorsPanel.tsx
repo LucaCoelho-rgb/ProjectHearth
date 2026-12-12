@@ -36,6 +36,10 @@ export function VisitorsPanel({ heroes, onRecruit }: Props) {
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span>
                     {v.status === 'waiting' && `Esperando um prato que ele goste (vai embora em ${v.secondsLeft}s)`}
+                    {v.status === 'ordered' &&
+                      (v.queued
+                        ? `Pediu ${v.dishName}, esperando atendimento`
+                        : `Sendo atendido: ${v.dishName} (${v.secondsLeft}s)`)}
                     {v.status === 'eating' && `Comendo ${v.dishName} (${v.secondsLeft}s)`}
                     {v.status === 'ready' && `Satisfeito com ${v.dishName}. Fica até a noite.`}
                   </span>

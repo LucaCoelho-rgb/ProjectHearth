@@ -10,6 +10,7 @@ import {
   dishRarities,
   elapseKitchen,
   maxCookTimes,
+  nextKitchenEvent,
   orderCook,
   planCook,
   type KitchenState,
@@ -114,7 +115,7 @@ describe('fila da cozinha', () => {
   });
 
   it('o multiplicador da cozinha encurta o tempo (para upgrades futuros)', () => {
-    const fast: KitchenState = { queue: [], timeMultiplier: 0.5 };
+    const fast: KitchenState = { queue: [], drinks: [], timeMultiplier: 0.5 };
     const r = orderCook(bifes(1), fast, RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0));
     expect(r.ok && r.kitchen.queue[0]!.remaining).toBe(1.5);
   });
@@ -133,6 +134,7 @@ describe('fila da cozinha', () => {
   it('respeita o limite da fila', () => {
     const full: KitchenState = {
       timeMultiplier: 1,
+      drinks: [],
       queue: Array.from({ length: SIMULATION.cooking.queueLimit }, () => ({
         recipeId: 'bife_temperado' as const,
         rarity: 'comum' as const,
@@ -149,7 +151,7 @@ describe('fila da cozinha', () => {
   it('só o primeiro da fila cozinha; pronto vai para o estoque; sem espaço, espera', () => {
     const r = orderCook(bifes(2), createKitchen(), RECIPES.bife_temperado, 'comum', 2, SIMULATION, fixedRng(0));
     if (!r.ok) throw new Error(r.error);
-    let k = elapseKitchen(r.kitchen, 3);
+    let k = elapseKitchen(r.kitchen, 3, SIMULATION.cooking);
     expect(k.queue.map((o) => o.remaining)).toEqual([0, 3]);
     const d = deliverReady(r.inventory, k, SIMULATION);
     expect(d.delivered).toBe(1);
@@ -159,7 +161,7 @@ describe('fila da cozinha', () => {
     const small = { ...SIMULATION, inventory: { slotCount: 1, maxStack: 10 } };
     let full = createInventory(small.inventory);
     full = addItem(full, 'frutas', 'comum', 1, small.inventory).inventory;
-    k = elapseKitchen(r.kitchen, 3);
+    k = elapseKitchen(r.kitchen, 3, SIMULATION.cooking);
     expect(deliverReady(full, k, small).delivered).toBe(0);
   });
 
@@ -171,5 +173,43 @@ describe('fila da cozinha', () => {
     expect(c && countItem(c.inventory, 'ervas', 'comum')).toBe(1);
     expect(c?.kitchen.queue).toEqual([]);
     expect(cancelOrder(r.inventory, r.kitchen, 5, SIMULATION.inventory)).toBeNull();
+  });
+
+  it('bebidas vão para a fila própria, sem o Fogão', () => {
+    const fast: KitchenState = { queue: [], drinks: [], timeMultiplier: 0.5 };
+    const r = orderCook(inv(['cevada', 'comum', 2]), fast, RECIPES.cerveja, 'comum', 1, SIMULATION, fixedRng(0));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.kitchen.queue).toEqual([]);
+    expect(r.kitchen.drinks).toHaveLength(1);
+    expect(r.kitchen.drinks[0]!.remaining).toBe(3); // comum: 3–5s, sem o multiplicador dos pratos
+    expect(countItem(r.inventory, 'cevada')).toBe(0);
+    const c = cancelOrder(r.inventory, r.kitchen, 0, SIMULATION.inventory, 'drink');
+    expect(c && countItem(c.inventory, 'cevada', 'comum')).toBe(2);
+    expect(c?.kitchen.drinks).toEqual([]);
+  });
+
+  it('fila de bebidas tem limite próprio (5)', () => {
+    const order = { recipeId: 'cerveja' as const, rarity: 'comum' as const, ingredients: [], remaining: 3 };
+    const k: KitchenState = { queue: [], drinks: Array.from({ length: 5 }, () => order), timeMultiplier: 1 };
+    expect(orderCook(inv(['cevada', 'comum', 2]), k, RECIPES.cerveja, 'comum', 1, SIMULATION, fixedRng(0))).toEqual({
+      ok: false,
+      error: 'queue-full',
+    });
+    // A fila de pratos continua livre.
+    const r = orderCook(bifes(1), k, RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0));
+    expect(r.ok).toBe(true);
+  });
+
+  it('pratos e bebidas cozinham ao mesmo tempo; linhas extras preparam mais pratos', () => {
+    const dish = { recipeId: 'bife_temperado' as const, rarity: 'comum' as const, ingredients: [], remaining: 3 };
+    const drink = { recipeId: 'cerveja' as const, rarity: 'comum' as const, ingredients: [], remaining: 4 };
+    const k: KitchenState = { queue: [dish, dish, dish], drinks: [drink, drink], timeMultiplier: 1 };
+    const one = elapseKitchen(k, 2, SIMULATION.cooking);
+    expect(one.queue.map((o) => o.remaining)).toEqual([1, 3, 3]);
+    expect(one.drinks.map((o) => o.remaining)).toEqual([2, 4]);
+    const twoLines = { ...SIMULATION.cooking, lines: 2 };
+    expect(elapseKitchen(k, 2, twoLines).queue.map((o) => o.remaining)).toEqual([1, 1, 3]);
+    expect(nextKitchenEvent(k, SIMULATION.cooking)).toBe(3);
+    expect(nextKitchenEvent({ ...k, queue: [] }, SIMULATION.cooking)).toBe(4);
   });
 });

@@ -80,13 +80,17 @@ describe('sorteios', () => {
   });
 
   it('Coletor respeita as raridades válidas de cada planta', () => {
-    // raridade comum → Ervas ou Frutas
+    // raridade comum → Ervas, Frutas ou Cevada (pesos 1/3, 2/5 e 1/2 pela escassez)
     expect(rollDrop(fixedRng(0.1, 0), AREAS.floresta.outputs.gatherer, tables)).toEqual({
       itemId: 'ervas',
       rarity: 'comum',
     });
-    expect(rollDrop(fixedRng(0.1, 0.9), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.1, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({
       itemId: 'frutas',
+      rarity: 'comum',
+    });
+    expect(rollDrop(fixedRng(0.1, 0.9), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+      itemId: 'cevada',
       rarity: 'comum',
     });
     // incomum → Ervas Finas ou Frutas

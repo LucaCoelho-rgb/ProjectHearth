@@ -15,7 +15,6 @@ import { StartMenu } from './components/StartMenu';
 import { TabBar, type TabItem } from './components/TabBar';
 import { TopBar } from './components/TopBar';
 import { TransitionOverlay } from './components/TransitionOverlay';
-import { Icon } from './Icon';
 import { CollectionTab } from './tabs/CollectionTab';
 import { CounterTab } from './tabs/CounterTab';
 import { KitchenTab } from './tabs/KitchenTab';
@@ -110,6 +109,7 @@ export function App({ engine }: { engine: GameEngine }) {
             onTogglePause={() => dispatch({ type: 'setPaused', paused: !clock.isPaused })}
             onSkipToNight={() => dispatch({ type: 'skipToNight' })}
             onSkipToDay={() => dispatch({ type: 'skipToDay' })}
+            onMenu={openMenu}
           />
           <header className="flex items-baseline justify-between">
             <h1 className="text-xl font-bold">Hearth</h1>
@@ -117,17 +117,8 @@ export function App({ engine }: { engine: GameEngine }) {
           </header>
           <TabBar tabs={TABS} active={tab} onSelect={setTab} />
           <ActiveTab snapshot={snapshot} dispatch={dispatch} />
-          <footer className="flex items-start gap-2 border-t-2 border-neutral-300 pt-4">
-            <div className="flex-1">
-              <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} />
-            </div>
-            <button
-              type="button"
-              onClick={openMenu}
-              className="rounded border border-neutral-600 px-3 py-1 hover:bg-neutral-200"
-            >
-              <Icon name="basicos/menu" /> Menu
-            </button>
+          <footer className="border-t-2 border-neutral-300 pt-4">
+            <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} />
           </footer>
         </main>
       )}

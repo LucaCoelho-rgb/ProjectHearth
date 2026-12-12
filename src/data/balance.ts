@@ -16,6 +16,7 @@ import type { ScarcityConfig } from '../core/scarcity';
 import type { LoopConfig, SimulationConfig } from '../core/loop';
 import type { ResourceMap } from '../core/state';
 import type { CustomerConfig, MenuConfig } from '../core/tavern';
+import type { StaffConfig } from '../core/service';
 import { ITEMS, TAGS } from './items';
 import { RARITIES } from './rarities';
 import { RECIPES, type RecipeId } from './recipes';
@@ -80,13 +81,22 @@ export const STARTING_RECIPES: readonly RecipeId[] = ['bife_temperado'];
 
 export const MENU: MenuConfig = {
   slots: 2,
+  // Seção de bebidas do cardápio (v0.2.12).
+  drinkSlots: 1,
   // Preço = recomendado × fator; o jogador ajusta de 50% a 200% em passos de 10%.
   priceFactor: { min: 0.5, max: 2, step: 0.1, default: 1 },
 };
 
 export const CUSTOMERS: CustomerConfig = {
-  arrivalSeconds: 8,
+  // Intervalo entre clientes = base ÷ (1 + perSale × vendas), com piso (v0.2.12; antes, 8s fixos).
+  arrival: { baseSeconds: 15, perSale: 0.02, minSeconds: 5 },
   eatingSeconds: 5,
+  // Cada atendente leva este tempo para atender uma pessoa antes de ela começar a comer.
+  serviceSeconds: 3,
+  // Lugares na taverna: clientes e heróis esperando ou comendo (upgrade Salão soma).
+  capacity: 3,
+  // Pedido quando há prato e bebida no cardápio; com só um dos dois, pede esse.
+  order: { dishOnly: 0.45, drinkOnly: 0.3, both: 0.25 },
   // Escolha do prato com peso pelo preço recomendado (antes: { kind: 'uniform' }).
   choice: { kind: 'byPrice', exponent: 1 },
   // Chance de entrar = 60% × e^−(fator − 1), limitada a 5–95%: o ouro por cliente é máximo
@@ -107,7 +117,12 @@ export const COOKING: CookingConfig = {
     raro: { min: 10, max: 15 },
     epico: { min: 16, max: 24 },
   },
-  queueLimit: 20,
+  // Fila de pratos (era 20 até a v0.2.11); Linhas de produção somam pratos em paralelo.
+  queueLimit: 10,
+  lines: 1,
+  // Fila de bebidas, separada (upgrades/gerador próprios no futuro). O Fogão não vale aqui.
+  drinkQueueLimit: 5,
+  drinkLines: 1,
   batchSizes: [5, 10],
 };
 
@@ -163,6 +178,7 @@ export const COMBAT: CombatConfig = {
   forms: { urso: { defense: 0.5 }, tigre: { attack: 0.5, speed: 0.2 }, bearBelow: 0.4 },
   // Antes (até a v0.2.8): noites 1, 2 e 5.
   recipeUnlocks: [
+    { night: 1, recipeId: 'cerveja' },
     { night: 2, recipeId: 'salada_frutas' },
     { night: 4, recipeId: 'carne_cozida_fina' },
     { night: 7, recipeId: 'file_especiarias' },
@@ -177,6 +193,12 @@ export const TAVERN: TavernUpgradeConfig = {
   costGrowth: 1.6,
   repair: { costPerHp: 0.15, steps: [0.25, 1] },
   maxPenalty: 0.5,
+};
+
+/** Atendimento (v0.2.12): o taverneiro atende sozinho; cada Garçom contratado soma 1 atendente. */
+export const STAFF: StaffConfig = {
+  baseAttendants: 1,
+  waiter: { name: 'Garçom', baseCost: 20, costMultiplier: 1.5 },
 };
 
 export const LOOP: LoopConfig = {
@@ -209,4 +231,5 @@ export const SIMULATION: SimulationConfig = {
   enemies: ENEMIES,
   upgrades: UPGRADES,
   tavern: TAVERN,
+  staff: STAFF,
 };

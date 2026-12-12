@@ -6,20 +6,22 @@ import { Icon } from '../Icon';
 import { icon } from '../icons';
 
 interface Props {
+  title: string;
+  iconName: string;
   recipes: RecipeView[];
   onCook: (recipeId: RecipeId, rarity: RarityId, times: number) => void;
 }
 
 const BLOCKERS = {
   'missing-ingredients': 'faltam ingredientes',
-  'queue-full': 'fila da cozinha cheia',
+  'queue-full': 'fila cheia',
 } as const;
 
-export function KitchenPanel({ recipes, onCook }: Props) {
+export function KitchenPanel({ title, iconName, recipes, onCook }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4">
       <h2 className="mb-2 font-bold">
-        <Icon name="basicos/cozinha" /> Receitas
+        <Icon name={iconName} /> {title}
       </h2>
       <ul className="space-y-3">
         {recipes.map((r) => (

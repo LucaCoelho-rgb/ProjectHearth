@@ -36,8 +36,11 @@ describe('escassez pelo preço dos pratos', () => {
       counts[key] = (counts[key] ?? 0) + 1;
     }
     const pct = (k: string) => (counts[k] ?? 0) / 40_000;
-    expect(pct('ervas:comum')).toBeCloseTo(0.6 * (2.5 / 5.5), 1);
-    expect(pct('frutas:comum')).toBeCloseTo(0.6 * (3 / 5.5), 1);
+    // Comuns: Ervas (valor 3), Frutas (2,5) e Cevada (2) → pesos 1/3, 2/5 e 1/2.
+    const commons = 1 / 3 + 2 / 5 + 1 / 2;
+    expect(pct('ervas:comum')).toBeCloseTo((0.6 * (1 / 3)) / commons, 1);
+    expect(pct('frutas:comum')).toBeCloseTo((0.6 * (2 / 5)) / commons, 1);
+    expect(pct('cevada:comum')).toBeCloseTo((0.6 * (1 / 2)) / commons, 1);
     expect(pct('ervas_finas:incomum')).toBeCloseTo(0.25 * (5 / 11), 1);
     expect(pct('especiarias:raro')).toBeCloseTo(0.1, 1);
     expect(pct('especiarias:epico')).toBeCloseTo(0.05, 1);

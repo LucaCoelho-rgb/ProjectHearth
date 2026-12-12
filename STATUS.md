@@ -3,10 +3,10 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-11
+**Atualizado em:** 2026-12-12
 **Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.11 (#24, ajustes pré-aceite, acumulando os pontos do Luca), depois validação do aceite da Fase 2
-**Versão:** 0.2.11 (tag `v0.2.10` criada no merge do #23; `v0.2.11` ao mergear o #24, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** revisar a v0.2.12 (#25, ajustes pré-aceite pt.2, parte idle), depois validação do aceite da Fase 2
+**Versão:** 0.2.12 (tag `v0.2.11` criada no merge do #24; `v0.2.12` ao mergear o #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
@@ -28,7 +28,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Qualidade de código: aba aberta calcula sozinha, combate/seletores/save divididos, save com zod, lint e Prettier (v0.2.8) | Concluído | [#20](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/20) |
 | Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Concluído | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
 | Menu inicial e transições Dia/Noite (v0.2.10) | Concluído | [#23](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23) |
-| Ajustes pré-aceite: coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank (v0.2.11) | Em revisão | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
+| Ajustes pré-aceite: coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank (v0.2.11) | Concluído | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
+| Ajustes pré-aceite pt.2: bebidas, fluxo de clientes pela reputação, lotação com Salão, Garçom como gerador, Linhas de produção (v0.2.12) | Em revisão | [#25](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/25) |
 | Validar aceite da Fase 2 no navegador | A fazer | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
@@ -97,6 +98,10 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Transições Dia/Noite (v0.2.10):** aviso em tela cheia de 1,5s ("Noite N: os inimigos se aproximam", "Amanhece: Dia N") com o tempo de jogo parado (escolha do Luca); vale também para os botões de pular. À noite o fundo fica azulado.
 - **Zumbi e Necromante (v0.2.11):** Zumbi provoca a cada 3 ações (vai para a frente, −15% de dano dos golpes por 6s, renova sem acumular); Necromante que entra sozinho chega com um Esqueleto invocado na frente.
 - **Ordem da equipe (v0.2.11):** reordenável de Dia (↑↓); o tank é o 1º Paladino ou Druída vivo na ordem (antes, Paladino com prioridade fixa); só ele atrai os ataques.
+- **Bebidas (v0.2.12):** Cevada (Coletor) vira Cerveja (2 Cevada, 4g, liberada na noite 1), com fila de preparo (5, 1 por vez) e seção de cardápio próprias. Pedido com os dois: 45% prato, 30% bebida, 25% ambos; heróis só pedem pratos.
+- **Clientes (v0.2.12):** um cliente a cada 15s ÷ (1 + 2% × vendas), mínimo 5s. Lotação 3 (clientes e heróis); lotado, o cliente vai embora e a chance de herói se perde. Salão +1 lugar (3 níveis).
+- **Garçons (v0.2.12):** atendimento de 3s por pessoa antes de comer; o taverneiro atende 1 por vez e cada Garçom contratado (20g, ×1,5) soma 1. O upgrade antigo Garçom virou Garçons no save.
+- **Cozinha (v0.2.12):** fila de pratos com 10 lugares; Linhas de produção +1 prato em paralelo (2 níveis). Fogão e Linhas valem só para pratos.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
 
 ## Outros PRs

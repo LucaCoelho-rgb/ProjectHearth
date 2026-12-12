@@ -9,6 +9,7 @@ import {
   STARTING_RESOURCES,
   START_PAUSED,
 } from '../data/balance';
+import { createStaff, type StaffState } from './service';
 import type { RecipeId } from '../data/recipes';
 import { createInventory, type Inventory } from './inventory';
 import { createKitchen, type KitchenState } from './kitchen';
@@ -18,7 +19,7 @@ import { createDefense, rollWave, type DefenseState } from './combat';
 import { ENEMIES } from '../data/enemies';
 import { createUpgrades, type UpgradeLevels } from './upgrades';
 import { createReputation, type ReputationState } from './reputation';
-import { createMenu, createTavern, type Menu, type TavernState } from './tavern';
+import { createDrinkMenu, createMenu, createTavern, type Menu, type TavernState } from './tavern';
 import { STARTING_AREA, type AreaId } from '../data/areas';
 
 /**
@@ -38,8 +39,10 @@ import { STARTING_AREA, type AreaId } from '../data/areas';
  * v9 (v0.2.7): herói recém-recrutado com a 1ª noite paga pela refeição da visita.
  * v10 (v0.2.7): áreas de coleta por unidade e área padrão ("Enviar todos para…").
  * v11 (v0.2.9): reputação da taverna (vendas feitas).
+ * v12 (v0.2.11): Provocação do Zumbi nos combatentes.
+ * v13 (v0.2.12): bebidas (fila e cardápio), atendimento por senha, Garçons e lotação.
  */
-export const SCHEMA_VERSION = 12 as const;
+export const SCHEMA_VERSION = 13 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -88,6 +91,8 @@ export interface StatsState {
   customersPassed: number;
   /** Clientes que entraram e comeram. */
   customersServed: number;
+  /** Clientes que foram embora porque a taverna estava lotada. */
+  customersTurnedAway: number;
   /** Ouro ganho com vendas. */
   goldEarned: number;
   /** Pratos que saíram da cozinha para o estoque. */
@@ -108,8 +113,12 @@ export interface GameState {
   inventory: Inventory;
   /** Receitas que o jogador sabe cozinhar. */
   knownRecipes: RecipeId[];
-  /** Cardápio ativo (slots fixos; `null` = vazio). */
+  /** Cardápio de pratos (slots fixos; `null` = vazio). */
   menu: Menu;
+  /** Cardápio de bebidas. */
+  drinkMenu: Menu;
+  /** Garçons contratados (o taverneiro atende sem custo). */
+  staff: StaffState;
   /** Clientes chegando e comendo. */
   tavern: TavernState;
   /** Fila de preparo da cozinha. */
@@ -158,6 +167,8 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     inventory: createInventory(INVENTORY),
     knownRecipes: [...STARTING_RECIPES],
     menu: createMenu(MENU),
+    drinkMenu: createDrinkMenu(MENU),
+    staff: createStaff(),
     tavern: createTavern(CUSTOMERS),
     kitchen: createKitchen(),
     heroes: createHeroes(HEROES),
@@ -182,6 +193,7 @@ export function createStats(): StatsState {
     itemsLost: 0,
     customersPassed: 0,
     customersServed: 0,
+    customersTurnedAway: 0,
     goldEarned: 0,
     dishesCooked: 0,
     totalGold: 0,

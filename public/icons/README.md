@@ -17,17 +17,18 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 
 | Pasta | Ícones |
 | --- | --- |
-| `ingredientes/` | carne, ervas, ervas_finas, especiarias, frutas |
+| `ingredientes/` | carne, ervas, ervas_finas, especiarias, frutas, cevada |
 | `pratos/` | bife_temperado, carne_cozida_fina, file_especiarias, salada_frutas |
-| `tags/` | terroso, picante, salgado, doce |
+| `bebidas/` | cerveja |
+| `tags/` | terroso, picante, salgado, doce, maltado |
 | `classes/` | barbaro, druida, druida_urso, druida_tigre, sacerdote, paladino |
 | `funcoes/` | tank, dps, healer |
 | `inimigos/` | esqueleto, zumbi, necromante, lich |
-| `upgrades/` | muralhas, reforco, cardapio_extra, fogao, garcom_agil |
+| `upgrades/` | muralhas, reforco, cardapio_extra, fogao, linhas, salao |
 | `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras, provocar |
 | `geradores/` | cacador, coletor, garcom |
 | `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento |
-| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar |
+| `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao |
 | `areas/` | floresta |
 
 ## Tinta por raridade

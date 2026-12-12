@@ -3,7 +3,8 @@
  * Custo do próximo nível = custo base × crescimento^nível atual (ver TAVERN em balance.ts).
  * O efeito de cada um está em src/core/upgrades.ts.
  */
-export const UPGRADE_IDS = ['muralhas', 'reforco', 'cardapio', 'fogao', 'garcom'] as const;
+/** O antigo upgrade Garçom virou gerador na v0.2.12 (ver `STAFF` em balance.ts). */
+export const UPGRADE_IDS = ['muralhas', 'reforco', 'cardapio', 'fogao', 'linhas', 'salao'] as const;
 export type UpgradeId = (typeof UPGRADE_IDS)[number];
 
 export interface UpgradeDef {
@@ -37,7 +38,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
   cardapio: {
     id: 'cardapio',
     name: 'Cardápio',
-    text: '+1 slot no cardápio',
+    text: '+1 slot de prato no cardápio',
     maxLevel: 2,
     baseCost: 60,
     perLevel: 1,
@@ -45,17 +46,25 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
   fogao: {
     id: 'fogao',
     name: 'Fogão',
-    text: '−15% no tempo de preparo',
+    text: '−15% no tempo de preparo dos pratos',
     maxLevel: 4,
     baseCost: 35,
     perLevel: 0.15,
   },
-  garcom: {
-    id: 'garcom',
-    name: 'Garçom',
-    text: 'Clientes e heróis comem 20% mais rápido',
+  linhas: {
+    id: 'linhas',
+    name: 'Linhas de produção',
+    text: '+1 prato preparado ao mesmo tempo',
+    maxLevel: 2,
+    baseCost: 60,
+    perLevel: 1,
+  },
+  salao: {
+    id: 'salao',
+    name: 'Salão',
+    text: '+1 lugar na taverna (clientes e heróis)',
     maxLevel: 3,
-    baseCost: 30,
-    perLevel: 0.2,
+    baseCost: 45,
+    perLevel: 1,
   },
 };

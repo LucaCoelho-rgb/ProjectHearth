@@ -22,7 +22,7 @@ export const AREAS: Record<AreaId, AreaDef> = {
     name: 'Floresta',
     outputs: {
       hunter: ['carne'],
-      gatherer: ['ervas', 'ervas_finas', 'especiarias', 'frutas'],
+      gatherer: ['ervas', 'ervas_finas', 'especiarias', 'frutas', 'cevada'],
     },
   },
 };

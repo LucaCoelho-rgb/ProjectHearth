@@ -8,10 +8,11 @@ interface Props {
   onTogglePause: () => void;
   onSkipToNight: () => void;
   onSkipToDay: () => void;
+  onMenu: () => void;
 }
 
-/** Barra fixa no topo de todas as abas: fase, tempo, pausa, pular e ouro. */
-export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay }: Props) {
+/** Barra fixa no topo de todas as abas: fase, tempo, pausa, pular, ouro e Menu. */
+export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay, onMenu }: Props) {
   const isDay = clock.phase === 'day';
   const button = `rounded border px-2 py-1 text-sm ${
     isDay ? 'border-amber-700 hover:bg-amber-200' : 'border-indigo-300 hover:bg-slate-700'
@@ -63,6 +64,9 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay 
             <Icon name="basicos/pular_dia" size={14} /> Pular para o Dia
           </button>
         )}
+        <button type="button" className={`${button} ml-auto`} onClick={onMenu}>
+          <Icon name="basicos/menu" size={14} /> Menu
+        </button>
       </div>
     </section>
   );

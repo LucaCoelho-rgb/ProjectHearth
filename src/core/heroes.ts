@@ -57,10 +57,15 @@ export interface Hero {
 /** Herói visitando a taverna. */
 export interface HeroVisitor {
   hero: Hero;
-  /** waiting = esperando prato; eating = comendo; ready = pode ser recrutado até a noite. */
-  status: 'waiting' | 'eating' | 'ready';
-  /** Segundos restantes de espera (waiting) ou de refeição (eating). */
+  /**
+   * waiting = esperando um prato que goste no cardápio; ordered = com o prato, esperando o
+   * atendimento; eating = comendo; ready = pode ser recrutado até a noite (libera o lugar).
+   */
+  status: 'waiting' | 'ordered' | 'eating' | 'ready';
+  /** Segundos restantes de espera (waiting), de atendimento (ordered) ou de refeição (eating). */
   timeLeft: number;
+  /** Senha na fila de atendimento (compartilhada com os clientes); 0 antes de pedir. */
+  ticket: number;
   /** Ouro que paga ao terminar de comer. */
   price: number;
   /** Prato que está comendo (ou comeu). */
@@ -214,7 +219,10 @@ export function rollHeroArrival(
       ...next,
       nextId: heroes.nextId + 1,
       guaranteedDone: true,
-      visitors: [...heroes.visitors, { hero, status: 'waiting', timeLeft: phaseRemaining, price: 0, dishId: null }],
+      visitors: [
+        ...heroes.visitors,
+        { hero, status: 'waiting', timeLeft: phaseRemaining, price: 0, dishId: null, ticket: 0 },
+      ],
     };
   }
   if (rng() >= cfg.arrivalChance) return next;
@@ -227,7 +235,10 @@ export function rollHeroArrival(
   return {
     ...next,
     nextId: heroes.nextId + 1,
-    visitors: [...heroes.visitors, { hero, status: 'waiting', timeLeft: cfg.waitSeconds, price: 0, dishId: null }],
+    visitors: [
+      ...heroes.visitors,
+      { hero, status: 'waiting', timeLeft: cfg.waitSeconds, price: 0, dishId: null, ticket: 0 },
+    ],
   };
 }
 
@@ -258,9 +269,12 @@ export function seatWaitingHeroes(
   inventory: Inventory,
   menu: readonly (MenuEntry | null)[],
   tables: HeroTables,
-): { heroes: HeroesState; inventory: Inventory } {
+  firstTicket: number,
+  serviceSeconds: number,
+): { heroes: HeroesState; inventory: Inventory; nextTicket: number } {
   let inv = inventory;
   let changed = false;
+  let ticket = firstTicket;
   const visitors = heroes.visitors.map((v) => {
     if (v.status !== 'waiting') return v;
     const entry = likedEntries(inv, menu, v.hero.classId, tables)[0];
@@ -271,13 +285,17 @@ export function seatWaitingHeroes(
     changed = true;
     return {
       ...v,
-      status: 'eating' as const,
-      timeLeft: tables.heroes.eatingSeconds,
+      // Pegou o prato: entra na fila de atendimento (como os clientes).
+      status: 'ordered' as const,
+      timeLeft: serviceSeconds,
+      ticket: ticket++,
       price: dishPrice(recipe, rarity, entry.priceFactor),
       dishId: recipe.dishId,
     };
   });
-  return changed ? { heroes: { ...heroes, visitors }, inventory: inv } : { heroes, inventory };
+  return changed
+    ? { heroes: { ...heroes, visitors }, inventory: inv, nextTicket: ticket }
+    : { heroes, inventory, nextTicket: firstTicket };
 }
 
 /** Taxa para recrutar um herói. */

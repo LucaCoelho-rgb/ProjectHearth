@@ -4,7 +4,7 @@
  */
 import type { RarityId } from './rarities';
 
-export const TAG_IDS = ['terroso', 'picante', 'salgado', 'doce'] as const;
+export const TAG_IDS = ['terroso', 'picante', 'salgado', 'doce', 'maltado'] as const;
 export type TagId = (typeof TAG_IDS)[number];
 
 export const TAGS: Record<TagId, { id: TagId; name: string }> = {
@@ -12,6 +12,8 @@ export const TAGS: Record<TagId, { id: TagId; name: string }> = {
   picante: { id: 'picante', name: 'Picante' },
   salgado: { id: 'salgado', name: 'Salgado' },
   doce: { id: 'doce', name: 'Doce' },
+  // Nenhum herói gosta de Maltado por enquanto (v0.2.12).
+  maltado: { id: 'maltado', name: 'Maltado' },
 };
 
 export const ITEM_IDS = [
@@ -20,14 +22,17 @@ export const ITEM_IDS = [
   'ervas_finas',
   'especiarias',
   'frutas',
+  'cevada',
   'bife_temperado',
   'carne_cozida_fina',
   'file_especiarias',
   'salada_frutas',
+  'cerveja',
 ] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
-export type ItemKind = 'ingredient' | 'dish';
+/** ingredient = coletado; dish = prato da cozinha; drink = bebida (fila própria, seção própria no cardápio). */
+export type ItemKind = 'ingredient' | 'dish' | 'drink';
 
 export interface ItemDef {
   id: ItemId;
@@ -70,6 +75,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     rarities: ['comum', 'incomum'],
     tags: ['doce'],
   },
+  cevada: { id: 'cevada', kind: 'ingredient', name: 'Cevada', rarities: ['comum'], tags: ['maltado'] },
   bife_temperado: {
     id: 'bife_temperado',
     kind: 'dish',
@@ -98,4 +104,5 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     rarities: ['comum', 'incomum'],
     tags: ['doce'],
   },
+  cerveja: { id: 'cerveja', kind: 'drink', name: 'Cerveja', rarities: ['comum'], tags: ['maltado'] },
 };

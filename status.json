@@ -6,17 +6,17 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.11",
-    "tag": "v0.2.11",
+    "current": "0.2.12",
+    "tag": "v0.2.12",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "currentPhase": {
     "id": 2,
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "pre-acceptance-fixes"
+    "nextStep": "pre-acceptance-fixes-2"
   },
   "steps": [
     {
@@ -138,8 +138,14 @@
     {
       "id": "pre-acceptance-fixes",
       "title": "Ajustes pré-aceite da Fase 2 (v0.2.11): coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank",
-      "status": "in_review",
+      "status": "done",
       "pr": 24
+    },
+    {
+      "id": "pre-acceptance-fixes-2",
+      "title": "Ajustes pré-aceite pt.2 (v0.2.12): bebidas (Cevada, Cerveja, fila e cardápio próprios), fluxo de clientes pela reputação, lotação de 3 com Salão, Garçom vira gerador com fila de atendimento, Linhas de produção e fila de pratos 10",
+      "status": "in_review",
+      "pr": 25
     },
     {
       "id": "phase2-acceptance",
@@ -290,8 +296,14 @@
     {
       "number": 24,
       "title": "v0.2.11: ajustes pré-aceite da Fase 2",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24"
+    },
+    {
+      "number": 25,
+      "title": "Ajustes pré-aceite pt.2",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/25"
     }
   ],
   "decisions": [
@@ -566,6 +578,22 @@
     {
       "id": "team-order-tank",
       "decision": "Aprovado por Luca em 2026-12-11 (v0.2.11): a equipe pode ser reordenada de Dia (↑↓ em cada card); o tank é o 1º Paladino ou Druída vivo na ordem, sem prioridade fixa do Paladino. Só ele atrai os ataques; se cair, o próximo assume. Paladino não-tank ataca normal; sem tank de pé, os inimigos batem no mais acima. Recrutado entra no fim."
+    },
+    {
+      "id": "drinks",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.12): Cevada (comum, tag Maltado, Coletor/Floresta) e Cerveja (2 Cevada comum, 4g, 3–5s, liberada ao sobreviver à noite 1). Fila de bebidas separada (5 lugares, 1 por vez; upgrades/gerador próprios no futuro). Cardápio com Pratos (2 + upgrade) e Bebidas (1). Com os dois disponíveis, o pedido é 45% prato, 30% bebida, 25% ambos; chance de entrar = média dos itens; heróis só pedem pratos; cada item vendido = 1 de reputação."
+    },
+    {
+      "id": "customer-flow",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.12): intervalo entre clientes = 15s ÷ (1 + 2% × vendas), mínimo 5s. Lotação 3 (clientes e heróis esperando/comendo; herói pronto para recrutar libera o lugar); lotado = cliente vai embora e a chance de herói se perde. Upgrade Salão +1 lugar (3 níveis, base 45g)."
+    },
+    {
+      "id": "waiters-generator",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.12): Garçom vira gerador. Atendimento de 3s por pessoa (clientes e heróis, por ordem de chegada) antes de comer; o taverneiro é 1 atendente grátis; cada Garçom +1 (20g, ×1,5). O upgrade antigo Garçom sai e cada nível vira 1 Garçom no save."
+    },
+    {
+      "id": "kitchen-lines",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.12): fila de pratos com 10 lugares (era 20); upgrade Linhas de produção +1 prato em paralelo (2 níveis, base 60g, ×1,6). Linhas e Fogão valem só para pratos."
     }
   ],
   "outOfScopePhase1": [

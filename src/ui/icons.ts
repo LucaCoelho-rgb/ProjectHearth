@@ -7,7 +7,8 @@ const UPGRADE_ICONS: Record<string, string> = {
   reforco: 'reforco',
   cardapio: 'cardapio_extra',
   fogao: 'fogao',
-  garcom: 'garcom_agil',
+  linhas: 'linhas',
+  salao: 'salao',
 };
 
 const GENERATOR_ICONS: Record<string, string> = {
@@ -25,12 +26,14 @@ const SPECIAL_ICONS: Record<string, string> = {
   garras: 'garras',
 };
 
+const ITEM_FOLDERS = { ingredient: 'ingredientes', dish: 'pratos', drink: 'bebidas' } as const;
+
 export const icon = {
   upgrade: (id: string) => `upgrades/${UPGRADE_ICONS[id] ?? id}`,
   area: (id: string) => `areas/${id}`,
   generator: (id: string) => `geradores/${GENERATOR_ICONS[id] ?? id}`,
-  item: (id: ItemId) => (ITEMS[id].kind === 'dish' ? `pratos/${id}` : `ingredientes/${id}`),
-  recipe: (id: string) => `pratos/${id}`,
+  item: (id: ItemId) => `${ITEM_FOLDERS[ITEMS[id].kind]}/${id}`,
+  recipe: (id: string) => (id in ITEMS ? icon.item(id as ItemId) : `pratos/${id}`),
   heroClass: (id: string, form?: 'urso' | 'tigre' | null) => `classes/${form ? `${id}_${form}` : id}`,
   enemy: (id: string) => `inimigos/${id}`,
   special: (id: string) => `habilidades/${SPECIAL_ICONS[id] ?? id}`,
