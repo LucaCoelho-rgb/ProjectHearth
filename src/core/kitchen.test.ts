@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIMULATION } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { RECIPES } from '../data/recipes';
 import { addItem, countItem, createInventory, type Inventory } from './inventory';
 import {

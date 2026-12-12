@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LOOP, SIMULATION } from '../data/balance';
+import { LOOP } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
 import { addItem, countItem, countUsedSlots } from './inventory';
 import { createEngine } from './engine';

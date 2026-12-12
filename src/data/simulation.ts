@@ -1,0 +1,51 @@
+/**
+ * Configuração completa da simulação, montada a partir dos catálogos e do balanceamento.
+ * É o único lugar que junta tudo; o core recebe isso como parâmetro.
+ */
+import type { SimulationConfig } from '../core/loop';
+import { AREAS } from './areas';
+import {
+  CLOCK,
+  COLLECTION,
+  COMBAT,
+  COOKING,
+  CUSTOMERS,
+  GENERATORS,
+  HEROES,
+  INVENTORY,
+  MENU,
+  SCARCITY,
+  STAFF,
+  TAVERN,
+} from './balance';
+import { ENEMIES } from './enemies';
+import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES } from './heroes';
+import { ITEMS, TAGS } from './items';
+import { RARITIES } from './rarities';
+import { RECIPES } from './recipes';
+import { UPGRADES } from './upgrades';
+
+export const SIMULATION: SimulationConfig = {
+  clock: CLOCK,
+  generators: GENERATORS,
+  collection: COLLECTION,
+  areas: AREAS,
+  inventory: INVENTORY,
+  items: ITEMS,
+  tags: TAGS,
+  rarities: RARITIES,
+  recipes: RECIPES,
+  menu: MENU,
+  customers: CUSTOMERS,
+  cooking: COOKING,
+  scarcity: SCARCITY,
+  classes: HERO_CLASSES,
+  heroRarities: HERO_RARITIES,
+  heroNames: HERO_NAMES,
+  heroes: HEROES,
+  combat: COMBAT,
+  enemies: ENEMIES,
+  upgrades: UPGRADES,
+  tavern: TAVERN,
+  staff: STAFF,
+};

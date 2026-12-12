@@ -17,7 +17,7 @@ import { type GameState, type GeneratorId, type PhaseId } from './state';
 import { deliverReady, elapseKitchen, nextKitchenEvent, type CookingConfig } from './kitchen';
 import type { ScarcityConfig } from './scarcity';
 import type { HeroTables } from './heroes';
-import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroVisits';
+import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroes';
 import { onPhaseStart } from './phases';
 import { EPS, LOOP_GUARDS, guardExceeded } from './guards';
 import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';

@@ -1,5 +1,5 @@
 import { selectCollectionAreas, selectGenerators } from '../../core';
-import { SIMULATION } from '../../data/balance';
+import { SIMULATION } from '../../data/simulation';
 import { GeneratorsPanel } from '../components/GeneratorsPanel';
 import type { TabProps } from './types';
 

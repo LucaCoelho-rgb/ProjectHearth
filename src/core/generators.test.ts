@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '../data/areas';
-import { GENERATORS, SIMULATION } from '../data/balance';
+import { GENERATORS } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { RARITIES } from '../data/rarities';
 import { addItem, countItem, createInventory } from './inventory';
 import {

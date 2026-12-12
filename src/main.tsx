@@ -1,7 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createEngine } from './core';
-import { LOOP, SIMULATION } from './data/balance';
+import { LOOP } from './data/balance';
+import { SIMULATION } from './data/simulation';
 import { App } from './ui/App';
 import { createBrowserStorage } from './ui/storage';
 import './ui/index.css';

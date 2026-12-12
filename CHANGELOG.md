@@ -4,6 +4,7 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
+- Preparação da Fase 3 (A): `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto e `data/simulation.ts` monta a configuração da simulação. Sem mudança de comportamento; a versão sobe para 0.3.0 no PR C (#28).
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
 ## [0.2.12] - 2026-12-12 — Ajustes pré-aceite pt.2

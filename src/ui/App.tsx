@@ -8,7 +8,8 @@ import {
   type GameEngine,
   type PhaseTransitionView,
 } from '../core';
-import { LOOP, SIMULATION } from '../data/balance';
+import { LOOP } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { DefeatScreen } from './components/DefeatScreen';
 import { SavePanel } from './components/SavePanel';
 import { StartMenu } from './components/StartMenu';

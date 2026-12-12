@@ -1,5 +1,5 @@
 import { selectUpgrades } from '../../core';
-import { SIMULATION } from '../../data/balance';
+import { SIMULATION } from '../../data/simulation';
 import { UpgradesPanel } from '../components/UpgradesPanel';
 import type { TabProps } from './types';
 

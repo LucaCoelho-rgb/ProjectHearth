@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CUSTOMERS, SIMULATION } from '../data/balance';
+import { CUSTOMERS } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { RECIPES } from '../data/recipes';
 import { addItem, countItem, createInventory } from './inventory';
 import { dishPrice, entryChance, resolveArrival, type Menu } from './tavern';
