@@ -4,15 +4,15 @@
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
 **Atualizado em:** 2026-12-12
-**Fase atual:** 2, Sistemas de Manager e Combate (em andamento; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** revisar a v0.2.12 (#25, ajustes pré-aceite pt.2, parte idle), depois validação do aceite da Fase 2
-**Versão:** 0.2.12 (tag `v0.2.11` criada no merge do #24; `v0.2.12` ao mergear o #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Fase atual:** 2, Sistemas de Manager e Combate (concluída em 2026-12-12, aceite validado por Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
+**Próximo passo:** planejar a Fase 3 (roguelike: runs, prestígio, relíquias; offline; leveling). Ajustes de balanceamento entram na Fase 3, depois do leveling e de outras fontes de buff
+**Versão:** 0.2.12 (tag `v0.2.12` criada no merge do #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
 
-## Passos da Fase 2
+## Passos da Fase 2 (concluída)
 
 | Passo | Status | PR |
 |---|---|---|
@@ -29,8 +29,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Ajustes de QoL e Longevidade: noite acaba com a onda (teto 45s), reputação, preço e escolha do prato, receitas mais tarde, coleta só do útil, chefe na noite 7, registro de combate arredondado (v0.2.9) | Concluído | [#21](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/21) |
 | Menu inicial e transições Dia/Noite (v0.2.10) | Concluído | [#23](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23) |
 | Ajustes pré-aceite: coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank (v0.2.11) | Concluído | [#24](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24) |
-| Ajustes pré-aceite pt.2: bebidas, fluxo de clientes pela reputação, lotação com Salão, Garçom como gerador, Linhas de produção (v0.2.12) | Em revisão | [#25](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/25) |
-| Validar aceite da Fase 2 no navegador | A fazer | |
+| Ajustes pré-aceite pt.2: bebidas, fluxo de clientes pela reputação, lotação com Salão, Garçom como gerador, Linhas de produção (v0.2.12) | Concluído | [#25](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/25) |
+| Validar aceite da Fase 2 no navegador (site ao vivo, v0.2.12) | Concluído | |
 | Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2) | Concluído | [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) |
 
 ## Passos da Fase 1 (concluída)
@@ -98,6 +98,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Transições Dia/Noite (v0.2.10):** aviso em tela cheia de 1,5s ("Noite N: os inimigos se aproximam", "Amanhece: Dia N") com o tempo de jogo parado (escolha do Luca); vale também para os botões de pular. À noite o fundo fica azulado.
 - **Zumbi e Necromante (v0.2.11):** Zumbi provoca a cada 3 ações (vai para a frente, −15% de dano dos golpes por 6s, renova sem acumular); Necromante que entra sozinho chega com um Esqueleto invocado na frente.
 - **Ordem da equipe (v0.2.11):** reordenável de Dia (↑↓); o tank é o 1º Paladino ou Druída vivo na ordem (antes, Paladino com prioridade fixa); só ele atrai os ataques.
+- **Aceite da Fase 2 (2026-12-12):** validado por Luca na v0.2.12. Balanceamento fica para a Fase 3, depois do leveling e de outras fontes de buff.
 - **Bebidas (v0.2.12):** Cevada (Coletor) vira Cerveja (2 Cevada, 4g, liberada na noite 1), com fila de preparo (5, 1 por vez) e seção de cardápio próprias. Pedido com os dois: 45% prato, 30% bebida, 25% ambos; heróis só pedem pratos.
 - **Clientes (v0.2.12):** um cliente a cada 15s ÷ (1 + 2% × vendas), mínimo 5s. Lotação 3 (clientes e heróis); lotado, o cliente vai embora e a chance de herói se perde. Salão +1 lugar (3 níveis).
 - **Garçons (v0.2.12):** atendimento de 3s por pessoa antes de comer; o taverneiro atende 1 por vez e cada Garçom contratado (20g, ×1,5) soma 1. O upgrade antigo Garçom virou Garçons no save.
@@ -111,6 +112,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#9](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/9) Status: Fase 1 concluída: mergeado
 - [#13](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/13) Ícones: rascunho v1 do conjunto SVG em `public/icons/` (sem integração na UI até fechar a v0.2): mergeado
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
+- [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: aberto
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

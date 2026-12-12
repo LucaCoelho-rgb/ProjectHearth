@@ -15,8 +15,10 @@
     "id": 2,
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
-    "status": "in_progress",
-    "nextStep": "pre-acceptance-fixes-2"
+    "status": "done",
+    "nextStep": "phase3-planning",
+    "completedAt": "2026-12-12",
+    "note": "Aceite validado por Luca no site ao vivo em 2026-12-12 (v0.2.12). Ajustes de balanceamento ficam para a Fase 3, depois do leveling e de outras fontes de buff."
   },
   "steps": [
     {
@@ -144,14 +146,15 @@
     {
       "id": "pre-acceptance-fixes-2",
       "title": "Ajustes pré-aceite pt.2 (v0.2.12): bebidas (Cevada, Cerveja, fila e cardápio próprios), fluxo de clientes pela reputação, lotação de 3 com Salão, Garçom vira gerador com fila de atendimento, Linhas de produção e fila de pratos 10",
-      "status": "in_review",
+      "status": "done",
       "pr": 25
     },
     {
       "id": "phase2-acceptance",
       "title": "Validar aceite da Fase 2 no navegador",
-      "status": "todo",
-      "pr": null
+      "status": "done",
+      "pr": null,
+      "note": "Validado por Luca no site ao vivo em 2026-12-12 (v0.2.12)."
     },
     {
       "id": "icons-v1",
@@ -302,8 +305,14 @@
     {
       "number": 25,
       "title": "Ajustes pré-aceite pt.2",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/25"
+    },
+    {
+      "number": 26,
+      "title": "Status: Fase 2 concluída",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26"
     }
   ],
   "decisions": [
@@ -594,6 +603,10 @@
     {
       "id": "kitchen-lines",
       "decision": "Aprovado por Luca em 2026-12-11 (v0.2.12): fila de pratos com 10 lugares (era 20); upgrade Linhas de produção +1 prato em paralelo (2 níveis, base 60g, ×1,6). Linhas e Fogão valem só para pratos."
+    },
+    {
+      "id": "phase2-balance-deferred",
+      "decision": "Luca em 2026-12-12: Fase 2 aceita na v0.2.12. Ajustes de balanceamento ficam para a Fase 3, depois de entrarem o leveling e outras fontes de buff."
     }
   ],
   "outOfScopePhase1": [
