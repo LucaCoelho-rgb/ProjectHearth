@@ -114,6 +114,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#15](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/15) Status: sincronização diária (2026-12-11): mergeado
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
 - [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: mergeado
+- [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): aberto
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

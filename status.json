@@ -319,6 +319,12 @@
       "title": "Status: Fase 2 concluída",
       "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26"
+    },
+    {
+      "number": 27,
+      "title": "Status: sincronização diária (2026-12-12)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27"
     }
   ],
   "decisions": [
