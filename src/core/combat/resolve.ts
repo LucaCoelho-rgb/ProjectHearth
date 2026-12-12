@@ -75,7 +75,9 @@ function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numbe
 
 /** Golpe de herói num inimigo; derrotado sai do combate e pode dar ouro e ingrediente. */
 function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string): number {
-  const dmg = mitigate(attack * roll(ctx), target.defense, ctx.tables.combat.armor);
+  // Provocação do Zumbi reduz o dano dos golpes (o sangramento que já corre não muda).
+  const reduction = target.taunt ? target.taunt.reduction : 0;
+  const dmg = mitigate(attack * roll(ctx), target.defense, ctx.tables.combat.armor) * (1 - reduction);
   target.hp = Math.max(0, target.hp - dmg);
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
   if (!alive(target)) killEnemy(ctx, target, 'down');
@@ -222,6 +224,20 @@ function enemyAct(ctx: Ctx, u: Combatant) {
       log(ctx, { kind: 'summon', actor: u.name, target: e.name, ability: special.name });
       return;
     }
+    if (special.id === 'provocar') {
+      u.charge = 0;
+      // Vai para a frente da fila: os heróis batem sempre no primeiro inimigo.
+      ctx.c.enemies = [u, ...ctx.c.enemies.filter((e) => e !== u)];
+      u.taunt = { reduction: special.reduction, left: special.seconds };
+      log(ctx, {
+        kind: 'taunt',
+        actor: u.name,
+        amount: Math.round(special.reduction * 100),
+        ability: special.name,
+        seconds: special.seconds,
+      });
+      return;
+    }
     if (special.id === 'nova') {
       u.charge = 0;
       if (living.length === 0) {
@@ -277,7 +293,23 @@ export function resolveCombatEvent(state: GameState, config: SimulationConfig, r
 
   if (spawn && (best === null || spawn.in <= best.t + EPS)) {
     c.pending.splice(spawnIdx, 1);
-    c.enemies = [...c.enemies, makeEnemy(c.nextUid++, spawn, c.night, false, config)];
+    const entering = makeEnemy(c.nextUid++, spawn, c.night, false, config);
+    const escortId = config.enemies[spawn.enemyId].escortWhenAlone;
+    if (escortId && c.enemies.length === 0) {
+      // Entrou sozinho: chega com uma escolta invocada na frente (sem ouro nem drop).
+      const escort = config.enemies[escortId];
+      const e = makeEnemy(
+        c.nextUid++,
+        { enemyId: escortId, rarity: enemyRarity(escort, c.night) },
+        c.night,
+        true,
+        config,
+      );
+      c.enemies = [e, entering];
+      log(ctx, { kind: 'escort', actor: entering.name, target: e.name });
+    } else {
+      c.enemies = [...c.enemies, entering];
+    }
   } else if (best) {
     const u = best.u;
     u.bar = 0;

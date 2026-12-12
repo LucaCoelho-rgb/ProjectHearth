@@ -5,6 +5,15 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 
+## [0.2.11] - 2026-12-11 — Ajustes pré-aceite da Fase 2
+Pontos do Luca antes do aceite.
+- **Coleta:** o "Traz:" de cada Caçador/Coletor lista só os ingredientes que ele pode trazer agora, ou seja, os usados pelas receitas conhecidas (regra `COLLECTION.onlyKnownRecipeIngredients` da v0.2.9). Se a regra for desligada, volta a listar tudo da área. A lista e a coleta usam a mesma função (`collectableOutputs` em `generators.ts`) (#24).
+- **Zumbi, habilidade Provocar:** a cada 3 ações, no lugar do ataque, o Zumbi vai para a 1ª posição da fila (os heróis batem sempre no primeiro inimigo) e recebe 15% menos dano dos golpes por 6s. Provocar de novo renova o tempo, sem acumular; com dois Zumbis, o último a provocar fica na frente. O sangramento que já corre não muda. O painel de combate mostra o efeito com o tempo restante (#24).
+- **Necromante protegido:** se entrar sem nenhum outro inimigo vivo em campo, chega com um Esqueleto invocado na frente (sem ouro nem drop), para ter tempo de erguer mais mortos. Com outro inimigo em campo, entra normal no fim da fila (`escortWhenAlone` em `enemies.ts`) (#24).
+- **Ordem da equipe e prioridade de tank:** na Equipe de defesa (aba Balcão), botões ↑ e ↓ em cada herói reordenam a equipe, só de Dia; a ordem vale na próxima noite. O tank passa a ser o 1º Paladino ou Druída vivo na ordem (antes, o Paladino tinha prioridade fixa e todos os Paladinos atraíam os ataques). Só ele atrai; se cair, o próximo da lista assume. Paladino que não é o tank ataca normal; os outros Druídas seguem Tigre/Urso defensivo. Sem tank de pé, os inimigos batem em quem está mais acima. O card do tank mostra "Tank". Herói recrutado entra no fim (#24).
+- Save `schemaVersion` 12 com migração: combatentes de uma noite em andamento ganham `taunt: null` (#24).
+- Ícone novo: `habilidades/provocar` (#24).
+
 ## [0.2.10] - 2026-12-11 — Menu inicial e transições Dia/Noite
 Proposta aprovada por Luca, com o tempo parado durante a transição.
 - **Menu inicial:** o jogo abre num menu com Continuar (só aparece com uma partida em andamento e mostra o dia), Nova partida (pede um segundo clique se for apagar uma partida em andamento) e Importar save. O tempo de jogo fica parado enquanto o menu está aberto. Botão Menu no rodapé, ao lado do Save (#23).

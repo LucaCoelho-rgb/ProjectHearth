@@ -14,7 +14,7 @@
  */
 export * from './types';
 export { createDefense, enemyRarity, enemyStats, isBossNight, rollWave } from './wave';
-export { effectiveStats, mitigate, tankDruid } from './units';
+export { effectiveStats, mainTank, mitigate } from './units';
 export { elapseCombat, nextCombatEvent } from './timeline';
 export { damageRange, resolveCombatEvent } from './resolve';
 export { endCombat, reviveCost, startCombat } from './lifecycle';

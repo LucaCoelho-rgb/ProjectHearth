@@ -78,6 +78,13 @@ export interface Combatant {
   regen: TimedEffect | null;
   /** Dano contínuo (sangramento das Garras do Druída Tigre). */
   bleed: TimedEffect | null;
+  /** Provocação do Zumbi: fração de dano reduzida e segundos restantes. */
+  taunt: TauntEffect | null;
+}
+
+export interface TauntEffect {
+  reduction: number;
+  left: number;
 }
 
 export interface TimedEffect {
@@ -103,6 +110,8 @@ export const COMBAT_LOG_KINDS = [
   'tavern',
   'regen',
   'bleed-down',
+  'taunt',
+  'escort',
 ] as const;
 
 export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];

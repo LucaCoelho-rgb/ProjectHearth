@@ -36,6 +36,7 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         summoned: false,
         regen: null,
         bleed: null,
+        taunt: null,
       };
     });
   for (const h of heroes) {

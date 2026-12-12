@@ -32,6 +32,11 @@ export interface TeamHeroView extends HeroCardView {
   reviveCost: number;
   /** Dá para reviver agora (de Dia e com ouro). */
   canRevive: boolean;
+  /** Dá para subir/descer o herói na ordem agora (só de Dia). */
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  /** É o tank principal da próxima noite (1º Paladino ou Druída de pé na ordem). */
+  isMainTank: boolean;
 }
 
 export interface VisitorView extends HeroCardView {
@@ -78,9 +83,16 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
   const full = team.length >= config.heroes.teamLimit;
   const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
   const total = weights.reduce((n, w) => n + w.weight, 0);
+  // Mesma regra do combate: 1º Paladino (provoca) ou Druída (forma) de pé na ordem.
+  const tankId =
+    team.find((h) => {
+      const cls = config.classes[h.classId];
+      return !h.dead && (cls.taunt || cls.special.id === 'forma');
+    })?.id ?? null;
   return {
-    team: team.map((h) => {
+    team: team.map((h, i) => {
       const cost = reviveCost(h.rarity, config);
+      const day = state.clock.phase === 'day';
       return {
         ...heroCard(h, config),
         hungry: h.hungry,
@@ -88,7 +100,10 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
         dead: h.dead,
         reviveCost: cost,
-        canRevive: h.dead && state.clock.phase === 'day' && state.resources.gold >= cost,
+        canRevive: h.dead && day && state.resources.gold >= cost,
+        canMoveUp: day && i > 0,
+        canMoveDown: day && i < team.length - 1,
+        isMainTank: h.id === tankId,
       };
     }),
     teamLimit: config.heroes.teamLimit,

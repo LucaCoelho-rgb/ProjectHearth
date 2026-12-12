@@ -5,6 +5,7 @@ import type { RarityId } from '../data/rarities';
 import { applyAction } from './actions';
 import {
   damageRange,
+  effectiveStats,
   elapseCombat,
   enemyStats,
   mitigate,
@@ -71,6 +72,7 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   summoned: false,
   regen: null,
   bleed: null,
+  taunt: null,
   ...over,
 });
 
@@ -393,22 +395,23 @@ describe('habilidades', () => {
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[0]!.name });
 
-    // Com Paladino: Druída ferido (na frente da equipe) vira Urso só pela defesa; o Paladino segue sendo o alvo.
+    // Paladino na frente: Druída ferido vira Urso só pela defesa; o Paladino segue sendo o alvo.
     s = arena(
       [
-        ['druida', 'comum'],
         ['paladino', 'comum'],
+        ['druida', 'comum'],
       ],
       [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })],
     );
-    expect(s.defense.combat!.heroes[0]!.form).toBe('tigre');
-    s = withHero(s, 0, { bar: 1, hp: 30 });
+    expect(s.defense.combat!.heroes[1]!.form).toBe('tigre');
+    s = withHero(s, 0, { speed: 0.001 });
+    s = withHero(s, 1, { bar: 1, hp: 30 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
-    expect(s.defense.combat!.heroes[0]!.form).toBe('urso');
+    expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [{ ...c.enemies[0]!, bar: 1 }] } } };
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
-    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[1]!.name });
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
 
     // Urso tanque caiu: o próximo Druída assume na próxima ação.
     s = arena(
@@ -422,6 +425,40 @@ describe('habilidades', () => {
     s = withHero(s, 1, { bar: 1 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
+  });
+
+  it('a ordem da equipe define o tank: Druída à frente do Paladino vira Urso tanque e atrai os ataques', () => {
+    let s = arena(
+      [
+        ['druida', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })],
+    );
+    expect(s.defense.combat!.heroes.map((h) => h.form)).toEqual(['urso', null]);
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    const c = s.defense.combat!;
+    expect(c.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
+
+    // O Druída caiu: o Paladino, próximo da lista, assume e atrai os ataques.
+    s = withHero(s, 0, { hp: 0 });
+    const c2 = s.defense.combat!;
+    s = { ...s, defense: { ...s.defense, combat: { ...c2, enemies: [{ ...c2.enemies[0]!, bar: 1 }] } } };
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c2.heroes[1]!.name });
+  });
+
+  it('com dois Paladinos, só o primeiro da ordem atrai os ataques', () => {
+    let s = arena(
+      [
+        ['barbaro', 'comum'],
+        ['paladino', 'comum'],
+        ['paladino', 'comum'],
+      ],
+      [unit({ uid: 9, maxHp: 500, hp: 500, bar: 1 })],
+    );
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[1]!.name });
   });
 
   it('Druída Urso: Regeneração cura 1% do HP máximo por segundo por 10s, renovando sem acumular', () => {
@@ -481,6 +518,68 @@ describe('habilidades', () => {
       ['esqueleto', true],
     ]);
     expect(nextCombatEvent(c, SIMULATION)).not.toBeNull();
+  });
+
+  it('Zumbi: Provocar vai para a frente e reduz 15% do dano por 6s (renova, não acumula)', () => {
+    const zombie = (over: Partial<Combatant>) =>
+      unit({ uid: 10, enemyId: 'zumbi', name: 'Zumbi', rarity: 'incomum', maxHp: 500, hp: 500, defense: 0, ...over });
+    let s = arena(
+      [['barbaro', 'comum']],
+      [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 }), zombie({ bar: 1, charge: 2 })],
+    );
+    s = withHero(s, 0, { speed: 0.001 });
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    let c = s.defense.combat!;
+    expect(c.enemies.map((e) => e.enemyId)).toEqual(['zumbi', 'esqueleto']);
+    expect(c.enemies[0]!.taunt).toEqual({ reduction: 0.15, left: 6 });
+    expect(c.enemies[0]!.charge).toBe(0);
+    expect(c.log.at(-1)).toMatchObject({ kind: 'taunt', actor: 'Zumbi', ability: 'Provocar', amount: 15, seconds: 6 });
+    expect(c.heroes[0]!.hp).toBe(c.heroes[0]!.maxHp); // provocar ocupa a ação: não atacou
+
+    // O Bárbaro bate no Zumbi (primeiro da fila) com 15% a menos.
+    s = withHero(s, 0, { bar: 1, charge: 0 });
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    c = s.defense.combat!;
+    const atk = effectiveStats(c.heroes[0]!, SIMULATION).attack;
+    expect(c.log.at(-1)).toMatchObject({ kind: 'hit', target: 'Zumbi' });
+    expect(c.log.at(-1)!.amount).toBeCloseTo(atk * 0.85);
+
+    // O efeito acaba depois de 6s.
+    c = elapseCombat(c, 6, SIMULATION)!;
+    expect(c.enemies[0]!.taunt).toBeNull();
+  });
+
+  it('Necromante que entra sozinho chega com um Esqueleto invocado na frente', () => {
+    let s = arena([['paladino', 'comum']], []);
+    const c0 = s.defense.combat!;
+    s = {
+      ...s,
+      defense: {
+        ...s.defense,
+        combat: { ...c0, pending: [{ enemyId: 'necromante', rarity: 'incomum', in: 0 }] },
+      },
+    };
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    const c = s.defense.combat!;
+    expect(c.enemies.map((e) => [e.enemyId, e.summoned])).toEqual([
+      ['esqueleto', true],
+      ['necromante', false],
+    ]);
+    expect(c.log.at(-1)).toMatchObject({ kind: 'escort', actor: 'Necromante', target: 'Esqueleto' });
+  });
+
+  it('Necromante com outro inimigo em campo entra normal, no fim da fila', () => {
+    let s = arena([['paladino', 'comum']], [unit({ uid: 9 })]);
+    const c0 = s.defense.combat!;
+    s = {
+      ...s,
+      defense: {
+        ...s.defense,
+        combat: { ...c0, pending: [{ enemyId: 'necromante', rarity: 'incomum', in: 0 }] },
+      },
+    };
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.enemies.map((e) => e.enemyId)).toEqual(['esqueleto', 'necromante']);
   });
 });
 

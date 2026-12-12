@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.10",
-    "tag": "v0.2.10",
+    "current": "0.2.11",
+    "tag": "v0.2.11",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-11",
@@ -16,7 +16,7 @@
     "name": "Sistemas de Manager e Combate",
     "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase2-menu-transitions"
+    "nextStep": "pre-acceptance-fixes"
   },
   "steps": [
     {
@@ -132,8 +132,14 @@
     {
       "id": "phase2-menu-transitions",
       "title": "Fase 2: menu inicial e transições Dia/Noite (v0.2.10)",
-      "status": "in_review",
+      "status": "done",
       "pr": 23
+    },
+    {
+      "id": "pre-acceptance-fixes",
+      "title": "Ajustes pré-aceite da Fase 2 (v0.2.11): coleta lista só os ingredientes possíveis, Zumbi com Provocar, Necromante entra protegido, ordem da equipe define o tank",
+      "status": "in_review",
+      "pr": 24
     },
     {
       "id": "phase2-acceptance",
@@ -278,8 +284,14 @@
     {
       "number": 23,
       "title": "v0.2.10: menu inicial e transições Dia/Noite",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/23"
+    },
+    {
+      "number": 24,
+      "title": "v0.2.11: ajustes pré-aceite da Fase 2",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/24"
     }
   ],
   "decisions": [
@@ -546,6 +558,14 @@
     {
       "id": "phase-transitions",
       "decision": "Virada Dia/Noite (v0.2.10): aviso em tela cheia de 1,5s (LOOP.transitionSeconds) com escurecimento suave, 'Noite N: os inimigos se aproximam' e 'Amanhece: Dia N'. O tempo de jogo fica parado durante o aviso (escolha do Luca, para ser justo); o resto do tick que passou da virada é descartado. Vale também para os botões de pular. À noite o fundo da interface fica azulado/escuro."
+    },
+    {
+      "id": "zombie-taunt-necro-escort",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.11): Zumbi ganha Provocar a cada 3 ações, no lugar do ataque: vai para a 1ª posição e recebe 15% menos dano dos golpes por 6s (renova, não acumula; o último a provocar fica na frente). Necromante que entra sem outro inimigo vivo chega com um Esqueleto invocado (sem ouro/drop) na frente."
+    },
+    {
+      "id": "team-order-tank",
+      "decision": "Aprovado por Luca em 2026-12-11 (v0.2.11): a equipe pode ser reordenada de Dia (↑↓ em cada card); o tank é o 1º Paladino ou Druída vivo na ordem, sem prioridade fixa do Paladino. Só ele atrai os ataques; se cair, o próximo assume. Paladino não-tank ataca normal; sem tank de pé, os inimigos batem no mais acima. Recrutado entra no fim."
     }
   ],
   "outOfScopePhase1": [

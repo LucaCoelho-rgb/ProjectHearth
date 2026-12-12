@@ -178,6 +178,25 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const sales = isNonNegativeInt(stats.customersServed) ? stats.customersServed : 0;
     return { ...data, schemaVersion: 11, state: { ...state, schemaVersion: 11, reputation: { sales } } };
   },
+  11: (data) => {
+    // v0.2.11: Provocação do Zumbi (`taunt`) nos combatentes de uma noite em andamento.
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : {};
+    const combat = isRecord(defense.combat) ? defense.combat : null;
+    const withTaunt = (list: unknown) =>
+      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, taunt: null } : u)) : list;
+    return {
+      ...data,
+      schemaVersion: 12,
+      state: {
+        ...state,
+        schemaVersion: 12,
+        defense: combat
+          ? { ...defense, combat: { ...combat, heroes: withTaunt(combat.heroes), enemies: withTaunt(combat.enemies) } }
+          : state.defense,
+      },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

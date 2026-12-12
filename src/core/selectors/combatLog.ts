@@ -44,5 +44,9 @@ function describe(e: CombatLogEntry): string {
       return `${e.actor} usa ${e.ability}: +${n} HP${e.seconds !== undefined ? ` em ${e.seconds}s` : ''}`;
     case 'bleed-down':
       return `${e.actor} sangrou até cair`;
+    case 'taunt':
+      return `${e.actor} usa ${e.ability}: atrai os golpes (−${n}% de dano${e.seconds !== undefined ? ` por ${e.seconds}s` : ''})`;
+    case 'escort':
+      return `${e.actor} chega protegido por um ${e.target}`;
   }
 }

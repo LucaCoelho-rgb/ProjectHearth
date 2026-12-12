@@ -58,6 +58,10 @@ export function elapseCombat(c: CombatState | null, t: number, tables: CombatTab
       const b = tickEffect(u.bleed, t);
       u = { ...u, hp: Math.max(0, u.hp - b.amount), bleed: b.next };
     }
+    if (u.taunt) {
+      const left = u.taunt.left - t;
+      u = { ...u, taunt: left > EPS ? { ...u.taunt, left } : null };
+    }
     if (u.side === 'hero' && c.enemies.length === 0) return u;
     const speed = effectiveStats(u, tables).speed;
     return { ...u, bar: Math.min(1, u.bar + (t * speed) / tables.combat.actionSeconds) };

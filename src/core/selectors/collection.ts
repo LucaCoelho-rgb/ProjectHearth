@@ -1,6 +1,6 @@
 /** Seletores da aba Coleta: geradores (Caçador/Coletor), unidades e áreas. */
 import { AREA_IDS, type AreaId } from '../../data/areas';
-import { getGeneratorCost } from '../generators';
+import { collectableOutputs, getGeneratorCost } from '../generators';
 import type { SimulationConfig } from '../loop';
 import { GENERATOR_IDS, type GameSnapshot, type GeneratorId, type ResourceId } from '../state';
 
@@ -15,7 +15,7 @@ export interface GeneratorView {
   affordable: boolean;
   /** O gerador está trabalhando agora (fase certa e jogo não pausado). */
   active: boolean;
-  /** Nomes dos itens que ele traz na área padrão ("Enviar todos para…"). */
+  /** Nomes dos itens que ele pode trazer agora na área padrão ("Enviar todos para…"). */
   outputNames: string[];
   /** Segundos até a próxima entrega (menor temporizador), arredondados para cima; null sem unidades. */
   nextDeliveryIn: number | null;
@@ -27,7 +27,7 @@ export interface CollectorUnitView {
   index: number;
   areaId: AreaId;
   areaName: string;
-  /** Nomes dos itens que essa unidade traz na área dela. */
+  /** Nomes dos itens que essa unidade pode trazer agora na área dela (só os de receitas conhecidas, com a regra ligada). */
   outputNames: string[];
   /** Segundos até a entrega dessa unidade (arredondados para cima). */
   nextDeliveryIn: number;
@@ -47,6 +47,10 @@ export function selectCollectionAreas(state: GameSnapshot, config: SimulationCon
 }
 
 export function selectGenerators(state: GameSnapshot, config: SimulationConfig): GeneratorView[] {
+  const names = (area: AreaId, id: GeneratorId) =>
+    collectableOutputs(config.areas[area].outputs[id], state.knownRecipes, config).map(
+      (item) => config.items[item].name,
+    );
   return GENERATOR_IDS.map((id) => {
     const cfg = config.generators[id];
     const gen = state.generators[id];
@@ -60,7 +64,7 @@ export function selectGenerators(state: GameSnapshot, config: SimulationConfig):
       costResource: cfg.costResource,
       affordable: state.resources[cfg.costResource] >= nextCost,
       active: !state.isPaused && cfg.activePhases.includes(state.clock.phase),
-      outputNames: config.areas[state.collectionArea].outputs[id].map((item) => config.items[item].name),
+      outputNames: names(state.collectionArea, id),
       nextDeliveryIn: minTimer === null ? null : Math.max(0, Math.ceil(minTimer - 1e-9)),
       units: gen.timers.map((t, index) => {
         const area = config.areas[gen.areas[index]!];
@@ -68,7 +72,7 @@ export function selectGenerators(state: GameSnapshot, config: SimulationConfig):
           index,
           areaId: area.id,
           areaName: area.name,
-          outputNames: area.outputs[id].map((item) => config.items[item].name),
+          outputNames: names(area.id, id),
           nextDeliveryIn: Math.max(0, Math.ceil(t - 1e-9)),
         };
       }),

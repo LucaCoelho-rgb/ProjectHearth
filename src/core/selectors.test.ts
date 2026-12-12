@@ -54,6 +54,25 @@ describe('selectGenerators', () => {
     });
   });
 
+  it('o Coletor lista só o que as receitas conhecidas usam (regra do v0.2.9)', () => {
+    const state = createInitialState(); // só o Bife: Carne + Ervas
+    state.generators.gatherer = { owned: 1, timers: [5], firstActionDone: true, areas: ['floresta'] };
+    const gatherer = () => selectGenerators(state, SIMULATION)[1]!;
+    expect(gatherer().outputNames).toEqual(['Ervas']);
+    expect(gatherer().units[0]!.outputNames).toEqual(['Ervas']);
+
+    state.knownRecipes = [...state.knownRecipes, 'salada_frutas'];
+    expect(gatherer().outputNames).toEqual(['Ervas', 'Frutas']);
+
+    const semRegra = { ...SIMULATION, collection: { ...SIMULATION.collection, onlyKnownRecipeIngredients: false } };
+    expect(selectGenerators(state, semRegra)[1]!.outputNames).toEqual([
+      'Ervas',
+      'Ervas Finas',
+      'Especiarias',
+      'Frutas',
+    ]);
+  });
+
   it('inativos à noite ou pausados', () => {
     const state = createInitialState();
     expect(selectGenerators(state, SIMULATION).every((g) => !g.active)).toBe(true);
