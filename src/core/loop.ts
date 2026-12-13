@@ -26,6 +26,7 @@ import type { UpgradeDef, UpgradeId } from '../data/upgrades';
 import { effectiveConfig, type TavernUpgradeConfig } from './upgrades';
 import type { CustomerConfig, MenuConfig } from './tavern';
 import type { StaffConfig } from './service';
+import type { ScoreConfig } from './score';
 import { customerArrives, elapseTavern, nextDinerEvent, resolveDinerEvent, servingNow } from './tavernFlow';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -50,6 +51,7 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   upgrades: Record<UpgradeId, UpgradeDef>;
   tavern: TavernUpgradeConfig;
   staff: StaffConfig;
+  score: ScoreConfig;
   enemies: Record<EnemyId, EnemyDef>;
 }
 

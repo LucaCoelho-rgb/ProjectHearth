@@ -21,6 +21,7 @@ import { createUpgrades, type UpgradeLevels } from './upgrades';
 import { createReputation, type ReputationState } from './reputation';
 import { createDrinkMenu, createMenu, createTavern, type Menu, type TavernState } from './tavern';
 import { STARTING_AREA, type AreaId } from '../data/areas';
+import { createMeta, type MetaState } from './meta';
 
 /**
  * Estado do jogo (GameState) e identificadores básicos.
@@ -43,8 +44,9 @@ import { STARTING_AREA, type AreaId } from '../data/areas';
  * v13 (v0.2.12): bebidas (fila e cardápio), atendimento por senha, Garçons e lotação.
  * v14 (preparação da Fase 3): herói sem modificadores gravados (raridade vem dos dados),
  *   com Potencial, nível e XP (neutros).
+ * v15 (v0.3.0): meta-estado (prestígio, relíquias e recordes), que sobrevive ao fim da run.
  */
-export const SCHEMA_VERSION = 14 as const;
+export const SCHEMA_VERSION = 15 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -141,6 +143,8 @@ export interface GameState {
   stats: StatsState;
   /** Tempo de jogo simulado acumulado, em segundos (não conta pausa). */
   elapsedSeconds: number;
+  /** O que sobrevive ao fim da run (prestígio, relíquias, recordes). Todo o resto é da run. */
+  meta: MetaState;
 }
 
 /** Visão somente leitura que a UI recebe. */
@@ -152,7 +156,7 @@ export type GameSnapshot = Readonly<{
 export const DEFAULT_SEED = 0x48454152; // "HEAR"
 
 /** Cria o estado inicial a partir do balanceamento (`src/data/balance.ts`). */
-export function createInitialState(seed: number = DEFAULT_SEED): GameState {
+export function createInitialState(seed: number = DEFAULT_SEED, meta: MetaState = createMeta()): GameState {
   const firstPhase = CLOCK.order[0] ?? 'day';
   const rng = createSeededRng(normalizeSeed(seed));
   const defense = createDefense(COMBAT, rollWave(1, { enemies: ENEMIES, combat: COMBAT }, rng.next));
@@ -186,6 +190,7 @@ export function createInitialState(seed: number = DEFAULT_SEED): GameState {
     rngSeed: rng.seed(),
     stats: createStats(),
     elapsedSeconds: 0,
+    meta,
   };
 }
 

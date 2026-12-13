@@ -62,6 +62,36 @@ describe('ações', () => {
     expect({ ...r, rngSeed: 0 }).toEqual({ ...createInitialState(), rngSeed: 0 });
     expect(r.rngSeed).not.toBe(s.rngSeed);
   });
+
+  it('hard reset apaga também o meta', () => {
+    const s = createInitialState();
+    s.meta = { prestigePoints: 7, relics: { x: 2 }, records: { runs: 3, bestScore: 900, bestNights: 9 } };
+    expect(applyAction(s, { type: 'hardReset' }, SIMULATION).state.meta).toEqual(createInitialState().meta);
+  });
+
+  it('nova partida zera a run, mantém o meta e registra os recordes da run que acabou', () => {
+    const s = createInitialState();
+    s.meta = { prestigePoints: 7, relics: { x: 2 }, records: { runs: 3, bestScore: 900, bestNights: 9 } };
+    s.elapsedSeconds = 500;
+    s.resources.gold = 500;
+    s.defense = { ...s.defense, nightsSurvived: 12, defeated: true };
+    s.stats.enemiesDefeated = 30;
+    s.stats.totalGold = 1000;
+    const r = applyAction(s, { type: 'newRun' }, SIMULATION);
+    expect(r.ok).toBe(true);
+    // 12 × 100 + 30 × 10 + 1000 ÷ 10 = 1600
+    expect(r.state.meta).toEqual({
+      prestigePoints: 7,
+      relics: { x: 2 },
+      records: { runs: 4, bestScore: 1600, bestNights: 12 },
+    });
+    expect({ ...r.state, rngSeed: 0, meta: null }).toEqual({ ...createInitialState(), rngSeed: 0, meta: null });
+  });
+
+  it('nova partida sem ter jogado não conta como run', () => {
+    const s = createInitialState();
+    expect(applyAction(s, { type: 'newRun' }, SIMULATION).state.meta).toEqual(s.meta);
+  });
 });
 
 describe('cozinha e cardápio', () => {

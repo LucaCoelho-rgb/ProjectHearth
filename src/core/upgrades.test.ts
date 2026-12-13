@@ -144,10 +144,13 @@ describe('partida', () => {
     for (let i = 0; i < 910; i++) s = step(s, 0.1, SIMULATION);
     // Sem heróis: a noite 1 não dá ouro, mas conta como sobrevivida.
     expect(s.defense.nightsSurvived).toBe(1);
-    const summary = selectRunSummary({
-      ...s,
-      stats: { ...s.stats, totalGold: 123, enemiesDefeated: 4, customersServed: 7, heroesRecruited: 2 },
-    });
+    const summary = selectRunSummary(
+      {
+        ...s,
+        stats: { ...s.stats, totalGold: 123, enemiesDefeated: 4, customersServed: 7, heroesRecruited: 2 },
+      },
+      SIMULATION,
+    );
     expect(summary).toEqual({
       nightsSurvived: 1,
       enemiesDefeated: 4,

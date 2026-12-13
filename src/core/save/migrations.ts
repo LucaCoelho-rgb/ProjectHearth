@@ -9,6 +9,7 @@ import { createDefense, rollWave } from '../combat';
 import { createHeroes, neutralPotential } from '../heroes';
 import { HERO_STAT_RULES } from '../../data/heroes';
 import { createKitchen } from '../kitchen';
+import { createMeta } from '../meta';
 import { createSeededRng } from '../rng';
 import { SCHEMA_VERSION } from '../state';
 import { createMenu, createTavern } from '../tavern';
@@ -32,6 +33,7 @@ import type { LoadResult, SaveFile } from './types';
  * 10 → 11 (v0.2.9): reputação começa com as vendas a clientes já registradas.
  * 13 → 14 (preparação da Fase 3): heróis perdem `modifiers` (só guardavam a raridade, que
  * agora vem dos dados) e ganham Potencial neutro, nível 1 e XP 0. Os stats não mudam.
+ * 14 → 15 (v0.3.0): meta-estado vazio (prestígio 0, sem relíquias, recordes zerados).
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -253,6 +255,10 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       schemaVersion: 14,
       state: { ...state, schemaVersion: 14, heroes: { ...heroes, team, visitors } },
     };
+  },
+  14: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    return { ...data, schemaVersion: 15, state: { ...state, schemaVersion: 15, meta: createMeta() } };
   },
 };
 

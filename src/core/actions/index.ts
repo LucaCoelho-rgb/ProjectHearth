@@ -27,8 +27,13 @@ const HANDLERS: ActionHandlers = {
 };
 
 export function applyAction(state: GameState, action: GameAction, config: SimulationConfig): ActionResult {
-  // Derrota: a partida acabou; só reiniciar (e pausar) continuam valendo.
-  if (state.defense.defeated && action.type !== 'hardReset' && action.type !== 'setPaused') {
+  // Derrota: a partida acabou; só recomeçar (nova run ou apagar tudo) e pausar continuam valendo.
+  if (
+    state.defense.defeated &&
+    action.type !== 'hardReset' &&
+    action.type !== 'newRun' &&
+    action.type !== 'setPaused'
+  ) {
     return { ok: false, error: 'defeated', state };
   }
   const handler = HANDLERS[action.type] as ActionHandler<GameAction['type']>;

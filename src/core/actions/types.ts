@@ -45,6 +45,9 @@ export type GameAction =
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null; section?: KitchenQueueId | undefined }
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
   | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number; section?: KitchenQueueId | undefined }
+  /** Nova partida: a run recomeça do zero e o meta (prestígio, relíquias, recordes) fica. */
+  | { type: 'newRun' }
+  /** Apaga tudo, inclusive o meta. */
   | { type: 'hardReset' };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */

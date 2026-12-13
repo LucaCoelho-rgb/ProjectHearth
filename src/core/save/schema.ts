@@ -206,6 +206,12 @@ const upgrades = z.object(
   },
 );
 
+const meta = z.object({
+  prestigePoints: nonNegative,
+  relics: z.record(z.string(), z.int().min(1)),
+  records: z.object({ runs: nonNegativeInt, bestScore: nonNegative, bestNights: nonNegativeInt }),
+});
+
 const gameState = z
   .object({
     schemaVersion: z.literal(SCHEMA_VERSION),
@@ -228,6 +234,7 @@ const gameState = z
     rngSeed: nonNegativeInt.max(0xffffffff),
     stats,
     elapsedSeconds: nonNegative,
+    meta,
   })
   .superRefine((s, ctx) => {
     if (new Set(s.knownRecipes).size !== s.knownRecipes.length) {

@@ -1,4 +1,6 @@
 export * from './state';
+export * from './meta';
+export * from './score';
 export * from './rng';
 export * from './clock';
 export * from './inventory';

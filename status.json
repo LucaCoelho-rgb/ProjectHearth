@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.2.12",
-    "tag": "v0.2.12",
+    "current": "0.3.0",
+    "tag": "v0.3.0",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-13",
@@ -16,7 +16,7 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-prep-b",
+    "nextStep": "phase3-block1",
     "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). A Fase 3 começa pela preparação estrutural do core (v0.3.0, 3 PRs)."
   },
   "steps": [
@@ -176,12 +176,18 @@
     {
       "id": "phase3-prep-b",
       "title": "Preparação da Fase 3, PR B: core/stats/ em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com potential/level/xp neutros; save v14",
-      "status": "in_review",
+      "status": "done",
       "pr": 29
     },
     {
       "id": "phase3-prep-c",
       "title": "Preparação da Fase 3, PR C: fronteira run/meta (meta vazio mantido na nova partida), pontuação em src/data, save v15 (v0.3.0)",
+      "status": "in_review",
+      "pr": 30
+    },
+    {
+      "id": "phase3-block1",
+      "title": "Bloco 1: leveling dos heróis, Potencial e tela de stats",
       "status": "todo",
       "pr": null
     }
@@ -358,8 +364,14 @@
     {
       "number": 29,
       "title": "Preparação da Fase 3 (B): cálculo de stats em etapas",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29"
+    },
+    {
+      "number": 30,
+      "title": "Preparação da Fase 3 (C): run e meta (v0.3.0)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30"
     }
   ],
   "decisions": [
