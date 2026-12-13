@@ -3,6 +3,7 @@ import type { ItemDef, ItemId } from '../../data/items';
 import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId, HeroStatRule } from '../../data/heroes';
 import type { StatPotential } from '../stats';
 import type { LevelingConfig } from './leveling';
+import type { PotentialConfig } from './potential';
 import type { RarityDef, RarityId } from '../../data/rarities';
 import type { RecipeDef, RecipeId } from '../../data/recipes';
 
@@ -13,8 +14,8 @@ export interface Hero {
   name: string;
   rarity: RarityId;
   /**
-   * Potencial por stat, sorteado no nascimento (fração da base; 0 = neutro).
-   * Ainda neutro: o sorteio entra no Bloco 1 da Fase 3.
+   * Potencial por stat, sorteado quando o herói aparece para recrutar (fração da base;
+   * 0 = neutro). Fixo durante a run. Heróis de saves antigos ficam neutros.
    */
   potential: StatPotential;
   /** Nível na run atual (começa em 1). */
@@ -90,6 +91,7 @@ export interface HeroTables {
   heroNames: Record<Gender, readonly string[]>;
   heroes: HeroConfig;
   leveling: LevelingConfig;
+  potential: PotentialConfig;
   rarities: Record<RarityId, RarityDef>;
   recipes: Record<RecipeId, RecipeDef>;
   items: Record<ItemId, ItemDef>;

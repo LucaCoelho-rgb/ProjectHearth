@@ -2,7 +2,7 @@
 import type { HeroStats } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
 import { damageRange, reviveCost } from '../combat';
-import { classWeights, heroStats, menuTags, recruitFee, xpToNext, type Hero } from '../heroes';
+import { classWeights, heroStats, menuTags, potentialScore, recruitFee, xpToNext, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import { attendants, servingTickets } from '../service';
 import type { GameSnapshot } from '../state';
@@ -21,6 +21,8 @@ export interface HeroCardView {
   stats: HeroStats;
   /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
   attackRange: { min: number; max: number };
+  /** Nota consolidada do Potencial, de 0 a 100 (50 = neutro). */
+  potentialScore: number;
   /** Nível na run, XP no nível atual e XP para o próximo. */
   level: number;
   xp: number;
@@ -84,6 +86,7 @@ function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
     likes: cls.likes.map((t) => config.tags[t].name),
     stats,
     attackRange: damageRange(stats.attack, config.combat.variance),
+    potentialScore: Math.round(potentialScore(hero.potential, config.statRules, config.potential) * 100),
     level: hero.level,
     xp: Math.floor(hero.xp),
     xpToNext: xpToNext(hero.level, config.leveling),

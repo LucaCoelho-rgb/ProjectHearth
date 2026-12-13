@@ -16,8 +16,8 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block1-potential",
-    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
+    "nextStep": "phase3-block1-stats-screen",
+    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 herói que pernoita (ajuste), v0.3.4 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
   },
   "steps": [
     {
@@ -194,8 +194,8 @@
     {
       "id": "phase3-block1-potential",
       "title": "Fase 3, Bloco 1: sorteio do Potencial (±45%, topo raro) e nota consolidada (v0.3.2)",
-      "status": "todo",
-      "pr": null
+      "status": "done",
+      "pr": 32
     },
     {
       "id": "phase3-late-hero-overnight",
@@ -205,7 +205,7 @@
     },
     {
       "id": "phase3-block1-stats-screen",
-      "title": "Fase 3, Bloco 1: tela de stats do herói com cada fonte (v0.3.3)",
+      "title": "Fase 3, Bloco 1: tela de stats do herói com cada fonte (v0.3.4)",
       "status": "todo",
       "pr": null
     },
@@ -402,6 +402,12 @@
       "title": "Fase 3, Bloco 1: XP e leveling dos heróis (v0.3.1)",
       "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31"
+    },
+    {
+      "number": 32,
+      "title": "Fase 3, Bloco 1: Potencial dos heróis (v0.3.2)",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/32"
     },
     {
       "number": 33,

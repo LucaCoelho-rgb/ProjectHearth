@@ -18,3 +18,4 @@ export * from './recruit';
 export * from './upkeep';
 export * from './visits';
 export * from './leveling';
+export * from './potential';

@@ -27,7 +27,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `upgrades/` | muralhas, reforco, cardapio_extra, fogao, linhas, salao |
 | `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras, provocar |
 | `geradores/` | cacador, coletor, garcom |
-| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP) |
+| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
 | `basicos/` | ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao |
 | `areas/` | floresta |
 
