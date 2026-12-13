@@ -126,7 +126,7 @@ export function createEngine(options: EngineOptions): GameEngine {
       const before = state;
       state = result.state;
       holdOnPhaseAdvance(before, now()); // botões de pular também mostram a transição
-      if (action.type === 'hardReset') {
+      if (action.type === 'hardReset' || action.type === 'newRun') {
         storage.remove(SAVE_STORAGE_KEY);
         save();
       }

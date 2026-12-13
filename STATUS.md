@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-13
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** preparação estrutural da Fase 3 (v0.3.0, PRs A, B e C) e depois o Bloco 1 (leveling, Potencial e tela de stats)
-**Versão:** 0.2.12 (tag `v0.2.12` criada no merge do #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** planejar o Bloco 1 da Fase 3 com o Luca (leveling, Potencial e tela de stats)
+**Versão:** 0.3.0 (tag `v0.3.0` criada no merge do #30, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -18,8 +18,9 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 |---|---|---|
 | Checkpoint da organização de `src/core` e `src/data` e plano de preparação | Concluído | |
 | Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Concluído | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
-| Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | Em revisão | [#29](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29) |
-| Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | A fazer | |
+| Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | Concluído | [#29](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29) |
+| Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Em revisão | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
+| Bloco 1: leveling dos heróis, Potencial e tela de stats | A fazer | |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.

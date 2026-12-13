@@ -155,7 +155,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(14);
+    expect(r.save.schemaVersion).toBe(15);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], drinks: [], timeMultiplier: 1 });
@@ -345,5 +345,23 @@ describe('save', () => {
     expect(hero).toMatchObject({ potential: { hp: 0, attack: 0, defense: 0 }, level: 1, xp: 0 });
     // Stats iguais aos de antes: raridade +30% em HP, ATQ e DEF, agora vinda dos dados.
     expect(heroStats(hero, SIMULATION)).toEqual({ hp: 169, attack: 10, defense: 16, speed: 0.9 });
+  });
+
+  it('migra do schema 14: meta vazio (prestígio 0, sem relíquias, recordes zerados)', () => {
+    const { meta: _meta, ...state } = createInitialState();
+    const r = migrate({ schemaVersion: 14, savedAt: 1, state: { ...state, schemaVersion: 14 } });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.meta).toEqual({
+      prestigePoints: 0,
+      relics: {},
+      records: { runs: 0, bestScore: 0, bestNights: 0 },
+    });
+  });
+
+  it('o meta sobrevive a salvar e carregar', () => {
+    const state = createInitialState();
+    state.meta = { prestigePoints: 5, relics: { a: 1 }, records: { runs: 2, bestScore: 300, bestNights: 3 } };
+    const r = deserialize(serialize(state, 1));
+    expect(r.ok && r.save.state.meta).toEqual(state.meta);
   });
 });

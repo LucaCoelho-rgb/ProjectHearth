@@ -14,6 +14,7 @@ import {
   HEROES,
   INVENTORY,
   MENU,
+  SCORE,
   SCARCITY,
   STAFF,
   TAVERN,
@@ -49,4 +50,5 @@ export const SIMULATION: SimulationConfig = {
   upgrades: UPGRADES,
   tavern: TAVERN,
   staff: STAFF,
+  score: SCORE,
 };

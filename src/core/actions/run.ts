@@ -2,10 +2,17 @@
 import { skipToDay, skipToNight } from '../clock';
 import { onPhaseStart } from '../phases';
 import { createSeededRng } from '../rng';
+import { closeRun } from '../meta';
 import { createInitialState } from '../state';
 import type { ActionHandlers } from './types';
 
 export const runActions = {
+  newRun: (state, _action, config) => {
+    // Nova semente derivada da atual: a nova partida não repete a anterior.
+    const rng = createSeededRng(state.rngSeed);
+    // O estado da run começa do zero; o meta continua, com os recordes da run que acabou.
+    return { ok: true, state: createInitialState(Math.floor(rng.next() * 2 ** 32), closeRun(state, config.score)) };
+  },
   hardReset: (state) => {
     // Nova semente derivada da atual: a nova partida não repete a anterior.
     const rng = createSeededRng(state.rngSeed);

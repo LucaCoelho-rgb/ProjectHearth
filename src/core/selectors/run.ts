@@ -1,4 +1,6 @@
 /** Resumo da partida (tela de derrota). */
+import type { SimulationConfig } from '../loop';
+import { runScore } from '../score';
 import type { GameSnapshot } from '../state';
 
 export interface RunSummaryView {
@@ -11,8 +13,8 @@ export interface RunSummaryView {
   score: number;
 }
 
-/** Resumo da partida e pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10. */
-export function selectRunSummary(state: GameSnapshot): RunSummaryView {
+/** Resumo da partida e pontuação (pesos em src/data/balance/run.ts). */
+export function selectRunSummary(state: GameSnapshot, config: Pick<SimulationConfig, 'score'>): RunSummaryView {
   const nights = state.defense.nightsSurvived;
   const { enemiesDefeated, totalGold, customersServed, heroesRecruited } = state.stats;
   return {
@@ -21,6 +23,6 @@ export function selectRunSummary(state: GameSnapshot): RunSummaryView {
     totalGold,
     customersServed,
     heroesRecruited,
-    score: nights * 100 + enemiesDefeated * 10 + Math.floor(totalGold / 10),
+    score: runScore(state, config.score),
   };
 }

@@ -8,3 +8,4 @@ export * from './collection';
 export * from './tavern';
 export * from './heroes';
 export * from './combat';
+export * from './run';

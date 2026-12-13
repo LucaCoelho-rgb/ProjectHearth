@@ -74,7 +74,7 @@ export function App({ engine }: { engine: GameEngine }) {
   };
 
   const newGame = (reset: boolean) => {
-    if (reset) dispatch({ type: 'hardReset' });
+    if (reset) dispatch({ type: 'newRun' });
     setTransition(null);
     setTab('taverna');
     setMenuOpen(false);
@@ -100,7 +100,11 @@ export function App({ engine }: { engine: GameEngine }) {
           <header>
             <h1 className="text-xl font-bold">Hearth</h1>
           </header>
-          <DefeatScreen summary={selectRunSummary(snapshot)} onRestart={() => newGame(true)} onMenu={openMenu} />
+          <DefeatScreen
+            summary={selectRunSummary(snapshot, SIMULATION)}
+            onRestart={() => newGame(true)}
+            onMenu={openMenu}
+          />
         </main>
       ) : (
         <main className="mx-auto max-w-2xl space-y-4 px-6 pb-6 font-mono">

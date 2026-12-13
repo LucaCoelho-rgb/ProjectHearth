@@ -4,9 +4,13 @@ Histórico de versões do Hearth. Regras em [CLAUDE.md](CLAUDE.md#versionamento)
 Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR que muda a versão é mergeado.
 
 ## [Não lançado]
+- Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
+
+## [0.3.0] - 2026-12-13 — Preparação da Fase 3
+Base estrutural para a Fase 3 (roguelike, meta-progressão e offline), em 3 PRs aprovados por Luca.
 - Preparação da Fase 3 (A): `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto e `data/simulation.ts` monta a configuração da simulação. Sem mudança de comportamento; a versão sobe para 0.3.0 no PR C (#28).
 - Preparação da Fase 3 (B): stats dos heróis calculados em etapas (Potencial → raridade → fontes → multiplicadores finais) em `src/core/stats/`, com detalhamento por fonte para a futura tela de stats. Regras por stat em `HERO_STAT_RULES` (velocidade fora do Potencial e da raridade). Herói ganha Potencial, nível e XP (neutros) e não grava mais a raridade como modificador; save v14 com migração. Única mudança de jogo: a fome passa a tirar 50% do ataque final (antes somava com a raridade; um Épico com fome perdia só 1/3) (#29).
-- Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
+- Preparação da Fase 3 (C): fronteira run/meta. `GameState.meta` guarda o que sobrevive ao fim da run (Pontos de Prestígio, relíquias e recordes: runs, melhor pontuação, mais noites), ainda sem conversão nem catálogo (Bloco 3). "Nova partida" (tela de derrota e menu) recomeça a run e mantém o meta, registrando os recordes; "Resetar" no painel de save apaga tudo, inclusive o meta. A fórmula de pontuação saiu do seletor para `src/core/score.ts` com os pesos em `src/data/balance/run.ts` (mesmos valores). Save v15 com migração (#30).
 
 ## [0.2.12] - 2026-12-12 — Ajustes pré-aceite pt.2
 Atualização da parte idle aprovada por Luca.
