@@ -1,7 +1,7 @@
 /**
  * Ficha de stats do herói: de onde vem cada ponto de cada stat, fonte por fonte.
  * As linhas seguem a ordem do cálculo (src/core/stats/compute.ts): base → Potencial →
- * raridade → nível, itens, relíquias e efeitos (Σ fixos e Σ%) → multiplicadores finais (fome).
+ * raridade → nível, talentos, itens, relíquias e efeitos (Σ fixos e Σ%) → multiplicadores finais (fome).
  */
 import { HERO_STAT_IDS, HERO_STAT_NAMES, type HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
@@ -9,9 +9,19 @@ import { heroStatBreakdown, LEVEL_SOURCE, potentialScore, type Hero } from '../h
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
 import type { StatBreakdown, StatLine } from '../stats';
+import { TALENT_SOURCE } from '../talents';
 
 /** Grupos de fonte da ficha, na ordem do cálculo. */
-export const STAT_SHEET_SOURCES = ['base', 'potencial', 'raridade', 'nivel', 'itens', 'reliquias', 'efeitos'] as const;
+export const STAT_SHEET_SOURCES = [
+  'base',
+  'potencial',
+  'raridade',
+  'nivel',
+  'talentos',
+  'itens',
+  'reliquias',
+  'efeitos',
+] as const;
 export type StatSheetSource = (typeof STAT_SHEET_SOURCES)[number];
 
 const SOURCE_NAMES: Record<StatSheetSource, string> = {
@@ -19,6 +29,7 @@ const SOURCE_NAMES: Record<StatSheetSource, string> = {
   potencial: 'Potencial',
   raridade: 'Raridade',
   nivel: 'Nível',
+  talentos: 'Talentos',
   itens: 'Itens equipados',
   reliquias: 'Relíquias',
   efeitos: 'Fome e efeitos',
@@ -63,6 +74,7 @@ const AVAILABLE: Record<StatSheetSource, boolean> = {
   potencial: true,
   raridade: true,
   nivel: true,
+  talentos: true,
   itens: false,
   reliquias: false,
   efeitos: true,
@@ -70,6 +82,7 @@ const AVAILABLE: Record<StatSheetSource, boolean> = {
 
 function groupOf(source: string): StatSheetSource {
   if (source === LEVEL_SOURCE) return 'nivel';
+  if (source === TALENT_SOURCE) return 'talentos';
   if (source.startsWith('equip')) return 'itens';
   if (source.startsWith('relíquia') || source.startsWith('reliquia')) return 'reliquias';
   return 'efeitos';

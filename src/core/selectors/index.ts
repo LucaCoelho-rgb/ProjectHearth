@@ -16,3 +16,4 @@ export * from './run';
 export * from './reputation';
 export * from './menu';
 export * from './heroSheet';
+export * from './talents';

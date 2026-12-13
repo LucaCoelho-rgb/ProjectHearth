@@ -4,6 +4,7 @@ import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId, Hero
 import type { StatPotential } from '../stats';
 import type { LevelingConfig } from './leveling';
 import type { PotentialConfig } from './potential';
+import type { TalentCatalog } from '../talents';
 import type { RarityDef, RarityId } from '../../data/rarities';
 import type { RecipeDef, RecipeId } from '../../data/recipes';
 
@@ -22,6 +23,8 @@ export interface Hero {
   level: number;
   /** XP acumulado no nível atual. */
   xp: number;
+  /** Talentos aprendidos na run (ids de src/data/talents.ts), na ordem em que foram comprados. */
+  talents: string[];
   /** Ficou sem o prato do upkeep: luta com fome esta noite. */
   hungry: boolean;
   /** Caiu em combate: não luta nem paga upkeep até ser revivido. */
@@ -92,6 +95,7 @@ export interface HeroTables {
   heroes: HeroConfig;
   leveling: LevelingConfig;
   potential: PotentialConfig;
+  talents: TalentCatalog;
   rarities: Record<RarityId, RarityDef>;
   recipes: Record<RecipeId, RecipeDef>;
   items: Record<ItemId, ItemDef>;

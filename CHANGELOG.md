@@ -6,6 +6,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.5] - 2026-12-13 — Árvore de talentos
+Fase 3, Bloco 1, etapa 4 (proposta aprovada por Luca; números finais no rebalanceamento).
+- **Árvore de talentos:** cada classe tem 2 caminhos (Bárbaro: Fúria e Berserker; Druída: Urso e Tigre; Sacerdote: Luz e Sombra; Paladino: Proteção e Retribuição), cada um com 3 fileiras: 2 talentos abertos, 2 que abrem com 2 pontos no caminho e 1 talento final que abre com 4. São 40 talentos ao todo, em `src/data/talents.ts` (#35).
+- **Pontos:** 1 ponto a cada 3 níveis (níveis 3, 6, 9...). Aprender só de Dia. "Refazer talentos" devolve todos os pontos por 20 de ouro × pontos gastos. Os talentos zeram com a run, junto com o nível (#35).
+- **Efeitos:** talentos de stat entram na ficha como "Talentos"; talentos de habilidade trocam os números da habilidade da classe; e há gatilhos novos no combate: roubo de vida, dano extra contra inimigo com pouca vida ou sangrando, golpe em dois inimigos, ataque que cresce com a vida perdida, redução de dano, Imortal (cai uma vez por noite e fica com 1 de vida e 3s sem dano), forma fixa e Rugido do Druída, cura em todos, Drenar, Pacto Sombrio, Definhar, Forma de Sombra, Muralha Viva, escudo que cura, Espinhos, Martelo da Justiça, Zelo e Vingador. Regras em `src/core/talents/` e `src/core/combat/` (#35).
+- **UI:** botão "Talentos" em cada herói da Equipe de defesa (destacado com os pontos livres) abre a árvore, um painel novo (`TalentPanel`). Ícones novos: os 40 talentos em `talentos/` e `basicos/talentos` (#35).
+- **Código:** o combate foi dividido em `context.ts`, `hits.ts` e `heroActs.ts` para não passar de 400 linhas (#35).
+- Save `schemaVersion` 18 com migração: heróis sem talentos e combatentes de uma noite em andamento sem efeitos de talento (#35).
+- Status: registra o merge do #34 e a decisão da árvore de talentos.
+
 ## [0.3.4] - 2026-12-13 — Ficha de stats do herói
 Fase 3, Bloco 1, etapa 3.
 - **Ficha do herói:** botão "Ficha" em cada herói da aba Balcão (visitantes e equipe) abre a ficha de stats. Para HP, Ataque, Defesa e Velocidade, ela mostra quanto cada fonte soma, na ordem do cálculo: base da classe, Potencial, raridade, nível, itens equipados, relíquias e fome/efeitos, com o % de cada uma. Itens e relíquias aparecem como "em breve" (Blocos 2 e 3); Potencial e raridade não se aplicam à velocidade. Fecha com o botão, clicando fora ou com Esc (#34).

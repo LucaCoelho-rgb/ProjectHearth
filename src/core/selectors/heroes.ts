@@ -6,6 +6,7 @@ import { classWeights, heroStats, menuTags, potentialScore, recruitFee, xpToNext
 import type { SimulationConfig } from '../loop';
 import { attendants, servingTickets } from '../service';
 import type { GameSnapshot } from '../state';
+import { talentPointsFree } from '../talents';
 
 export interface HeroCardView {
   id: number;
@@ -30,6 +31,8 @@ export interface HeroCardView {
 }
 
 export interface TeamHeroView extends HeroCardView {
+  /** Pontos de talento livres. */
+  talentPoints: number;
   hungry: boolean;
   /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
   mealCredit: boolean;
@@ -111,6 +114,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       const cost = reviveCost(h.rarity, config);
       return {
         ...heroCard(h, config),
+        talentPoints: talentPointsFree(h, config.talents),
         hungry: h.hungry,
         mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,

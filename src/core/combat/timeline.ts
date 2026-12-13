@@ -62,6 +62,11 @@ export function elapseCombat(c: CombatState | null, t: number, tables: CombatTab
       const left = u.taunt.left - t;
       u = { ...u, taunt: left > EPS ? { ...u.taunt, left } : null };
     }
+    if (u.weaken) {
+      const left = u.weaken.left - t;
+      u = { ...u, weaken: left > EPS ? { ...u.weaken, left } : null };
+    }
+    if (u.invulnerable > 0) u = { ...u, invulnerable: Math.max(0, u.invulnerable - t) };
     if (u.side === 'hero' && c.enemies.length === 0) return u;
     const speed = effectiveStats(u, tables).speed;
     return { ...u, bar: Math.min(1, u.bar + (t * speed) / tables.combat.actionSeconds) };

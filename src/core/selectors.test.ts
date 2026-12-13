@@ -110,6 +110,7 @@ describe('selectClock', () => {
       kills: 2,
       gold: 0,
       xp: 0,
+      talents: [],
       drops: 0,
       tavernDamage: 0,
     };
@@ -272,6 +273,7 @@ describe('heróis', () => {
         potential: {},
         level: 1,
         xp: 0,
+        talents: [],
         hungry: true,
         dead: false,
         mealCredit: false,
@@ -288,6 +290,7 @@ describe('heróis', () => {
           potential: {},
           level: 1,
           xp: 0,
+          talents: [],
           hungry: false,
           dead: false,
           mealCredit: false,

@@ -48,5 +48,7 @@ function describe(e: CombatLogEntry): string {
       return `${e.actor} usa ${e.ability}: atrai os golpes (−${n}% de dano${e.seconds !== undefined ? ` por ${e.seconds}s` : ''})`;
     case 'escort':
       return `${e.actor} chega protegido por um ${e.target}`;
+    case 'undying':
+      return `${e.actor} usa ${e.ability}: fica de pé com 1 de vida${e.seconds !== undefined ? ` e ${e.seconds}s sem receber dano` : ''}`;
   }
 }

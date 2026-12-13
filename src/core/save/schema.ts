@@ -11,6 +11,7 @@ import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
 import { RARITY_IDS } from '../../data/rarities';
 import { RECIPES, RECIPE_IDS } from '../../data/recipes';
+import { TALENT_IDS } from '../../data/talents';
 import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
 import { COMBAT_LOG_KINDS } from '../combat';
 import { GENERATOR_IDS, PHASE_IDS, RESOURCE_IDS, SCHEMA_VERSION } from '../state';
@@ -75,6 +76,8 @@ const generator = z
 
 // --- Heróis ---
 
+const talentId = z.enum(TALENT_IDS as [string, ...string[]]);
+
 const hero = z.object({
   id: nonNegativeInt,
   classId: z.enum(HERO_CLASS_IDS),
@@ -84,6 +87,7 @@ const hero = z.object({
   potential: z.partialRecord(z.enum(HERO_STAT_IDS), z.number()),
   level: z.int().min(1),
   xp: nonNegative,
+  talents: z.array(talentId),
   hungry: z.boolean(),
   dead: z.boolean(),
   mealCredit: z.boolean(),
@@ -135,6 +139,10 @@ const combatant = z
     regen: effect,
     bleed: effect,
     taunt,
+    talents: z.array(talentId),
+    undyingUsed: z.boolean(),
+    invulnerable: nonNegative,
+    weaken: taunt,
   })
   .refine(
     (u) => (u.side === 'hero' ? u.classId !== null && u.heroId !== null : u.enemyId !== null),

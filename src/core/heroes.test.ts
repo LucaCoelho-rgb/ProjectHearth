@@ -31,6 +31,7 @@ const hero = (over: Partial<Hero> = {}): Hero => ({
   potential: {},
   level: 1,
   xp: 0,
+  talents: [],
   hungry: false,
   dead: false,
   mealCredit: false,

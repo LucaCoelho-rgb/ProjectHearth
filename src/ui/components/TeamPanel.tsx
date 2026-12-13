@@ -12,9 +12,11 @@ interface Props {
   onMove: (heroId: number, direction: -1 | 1) => void;
   /** Abre a ficha de stats do herói. */
   onInspect: (heroId: number) => void;
+  /** Abre a árvore de talentos do herói. */
+  onTalents: (heroId: number) => void;
 }
 
-export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect }: Props) {
+export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTalents }: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
     <section className="rounded border border-neutral-400 p-4" data-team>
@@ -100,6 +102,19 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect }: Pr
                         <span className="opacity-70"> · manutenção {formatNumber(h.goldUpkeep)} ouro/dia</span>
                       )}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => onTalents(h.id)}
+                      className={`rounded border px-2 py-0.5 hover:bg-neutral-200 ${
+                        h.talentPoints > 0
+                          ? 'border-violet-600 bg-violet-50 text-violet-800'
+                          : 'border-neutral-600 bg-white'
+                      }`}
+                      data-talents-button
+                    >
+                      <Icon name="basicos/talentos" size={12} /> Talentos
+                      {h.talentPoints > 0 && ` (${h.talentPoints})`}
+                    </button>
                     {h.dead && (
                       <button
                         type="button"

@@ -119,7 +119,8 @@ export function HeroStatsPanel({ sheet, onClose }: Props) {
           </button>
         </div>
         <p className="mb-2 text-xs opacity-70">
-          Ordem do cálculo: base da classe → Potencial → raridade → nível, itens, relíquias e efeitos → fome no fim.
+          Ordem do cálculo: base da classe → Potencial → raridade → nível, talentos, itens, relíquias e efeitos → fome
+          no fim.
           {sheet.hungry && ' Com fome esta noite: −50% do ataque final.'}
         </p>
         <div className="grid gap-2 sm:grid-cols-2">

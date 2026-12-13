@@ -9,6 +9,7 @@ export * from './kitchen';
 export * from './scarcity';
 export * from './stats';
 export * from './heroes';
+export * from './talents';
 export * from './phases';
 export * from './combat';
 export * from './upgrades';
