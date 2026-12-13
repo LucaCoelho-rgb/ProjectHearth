@@ -1,7 +1,7 @@
 /**
  * Classes de heróis e tabelas do recrutamento. Apenas dados: nenhuma lógica aqui.
- * Stats finais = base da classe + modificadores (raridade hoje; raças, equipamentos e
- * upgrades depois). Ver src/core/heroes.ts.
+ * Stats finais = base da classe → Potencial → raridade → fontes (nível, itens, relíquias)
+ * → fome. Ver src/core/stats/compute.ts.
  */
 import type { TagId } from './items';
 import type { RarityId } from './rarities';
@@ -14,6 +14,27 @@ export type HeroRole = 'dps' | 'tank' | 'healer' | 'hybrid';
 export const HERO_STAT_IDS = ['hp', 'attack', 'defense', 'speed'] as const;
 export type HeroStatId = (typeof HERO_STAT_IDS)[number];
 export type HeroStats = Record<HeroStatId, number>;
+
+/**
+ * Regra de cada stat no cálculo (ver src/core/stats/compute.ts). Um atributo novo
+ * (ex.: Intelecto, Agilidade) entra aqui e em `HERO_STAT_IDS`, sem mexer na fórmula.
+ */
+export interface HeroStatRule {
+  /** Recebe o Potencial sorteado no nascimento do herói. */
+  potential: boolean;
+  /** Recebe o bônus da raridade. */
+  rarity: boolean;
+  /** Casas decimais do valor final. */
+  decimals: number;
+}
+
+export const HERO_STAT_RULES: Record<HeroStatId, HeroStatRule> = {
+  hp: { potential: true, rarity: true, decimals: 0 },
+  attack: { potential: true, rarity: true, decimals: 0 },
+  defense: { potential: true, rarity: true, decimals: 0 },
+  // Velocidade da barra de ação: fora do Potencial e da raridade (decisão do Luca, 2026-12-12).
+  speed: { potential: false, rarity: false, decimals: 2 },
+};
 
 export type Gender = 'm' | 'f';
 
@@ -108,7 +129,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
 
 /** Ajustes por raridade do herói. */
 export interface HeroRarityDef {
-  /** Bônus percentual em todos os stats (vira um modificador de fonte "raridade"). */
+  /** Bônus da raridade (fração), aplicado depois do Potencial nos stats cuja regra pede. */
   statBonus: number;
   /** Taxa em ouro para recrutar. */
   recruitFee: number;

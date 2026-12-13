@@ -81,14 +81,9 @@ const hero = z.object({
   gender: z.enum(['m', 'f']),
   name: z.string(),
   rarity,
-  modifiers: z.array(
-    z.object({
-      source: z.string(),
-      stat: z.enum(HERO_STAT_IDS),
-      flat: z.number().optional(),
-      percent: z.number().optional(),
-    }),
-  ),
+  potential: z.partialRecord(z.enum(HERO_STAT_IDS), z.number()),
+  level: z.int().min(1),
+  xp: nonNegative,
   hungry: z.boolean(),
   dead: z.boolean(),
   mealCredit: z.boolean(),

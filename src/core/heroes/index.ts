@@ -8,7 +8,7 @@
  * As tags dos pratos prontos no cardápio aumentam a chance das classes que gostam delas.
  * Na virada para a Noite, cada herói da equipe come 1 prato com uma tag que gosta e
  * paga o ouro de manutenção da raridade; quem fica sem passa a noite com fome
- * (−50% de ataque, aplicado como modificador).
+ * (−50% do ataque final, aplicado no fim do cálculo de stats).
  */
 export * from './types';
 export * from './stats';

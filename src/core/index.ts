@@ -5,6 +5,7 @@ export * from './inventory';
 export * from './generators';
 export * from './kitchen';
 export * from './scarcity';
+export * from './stats';
 export * from './heroes';
 export * from './phases';
 export * from './combat';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { HEROES } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
-import { HERO_CLASSES } from '../data/heroes';
+import { HERO_CLASSES, HERO_STAT_RULES } from '../data/heroes';
+import { computeStats, statBreakdown } from './stats';
 import { applyAction } from './actions';
 import {
   applyUpkeep,
   classWeights,
-  computeStats,
   createHeroes,
   heroStats,
   makeHero,
@@ -28,7 +28,9 @@ const hero = (over: Partial<Hero> = {}): Hero => ({
   gender: 'f',
   name: 'Alba',
   rarity: 'comum',
-  modifiers: [],
+  potential: {},
+  level: 1,
+  xp: 0,
   hungry: false,
   dead: false,
   mealCredit: false,
@@ -42,23 +44,64 @@ const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
 };
 
 describe('stats com modificadores', () => {
-  it('final = (base + flat) × (1 + percent)', () => {
+  it('final = (base + flat) × (1 + percent) × multiplicadores', () => {
     const base = { hp: 100, attack: 10, defense: 8, speed: 1 };
-    expect(computeStats(base, [])).toEqual(base);
+    expect(computeStats(base, [], HERO_STAT_RULES)).toEqual(base);
     expect(
-      computeStats(base, [
-        { source: 'raça:orc', stat: 'attack', flat: 2 },
-        { source: 'raridade', stat: 'attack', percent: 0.5 },
-        { source: 'equip', stat: 'defense', percent: -0.25 },
-      ]),
-    ).toEqual({ hp: 100, attack: 18, defense: 6, speed: 1 });
+      computeStats(
+        base,
+        [
+          { source: 'raça:orc', stat: 'attack', flat: 2 },
+          { source: 'raridade', stat: 'attack', percent: 0.5 },
+          { source: 'equip', stat: 'defense', percent: -0.25 },
+          { source: 'fome', stat: 'hp', multiplier: 0.5 },
+        ],
+        HERO_STAT_RULES,
+      ),
+    ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1 });
   });
 
-  it('raridade vira modificador (+15% incomum) e fome tira 50% do ataque', () => {
+  it('etapas: Potencial → raridade → fontes → multiplicadores, com detalhamento por fonte', () => {
+    const b = statBreakdown(
+      'attack',
+      {
+        base: { hp: 100, attack: 10, defense: 8, speed: 1 },
+        potential: { attack: 0.2 },
+        rarityBonus: 0.5,
+        modifiers: [
+          { source: 'nível', stat: 'attack', flat: 2 },
+          { source: 'relíquia', stat: 'attack', percent: 0.1 },
+          { source: 'fome', stat: 'attack', multiplier: 0.5 },
+        ],
+      },
+      HERO_STAT_RULES,
+    );
+    // ((10 × 1,2 × 1,5) + 2) × 1,1 × 0,5 = 11
+    expect(b.afterPotential).toBeCloseTo(12);
+    expect(b.afterRarity).toBeCloseTo(18);
+    expect(b.flat).toEqual([{ source: 'nível', value: 2 }]);
+    expect(b.percent).toEqual([{ source: 'relíquia', value: 0.1 }]);
+    expect(b.multipliers).toEqual([{ source: 'fome', value: 0.5 }]);
+    expect(b.final).toBe(11);
+  });
+
+  it('velocidade fica fora do Potencial e da raridade', () => {
+    const b = statBreakdown(
+      'speed',
+      { base: { hp: 1, attack: 1, defense: 1, speed: 1.1 }, potential: { speed: 0.5 }, rarityBonus: 0.5 },
+      HERO_STAT_RULES,
+    );
+    expect(b.final).toBe(1.1);
+  });
+
+  it('herói novo é neutro (Potencial 0, nível 1); raridade vem dos dados e fome tira 50% do ataque final', () => {
     const h = makeHero(1, 'paladino', 'incomum', fixedRng(0, 0), SIMULATION);
-    expect(h.modifiers.every((m) => m.source === 'raridade' && m.percent === 0.15)).toBe(true);
+    expect(h.potential).toEqual({ hp: 0, attack: 0, defense: 0 });
+    expect([h.level, h.xp]).toEqual([1, 0]);
     expect(heroStats(h, SIMULATION)).toEqual({ hp: 150, attack: 9, defense: 14, speed: 0.9 });
-    expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 8 × (1 + 0.15 − 0.5)
+    expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 8 × 1,15 × 0,5 = 4,6
+    const epico = makeHero(2, 'barbaro', 'epico', fixedRng(0, 0), SIMULATION);
+    expect(heroStats({ ...epico, hungry: true }, SIMULATION).attack).toBe(11); // 14 × 1,5 × 0,5 = 10,5
   });
 });
 

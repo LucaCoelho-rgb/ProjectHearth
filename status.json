@@ -10,13 +10,13 @@
     "tag": "v0.2.12",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-prep-a",
+    "nextStep": "phase3-prep-b",
     "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). A Fase 3 começa pela preparação estrutural do core (v0.3.0, 3 PRs)."
   },
   "steps": [
@@ -170,14 +170,14 @@
     {
       "id": "phase3-prep-a",
       "title": "Preparação da Fase 3, PR A: core/heroes/, core/actions/ e data/balance/ divididos por assunto, data/simulation.ts (sem mudar comportamento)",
-      "status": "in_review",
+      "status": "done",
       "pr": 28
     },
     {
       "id": "phase3-prep-b",
       "title": "Preparação da Fase 3, PR B: core/stats/ em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com potential/level/xp neutros; save v14",
-      "status": "todo",
-      "pr": null
+      "status": "in_review",
+      "pr": 29
     },
     {
       "id": "phase3-prep-c",
@@ -352,8 +352,14 @@
     {
       "number": 28,
       "title": "Preparação da Fase 3 (A): organização do core por assunto",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28"
+    },
+    {
+      "number": 29,
+      "title": "Preparação da Fase 3 (B): cálculo de stats em etapas",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29"
     }
   ],
   "decisions": [

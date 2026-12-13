@@ -1,40 +1,64 @@
-/** Stats dos heróis (e dos inimigos): base + modificadores por fonte. */
-import { HERO_STAT_IDS, type HeroStats } from '../../data/heroes';
+/**
+ * Stats dos heróis: base da classe → Potencial → raridade → fontes → fome no fim.
+ * O cálculo em si está em src/core/stats/. Aqui só se junta o que vale para cada herói.
+ */
+import { HERO_STAT_IDS, type HeroStatId, type HeroStats } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
-import type { Hero, HeroConfig, HeroTables, StatModifier } from './types';
+import {
+  computeStatsStaged,
+  statBreakdowns,
+  type StatBreakdown,
+  type StatInput,
+  type StatModifier,
+  type StatPotential,
+  type StatRules,
+} from '../stats';
+import type { Hero, HeroConfig, HeroTables } from './types';
 
-/** Modificadores de raridade de um herói novo. */
-export function rarityModifiers(rarity: RarityId, tables: Pick<HeroTables, 'heroRarities'>): StatModifier[] {
+/** Potencial neutro (0 em cada stat que aceita Potencial). */
+export function neutralPotential(rules: StatRules): StatPotential {
+  return Object.fromEntries(HERO_STAT_IDS.filter((s) => rules[s].potential).map((s) => [s, 0]));
+}
+
+/**
+ * Bônus de raridade como modificadores % (usado pelos inimigos, que somam raridade e
+ * escala da noite no mesmo Σ%). Heróis usam a etapa própria de raridade.
+ */
+export function rarityModifiers(
+  rarity: RarityId,
+  tables: Pick<HeroTables, 'heroRarities' | 'statRules'>,
+): StatModifier[] {
   const bonus = tables.heroRarities[rarity].statBonus;
   if (bonus === 0) return [];
-  return HERO_STAT_IDS.filter((s) => s !== 'speed').map((stat) => ({ source: 'raridade', stat, percent: bonus }));
+  return HERO_STAT_IDS.filter((s) => tables.statRules[s].rarity).map((stat) => ({
+    source: 'raridade',
+    stat,
+    percent: bonus,
+  }));
 }
 
-/** Modificadores temporários do momento (fome). */
+/** Modificadores do momento. Fome: multiplica o ataque final (−50% = ×0,5). */
 export function situationalModifiers(hero: Hero, config: HeroConfig): StatModifier[] {
-  return hero.hungry ? [{ source: 'fome', stat: 'attack', percent: config.hungryAttackPercent }] : [];
+  return hero.hungry ? [{ source: 'fome', stat: 'attack', multiplier: 1 + config.hungryAttackPercent }] : [];
 }
 
-/** Stats finais = (base + soma dos flat) × (1 + soma dos percent), por stat. */
-export function computeStats(base: HeroStats, modifiers: readonly StatModifier[]): HeroStats {
-  const out = {} as HeroStats;
-  for (const stat of HERO_STAT_IDS) {
-    let flat = 0;
-    let percent = 0;
-    for (const m of modifiers) {
-      if (m.stat !== stat) continue;
-      flat += m.flat ?? 0;
-      percent += m.percent ?? 0;
-    }
-    const value = (base[stat] + flat) * Math.max(0, 1 + percent);
-    out[stat] = stat === 'speed' ? Math.round(value * 100) / 100 : Math.round(value);
-  }
-  return out;
+/** Entrada do cálculo de um herói (nível, itens e relíquias entram aqui como fontes). */
+export function heroStatInput(hero: Hero, tables: Pick<HeroTables, 'classes' | 'heroes' | 'heroRarities'>): StatInput {
+  return {
+    base: tables.classes[hero.classId].base,
+    potential: hero.potential,
+    rarityBonus: tables.heroRarities[hero.rarity].statBonus,
+    modifiers: situationalModifiers(hero, tables.heroes),
+  };
 }
 
-export function heroStats(hero: Hero, tables: Pick<HeroTables, 'classes' | 'heroes'>): HeroStats {
-  return computeStats(tables.classes[hero.classId].base, [
-    ...hero.modifiers,
-    ...situationalModifiers(hero, tables.heroes),
-  ]);
+export type HeroStatTables = Pick<HeroTables, 'classes' | 'heroes' | 'heroRarities' | 'statRules'>;
+
+export function heroStats(hero: Hero, tables: HeroStatTables): HeroStats {
+  return computeStatsStaged(heroStatInput(hero, tables), tables.statRules);
+}
+
+/** Como cada stat do herói foi calculado, fonte por fonte (para a tela de stats). */
+export function heroStatBreakdown(hero: Hero, tables: HeroStatTables): Record<HeroStatId, StatBreakdown> {
+  return statBreakdowns(heroStatInput(hero, tables), tables.statRules);
 }

@@ -41,8 +41,10 @@ import { STARTING_AREA, type AreaId } from '../data/areas';
  * v11 (v0.2.9): reputação da taverna (vendas feitas).
  * v12 (v0.2.11): Provocação do Zumbi nos combatentes.
  * v13 (v0.2.12): bebidas (fila e cardápio), atendimento por senha, Garçons e lotação.
+ * v14 (preparação da Fase 3): herói sem modificadores gravados (raridade vem dos dados),
+ *   com Potencial, nível e XP (neutros).
  */
-export const SCHEMA_VERSION = 13 as const;
+export const SCHEMA_VERSION = 14 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

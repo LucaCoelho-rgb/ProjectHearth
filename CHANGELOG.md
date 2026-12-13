@@ -5,6 +5,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 - Preparação da Fase 3 (A): `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto e `data/simulation.ts` monta a configuração da simulação. Sem mudança de comportamento; a versão sobe para 0.3.0 no PR C (#28).
+- Preparação da Fase 3 (B): stats dos heróis calculados em etapas (Potencial → raridade → fontes → multiplicadores finais) em `src/core/stats/`, com detalhamento por fonte para a futura tela de stats. Regras por stat em `HERO_STAT_RULES` (velocidade fora do Potencial e da raridade). Herói ganha Potencial, nível e XP (neutros) e não grava mais a raridade como modificador; save v14 com migração. Única mudança de jogo: a fome passa a tirar 50% do ataque final (antes somava com a raridade; um Épico com fome perdia só 1/3) (#29).
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
 ## [0.2.12] - 2026-12-12 — Ajustes pré-aceite pt.2
