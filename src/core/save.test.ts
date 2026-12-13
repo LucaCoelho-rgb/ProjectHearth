@@ -3,7 +3,7 @@ import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
 import { step } from './loop';
 import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, serialize } from './save';
-import { createInitialState, type GameState } from './state';
+import { createInitialState, SCHEMA_VERSION, type GameState } from './state';
 import { heroStats, makeHero } from './heroes';
 import { fixedRng } from './test-utils';
 
@@ -155,7 +155,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(16);
+    expect(r.save.schemaVersion).toBe(SCHEMA_VERSION);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], drinks: [], timeMultiplier: 1 });

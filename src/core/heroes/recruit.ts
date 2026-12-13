@@ -78,7 +78,7 @@ export function rollHeroArrival(
       guaranteedDone: true,
       visitors: [
         ...heroes.visitors,
-        { hero, status: 'waiting', timeLeft: phaseRemaining, price: 0, dishId: null, ticket: 0 },
+        { hero, status: 'waiting', timeLeft: phaseRemaining, price: 0, dishId: null, ticket: 0, overnight: false },
       ],
     };
   }
@@ -94,7 +94,7 @@ export function rollHeroArrival(
     nextId: heroes.nextId + 1,
     visitors: [
       ...heroes.visitors,
-      { hero, status: 'waiting', timeLeft: cfg.waitSeconds, price: 0, dishId: null, ticket: 0 },
+      { hero, status: 'waiting', timeLeft: cfg.waitSeconds, price: 0, dishId: null, ticket: 0, overnight: false },
     ],
   };
 }

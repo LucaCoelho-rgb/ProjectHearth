@@ -99,6 +99,7 @@ const heroes = z.object({
       price: nonNegative,
       dishId: itemId.nullable(),
       ticket: nonNegativeInt,
+      overnight: z.boolean(),
     }),
   ),
   nextHeroIn: nonNegative,

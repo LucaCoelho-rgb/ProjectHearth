@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.1",
-    "tag": "v0.3.1",
+    "current": "0.3.3",
+    "tag": "v0.3.3",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-13",
@@ -188,13 +188,19 @@
     {
       "id": "phase3-block1-leveling",
       "title": "Fase 3, Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1)",
-      "status": "in_review",
+      "status": "done",
       "pr": 31
     },
     {
       "id": "phase3-block1-potential",
       "title": "Fase 3, Bloco 1: sorteio do Potencial (±45%, topo raro) e nota consolidada (v0.3.2)",
       "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase3-late-hero-overnight",
+      "title": "Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna (come de noite, recrutável no dia seguinte depois de comer de novo), save v17 (v0.3.3)",
+      "status": "in_review",
       "pr": null
     },
     {
@@ -394,8 +400,14 @@
     {
       "number": 31,
       "title": "Fase 3, Bloco 1: XP e leveling dos heróis (v0.3.1)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31"
+    },
+    {
+      "number": null,
+      "title": "Ajuste: herói tardio pernoita na taverna (v0.3.3)",
+      "state": "open",
+      "url": null
     }
   ],
   "decisions": [
@@ -710,6 +722,10 @@
     {
       "id": "potential-curve",
       "decision": "Luca em 2026-12-13: Potencial ±45% por stat (HP, ATQ, DEF); 50% negativo uniforme, 50% positivo = 45% × sorteio³ (topo raro); nota = média dos 3 em 0–100% (50% = neutro); saves antigos ficam neutros."
+    },
+    {
+      "id": "late-hero-overnight",
+      "decision": "Luca em 2026-12-13: herói que chega com menos tempo do que atendimento + refeição (hoje 3s + 5s) antes da noite pernoita. De noite não vai embora e pode comer (paga), mas não pode ser recrutado; ao amanhecer paga o que estava comendo e volta a esperar um prato (20s), precisando comer de novo. UI: selo \"Pernoitando\" e aviso \"Recrutável amanhã, depois de comer de novo\"."
     }
   ],
   "outOfScopePhase1": [

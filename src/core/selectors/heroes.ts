@@ -51,6 +51,8 @@ export interface VisitorView extends HeroCardView {
   /** Segundos de espera, atendimento ou refeição restantes (null quando pronto). */
   secondsLeft: number | null;
   dishName: string | null;
+  /** Chegou tarde e passa a noite na taverna (só pode ser recrutado amanhã, depois de comer). */
+  overnight: boolean;
   fee: number;
   canRecruit: boolean;
   blocker: 'team-full' | 'gold' | null;
@@ -91,6 +93,7 @@ function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
 export function selectHeroes(state: GameSnapshot, config: SimulationConfig): HeroesView {
   const { team, visitors } = state.heroes;
   const full = team.length >= config.heroes.teamLimit;
+  const day = state.clock.phase === 'day';
   const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
   const total = weights.reduce((n, w) => n + w.weight, 0);
   const serving = servingTickets(state.tavern, state.heroes, attendants(state.staff, config.staff));
@@ -103,7 +106,6 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
   return {
     team: team.map((h, i) => {
       const cost = reviveCost(h.rarity, config);
-      const day = state.clock.phase === 'day';
       return {
         ...heroCard(h, config),
         hungry: h.hungry,
@@ -127,8 +129,9 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
         queued: v.status === 'ordered' && !serving.has(v.ticket),
         secondsLeft: v.status === 'ready' ? null : Math.max(0, Math.ceil(v.timeLeft - 1e-9)),
         dishName: v.dishId ? config.items[v.dishId].name : null,
+        overnight: v.overnight,
         fee,
-        canRecruit: v.status === 'ready' && blocker === null,
+        canRecruit: v.status === 'ready' && day && blocker === null,
         blocker: v.status === 'ready' ? blocker : null,
       };
     }),
