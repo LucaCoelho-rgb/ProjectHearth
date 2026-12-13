@@ -4,7 +4,16 @@ import { Icon } from '../Icon';
 import { icon } from '../icons';
 
 /** Cartão de herói reaproveitado pelos painéis de visitantes e de equipe. */
-export function HeroCard({ hero, children }: { hero: HeroCardView; children?: React.ReactNode }) {
+export function HeroCard({
+  hero,
+  children,
+  onInspect,
+}: {
+  hero: HeroCardView;
+  children?: React.ReactNode;
+  /** Abre a ficha de stats do herói. */
+  onInspect?: (heroId: number) => void;
+}) {
   return (
     <div className={`rounded border-2 p-2 text-xs ${RARITY_CLASSES[hero.rarity]}`} data-hero={hero.id}>
       <div className="flex items-baseline justify-between gap-2">
@@ -23,7 +32,19 @@ export function HeroCard({ hero, children }: { hero: HeroCardView; children?: Re
             <Icon name="status/potencial" size={12} /> Potencial {hero.potentialScore}%
           </span>
         </span>
-        <span className="opacity-70">{hero.roleText}</span>
+        <span className="flex items-center gap-2">
+          <span className="opacity-70">{hero.roleText}</span>
+          {onInspect && (
+            <button
+              type="button"
+              onClick={() => onInspect(hero.id)}
+              className="rounded border border-neutral-500 bg-white px-1.5 py-0.5 hover:bg-neutral-200"
+              aria-label={`Ficha de ${hero.name}`}
+            >
+              <Icon name="basicos/ficha" size={12} /> Ficha
+            </button>
+          )}
+        </span>
       </div>
       <div className="tabular-nums">
         <Icon name="status/vida" size={12} title="HP" /> {formatNumber(hero.stats.hp)} ·{' '}

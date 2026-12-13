@@ -59,6 +59,7 @@
     "potencial"
   ],
   "basicos": [
+    "ficha",
     "ouro",
     "dia",
     "noite",

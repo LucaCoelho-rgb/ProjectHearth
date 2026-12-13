@@ -10,9 +10,11 @@ interface Props {
   onRevive: (heroId: number) => void;
   /** Sobe (−1) ou desce (1) o herói na ordem da equipe. */
   onMove: (heroId: number, direction: -1 | 1) => void;
+  /** Abre a ficha de stats do herói. */
+  onInspect: (heroId: number) => void;
 }
 
-export function TeamPanel({ heroes, onDismiss, onRevive, onMove }: Props) {
+export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect }: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
     <section className="rounded border border-neutral-400 p-4" data-team>
@@ -65,7 +67,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove }: Props) {
                 </button>
               </div>
               <div className="min-w-0 flex-1">
-                <HeroCard hero={h}>
+                <HeroCard hero={h} onInspect={onInspect}>
                   <div className="mt-1 flex items-center gap-2 tabular-nums" data-xp>
                     <Icon name="status/experiencia" size={12} className="text-violet-700" title="Experiência" />
                     <div className="h-1.5 flex-1 overflow-hidden rounded bg-neutral-200">

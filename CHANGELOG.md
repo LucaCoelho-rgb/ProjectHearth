@@ -6,6 +6,12 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.3] - 2026-12-13 — Ficha de stats do herói
+Fase 3, Bloco 1, etapa 3.
+- **Ficha do herói:** botão "Ficha" em cada herói da aba Balcão (visitantes e equipe) abre a ficha de stats. Para HP, Ataque, Defesa e Velocidade, ela mostra quanto cada fonte soma, na ordem do cálculo: base da classe, Potencial, raridade, nível, itens equipados, relíquias e fome/efeitos, com o % de cada uma. Itens e relíquias aparecem como "em breve" (Blocos 2 e 3); Potencial e raridade não se aplicam à velocidade. Fecha com o botão, clicando fora ou com Esc (#33).
+- Seletor novo `selectHeroSheet` (`src/core/selectors/heroSheet.ts`) e painel novo `HeroStatsPanel`; nomes dos stats em `HERO_STAT_NAMES` (`src/data/heroes.ts`). Ícone novo `basicos/ficha` (#33).
+- Status: registra o merge do #32 e a decisão sobre a cura do Sacerdote.
+
 ## [0.3.2] - 2026-12-13 — Potencial dos heróis
 Fase 3, Bloco 1, etapa 2 (curva aprovada por Luca; números finais no rebalanceamento).
 - **Potencial:** todo herói que aparece para recrutar (inclusive o garantido do Dia 1) sorteia um Potencial para HP, ATQ e DEF, entre −45% e +45% da base da classe. Metade das vezes sai negativo, uniforme; na outra metade sai positivo com o topo raro (45% × sorteio³: passa de +20% em ~12% dos stats e de +40% em ~2%). Velocidade não tem Potencial. Entra antes da raridade no cálculo e fica fixo na run. Config em `POTENTIAL` (`src/data/balance/heroes.ts`), regras em `src/core/heroes/potential.ts` (#32).

@@ -6,11 +6,13 @@ import { formatNumber } from '../format';
 interface Props {
   heroes: HeroesView;
   onRecruit: (heroId: number) => void;
+  /** Abre a ficha de stats do herói. */
+  onInspect: (heroId: number) => void;
 }
 
 const BLOCKERS = { 'team-full': 'equipe cheia', gold: 'ouro insuficiente' } as const;
 
-export function VisitorsPanel({ heroes, onRecruit }: Props) {
+export function VisitorsPanel({ heroes, onRecruit, onInspect }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-visitors>
       <div className="mb-2 flex items-baseline justify-between">
@@ -32,7 +34,7 @@ export function VisitorsPanel({ heroes, onRecruit }: Props) {
         <ul className="space-y-2">
           {heroes.visitors.map((v) => (
             <li key={v.id}>
-              <HeroCard hero={v}>
+              <HeroCard hero={v} onInspect={onInspect}>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span>
                     {v.status === 'waiting' && `Esperando um prato que ele goste (vai embora em ${v.secondsLeft}s)`}

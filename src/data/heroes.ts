@@ -15,6 +15,14 @@ export const HERO_STAT_IDS = ['hp', 'attack', 'defense', 'speed'] as const;
 export type HeroStatId = (typeof HERO_STAT_IDS)[number];
 export type HeroStats = Record<HeroStatId, number>;
 
+/** Nome de cada stat na interface. */
+export const HERO_STAT_NAMES: Record<HeroStatId, string> = {
+  hp: 'HP',
+  attack: 'Ataque',
+  defense: 'Defesa',
+  speed: 'Velocidade',
+};
+
 /**
  * Regra de cada stat no cálculo (ver src/core/stats/compute.ts). Um atributo novo
  * (ex.: Intelecto, Agilidade) entra aqui e em `HERO_STAT_IDS`, sem mexer na fórmula.
