@@ -4,6 +4,8 @@ import { applyAction } from './actions';
 import { step } from './loop';
 import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, serialize } from './save';
 import { createInitialState, type GameState } from './state';
+import { heroStats, makeHero } from './heroes';
+import { fixedRng } from './test-utils';
 
 const played = (): GameState => {
   let s: GameState = { ...createInitialState(5), isPaused: false };
@@ -69,7 +71,9 @@ describe('save', () => {
         gender: 'f',
         name: 'Gaia',
         rarity: 'comum',
-        modifiers: [],
+        potential: {},
+        level: 1,
+        xp: 0,
         hungry: false,
         dead: false,
         mealCredit: true,
@@ -120,7 +124,9 @@ describe('save', () => {
         gender: 'f',
         name: 'Hilda',
         rarity: 'raro',
-        modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }],
+        potential: {},
+        level: 1,
+        xp: 0,
         hungry: true,
         dead: false,
         mealCredit: true,
@@ -149,7 +155,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(13);
+    expect(r.save.schemaVersion).toBe(14);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], drinks: [], timeMultiplier: 1 });
@@ -200,7 +206,19 @@ describe('save', () => {
         ...st,
         heroes: {
           ...st.heroes,
-          team: [{ id: 1, classId: 'mago', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false }],
+          team: [
+            {
+              id: 1,
+              classId: 'mago',
+              gender: 'm',
+              name: 'X',
+              rarity: 'comum',
+              potential: {},
+              level: 1,
+              xp: 0,
+              hungry: false,
+            },
+          ],
         },
       },
       {
@@ -209,7 +227,17 @@ describe('save', () => {
           ...st.heroes,
           visitors: [
             {
-              hero: { id: 1, classId: 'druida', gender: 'm', name: 'X', rarity: 'comum', modifiers: [], hungry: false },
+              hero: {
+                id: 1,
+                classId: 'druida',
+                gender: 'm',
+                name: 'X',
+                rarity: 'comum',
+                potential: {},
+                level: 1,
+                xp: 0,
+                hungry: false,
+              },
               status: 'dançando',
               timeLeft: 1,
               price: 0,
@@ -241,7 +269,9 @@ describe('save', () => {
         gender: 'f',
         name: 'Hilda',
         rarity: 'comum',
-        modifiers: [],
+        potential: {},
+        level: 1,
+        xp: 0,
         hungry: false,
         dead: false,
         mealCredit: false,
@@ -290,5 +320,30 @@ describe('save', () => {
     const r = migrate(old);
     if (!r.ok) throw new Error(r.error);
     expect(r.save.state.defense.combat!.enemies.every((e) => e.taunt === null)).toBe(true);
+  });
+
+  it('migra do schema 13: herói perde os modificadores gravados e ganha Potencial neutro, nível 1 e XP 0', () => {
+    const state = createInitialState();
+    state.heroes.team = [makeHero(1, 'paladino', 'raro', fixedRng(0), SIMULATION)];
+    const { potential: _p, level: _l, xp: _x, ...oldHero } = state.heroes.team[0]!;
+    const old = {
+      schemaVersion: 13,
+      savedAt: 1,
+      state: {
+        ...state,
+        schemaVersion: 13,
+        heroes: {
+          ...state.heroes,
+          team: [{ ...oldHero, modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }] }],
+        },
+      },
+    };
+    const r = migrate(old);
+    if (!r.ok) throw new Error(r.error);
+    const hero = r.save.state.heroes.team[0]!;
+    expect(hero).not.toHaveProperty('modifiers');
+    expect(hero).toMatchObject({ potential: { hp: 0, attack: 0, defense: 0 }, level: 1, xp: 0 });
+    // Stats iguais aos de antes: raridade +30% em HP, ATQ e DEF, agora vinda dos dados.
+    expect(heroStats(hero, SIMULATION)).toEqual({ hp: 169, attack: 10, defense: 16, speed: 0.9 });
   });
 });

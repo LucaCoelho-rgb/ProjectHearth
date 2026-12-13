@@ -6,7 +6,8 @@ import { STARTING_AREA } from '../../data/areas';
 import { COMBAT, CUSTOMERS, HEROES, MENU, STARTING_RECIPES } from '../../data/balance';
 import { ENEMIES } from '../../data/enemies';
 import { createDefense, rollWave } from '../combat';
-import { createHeroes } from '../heroes';
+import { createHeroes, neutralPotential } from '../heroes';
+import { HERO_STAT_RULES } from '../../data/heroes';
 import { createKitchen } from '../kitchen';
 import { createSeededRng } from '../rng';
 import { SCHEMA_VERSION } from '../state';
@@ -29,6 +30,8 @@ import type { LoadResult, SaveFile } from './types';
  * 7 → 8 (v0.2.6): unidades do combate ganham Regeneração e sangramento (vazios).
  * 8 → 9: heróis ganham `mealCredit` (falso). 9 → 10: área de coleta por unidade (Floresta).
  * 10 → 11 (v0.2.9): reputação começa com as vendas a clientes já registradas.
+ * 13 → 14 (preparação da Fase 3): heróis perdem `modifiers` (só guardavam a raridade, que
+ * agora vem dos dados) e ganham Potencial neutro, nível 1 e XP 0. Os stats não mudam.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -231,6 +234,24 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         upgrades: { ...upgrades, linhas: 0, salao: 0 },
         stats: { ...stats, customersTurnedAway: 0 },
       },
+    };
+  },
+  13: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const upgradeHero = (h: unknown) => {
+      if (!isRecord(h)) return h;
+      const { modifiers: _modifiers, ...rest } = h;
+      return { ...rest, potential: neutralPotential(HERO_STAT_RULES), level: 1, xp: 0 };
+    };
+    const team = Array.isArray(heroes.team) ? heroes.team.map(upgradeHero) : heroes.team;
+    const visitors = Array.isArray(heroes.visitors)
+      ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: upgradeHero(v.hero) } : v))
+      : heroes.visitors;
+    return {
+      ...data,
+      schemaVersion: 14,
+      state: { ...state, schemaVersion: 14, heroes: { ...heroes, team, visitors } },
     };
   },
 };

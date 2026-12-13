@@ -3,7 +3,7 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-12
+**Atualizado em:** 2026-12-13
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** preparação estrutural da Fase 3 (v0.3.0, PRs A, B e C) e depois o Bloco 1 (leveling, Potencial e tela de stats)
 **Versão:** 0.2.12 (tag `v0.2.12` criada no merge do #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
@@ -17,8 +17,8 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Passo | Status | PR |
 |---|---|---|
 | Checkpoint da organização de `src/core` e `src/data` e plano de preparação | Concluído | |
-| Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Em revisão | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
-| Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | A fazer | |
+| Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Concluído | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
+| Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | Em revisão | [#29](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29) |
 | Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | A fazer | |
 
 ## Objetivo da Fase 2

@@ -5,7 +5,7 @@ import { RARITY_IDS, type RarityId } from '../../data/rarities';
 import { countItem, removeItem, type Inventory } from '../inventory';
 import { pickUniform, pickWeighted, type Rng } from '../rng';
 import { dishPrice, lowestStockRarity, type MenuEntry } from '../tavern';
-import { rarityModifiers } from './stats';
+import { neutralPotential } from './stats';
 import type { Hero, HeroTables, HeroesState } from './types';
 
 /** Tags dos pratos prontos no cardápio. */
@@ -37,7 +37,7 @@ export function makeHero(
   classId: HeroClassId,
   rarity: RarityId,
   rng: Rng,
-  tables: Pick<HeroTables, 'heroRarities' | 'heroNames'>,
+  tables: Pick<HeroTables, 'heroNames' | 'statRules'>,
 ): Hero {
   const gender: Gender = rng() < 0.5 ? 'm' : 'f';
   return {
@@ -46,7 +46,9 @@ export function makeHero(
     gender,
     name: pickUniform(rng, tables.heroNames[gender]),
     rarity,
-    modifiers: rarityModifiers(rarity, tables),
+    potential: neutralPotential(tables.statRules),
+    level: 1,
+    xp: 0,
     hungry: false,
     dead: false,
     mealCredit: false,

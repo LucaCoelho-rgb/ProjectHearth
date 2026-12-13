@@ -1,19 +1,9 @@
 /** Tipos dos heróis: herói, visitante, estado da equipe, configuração e tabelas. */
 import type { ItemDef, ItemId } from '../../data/items';
-import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId } from '../../data/heroes';
+import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId, HeroStatRule } from '../../data/heroes';
+import type { StatPotential } from '../stats';
 import type { RarityDef, RarityId } from '../../data/rarities';
 import type { RecipeDef, RecipeId } from '../../data/recipes';
-
-/** Ajuste de stat vindo de uma fonte externa (raridade, raça, equipamento, upgrade, fome...). */
-export interface StatModifier {
-  /** De onde vem (ex.: "raridade", "fome", futuramente "raça:orc", "equip:espada"). */
-  source: string;
-  stat: HeroStatId;
-  /** Soma ao base. */
-  flat?: number | undefined;
-  /** Fração somada ao multiplicador (0.15 = +15%; -0.5 = −50%). */
-  percent?: number | undefined;
-}
 
 export interface Hero {
   id: number;
@@ -21,8 +11,15 @@ export interface Hero {
   gender: Gender;
   name: string;
   rarity: RarityId;
-  /** Modificadores permanentes (raridade hoje; raças e equipamentos depois). */
-  modifiers: StatModifier[];
+  /**
+   * Potencial por stat, sorteado no nascimento (fração da base; 0 = neutro).
+   * Ainda neutro: o sorteio entra no Bloco 1 da Fase 3.
+   */
+  potential: StatPotential;
+  /** Nível na run atual (começa em 1). */
+  level: number;
+  /** XP acumulado no nível atual. */
+  xp: number;
   /** Ficou sem o prato do upkeep: luta com fome esta noite. */
   hungry: boolean;
   /** Caiu em combate: não luta nem paga upkeep até ser revivido. */
@@ -83,6 +80,7 @@ export interface HeroConfig {
 export interface HeroTables {
   classes: Record<HeroClassId, HeroClassDef>;
   heroRarities: Record<RarityId, HeroRarityDef>;
+  statRules: Record<HeroStatId, HeroStatRule>;
   heroNames: Record<Gender, readonly string[]>;
   heroes: HeroConfig;
   rarities: Record<RarityId, RarityDef>;

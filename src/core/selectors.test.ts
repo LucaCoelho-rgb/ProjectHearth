@@ -268,7 +268,9 @@ describe('heróis', () => {
         gender: 'f',
         name: 'Iara',
         rarity: 'raro',
-        modifiers: [{ source: 'raridade', stat: 'hp', percent: 0.3 }],
+        potential: {},
+        level: 1,
+        xp: 0,
         hungry: true,
         dead: false,
         mealCredit: false,
@@ -282,7 +284,9 @@ describe('heróis', () => {
           gender: 'm',
           name: 'Bran',
           rarity: 'incomum',
-          modifiers: [],
+          potential: {},
+          level: 1,
+          xp: 0,
           hungry: false,
           dead: false,
           mealCredit: false,
@@ -302,7 +306,7 @@ describe('heróis', () => {
       hungry: true,
       goldUpkeep: 5,
     });
-    expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 3, defense: 4, speed: 1 });
+    expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 4, defense: 5, speed: 1 }); // raridade em tudo; fome ×0,5 no ataque
     expect(v.visitors[0]).toMatchObject({
       className: 'Bárbaro',
       status: 'ready',

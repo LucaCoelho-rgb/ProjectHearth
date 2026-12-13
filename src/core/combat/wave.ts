@@ -2,7 +2,8 @@
 import { ENEMY_IDS, type EnemyDef, type EnemyId } from '../../data/enemies';
 import type { HeroStats } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
-import { computeStats, rarityModifiers, type StatModifier } from '../heroes';
+import { rarityModifiers } from '../heroes';
+import { computeStats, type StatModifier } from '../stats';
 import { LOOP_GUARDS, guardExceeded } from '../guards';
 import { pickUniform, type Rng } from '../rng';
 import type { CombatConfig, CombatTables, DefenseState, WaveEntry } from './types';
@@ -29,14 +30,14 @@ export function enemyStats(
   enemyId: EnemyId,
   rarity: RarityId,
   night: number,
-  tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat'>,
+  tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat' | 'statRules'>,
 ): HeroStats {
   const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
   const mods: StatModifier[] = [...rarityModifiers(rarity, tables)];
   if (scale > 0) {
     mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
   }
-  return computeStats(tables.enemies[enemyId].base, mods);
+  return computeStats(tables.enemies[enemyId].base, mods, tables.statRules);
 }
 
 /** Noite de chefe: `firstBossNight` e depois a cada `bossEvery` noites. */

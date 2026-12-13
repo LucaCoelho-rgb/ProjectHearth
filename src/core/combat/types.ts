@@ -168,5 +168,5 @@ export interface DefenseState {
 
 export type CombatTables = Pick<
   SimulationConfig,
-  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory'
+  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory' | 'statRules'
 >;
