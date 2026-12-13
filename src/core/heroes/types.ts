@@ -46,6 +46,11 @@ export interface HeroVisitor {
   price: number;
   /** Prato que está comendo (ou comeu). */
   dishId: ItemId | null;
+  /**
+   * Chegou tarde demais para comer antes da noite: pernoita na taverna. De noite pode comer,
+   * mas não ser recrutado; ao amanhecer volta a esperar um prato (precisa comer de novo).
+   */
+  overnight: boolean;
 }
 
 export interface HeroesState {

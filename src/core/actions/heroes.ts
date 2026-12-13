@@ -7,6 +7,8 @@ export const heroActions = {
   recruitHero: (state, action, config) => {
     const visitor = state.heroes.visitors.find((v) => v.hero.id === action.heroId);
     if (!visitor || visitor.status !== 'ready') return { ok: false, error: 'hero-not-ready', state };
+    // Quem pernoita come de noite, mas só pode ser recrutado de Dia.
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
     if (state.heroes.team.length >= config.heroes.teamLimit) return { ok: false, error: 'team-full', state };
     const fee = recruitFee(visitor.hero, config);
     if (state.resources.gold < fee) return { ok: false, error: 'insufficient-resources', state };

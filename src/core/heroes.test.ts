@@ -151,7 +151,9 @@ describe('visita', () => {
     inv = addItem(inv, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
     const heroes: HeroesState = {
       ...createHeroes(HEROES),
-      visitors: [{ hero: hero(), status: 'waiting', timeLeft: 10, price: 0, dishId: null, ticket: 0 }],
+      visitors: [
+        { hero: hero(), status: 'waiting', timeLeft: 10, price: 0, dishId: null, ticket: 0, overnight: false },
+      ],
     };
     const menu = [
       { recipeId: 'salada_frutas' as const, priceFactor: 1 },
@@ -196,6 +198,7 @@ describe('visita', () => {
           price: 0,
           dishId: null,
           ticket: 0,
+          overnight: false,
         },
       ],
     };
@@ -209,7 +212,9 @@ describe('visita', () => {
     let s: GameState = { ...createInitialState(4), isPaused: false };
     s.heroes = {
       ...s.heroes,
-      visitors: [{ hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado', ticket: 0 }],
+      visitors: [
+        { hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado', ticket: 0, overnight: false },
+      ],
     };
     s = step(s, 61, SIMULATION);
     expect(s.clock.phase).toBe('night');
@@ -225,7 +230,9 @@ describe('recrutamento', () => {
     s.resources.gold = gold;
     s.heroes = {
       ...s.heroes,
-      visitors: [{ hero: h, status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado', ticket: 0 }],
+      visitors: [
+        { hero: h, status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado', ticket: 0, overnight: false },
+      ],
     };
     return s;
   };
@@ -242,7 +249,7 @@ describe('recrutamento', () => {
     const waiting = createInitialState();
     waiting.heroes = {
       ...waiting.heroes,
-      visitors: [{ hero: hero(), status: 'eating', timeLeft: 2, price: 0, dishId: null, ticket: 0 }],
+      visitors: [{ hero: hero(), status: 'eating', timeLeft: 2, price: 0, dishId: null, ticket: 0, overnight: false }],
     };
     expect(applyAction(waiting, { type: 'recruitHero', heroId: 1 }, SIMULATION).ok).toBe(false);
     const poor = applyAction(withReady(hero({ rarity: 'epico' }), 10), { type: 'recruitHero', heroId: 1 }, SIMULATION);
@@ -317,7 +324,17 @@ describe('upkeep', () => {
     const visitor = hero({ classId: 'barbaro', rarity: 'raro' }); // gosta de picante, 5 de ouro
     s.heroes = {
       ...s.heroes,
-      visitors: [{ hero: visitor, status: 'ready', timeLeft: 0, price: 0, dishId: 'carne_cozida_fina', ticket: 0 }],
+      visitors: [
+        {
+          hero: visitor,
+          status: 'ready',
+          timeLeft: 0,
+          price: 0,
+          dishId: 'carne_cozida_fina',
+          ticket: 0,
+          overnight: false,
+        },
+      ],
     };
     s = act(s, { type: 'recruitHero', heroId: 1 });
     const gold = s.resources.gold;

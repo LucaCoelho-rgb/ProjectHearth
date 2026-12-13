@@ -297,6 +297,7 @@ describe('heróis', () => {
         price: 6,
         dishId: 'carne_cozida_fina',
         ticket: 0,
+        overnight: false,
       },
     ];
     const v = selectHeroes(state, SIMULATION);

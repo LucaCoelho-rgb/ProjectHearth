@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.3] - 2026-12-13 — Herói que chega tarde pernoita
+Ajuste pedido por Luca: o herói da última chance do dia (55s) nunca dava tempo de ser recrutado.
+- **Pernoite:** herói que chega com menos tempo até a noite do que atendimento + refeição (hoje 3s + 5s) pernoita na taverna. De noite ele não vai embora, pode pegar um prato, ser atendido, comer e pagar, mas não pode ser recrutado. Ao amanhecer, se ainda estava sendo atendido ou comendo, paga o prato; depois volta a esperar um prato com a espera normal (20s) e precisa comer de novo para ser recrutado (#33).
+- **UI:** selo "Pernoitando" no cartão do herói e, de noite, o aviso "Recrutável amanhã, depois de comer de novo", com o botão de recrutar desligado (#33).
+- Save `schemaVersion` 17 com migração: nenhum visitante está pernoitando (#33).
+- Status: registra o merge do #32.
+
 ## [0.3.2] - 2026-12-13 — Potencial dos heróis
 Fase 3, Bloco 1, etapa 2 (curva aprovada por Luca; números finais no rebalanceamento).
 - **Potencial:** todo herói que aparece para recrutar (inclusive o garantido do Dia 1) sorteia um Potencial para HP, ATQ e DEF, entre −45% e +45% da base da classe. Metade das vezes sai negativo, uniforme; na outra metade sai positivo com o topo raro (45% × sorteio³: passa de +20% em ~12% dos stats e de +40% em ~2%). Velocidade não tem Potencial. Entra antes da raridade no cálculo e fica fixo na run. Config em `POTENTIAL` (`src/data/balance/heroes.ts`), regras em `src/core/heroes/potential.ts` (#32).
