@@ -72,6 +72,7 @@ describe('ficha de stats do herói', () => {
         ticket: 0,
         price: 0,
         dishId: null,
+        overnight: false,
       },
     ];
     expect(selectHeroSheet(s, SIMULATION, 9)?.name).toBeTruthy();

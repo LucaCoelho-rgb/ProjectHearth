@@ -34,6 +34,7 @@ import type { LoadResult, SaveFile } from './types';
  * 13 → 14 (preparação da Fase 3): heróis perdem `modifiers` (só guardavam a raridade, que
  * agora vem dos dados) e ganham Potencial neutro, nível 1 e XP 0. Os stats não mudam.
  * 14 → 15 (v0.3.0): meta-estado vazio (prestígio 0, sem relíquias, recordes zerados).
+ * 16 → 17: visitantes ganham `overnight` (falso): ninguém está pernoitando.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -275,6 +276,22 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         ...state,
         schemaVersion: 16,
         defense: isRecord(state.defense) ? { ...defense, combat, lastReport } : state.defense,
+      },
+    };
+  },
+  16: (data) => {
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const visitors = Array.isArray(heroes.visitors)
+      ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, overnight: false } : v))
+      : heroes.visitors;
+    return {
+      ...data,
+      schemaVersion: 17,
+      state: {
+        ...state,
+        schemaVersion: 17,
+        heroes: isRecord(state.heroes) ? { ...heroes, visitors } : state.heroes,
       },
     };
   },

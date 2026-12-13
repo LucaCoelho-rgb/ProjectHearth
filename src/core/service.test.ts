@@ -6,7 +6,7 @@ import { addItem } from './inventory';
 import { step } from './loop';
 import { migrate } from './save';
 import { attendants, capacity, customerInterval, occupancy, servingTickets, waiterCost } from './service';
-import { createInitialState, type GameState } from './state';
+import { createInitialState, SCHEMA_VERSION, type GameState } from './state';
 import type { Diner } from './tavern';
 
 const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
@@ -166,7 +166,7 @@ describe('save v13', () => {
     const r = migrate(v12);
     if (!r.ok) throw new Error(r.error);
     const s = r.save.state;
-    expect(r.save.schemaVersion).toBe(16);
+    expect(r.save.schemaVersion).toBe(SCHEMA_VERSION);
     expect(s.staff).toEqual({ waiters: 2 });
     expect(s.upgrades).toEqual({ muralhas: 1, reforco: 0, cardapio: 0, fogao: 0, linhas: 0, salao: 0 });
     expect(s.tavern).toEqual({ nextCustomerIn: 4, nextTicket: 2, diners: [diner(1, 'eating', 2)] });

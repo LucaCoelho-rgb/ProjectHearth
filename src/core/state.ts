@@ -46,7 +46,7 @@ import { createMeta, type MetaState } from './meta';
  *   com Potencial, nível e XP (neutros).
  * v15 (v0.3.0): meta-estado (prestígio, relíquias e recordes), que sobrevive ao fim da run.
  */
-export const SCHEMA_VERSION = 16 as const;
+export const SCHEMA_VERSION = 17 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

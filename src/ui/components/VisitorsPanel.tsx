@@ -37,13 +37,27 @@ export function VisitorsPanel({ heroes, onRecruit, onInspect }: Props) {
               <HeroCard hero={v} onInspect={onInspect}>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span>
-                    {v.status === 'waiting' && `Esperando um prato que ele goste (vai embora em ${v.secondsLeft}s)`}
+                    {v.overnight && (
+                      <span className="mr-2 rounded bg-indigo-100 px-1 text-xs text-indigo-900" data-overnight>
+                        <Icon name="basicos/noite" size={12} /> Pernoitando
+                      </span>
+                    )}
+                    {v.status === 'waiting' &&
+                      (v.overnight
+                        ? 'Esperando um prato que ele goste (não vai embora de noite)'
+                        : `Esperando um prato que ele goste (vai embora em ${v.secondsLeft}s)`)}
                     {v.status === 'ordered' &&
                       (v.queued
                         ? `Pediu ${v.dishName}, esperando atendimento`
                         : `Sendo atendido: ${v.dishName} (${v.secondsLeft}s)`)}
                     {v.status === 'eating' && `Comendo ${v.dishName} (${v.secondsLeft}s)`}
-                    {v.status === 'ready' && `Satisfeito com ${v.dishName}. Fica até a noite.`}
+                    {v.status === 'ready' &&
+                      (v.overnight
+                        ? `Satisfeito com ${v.dishName}.`
+                        : `Satisfeito com ${v.dishName}. Fica até a noite.`)}
+                    {v.overnight && heroes.nextHeroIn === null && (
+                      <span className="block text-xs opacity-70">Recrutável amanhã, depois de comer de novo.</span>
+                    )}
                   </span>
                   {v.status === 'ready' && (
                     <span className="flex items-center gap-2">

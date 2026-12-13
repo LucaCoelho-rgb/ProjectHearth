@@ -6,7 +6,7 @@
 **Atualizado em:** 2026-12-13
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Bloco 1 da Fase 3: árvore de talentos (aguardando decisões do Luca na proposta)
-**Versão:** 0.3.3 (tag `v0.3.3` criada no merge do #33, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Versão:** 0.3.4 (tag `v0.3.4` criada no merge do #34, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -22,7 +22,8 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Concluído | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
 | Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1) | Concluído | [#31](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31) |
 | Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | Concluído | [#32](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/32) |
-| Bloco 1: tela de stats do herói (v0.3.3) | Em revisão | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
+| Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Concluído | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
+| Bloco 1: ficha de stats do herói com cada fonte (v0.3.4) | Em revisão | [#34](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34) |
 | Bloco 1: árvore de talentos (proposta aguardando decisões do Luca) | A fazer | |
 
 ## Objetivo da Fase 2
@@ -68,6 +69,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Leveling (2026-12-13):** XP = 10 × custo do inimigo (Lich 100, invocados 0), todo herói que começou a noite ganha o XP inteiro; nível sobe no amanhecer; L→L+1 custa 20 × L; +8% de HP, ATQ e DEF por nível. Números finais no Bloco 5.
 - **Cura (2026-12-13):** cura e reviver seguem como % do HP máximo do alvo; o nível do Sacerdote não aumenta a cura. A evolução virá dos talentos e de atributos futuros.
 - **Curva do Potencial (2026-12-13):** ±45% por stat; metade negativo uniforme, metade positivo com topo raro (45% × sorteio³); nota 0–100% (50% = neutro).
+- **Herói que pernoita (2026-12-13):** herói que chega com menos tempo que atendimento + refeição (hoje 3s + 5s) antes da noite pernoita. De noite não vai embora e pode comer (paga), mas não pode ser recrutado; ao amanhecer paga o que estava comendo e volta a esperar um prato (20s), precisando comer de novo. UI: selo "Pernoitando" e aviso "Recrutável amanhã, depois de comer de novo".
 
 - **Stack:** Vite + React + TypeScript + Tailwind + Vitest.
 - **Core puro:** `src/core` sem React/DOM; `step(state, dt)` é função pura. A UI só lê snapshots e dispara ações.

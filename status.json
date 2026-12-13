@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.3",
-    "tag": "v0.3.3",
+    "current": "0.3.4",
+    "tag": "v0.3.4",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-13",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block1-talents",
-    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
+    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 herói que pernoita (ajuste), v0.3.4 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
   },
   "steps": [
     {
@@ -198,10 +198,16 @@
       "pr": 32
     },
     {
-      "id": "phase3-block1-stats-screen",
-      "title": "Fase 3, Bloco 1: tela de stats do herói com cada fonte (v0.3.3)",
-      "status": "in_review",
+      "id": "phase3-late-hero-overnight",
+      "title": "Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna (come de noite, recrutável no dia seguinte depois de comer de novo), save v17 (v0.3.3)",
+      "status": "done",
       "pr": 33
+    },
+    {
+      "id": "phase3-block1-stats-screen",
+      "title": "Fase 3, Bloco 1: ficha de stats do herói com cada fonte (v0.3.4)",
+      "status": "in_review",
+      "pr": 34
     },
     {
       "id": "phase3-block1-talents",
@@ -405,9 +411,15 @@
     },
     {
       "number": 33,
-      "title": "Fase 3, Bloco 1: ficha de stats do herói (v0.3.3)",
-      "state": "open",
+      "title": "Ajuste: herói tardio pernoita na taverna (v0.3.3)",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33"
+    },
+    {
+      "number": 34,
+      "title": "Fase 3, Bloco 1: ficha de stats do herói (v0.3.4)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34"
     }
   ],
   "decisions": [
@@ -722,6 +734,10 @@
     {
       "id": "potential-curve",
       "decision": "Luca em 2026-12-13: Potencial ±45% por stat (HP, ATQ, DEF); 50% negativo uniforme, 50% positivo = 45% × sorteio³ (topo raro); nota = média dos 3 em 0–100% (50% = neutro); saves antigos ficam neutros."
+    },
+    {
+      "id": "late-hero-overnight",
+      "decision": "Luca em 2026-12-13: herói que chega com menos tempo do que atendimento + refeição (hoje 3s + 5s) antes da noite pernoita. De noite não vai embora e pode comer (paga), mas não pode ser recrutado; ao amanhecer paga o que estava comendo e volta a esperar um prato (20s), precisando comer de novo. UI: selo \"Pernoitando\" e aviso \"Recrutável amanhã, depois de comer de novo\"."
     },
     {
       "id": "healing-scaling",

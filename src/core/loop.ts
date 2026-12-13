@@ -150,7 +150,7 @@ function upcomingEvents(s: GameState, phase: PhaseId, config: SimulationConfig, 
 
   if (day) events.push({ t: s.tavern.nextCustomerIn, resolve: (x) => customerArrives(x, config, rng) });
 
-  const hero = nextHeroEvent(s.heroes, serving);
+  const hero = nextHeroEvent(s.heroes, serving, day);
   if (hero) events.push({ t: hero.t, resolve: (x) => resolveHeroEvent(x, hero.index, config, rng) });
   if (day) events.push({ t: s.heroes.nextHeroIn, resolve: (x) => resolveHeroEvent(x, 'arrival', config, rng) });
 
