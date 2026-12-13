@@ -1,5 +1,5 @@
 /** Chegada e manutenção de heróis. Apenas dados (classes e raridades em src/data/heroes.ts). */
-import type { HeroConfig, LevelingConfig } from '../../core/heroes';
+import type { HeroConfig, LevelingConfig, PotentialConfig } from '../../core/heroes';
 
 /**
  * Heróis (Bloco 3). Chances de herói a cada 20s de Dia (15s, 35s, 55s), 50% de aparecer.
@@ -28,4 +28,15 @@ export const LEVELING: LevelingConfig = {
   xpPerLevel: 20,
   statPercentPerLevel: 0.08,
   stats: ['hp', 'attack', 'defense'],
+};
+
+/**
+ * Potencial sorteado por stat (HP, ATQ, DEF) quando o herói aparece (Fase 3, Bloco 1, aprovado
+ * pelo Luca em 2026-12-13). Metade das vezes negativo, uniforme até −45%; na outra metade,
+ * positivo = 45% × sorteio³: passa de +20% em ~12% dos stats e de +40% em ~2%.
+ */
+export const POTENTIAL: PotentialConfig = {
+  range: 0.45,
+  negativeChance: 0.5,
+  positiveExponent: 3,
 };

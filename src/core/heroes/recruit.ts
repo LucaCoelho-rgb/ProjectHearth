@@ -5,6 +5,7 @@ import { RARITY_IDS, type RarityId } from '../../data/rarities';
 import { countItem, removeItem, type Inventory } from '../inventory';
 import { pickUniform, pickWeighted, type Rng } from '../rng';
 import { dishPrice, lowestStockRarity, type MenuEntry } from '../tavern';
+import { rollPotential } from './potential';
 import { neutralPotential } from './stats';
 import type { Hero, HeroTables, HeroesState } from './types';
 
@@ -31,7 +32,7 @@ export function classWeights(tags: ReadonlySet<TagId>, tables: Pick<HeroTables, 
   }));
 }
 
-/** Cria um herói novo (classe e raridade dadas). */
+/** Cria um herói novo (classe e raridade dadas), com Potencial neutro. */
 export function makeHero(
   id: number,
   classId: HeroClassId,
@@ -55,6 +56,18 @@ export function makeHero(
   };
 }
 
+/** Herói que aparece para recrutar: como `makeHero`, com o Potencial sorteado. */
+export function makeRecruitableHero(
+  id: number,
+  classId: HeroClassId,
+  rarity: RarityId,
+  rng: Rng,
+  tables: Pick<HeroTables, 'heroNames' | 'statRules' | 'potential'>,
+): Hero {
+  const hero = makeHero(id, classId, rarity, rng, tables);
+  return { ...hero, potential: rollPotential(rng, tables.statRules, tables.potential) };
+}
+
 /**
  * Oportunidade de herói: devolve o visitante que chegou (ou null).
  * A primeira oportunidade da partida (Dia 1, se o jogador não pular a noite antes) sempre
@@ -71,7 +84,7 @@ export function rollHeroArrival(
   const cfg = tables.heroes;
   const next = { ...heroes, nextHeroIn: cfg.arrivalSeconds };
   if (!heroes.guaranteedDone) {
-    const hero = makeHero(heroes.nextId, cfg.guaranteed.classId, cfg.guaranteed.rarity, rng, tables);
+    const hero = makeRecruitableHero(heroes.nextId, cfg.guaranteed.classId, cfg.guaranteed.rarity, rng, tables);
     return {
       ...next,
       nextId: heroes.nextId + 1,
@@ -88,7 +101,7 @@ export function rollHeroArrival(
     rng,
     RARITY_IDS.map((r) => ({ value: r, weight: tables.rarities[r].dropWeight })),
   );
-  const hero = makeHero(heroes.nextId, classId, rarity, rng, tables);
+  const hero = makeRecruitableHero(heroes.nextId, classId, rarity, rng, tables);
   return {
     ...next,
     nextId: heroes.nextId + 1,

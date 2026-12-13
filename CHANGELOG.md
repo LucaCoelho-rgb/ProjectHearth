@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.2] - 2026-12-13 — Potencial dos heróis
+Fase 3, Bloco 1, etapa 2 (curva aprovada por Luca; números finais no rebalanceamento).
+- **Potencial:** todo herói que aparece para recrutar (inclusive o garantido do Dia 1) sorteia um Potencial para HP, ATQ e DEF, entre −45% e +45% da base da classe. Metade das vezes sai negativo, uniforme; na outra metade sai positivo com o topo raro (45% × sorteio³: passa de +20% em ~12% dos stats e de +40% em ~2%). Velocidade não tem Potencial. Entra antes da raridade no cálculo e fica fixo na run. Config em `POTENTIAL` (`src/data/balance/heroes.ts`), regras em `src/core/heroes/potential.ts` (#32).
+- **Nota do Potencial:** o cartão do herói (visitantes e equipe) mostra "Potencial N%", a média dos 3 stats numa escala de 0% (−45% em tudo) a 100% (+45% em tudo), com 50% = neutro. Ícone novo `status/potencial` (#32).
+- Heróis de saves antigos continuam neutros (50%). Sem mudança no save.
+- Status: registra o merge do #31.
+
 ## [0.3.1] - 2026-12-13 — XP e leveling dos heróis
 Fase 3, Bloco 1, etapa 1 (decisões aprovadas por Luca; números finais no rebalanceamento).
 - **XP:** cada inimigo derrotado dá XP (Esqueleto 10, Zumbi 20, Necromante 30, Lich 100; invocados não dão), definido em `src/data/enemies.ts`. Todo herói que começou a noite recebe o XP inteiro, mesmo se cair (#31).
