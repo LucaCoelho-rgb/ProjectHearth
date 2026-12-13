@@ -1,5 +1,5 @@
 import { selectDefense, selectMenu, selectReputation, selectService, selectTavern } from '../../core';
-import { SIMULATION } from '../../data/balance';
+import { SIMULATION } from '../../data/simulation';
 import { CombatPanel } from '../components/CombatPanel';
 import { DefensePanel } from '../components/DefensePanel';
 import { MenuPanel } from '../components/MenuPanel';

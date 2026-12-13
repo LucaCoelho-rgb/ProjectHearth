@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '../data/areas';
-import { SIMULATION } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { RECIPES } from '../data/recipes';
 import { rollDrop } from './generators';
 import { createSeededRng } from './rng';

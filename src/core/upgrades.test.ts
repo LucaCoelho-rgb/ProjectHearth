@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIMULATION } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
 import { addItem } from './inventory';
 import { step } from './loop';

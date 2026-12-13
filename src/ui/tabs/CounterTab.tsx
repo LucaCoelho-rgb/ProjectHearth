@@ -1,5 +1,5 @@
 import { selectHeroes } from '../../core';
-import { SIMULATION } from '../../data/balance';
+import { SIMULATION } from '../../data/simulation';
 import { TeamPanel } from '../components/TeamPanel';
 import { VisitorsPanel } from '../components/VisitorsPanel';
 import type { TabProps } from './types';

@@ -12,13 +12,12 @@
   },
   "updatedAt": "2026-12-12",
   "currentPhase": {
-    "id": 2,
-    "name": "Sistemas de Manager e Combate",
-    "goal": "Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Spec em PHASE_2_SPEC.md (arquivos do projeto).",
-    "status": "done",
-    "nextStep": "phase3-planning",
-    "completedAt": "2026-12-12",
-    "note": "Aceite validado por Luca no site ao vivo em 2026-12-12 (v0.2.12). Ajustes de balanceamento ficam para a Fase 3, depois do leveling e de outras fontes de buff."
+    "id": 3,
+    "name": "Roguelike, Meta-Progressão e Offline",
+    "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
+    "status": "in_progress",
+    "nextStep": "phase3-prep-a",
+    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). A Fase 3 começa pela preparação estrutural do core (v0.3.0, 3 PRs)."
   },
   "steps": [
     {
@@ -161,6 +160,30 @@
       "title": "Ícones: rascunho v1 do conjunto SVG (sem integração; integrar após a v0.2)",
       "status": "done",
       "pr": 13
+    },
+    {
+      "id": "phase3-checkpoint",
+      "title": "Fase 3: checkpoint da organização de src/core e src/data e plano de preparação",
+      "status": "done",
+      "pr": null
+    },
+    {
+      "id": "phase3-prep-a",
+      "title": "Preparação da Fase 3, PR A: core/heroes/, core/actions/ e data/balance/ divididos por assunto, data/simulation.ts (sem mudar comportamento)",
+      "status": "in_review",
+      "pr": 28
+    },
+    {
+      "id": "phase3-prep-b",
+      "title": "Preparação da Fase 3, PR B: core/stats/ em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com potential/level/xp neutros; save v14",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase3-prep-c",
+      "title": "Preparação da Fase 3, PR C: fronteira run/meta (meta vazio mantido na nova partida), pontuação em src/data, save v15 (v0.3.0)",
+      "status": "todo",
+      "pr": null
     }
   ],
   "pullRequests": [
@@ -323,8 +346,14 @@
     {
       "number": 27,
       "title": "Status: sincronização diária (2026-12-12)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27"
+    },
+    {
+      "number": 28,
+      "title": "Preparação da Fase 3 (A): organização do core por assunto",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28"
     }
   ],
   "decisions": [
@@ -619,6 +648,18 @@
     {
       "id": "phase2-balance-deferred",
       "decision": "Luca em 2026-12-12: Fase 2 aceita na v0.2.12. Ajustes de balanceamento ficam para a Fase 3, depois de entrarem o leveling e outras fontes de buff."
+    },
+    {
+      "id": "phase3-prep",
+      "decision": "Luca em 2026-12-12: antes do Bloco 1 da Fase 3, preparação estrutural em 3 PRs pequenos (A organização, B cálculo de stats em etapas, C fronteira run/meta), tratados como um passo só, v0.3.0 (a versão sobe no PR C)."
+    },
+    {
+      "id": "hunger-final",
+      "decision": "Luca em 2026-12-12: a fome aplica no fim do cálculo, −50% do ataque final (multiplicador depois de todas as fontes, fora do Σ%)."
+    },
+    {
+      "id": "potential-no-speed",
+      "decision": "Luca em 2026-12-12: Potencial e raridade valem só para HP, ATQ e DEF (velocidade fora). Atributos futuros (ex.: Intelecto, Agilidade) devem entrar só pelos dados, cada um dizendo em quais etapas do cálculo participa."
     }
   ],
   "outOfScopePhase1": [

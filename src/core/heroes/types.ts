@@ -1,0 +1,95 @@
+/** Tipos dos heróis: herói, visitante, estado da equipe, configuração e tabelas. */
+import type { ItemDef, ItemId } from '../../data/items';
+import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId } from '../../data/heroes';
+import type { RarityDef, RarityId } from '../../data/rarities';
+import type { RecipeDef, RecipeId } from '../../data/recipes';
+
+/** Ajuste de stat vindo de uma fonte externa (raridade, raça, equipamento, upgrade, fome...). */
+export interface StatModifier {
+  /** De onde vem (ex.: "raridade", "fome", futuramente "raça:orc", "equip:espada"). */
+  source: string;
+  stat: HeroStatId;
+  /** Soma ao base. */
+  flat?: number | undefined;
+  /** Fração somada ao multiplicador (0.15 = +15%; -0.5 = −50%). */
+  percent?: number | undefined;
+}
+
+export interface Hero {
+  id: number;
+  classId: HeroClassId;
+  gender: Gender;
+  name: string;
+  rarity: RarityId;
+  /** Modificadores permanentes (raridade hoje; raças e equipamentos depois). */
+  modifiers: StatModifier[];
+  /** Ficou sem o prato do upkeep: luta com fome esta noite. */
+  hungry: boolean;
+  /** Caiu em combate: não luta nem paga upkeep até ser revivido. */
+  dead: boolean;
+  /** Recém-recrutado: a refeição da visita paga o upkeep (prato e ouro) da 1ª noite. */
+  mealCredit: boolean;
+}
+
+/** Herói visitando a taverna. */
+export interface HeroVisitor {
+  hero: Hero;
+  /**
+   * waiting = esperando um prato que goste no cardápio; ordered = com o prato, esperando o
+   * atendimento; eating = comendo; ready = pode ser recrutado até a noite (libera o lugar).
+   */
+  status: 'waiting' | 'ordered' | 'eating' | 'ready';
+  /** Segundos restantes de espera (waiting), de atendimento (ordered) ou de refeição (eating). */
+  timeLeft: number;
+  /** Senha na fila de atendimento (compartilhada com os clientes); 0 antes de pedir. */
+  ticket: number;
+  /** Ouro que paga ao terminar de comer. */
+  price: number;
+  /** Prato que está comendo (ou comeu). */
+  dishId: ItemId | null;
+}
+
+export interface HeroesState {
+  /** Equipe recrutada. */
+  team: Hero[];
+  visitors: HeroVisitor[];
+  /** Segundos até a próxima chance de aparecer um herói (só corre de Dia). */
+  nextHeroIn: number;
+  /** Próximo id de herói. */
+  nextId: number;
+  /** O herói garantido do Dia 1 já apareceu. */
+  guaranteedDone: boolean;
+}
+
+export interface HeroConfig {
+  /** Primeira chance de herói no Dia, em segundos. */
+  firstArrivalSeconds: number;
+  /** Intervalo entre chances seguintes. */
+  arrivalSeconds: number;
+  /** Chance de um herói aparecer em cada oportunidade. */
+  arrivalChance: number;
+  /** Quanto um herói espera por um prato antes de ir embora. */
+  waitSeconds: number;
+  eatingSeconds: number;
+  /** Peso extra da classe por tag que ela gosta presente no cardápio (base 1). */
+  tagWeightBonus: number;
+  teamLimit: number;
+  /** Penalidade de ataque de quem passa a noite com fome. */
+  hungryAttackPercent: number;
+  /** Herói garantido do Dia 1 (gosta do prato inicial). */
+  guaranteed: { classId: HeroClassId; rarity: RarityId };
+}
+
+export interface HeroTables {
+  classes: Record<HeroClassId, HeroClassDef>;
+  heroRarities: Record<RarityId, HeroRarityDef>;
+  heroNames: Record<Gender, readonly string[]>;
+  heroes: HeroConfig;
+  rarities: Record<RarityId, RarityDef>;
+  recipes: Record<RecipeId, RecipeDef>;
+  items: Record<ItemId, ItemDef>;
+}
+
+export function createHeroes(config: HeroConfig): HeroesState {
+  return { team: [], visitors: [], nextHeroIn: config.firstArrivalSeconds, nextId: 1, guaranteedDone: false };
+}

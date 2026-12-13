@@ -4,10 +4,22 @@
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
 **Atualizado em:** 2026-12-12
-**Fase atual:** 2, Sistemas de Manager e Combate (concluída em 2026-12-12, aceite validado por Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** planejar a Fase 3 (roguelike: runs, prestígio, relíquias; offline; leveling). Ajustes de balanceamento entram na Fase 3, depois do leveling e de outras fontes de buff
+**Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
+**Próximo passo:** preparação estrutural da Fase 3 (v0.3.0, PRs A, B e C) e depois o Bloco 1 (leveling, Potencial e tela de stats)
 **Versão:** 0.2.12 (tag `v0.2.12` criada no merge do #25, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
+
+## Objetivo da Fase 3
+Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começa por uma preparação estrutural do core em 3 PRs pequenos (v0.3.0).
+
+## Passos da Fase 3 (em andamento)
+
+| Passo | Status | PR |
+|---|---|---|
+| Checkpoint da organização de `src/core` e `src/data` e plano de preparação | Concluído | |
+| Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Em revisão | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
+| Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | A fazer | |
+| Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | A fazer | |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -46,6 +58,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Preparação da Fase 3 (2026-12-12):** 3 PRs pequenos (A organização, B stats em etapas, C run/meta) como um passo só, v0.3.0.
+- **Fome (2026-12-12):** aplica no fim do cálculo, −50% do ataque final.
+- **Potencial (2026-12-12):** só HP, ATQ e DEF (velocidade fora); atributos futuros (Intelecto, Agilidade) entram pelos dados.
 
 - **Stack:** Vite + React + TypeScript + Tailwind + Vitest.
 - **Core puro:** `src/core` sem React/DOM; `step(state, dt)` é função pura. A UI só lê snapshots e dispara ações.
@@ -114,7 +129,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#15](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/15) Status: sincronização diária (2026-12-11): mergeado
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
 - [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: mergeado
-- [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): aberto
+- [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): mergeado
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

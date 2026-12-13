@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIMULATION } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
 import { step } from './loop';
 import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, serialize } from './save';

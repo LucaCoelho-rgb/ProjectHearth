@@ -1,13 +1,14 @@
 /**
  * Integração das visitas de heróis com o GameState (usada pelo `step`).
  */
-import { rollHeroArrival, seatWaitingHeroes, type HeroVisitor, type HeroesState } from './heroes';
-import type { SimulationConfig } from './loop';
-import type { Rng } from './rng';
-import type { GameState } from './state';
-import { penalizedPrice } from './upgrades';
-import { recordSale } from './reputation';
-import { capacity, occupancy } from './service';
+import { rollHeroArrival, seatWaitingHeroes } from './recruit';
+import type { HeroVisitor, HeroesState } from './types';
+import type { SimulationConfig } from '../loop';
+import type { Rng } from '../rng';
+import type { GameState } from '../state';
+import { penalizedPrice } from '../upgrades';
+import { recordSale } from '../reputation';
+import { capacity, occupancy } from '../service';
 
 /** Esperando atendimento sem atendente livre: o tempo dele não corre. */
 const stalled = (v: HeroVisitor, serving: ReadonlySet<number>) => v.status === 'ordered' && !serving.has(v.ticket);

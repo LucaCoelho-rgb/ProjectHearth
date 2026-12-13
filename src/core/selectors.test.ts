@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK, SIMULATION } from '../data/balance';
+import { CLOCK } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { addItem } from './inventory';
 import {
   formatCombatLog,

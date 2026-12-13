@@ -1,5 +1,5 @@
 import { selectInventory, selectKitchen, selectKitchenQueue, type KitchenQueueId } from '../../core';
-import { SIMULATION } from '../../data/balance';
+import { SIMULATION } from '../../data/simulation';
 import { InventoryPanel } from '../components/InventoryPanel';
 import { KitchenPanel } from '../components/KitchenPanel';
 import { KitchenQueuePanel } from '../components/KitchenQueuePanel';

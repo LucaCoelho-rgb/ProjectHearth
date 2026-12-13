@@ -1,0 +1,91 @@
+/**
+ * Ações (intenções) que a UI dispara contra o core.
+ * Ações puras transformam o GameState; efeitos colaterais (save, import) ficam no engine.
+ */
+import type { AreaId } from '../../data/areas';
+import type { RarityId } from '../../data/rarities';
+import type { RecipeId } from '../../data/recipes';
+import type { UpgradeId } from '../../data/upgrades';
+import type { KitchenQueueId } from '../kitchen';
+import type { SimulationConfig } from '../loop';
+import type { GameState, GeneratorId } from '../state';
+
+/** Ações puras sobre o estado. */
+export type GameAction =
+  | { type: 'buyGenerator'; generatorId: GeneratorId }
+  /** Muda a área de uma unidade de coleta. */
+  | { type: 'setCollectorArea'; generatorId: GeneratorId; index: number; areaId: AreaId }
+  /** "Enviar todos para…": muda a área de todas as unidades e das próximas contratadas. */
+  | { type: 'setAllCollectorsArea'; areaId: AreaId }
+  | { type: 'setPaused'; paused: boolean }
+  | { type: 'skipToNight' }
+  /** Pula para o amanhecer; só à Noite e com a onda toda derrotada. */
+  | { type: 'skipToDay' }
+  /** Descarta `quantity` unidades do slot; sem `quantity`, a pilha inteira. */
+  | { type: 'discardSlot'; slotIndex: number; quantity?: number | undefined }
+  /** Pede `times` pratos (padrão 1): consome os ingredientes agora e põe na fila da cozinha. */
+  | { type: 'cook'; recipeId: RecipeId; rarity: RarityId; times?: number | undefined }
+  /** Cancela o pedido na posição `index` da fila e devolve os ingredientes. */
+  | { type: 'cancelCook'; index: number; queue?: KitchenQueueId | undefined }
+  /** Contrata um Garçom (+1 atendente). */
+  | { type: 'hireWaiter' }
+  /** Recruta o herói visitante `heroId` (precisa estar pronto, com vaga e taxa paga). */
+  | { type: 'recruitHero'; heroId: number }
+  /** Dispensa um herói da equipe. */
+  | { type: 'dismissHero'; heroId: number }
+  /** Move o herói uma posição na equipe (−1 = acima, 1 = abaixo), só de Dia. A ordem define o tank. */
+  | { type: 'moveHero'; heroId: number; direction: -1 | 1 }
+  /** Revive com ouro um herói caído em combate (só de Dia). */
+  | { type: 'reviveHero'; heroId: number }
+  /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
+  | { type: 'buyUpgrade'; upgradeId: UpgradeId }
+  /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */
+  | { type: 'repairTavern'; fraction: number }
+  /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
+  | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null; section?: KitchenQueueId | undefined }
+  /** Ajusta o fator de preço do slot (1 = preço recomendado). */
+  | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number; section?: KitchenQueueId | undefined }
+  | { type: 'hardReset' };
+
+/** Comandos com efeito colateral, tratados pelo engine (persistência). */
+export type EngineCommand = { type: 'saveNow' } | { type: 'exportSave' } | { type: 'importSave'; payload: string };
+
+export type ActionErrorCode =
+  | 'insufficient-resources'
+  | 'unknown-generator'
+  | 'unknown-area'
+  | 'unknown-unit'
+  | 'not-day'
+  | 'enemies-left'
+  | 'not-night'
+  | 'empty-slot'
+  | 'unknown-recipe'
+  | 'missing-ingredients'
+  | 'queue-full'
+  | 'inventory-full'
+  | 'invalid-order'
+  | 'no-stock'
+  | 'hero-not-ready'
+  | 'team-full'
+  | 'unknown-hero'
+  | 'hero-not-dead'
+  | 'cannot-move'
+  | 'unknown-upgrade'
+  | 'max-level'
+  | 'nothing-to-repair'
+  | 'defeated'
+  | 'invalid-menu-slot'
+  | 'already-on-menu'
+  | 'wrong-section';
+
+export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
+
+/** Função que trata uma ação de um tipo. */
+export type ActionHandler<T extends GameAction['type']> = (
+  state: GameState,
+  action: Extract<GameAction, { type: T }>,
+  config: SimulationConfig,
+) => ActionResult;
+
+/** Uma função por tipo de ação (cada arquivo da pasta cuida de um assunto). */
+export type ActionHandlers = { [T in GameAction['type']]: ActionHandler<T> };

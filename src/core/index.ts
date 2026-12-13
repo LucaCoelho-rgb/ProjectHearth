@@ -6,7 +6,6 @@ export * from './generators';
 export * from './kitchen';
 export * from './scarcity';
 export * from './heroes';
-export * from './heroVisits';
 export * from './phases';
 export * from './combat';
 export * from './upgrades';

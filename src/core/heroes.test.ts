@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HEROES, SIMULATION } from '../data/balance';
+import { HEROES } from '../data/balance';
+import { SIMULATION } from '../data/simulation';
 import { HERO_CLASSES } from '../data/heroes';
 import { applyAction } from './actions';
 import {
