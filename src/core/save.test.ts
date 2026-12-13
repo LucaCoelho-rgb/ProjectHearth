@@ -155,7 +155,7 @@ describe('save', () => {
     };
     const r = migrate(v2);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.schemaVersion).toBe(15);
+    expect(r.save.schemaVersion).toBe(16);
     expect(r.save.state.heroes.team.every((h) => h.mealCredit === false)).toBe(true);
     expect(r.save.state.heroes).toMatchObject({ team: [], visitors: [], guaranteedDone: false });
     expect(r.save.state.kitchen).toEqual({ queue: [], drinks: [], timeMultiplier: 1 });

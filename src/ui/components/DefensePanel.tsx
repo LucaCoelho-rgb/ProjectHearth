@@ -91,7 +91,14 @@ export function DefensePanel({ defense, onRepair }: Props) {
             Noite {r.night}: {r.won ? 'vitória' : 'sobreviveu'}
           </b>{' '}
           · {r.kills} inimigo(s) derrotado(s) · +{formatNumber(r.gold)} ouro
+          {r.xp > 0 && ` · +${formatNumber(r.xp)} XP por herói`}
           {r.drops > 0 && ` · ${r.drops} ingrediente(s)`} · taverna −{formatNumber(r.tavernDamage)} HP
+          {r.levelUps.length > 0 && (
+            <div className="text-violet-700" data-level-ups>
+              <Icon name="status/nivel" size={12} /> Subiu de nível:{' '}
+              {r.levelUps.map((u) => `${u.name} (Nv. ${u.level})`).join(', ')}
+            </div>
+          )}
           {r.fallen.length > 0 && <div className="text-red-700">Caíram: {r.fallen.join(', ')}</div>}
           {r.unlocked.length > 0 && <div className="text-green-700">Receita nova: {r.unlocked.join(', ')}</div>}
         </div>

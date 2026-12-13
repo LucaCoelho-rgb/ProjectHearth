@@ -136,6 +136,8 @@ export interface CombatState {
   kills: number;
   /** Ouro ganho nesta noite (inimigos derrotados). */
   gold: number;
+  /** XP ganho nesta noite: cada herói que começou a noite recebe tudo no amanhecer. */
+  xp: number;
   drops: number;
   tavernDamage: number;
 }
@@ -147,6 +149,10 @@ export interface NightReport {
   kills: number;
   /** Ouro dos inimigos + bônus de vitória. */
   gold: number;
+  /** XP que cada herói da noite recebeu. */
+  xp: number;
+  /** Heróis que subiram de nível no amanhecer, com o nível novo. */
+  levelUps: { name: string; level: number }[];
   drops: number;
   tavernDamage: number;
   /** Nomes dos heróis que caíram. */
@@ -168,5 +174,5 @@ export interface DefenseState {
 
 export type CombatTables = Pick<
   SimulationConfig,
-  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory' | 'statRules'
+  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory' | 'statRules' | 'leveling'
 >;

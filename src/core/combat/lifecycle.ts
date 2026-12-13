@@ -1,6 +1,6 @@
 /** Começo e fim da noite: monta o combate, fecha o relatório e calcula custos de reviver. */
 import type { RarityId } from '../../data/rarities';
-import { heroStats } from '../heroes';
+import { gainXp, heroStats, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { Rng } from '../rng';
 import type { GameState } from '../state';
@@ -53,13 +53,14 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
     log: [],
     kills: 0,
     gold: 0,
+    xp: 0,
     drops: 0,
     tavernDamage: 0,
   };
   return { ...s, defense: { ...s.defense, combat } };
 }
 
-/** Fim da noite (amanhecer): relatório, heróis caídos, bônus de vitória, receitas e nova onda. */
+/** Fim da noite (amanhecer): relatório, XP e níveis, heróis caídos, bônus de vitória, receitas e nova onda. */
 export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): GameState {
   const c = s.defense.combat;
   const nextNight = s.clock.dayNumber;
@@ -73,11 +74,21 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
   const unlocked = config.combat.recipeUnlocks
     .filter((u) => u.night <= nightsSurvived && !s.knownRecipes.includes(u.recipeId))
     .map((u) => u.recipeId);
+  // Todo herói que começou a noite ganha o XP inteiro, mesmo se caiu (nível sobe só agora).
+  const fought = new Set(c.heroes.map((u) => u.heroId));
+  const levelUps: NightReport['levelUps'] = [];
+  const team = s.heroes.team.map((h): Hero => {
+    const leveled = fought.has(h.id) ? gainXp(h, c.xp, config.leveling) : h;
+    if (leveled.level > h.level) levelUps.push({ name: h.name, level: leveled.level });
+    return fallenIds.has(h.id) ? { ...leveled, dead: true } : leveled;
+  });
   const report: NightReport = {
     night: c.night,
     won,
     kills: c.kills,
     gold: c.gold + bonus,
+    xp: c.xp,
+    levelUps,
     drops: c.drops,
     tavernDamage: c.tavernDamage,
     fallen: c.heroes.filter((u) => !alive(u)).map((u) => u.name),
@@ -88,10 +99,7 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
     resources: { ...s.resources, gold: s.resources.gold + bonus },
     stats: { ...s.stats, totalGold: s.stats.totalGold + bonus },
     knownRecipes: [...s.knownRecipes, ...unlocked],
-    heroes: {
-      ...s.heroes,
-      team: s.heroes.team.map((h) => (fallenIds.has(h.id) ? { ...h, dead: true } : h)),
-    },
+    heroes: { ...s.heroes, team },
     defense: { ...s.defense, combat: null, lastReport: report, nightsSurvived, nextWave },
   };
 }

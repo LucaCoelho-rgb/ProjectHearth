@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.0",
-    "tag": "v0.3.0",
+    "current": "0.3.1",
+    "tag": "v0.3.1",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-13",
@@ -16,8 +16,8 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block1",
-    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). A Fase 3 começa pela preparação estrutural do core (v0.3.0, 3 PRs)."
+    "nextStep": "phase3-block1-potential",
+    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
   },
   "steps": [
     {
@@ -182,12 +182,30 @@
     {
       "id": "phase3-prep-c",
       "title": "Preparação da Fase 3, PR C: fronteira run/meta (meta vazio mantido na nova partida), pontuação em src/data, save v15 (v0.3.0)",
-      "status": "in_review",
+      "status": "done",
       "pr": 30
     },
     {
-      "id": "phase3-block1",
-      "title": "Bloco 1: leveling dos heróis, Potencial e tela de stats",
+      "id": "phase3-block1-leveling",
+      "title": "Fase 3, Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1)",
+      "status": "in_review",
+      "pr": 31
+    },
+    {
+      "id": "phase3-block1-potential",
+      "title": "Fase 3, Bloco 1: sorteio do Potencial (±45%, topo raro) e nota consolidada (v0.3.2)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase3-block1-stats-screen",
+      "title": "Fase 3, Bloco 1: tela de stats do herói com cada fonte (v0.3.3)",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "phase3-block1-talents",
+      "title": "Fase 3, Bloco 1: árvore de talentos (proposta aguardando decisões do Luca)",
       "status": "todo",
       "pr": null
     }
@@ -370,8 +388,14 @@
     {
       "number": 30,
       "title": "Preparação da Fase 3 (C): run e meta (v0.3.0)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30"
+    },
+    {
+      "number": 31,
+      "title": "Fase 3, Bloco 1: XP e leveling dos heróis (v0.3.1)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31"
     }
   ],
   "decisions": [
@@ -678,6 +702,14 @@
     {
       "id": "potential-no-speed",
       "decision": "Luca em 2026-12-12: Potencial e raridade valem só para HP, ATQ e DEF (velocidade fora). Atributos futuros (ex.: Intelecto, Agilidade) devem entrar só pelos dados, cada um dizendo em quais etapas do cálculo participa."
+    },
+    {
+      "id": "leveling",
+      "decision": "Luca em 2026-12-13: XP = 10 × custo do inimigo (Lich 100, invocados 0); todo herói que começou a noite ganha o XP inteiro, mesmo se cair; nível sobe no amanhecer; nível L→L+1 custa 20 × L, sem teto; +8% de HP, ATQ e DEF por nível no Σ% (velocidade não). Números finais no rebalanceamento (Bloco 5)."
+    },
+    {
+      "id": "potential-curve",
+      "decision": "Luca em 2026-12-13: Potencial ±45% por stat (HP, ATQ, DEF); 50% negativo uniforme, 50% positivo = 45% × sorteio³ (topo raro); nota = média dos 3 em 0–100% (50% = neutro); saves antigos ficam neutros."
     }
   ],
   "outOfScopePhase1": [

@@ -2,6 +2,7 @@
 import type { ItemDef, ItemId } from '../../data/items';
 import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId, HeroStatRule } from '../../data/heroes';
 import type { StatPotential } from '../stats';
+import type { LevelingConfig } from './leveling';
 import type { RarityDef, RarityId } from '../../data/rarities';
 import type { RecipeDef, RecipeId } from '../../data/recipes';
 
@@ -83,6 +84,7 @@ export interface HeroTables {
   statRules: Record<HeroStatId, HeroStatRule>;
   heroNames: Record<Gender, readonly string[]>;
   heroes: HeroConfig;
+  leveling: LevelingConfig;
   rarities: Record<RarityId, RarityDef>;
   recipes: Record<RecipeId, RecipeDef>;
   items: Record<ItemId, ItemDef>;

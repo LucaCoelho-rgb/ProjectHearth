@@ -109,6 +109,7 @@ describe('selectClock', () => {
       log: [],
       kills: 2,
       gold: 0,
+      xp: 0,
       drops: 0,
       tavernDamage: 0,
     };

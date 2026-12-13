@@ -1,5 +1,5 @@
 /** Chegada e manutenção de heróis. Apenas dados (classes e raridades em src/data/heroes.ts). */
-import type { HeroConfig } from '../../core/heroes';
+import type { HeroConfig, LevelingConfig } from '../../core/heroes';
 
 /**
  * Heróis (Bloco 3). Chances de herói a cada 20s de Dia (15s, 35s, 55s), 50% de aparecer.
@@ -17,4 +17,15 @@ export const HEROES: HeroConfig = {
   // Fome: multiplica o ataque final por (1 + isto), depois de todas as fontes (Luca, 2026-12-12).
   hungryAttackPercent: -0.5,
   guaranteed: { classId: 'druida', rarity: 'comum' },
+};
+
+/**
+ * Nível dos heróis na run (Fase 3, Bloco 1, aprovado pelo Luca em 2026-12-13; números finais
+ * no rebalanceamento do Bloco 5). XP por inimigo fica em src/data/enemies.ts.
+ * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% de HP, ATQ e DEF.
+ */
+export const LEVELING: LevelingConfig = {
+  xpPerLevel: 20,
+  statPercentPerLevel: 0.08,
+  stats: ['hp', 'attack', 'defense'],
 };

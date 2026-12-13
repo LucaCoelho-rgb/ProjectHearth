@@ -84,15 +84,16 @@ function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: numb
   return dmg;
 }
 
-/** Inimigo derrotado (golpe ou sangramento): sai do combate, dá ouro e talvez um ingrediente. */
+/** Inimigo derrotado (golpe ou sangramento): sai do combate, dá ouro, XP e talvez um ingrediente. */
 function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-down') {
   ctx.c.enemies = ctx.c.enemies.filter((e) => e !== target);
   ctx.c.kills += 1;
   ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };
   log(ctx, { kind, actor: target.name });
   if (target.summoned || target.enemyId === null) return;
-  const gold = ctx.tables.enemies[target.enemyId].gold;
+  const { gold, xp } = ctx.tables.enemies[target.enemyId];
   ctx.c.gold += gold;
+  ctx.c.xp += xp;
   ctx.s = {
     ...ctx.s,
     resources: { ...ctx.s.resources, gold: ctx.s.resources.gold + gold },

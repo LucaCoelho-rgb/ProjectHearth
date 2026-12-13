@@ -15,3 +15,4 @@ export * from './stats';
 export * from './recruit';
 export * from './upkeep';
 export * from './visits';
+export * from './leveling';

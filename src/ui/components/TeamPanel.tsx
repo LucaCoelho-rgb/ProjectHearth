@@ -66,6 +66,18 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove }: Props) {
               </div>
               <div className="min-w-0 flex-1">
                 <HeroCard hero={h}>
+                  <div className="mt-1 flex items-center gap-2 tabular-nums" data-xp>
+                    <Icon name="status/experiencia" size={12} className="text-violet-700" title="Experiência" />
+                    <div className="h-1.5 flex-1 overflow-hidden rounded bg-neutral-200">
+                      <div
+                        className="h-full bg-violet-600"
+                        style={{ width: `${Math.min(100, (h.xp / h.xpToNext) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="opacity-70">
+                      {formatNumber(h.xp)}/{formatNumber(h.xpToNext)} XP
+                    </span>
+                  </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
                     <span>
                       {h.dead ? (

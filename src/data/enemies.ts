@@ -36,6 +36,8 @@ export interface EnemyDef {
   boss: boolean;
   /** Ouro ao ser derrotado. */
   gold: number;
+  /** XP dado a cada herói da noite ao ser derrotado (invocados não dão). */
+  xp: number;
   special: EnemySpecial | null;
   /** Se entrar sem nenhum outro inimigo vivo em campo, chega com este inimigo invocado na frente. */
   escortWhenAlone?: EnemyId;
@@ -51,6 +53,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     unlockNight: 1,
     boss: false,
     gold: 1,
+    xp: 10,
     special: null,
   },
   zumbi: {
@@ -62,6 +65,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     unlockNight: 2,
     boss: false,
     gold: 3,
+    xp: 20,
     special: { id: 'provocar', name: 'Provocar', every: 3, reduction: 0.15, seconds: 6 },
   },
   necromante: {
@@ -74,6 +78,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     unlockNight: 3,
     boss: false,
     gold: 5,
+    xp: 30,
     special: { id: 'invocar', name: 'Erguer os Mortos', every: 3, summon: 'esqueleto' },
     escortWhenAlone: 'esqueleto',
   },
@@ -87,6 +92,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     unlockNight: 1,
     boss: true,
     gold: 20,
+    xp: 100,
     special: { id: 'nova', name: 'Nova Sombria', every: 4, power: 0.6 },
   },
 };

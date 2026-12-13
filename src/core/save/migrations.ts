@@ -260,6 +260,24 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const state = isRecord(data.state) ? data.state : {};
     return { ...data, schemaVersion: 15, state: { ...state, schemaVersion: 15, meta: createMeta() } };
   },
+  15: (data) => {
+    // v0.3.1: XP da noite em andamento e XP/níveis no relatório da última noite.
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : {};
+    const combat = isRecord(defense.combat) ? { ...defense.combat, xp: 0 } : defense.combat;
+    const lastReport = isRecord(defense.lastReport)
+      ? { ...defense.lastReport, xp: 0, levelUps: [] }
+      : defense.lastReport;
+    return {
+      ...data,
+      schemaVersion: 16,
+      state: {
+        ...state,
+        schemaVersion: 16,
+        defense: isRecord(state.defense) ? { ...defense, combat, lastReport } : state.defense,
+      },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

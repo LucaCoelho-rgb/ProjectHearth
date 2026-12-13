@@ -55,6 +55,10 @@ export interface NightReportView {
   won: boolean;
   kills: number;
   gold: number;
+  /** XP que cada herói da noite recebeu. */
+  xp: number;
+  /** Quem subiu de nível no amanhecer. */
+  levelUps: { name: string; level: number }[];
   drops: number;
   tavernDamage: number;
   fallen: string[];
@@ -209,6 +213,8 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
           won: r.won,
           kills: r.kills,
           gold: r.gold,
+          xp: r.xp,
+          levelUps: r.levelUps.map((u) => ({ ...u })),
           drops: r.drops,
           tavernDamage: Math.round(r.tavernDamage),
           fallen: [...r.fallen],
