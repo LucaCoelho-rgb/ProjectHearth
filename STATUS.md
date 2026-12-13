@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-13
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 1 da Fase 3: sorteio do Potencial (v0.3.2), depois tela de stats (v0.3.3) e árvore de talentos
-**Versão:** 0.3.1 (tag `v0.3.1` criada no merge do #31, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 1 da Fase 3: tela de stats do herói (v0.3.3), depois árvore de talentos
+**Versão:** 0.3.2 (tag `v0.3.2` criada no merge do #32, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -20,8 +20,8 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Concluído | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
 | Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | Concluído | [#29](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29) |
 | Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Concluído | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
-| Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1) | Em revisão | [#31](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31) |
-| Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | A fazer | |
+| Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1) | Concluído | [#31](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31) |
+| Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | Em revisão | [#32](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/32) |
 | Bloco 1: tela de stats do herói (v0.3.3) | A fazer | |
 | Bloco 1: árvore de talentos (proposta aguardando decisões do Luca) | A fazer | |
 
