@@ -6,6 +6,12 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.4] - 2026-12-13 — Ficha de stats do herói
+Fase 3, Bloco 1, etapa 3.
+- **Ficha do herói:** botão "Ficha" em cada herói da aba Balcão (visitantes e equipe) abre a ficha de stats. Para HP, Ataque, Defesa e Velocidade, ela mostra quanto cada fonte soma, na ordem do cálculo: base da classe, Potencial, raridade, nível, itens equipados, relíquias e fome/efeitos, com o % de cada uma. Itens e relíquias aparecem como "em breve" (Blocos 2 e 3); Potencial e raridade não se aplicam à velocidade. Fecha com o botão, clicando fora ou com Esc (#34).
+- Seletor novo `selectHeroSheet` (`src/core/selectors/heroSheet.ts`) e painel novo `HeroStatsPanel`; nomes dos stats em `HERO_STAT_NAMES` (`src/data/heroes.ts`). Ícone novo `basicos/ficha` (#34).
+- Status: registra o merge do #33 e a decisão sobre a cura do Sacerdote.
+
 ## [0.3.3] - 2026-12-13 — Herói que chega tarde pernoita
 Ajuste pedido por Luca: o herói da última chance do dia (55s) nunca dava tempo de ser recrutado.
 - **Pernoite:** herói que chega com menos tempo até a noite do que atendimento + refeição (hoje 3s + 5s) pernoita na taverna. De noite ele não vai embora, pode pegar um prato, ser atendido, comer e pagar, mas não pode ser recrutado. Ao amanhecer, se ainda estava sendo atendido ou comendo, paga o prato; depois volta a esperar um prato com a espera normal (20s) e precisa comer de novo para ser recrutado (#33).
