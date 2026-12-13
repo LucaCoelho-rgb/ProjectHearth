@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-13
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** planejar o Bloco 1 da Fase 3 com o Luca (leveling, Potencial e tela de stats)
-**Versão:** 0.3.0 (tag `v0.3.0` criada no merge do #30, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 1 da Fase 3: sorteio do Potencial (v0.3.2), depois tela de stats (v0.3.3) e árvore de talentos
+**Versão:** 0.3.1 (tag `v0.3.1` criada no merge do #31, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -19,8 +19,11 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Checkpoint da organização de `src/core` e `src/data` e plano de preparação | Concluído | |
 | Preparação A: `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto, `data/simulation.ts` (sem mudar comportamento) | Concluído | [#28](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/28) |
 | Preparação B: cálculo de stats em etapas (Potencial, Raridade, fixos/%, fome no fim) com detalhamento por fonte; herói com Potencial/nível/XP neutros; save v14 | Concluído | [#29](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/29) |
-| Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Em revisão | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
-| Bloco 1: leveling dos heróis, Potencial e tela de stats | A fazer | |
+| Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Concluído | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
+| Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1) | Em revisão | [#31](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31) |
+| Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | A fazer | |
+| Bloco 1: tela de stats do herói (v0.3.3) | A fazer | |
+| Bloco 1: árvore de talentos (proposta aguardando decisões do Luca) | A fazer | |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -62,6 +65,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Preparação da Fase 3 (2026-12-12):** 3 PRs pequenos (A organização, B stats em etapas, C run/meta) como um passo só, v0.3.0.
 - **Fome (2026-12-12):** aplica no fim do cálculo, −50% do ataque final.
 - **Potencial (2026-12-12):** só HP, ATQ e DEF (velocidade fora); atributos futuros (Intelecto, Agilidade) entram pelos dados.
+- **Leveling (2026-12-13):** XP = 10 × custo do inimigo (Lich 100, invocados 0), todo herói que começou a noite ganha o XP inteiro; nível sobe no amanhecer; L→L+1 custa 20 × L; +8% de HP, ATQ e DEF por nível. Números finais no Bloco 5.
+- **Curva do Potencial (2026-12-13):** ±45% por stat; metade negativo uniforme, metade positivo com topo raro (45% × sorteio³); nota 0–100% (50% = neutro).
 
 - **Stack:** Vite + React + TypeScript + Tailwind + Vitest.
 - **Core puro:** `src/core` sem React/DOM; `step(state, dt)` é função pura. A UI só lê snapshots e dispara ações.

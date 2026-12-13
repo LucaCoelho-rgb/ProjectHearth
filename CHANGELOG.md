@@ -6,6 +6,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.1] - 2026-12-13 — XP e leveling dos heróis
+Fase 3, Bloco 1, etapa 1 (decisões aprovadas por Luca; números finais no rebalanceamento).
+- **XP:** cada inimigo derrotado dá XP (Esqueleto 10, Zumbi 20, Necromante 30, Lich 100; invocados não dão), definido em `src/data/enemies.ts`. Todo herói que começou a noite recebe o XP inteiro, mesmo se cair (#31).
+- **Nível:** sobe no amanhecer; ir do nível L ao L+1 custa 20 × L de XP. Cada nível acima do 1 dá +8% de HP, ATQ e DEF (fonte "nível" no cálculo de stats; velocidade não muda). Configuração em `LEVELING` (`src/data/balance/heroes.ts`) e regras em `src/core/heroes/leveling.ts` (#31).
+- **UI:** o cartão do herói mostra o nível, a Equipe de defesa mostra a barra de XP e o relatório da noite mostra o XP ganho e quem subiu de nível. Ícones novos `status/nivel` e `status/experiencia` (#31).
+- Save `schemaVersion` 16 com migração: XP zerado na noite em andamento e no último relatório (#31).
+- Status: registra o merge do #30.
+
 ## [0.3.0] - 2026-12-13 — Preparação da Fase 3
 Base estrutural para a Fase 3 (roguelike, meta-progressão e offline), em 3 PRs aprovados por Luca.
 - Preparação da Fase 3 (A): `core/heroes/`, `core/actions/` e `data/balance/` divididos por assunto e `data/simulation.ts` monta a configuração da simulação. Sem mudança de comportamento; a versão sobe para 0.3.0 no PR C (#28).

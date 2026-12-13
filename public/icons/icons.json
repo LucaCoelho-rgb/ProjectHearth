@@ -53,7 +53,9 @@
     "defesa",
     "acao",
     "escudo",
-    "sangramento"
+    "sangramento",
+    "nivel",
+    "experiencia"
   ],
   "basicos": [
     "ouro",

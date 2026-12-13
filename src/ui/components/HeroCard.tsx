@@ -11,7 +11,10 @@ export function HeroCard({ hero, children }: { hero: HeroCardView; children?: Re
         <span>
           <Icon name={icon.heroClass(hero.classId)} size={18} className={RARITY_TEXT[hero.rarity]} />{' '}
           <b className="text-sm">{hero.name}</b> · {hero.className}{' '}
-          <span className={RARITY_TEXT[hero.rarity]}>({hero.rarityName})</span>
+          <span className={RARITY_TEXT[hero.rarity]}>({hero.rarityName})</span>{' '}
+          <span className="whitespace-nowrap tabular-nums" data-level>
+            <Icon name="status/nivel" size={12} title="Nível" /> Nv. {hero.level}
+          </span>
         </span>
         <span className="opacity-70">{hero.roleText}</span>
       </div>

@@ -158,6 +158,7 @@ const combat = z.object({
   ),
   kills: nonNegativeInt,
   gold: nonNegative,
+  xp: nonNegative,
   drops: nonNegativeInt,
   tavernDamage: nonNegative,
 });
@@ -167,6 +168,8 @@ const report = z.object({
   won: z.boolean(),
   kills: nonNegativeInt,
   gold: nonNegative,
+  xp: nonNegative,
+  levelUps: z.array(z.object({ name: z.string(), level: z.int().min(1) })),
   drops: nonNegativeInt,
   tavernDamage: nonNegative,
   fallen: z.array(z.string()),
