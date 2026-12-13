@@ -22,7 +22,7 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Preparação C: fronteira run/meta, pontuação em `src/data`, save v15 (v0.3.0) | Concluído | [#30](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/30) |
 | Bloco 1: XP e leveling dos heróis (XP por inimigo, nível no amanhecer, +8% HP/ATQ/DEF por nível), save v16 (v0.3.1) | Concluído | [#31](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31) |
 | Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | A fazer | |
-| Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Em revisão | PR_LINK |
+| Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Em revisão | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
 | Bloco 1: tela de stats do herói (v0.3.3) | A fazer | |
 | Bloco 1: árvore de talentos (proposta aguardando decisões do Luca) | A fazer | |
 

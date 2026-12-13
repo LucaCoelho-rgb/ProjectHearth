@@ -8,9 +8,9 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [0.3.3] - 2026-12-13 — Herói que chega tarde pernoita
 Ajuste pedido por Luca: o herói da última chance do dia (55s) nunca dava tempo de ser recrutado.
-- **Pernoite:** herói que chega com menos tempo até a noite do que atendimento + refeição (hoje 3s + 5s) pernoita na taverna. De noite ele não vai embora, pode pegar um prato, ser atendido, comer e pagar, mas não pode ser recrutado. Ao amanhecer, se ainda estava sendo atendido ou comendo, paga o prato; depois volta a esperar um prato com a espera normal (20s) e precisa comer de novo para ser recrutado (PR_REF).
-- **UI:** selo "Pernoitando" no cartão do herói e, de noite, o aviso "Recrutável amanhã, depois de comer de novo", com o botão de recrutar desligado (PR_REF).
-- Save `schemaVersion` 17 com migração: nenhum visitante está pernoitando (PR_REF).
+- **Pernoite:** herói que chega com menos tempo até a noite do que atendimento + refeição (hoje 3s + 5s) pernoita na taverna. De noite ele não vai embora, pode pegar um prato, ser atendido, comer e pagar, mas não pode ser recrutado. Ao amanhecer, se ainda estava sendo atendido ou comendo, paga o prato; depois volta a esperar um prato com a espera normal (20s) e precisa comer de novo para ser recrutado (#33).
+- **UI:** selo "Pernoitando" no cartão do herói e, de noite, o aviso "Recrutável amanhã, depois de comer de novo", com o botão de recrutar desligado (#33).
+- Save `schemaVersion` 17 com migração: nenhum visitante está pernoitando (#33).
 - Status: registra o merge do #31.
 
 ## [0.3.1] - 2026-12-13 — XP e leveling dos heróis

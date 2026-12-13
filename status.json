@@ -201,7 +201,7 @@
       "id": "phase3-late-hero-overnight",
       "title": "Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna (come de noite, recrutável no dia seguinte depois de comer de novo), save v17 (v0.3.3)",
       "status": "in_review",
-      "pr": null
+      "pr": 33
     },
     {
       "id": "phase3-block1-stats-screen",
@@ -404,10 +404,10 @@
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/31"
     },
     {
-      "number": null,
+      "number": 33,
       "title": "Ajuste: herói tardio pernoita na taverna (v0.3.3)",
       "state": "open",
-      "url": null
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33"
     }
   ],
   "decisions": [
