@@ -22,7 +22,7 @@ export const AREAS: Record<AreaId, AreaDef> = {
     name: 'Floresta',
     outputs: {
       hunter: ['carne'],
-      gatherer: ['ervas', 'ervas_finas', 'frutas'],
+      gatherer: ['ervas', 'frutas', 'cevada'],
     },
   },
   // Colinas (Luca, 2026-12-14): metade dos ingredientes da coleta sai da Floresta e vem só daqui,
@@ -32,7 +32,7 @@ export const AREAS: Record<AreaId, AreaDef> = {
     name: 'Colinas',
     outputs: {
       hunter: ['carne'],
-      gatherer: ['especiarias', 'cevada'],
+      gatherer: ['ervas_finas', 'especiarias'],
     },
   },
 };

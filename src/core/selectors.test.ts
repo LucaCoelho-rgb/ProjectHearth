@@ -69,11 +69,11 @@ describe('selectGenerators', () => {
     expect(gatherer().outputNames).toEqual(['Ervas', 'Frutas']);
 
     const semRegra = { ...SIMULATION, collection: { ...SIMULATION.collection, onlyKnownRecipeIngredients: false } };
-    expect(selectGenerators(state, semRegra)[1]!.outputNames).toEqual(['Ervas', 'Ervas Finas', 'Frutas']);
+    expect(selectGenerators(state, semRegra)[1]!.outputNames).toEqual(['Ervas', 'Frutas', 'Cevada']);
 
-    // Nas Colinas o Coletor traz Especiarias e Cevada (Luca, 2026-12-14).
+    // Nas Colinas o Coletor traz Ervas Finas e Especiarias (Luca, 2026-12-14).
     state.generators.gatherer.areas = ['colinas'];
-    expect(selectGenerators(state, semRegra)[1]!.units[0]!.outputNames).toEqual(['Especiarias', 'Cevada']);
+    expect(selectGenerators(state, semRegra)[1]!.units[0]!.outputNames).toEqual(['Ervas Finas', 'Especiarias']);
   });
 
   it('inativos à noite ou pausados', () => {

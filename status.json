@@ -249,7 +249,7 @@
     },
     {
       "id": "phase3-block2-adjustments",
-      "title": "Fase 3, Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Especiarias e Cevada), coleta 6–8s, peso de classe por tag volta a 3, texto \"Greybox da Fase 3\" (v0.3.6)",
+      "title": "Fase 3, Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Ervas Finas e Especiarias), coleta 6–8s, peso de classe por tag volta a 3, texto \"Greybox da Fase 3\" (v0.3.6)",
       "status": "in_review",
       "pr": 36
     }
@@ -803,11 +803,15 @@
     },
     {
       "id": "area-colinas",
-      "decision": "Luca em 2026-12-14: nova área Colinas com metade dos ingredientes da coleta, sem outras diferenças por enquanto (exceção ao bloqueio de áreas novas da spec). Floresta: Ervas, Ervas Finas, Frutas; Colinas: Especiarias, Cevada; Carne nas duas. Coleta 6–8s (era 5–7s)."
+      "decision": "Luca em 2026-12-14: nova área Colinas com metade dos ingredientes da coleta, sem outras diferenças por enquanto (exceção ao bloqueio de áreas novas da spec). Floresta: Ervas, Frutas, Cevada; Colinas: Ervas Finas, Especiarias; Carne nas duas. Coleta 6–8s (era 5–7s)."
     },
     {
       "id": "hero-tag-weight",
       "decision": "Luca em 2026-12-14: peso de classe por tag do cardápio volta a 3 (v0.2.3; estava 1,5 desde a v0.2.9)."
+    },
+    {
+      "id": "equipment",
+      "decision": "Luca em 2026-12-14: equipamentos com 3 slots (Arma, Armadura, Acessório); por enquanto Arma dá ATQ, Armadura DEF/HP e Acessório HP, mas sem regra fixa de slot = 1 atributo (no futuro itens darão atributos de outras classes, ex.: armadura com Intelecto para o Sacerdote). Nível do item = noite do drop; bônus cresce com nível e raridade. Drop ≈ 2% × custo do inimigo, Lich sempre (números finais no Bloco 6). Combate deixa de dropar ingrediente. Equipamento não empilha; melhoria Despensa +4 slots por nível. Descartar só apaga (venda de itens no futuro). Qualquer classe usa qualquer item por enquanto (no futuro itens de classe e aprendizado, ex.: Bárbaro de duas mãos que aprende espada de uma mão); herói dispensado devolve os itens. Poções no Bloco 4. Etapas: (a) dados e drops, (b) estoque/Despensa/descarte, (c) painel de equipar. QoL de teste aprovado: painel de debug com ?debug=1, seed visível/fixa, copiar relatório, chances de classe no Balcão."
     }
   ],
   "outOfScopePhase1": [

@@ -34,7 +34,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Concluído | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
 | Bloco 1: ficha de stats do herói com cada fonte (v0.3.4) | Concluído | [#34](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34) |
 | Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5) | Concluído | [#35](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35) |
-| Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Especiarias e Cevada), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Em revisão | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
+| Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Ervas Finas e Especiarias), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Em revisão | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -74,7 +74,8 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 
 ## Decisões
 - **Cronograma da Fase 3 (2026-12-14):** novo Bloco 5 "Rework dos vilões" (talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites); o rebalanceamento geral passa a ser o Bloco 6.
-- **Colinas (2026-12-14):** nova área com metade dos ingredientes da coleta, sem outras diferenças por enquanto. Floresta: Ervas, Ervas Finas, Frutas; Colinas: Especiarias, Cevada; Carne nas duas. Coleta 6–8s (era 5–7s).
+- **Colinas (2026-12-14):** nova área com metade dos ingredientes da coleta, sem outras diferenças por enquanto. Floresta: Ervas, Frutas, Cevada; Colinas: Ervas Finas, Especiarias; Carne nas duas. Coleta 6–8s (era 5–7s).
+- **Equipamentos (2026-12-14):** equipamentos com 3 slots (Arma, Armadura, Acessório); por enquanto Arma dá ATQ, Armadura DEF/HP e Acessório HP, mas sem regra fixa de slot = 1 atributo (no futuro itens darão atributos de outras classes, ex.: armadura com Intelecto para o Sacerdote). Nível do item = noite do drop; bônus cresce com nível e raridade. Drop ≈ 2% × custo do inimigo, Lich sempre (números finais no Bloco 6). Combate deixa de dropar ingrediente. Equipamento não empilha; melhoria Despensa +4 slots por nível. Descartar só apaga (venda de itens no futuro). Qualquer classe usa qualquer item por enquanto (no futuro itens de classe e aprendizado, ex.: Bárbaro de duas mãos que aprende espada de uma mão); herói dispensado devolve os itens. Poções no Bloco 4. Etapas: (a) dados e drops, (b) estoque/Despensa/descarte, (c) painel de equipar. QoL de teste aprovado: painel de debug com ?debug=1, seed visível/fixa, copiar relatório, chances de classe no Balcão.
 - **Heróis pelo cardápio (2026-12-14):** peso de classe por tag volta a 3 (v0.2.3; estava 1,5 desde a v0.2.9).
 - **Preparação da Fase 3 (2026-12-12):** 3 PRs pequenos (A organização, B stats em etapas, C run/meta) como um passo só, v0.3.0.
 - **Fome (2026-12-12):** aplica no fim do cálculo, −50% do ataque final.
