@@ -1,7 +1,7 @@
 /**
  * Árvore de talentos dos heróis (Fase 3, Bloco 1, aprovada pelo Luca em 2026-12-13).
  * Apenas dados: as regras de compra ficam em src/core/talents/ e os efeitos no combate em
- * src/core/combat/. Números iniciais; o balanceamento final fica para o Bloco 5.
+ * src/core/combat/. Números iniciais; o balanceamento final fica para o Bloco 6 da Fase 3.
  *
  * Cada classe tem 2 caminhos com 3 fileiras: fileira 1 (2 talentos) aberta; fileira 2
  * (2 talentos) com 2 pontos gastos no caminho; fileira 3 (1 talento final) com 4.

@@ -6,6 +6,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.6] - 2026-12-14 — Início do Bloco 2: ajustes de teste, Colinas e ícones
+Fase 3, Bloco 2, etapa 1 (ajustes pedidos por Luca antes dos equipamentos).
+- **Ícones:** os SVGs passam a ser embutidos no jogo no build (`src/ui/iconSources.ts`) em vez de baixados um a um por URL (máscara CSS). Some o caso de ícone vazio por falha/atraso de download ou endereço base. Ícone com nome inexistente vira um quadrado tracejado, com aviso no console em dev, e um teste novo (`src/ui/icons.test.ts`) falha se a UI pedir um ícone que não existe.
+- **Colinas:** nova área de coleta. O Coletor da Floresta traz Ervas, Frutas e Cevada; o das Colinas traz Ervas Finas e Especiarias. O Caçador traz Carne nas duas. Ícone novo `areas/colinas`.
+- **Coleta mais lenta:** cada ação de Caçador/Coletor dura 6–8s (era 5–7s), para o estoque não lotar tão cedo.
+- **Heróis pelo cardápio:** o peso de classe por tag do cardápio volta a 3 (valor da v0.2.3; estava 1,5 desde a v0.2.9), então aparecem mais heróis das classes que gostam dos pratos servidos.
+- Texto do topo: "Greybox da Fase 3".
+- Cronograma da Fase 3: Bloco 5 vira "Rework dos vilões" e o rebalanceamento passa a ser o Bloco 6.
+- Status: registra o merge do #35 (Bloco 1 concluído).
+
 ## [0.3.5] - 2026-12-13 — Árvore de talentos
 Fase 3, Bloco 1, etapa 4 (proposta aprovada por Luca; números finais no rebalanceamento).
 - **Árvore de talentos:** cada classe tem 2 caminhos (Bárbaro: Fúria e Berserker; Druída: Urso e Tigre; Sacerdote: Luz e Sombra; Paladino: Proteção e Retribuição), cada um com 3 fileiras: 2 talentos abertos, 2 que abrem com 2 pontos no caminho e 1 talento final que abre com 4. São 40 talentos ao todo, em `src/data/talents.ts` (#35).

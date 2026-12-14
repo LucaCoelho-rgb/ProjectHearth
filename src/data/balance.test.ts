@@ -36,13 +36,23 @@ describe('balance', () => {
     }
   });
 
-  it('cada raridade tem ao menos um item possível em cada gerador, em cada área', () => {
-    for (const area of AREA_IDS) {
-      for (const id of GENERATOR_IDS) {
-        for (const rarity of RARITY_IDS) {
-          expect(AREAS[area].outputs[id].some((item) => ITEMS[item].rarities.includes(rarity))).toBe(true);
-        }
+  it('cada gerador traz algo em cada área, e cada raridade sai de alguma área', () => {
+    // Com as Colinas (2026-12-14) uma área pode não ter todas as raridades de um gerador:
+    // o sorteio cai na raridade mais próxima que a área tem (ver rollDrop).
+    for (const id of GENERATOR_IDS) {
+      for (const area of AREA_IDS) expect(AREAS[area].outputs[id].length).toBeGreaterThan(0);
+      for (const rarity of RARITY_IDS) {
+        const somewhere = AREA_IDS.some((area) =>
+          AREAS[area].outputs[id].some((item) => ITEMS[item].rarities.includes(rarity)),
+        );
+        expect(somewhere).toBe(true);
       }
     }
+  });
+
+  it('todo ingrediente vem de alguma área', () => {
+    const collected = new Set(AREA_IDS.flatMap((area) => GENERATOR_IDS.flatMap((id) => AREAS[area].outputs[id])));
+    const ingredients = Object.values(ITEMS).filter((item) => item.kind === 'ingredient');
+    expect(ingredients.filter((item) => !collected.has(item.id)).map((item) => item.id)).toEqual([]);
   });
 });

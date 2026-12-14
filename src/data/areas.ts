@@ -6,7 +6,7 @@
 import type { GeneratorId } from '../core/state';
 import type { ItemId } from './items';
 
-export const AREA_IDS = ['floresta'] as const;
+export const AREA_IDS = ['floresta', 'colinas'] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
 export interface AreaDef {
@@ -22,7 +22,17 @@ export const AREAS: Record<AreaId, AreaDef> = {
     name: 'Floresta',
     outputs: {
       hunter: ['carne'],
-      gatherer: ['ervas', 'ervas_finas', 'especiarias', 'frutas', 'cevada'],
+      gatherer: ['ervas', 'frutas', 'cevada'],
+    },
+  },
+  // Colinas (Luca, 2026-12-14): metade dos ingredientes da coleta sai da Floresta e vem só daqui,
+  // sem outras diferenças por enquanto. A Carne é a única caça, então vem das duas áreas.
+  colinas: {
+    id: 'colinas',
+    name: 'Colinas',
+    outputs: {
+      hunter: ['carne'],
+      gatherer: ['ervas_finas', 'especiarias'],
     },
   },
 };

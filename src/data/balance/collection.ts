@@ -2,6 +2,7 @@
 import type { CollectionRules, GeneratorConfigMap } from '../../core/generators';
 import type { ScarcityConfig } from '../../core/scarcity';
 
+// Tempo de coleta 5–7s → 6–8s (Luca, 2026-12-14): o estoque demorava pouco para lotar.
 export const GENERATORS: GeneratorConfigMap = {
   hunter: {
     id: 'hunter',
@@ -10,7 +11,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 5, max: 7 },
+    actionSeconds: { min: 6, max: 8 },
     firstAction: { itemId: 'carne', rarity: 'comum' },
   },
   gatherer: {
@@ -20,7 +21,7 @@ export const GENERATORS: GeneratorConfigMap = {
     baseCost: 10,
     costMultiplier: 1.15,
     activePhases: ['day'],
-    actionSeconds: { min: 5, max: 7 },
+    actionSeconds: { min: 6, max: 8 },
     firstAction: { itemId: 'ervas', rarity: 'comum' },
   },
 };

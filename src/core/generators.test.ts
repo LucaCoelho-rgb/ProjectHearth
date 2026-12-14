@@ -19,6 +19,9 @@ import { fixedRng } from './test-utils';
 import { applyAction } from './actions';
 import { createInitialState, type GameState } from './state';
 
+/** Todas as plantas numa lista só (como era a Floresta antes das Colinas): testa o sorteio em si. */
+const ALL_PLANTS = ['ervas', 'ervas_finas', 'especiarias', 'frutas', 'cevada'] as const;
+
 const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
   const r = applyAction(s, a, SIMULATION);
   if (!r.ok) throw new Error(r.error);
@@ -56,9 +59,9 @@ describe('custo dos geradores', () => {
 });
 
 describe('sorteios', () => {
-  it('tempo de ação entre 5s e 7s', () => {
-    expect(rollActionSeconds(fixedRng(0), GENERATORS.hunter)).toBe(5);
-    expect(rollActionSeconds(fixedRng(0.999999), GENERATORS.hunter)).toBeCloseTo(7);
+  it('tempo de ação entre 6s e 8s', () => {
+    expect(rollActionSeconds(fixedRng(0), GENERATORS.hunter)).toBe(6);
+    expect(rollActionSeconds(fixedRng(0.999999), GENERATORS.hunter)).toBeCloseTo(8);
   });
 
   it('raridade segue 60/25/10/5', () => {
@@ -82,29 +85,29 @@ describe('sorteios', () => {
 
   it('Coletor respeita as raridades válidas de cada planta', () => {
     // raridade comum → Ervas, Frutas ou Cevada (pesos 1/3, 2/5 e 1/2 pela escassez)
-    expect(rollDrop(fixedRng(0.1, 0), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.1, 0), ALL_PLANTS, tables)).toEqual({
       itemId: 'ervas',
       rarity: 'comum',
     });
-    expect(rollDrop(fixedRng(0.1, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.1, 0.5), ALL_PLANTS, tables)).toEqual({
       itemId: 'frutas',
       rarity: 'comum',
     });
-    expect(rollDrop(fixedRng(0.1, 0.9), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.1, 0.9), ALL_PLANTS, tables)).toEqual({
       itemId: 'cevada',
       rarity: 'comum',
     });
     // incomum → Ervas Finas ou Frutas
-    expect(rollDrop(fixedRng(0.7, 0), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.7, 0), ALL_PLANTS, tables)).toEqual({
       itemId: 'ervas_finas',
       rarity: 'incomum',
     });
     // raro/épico → só Especiarias
-    expect(rollDrop(fixedRng(0.9, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.9, 0.5), ALL_PLANTS, tables)).toEqual({
       itemId: 'especiarias',
       rarity: 'raro',
     });
-    expect(rollDrop(fixedRng(0.97, 0.5), AREAS.floresta.outputs.gatherer, tables)).toEqual({
+    expect(rollDrop(fixedRng(0.97, 0.5), ALL_PLANTS, tables)).toEqual({
       itemId: 'especiarias',
       rarity: 'epico',
     });
@@ -124,7 +127,8 @@ describe('sorteios', () => {
 });
 
 describe('coleta só do que as receitas conhecidas usam', () => {
-  const { gatherer, hunter } = AREAS.floresta.outputs;
+  const { hunter } = AREAS.floresta.outputs;
+  const gatherer = ALL_PLANTS;
 
   it('só com o Bife: Carne Comum e Ervas, nada mais', () => {
     const filter = knownRecipeDropFilter([...gatherer, ...hunter], ['bife_temperado'], SIMULATION)!;
@@ -180,9 +184,9 @@ describe('coleta', () => {
 
   it('depois da 1ª ação, a raridade é sorteada', () => {
     const r = applyCollection(collection([1]), 'day', 1 + 3, SIMULATION, fixedRng(0.99, 0.99, 0));
-    // 1ª ação garantida; próxima dura 5 + 2×0.99 = 6.98s → ainda não terminou
+    // 1ª ação garantida; próxima dura 6 + 2×0.99 = 7.98s → ainda não terminou
     expect(r.itemsCollected).toBe(1);
-    const r2 = applyCollection(r, 'day', 4, SIMULATION, fixedRng(0.99, 0, 0));
+    const r2 = applyCollection(r, 'day', 5, SIMULATION, fixedRng(0.99, 0, 0));
     expect(countItem(r2.inventory, 'carne', 'epico')).toBe(1);
   });
 

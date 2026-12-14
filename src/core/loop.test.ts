@@ -52,7 +52,7 @@ describe('step', () => {
   });
 
   it('Caçador + Coletor: a 1ª entrega é Carne Comum + Ervas', () => {
-    const s = step(running(1, 1), 7, SIMULATION);
+    const s = step(running(1, 1), 8, SIMULATION);
     expect(countItem(s.inventory, 'carne', 'comum')).toBeGreaterThanOrEqual(1);
     expect(countItem(s.inventory, 'ervas', 'comum')).toBeGreaterThanOrEqual(1);
     expect(s.stats.itemsCollected).toBe(2);
@@ -230,7 +230,7 @@ describe('clientes', () => {
     s = act(s, { type: 'buyGenerator', generatorId: 'gatherer' });
     expect(s.resources.gold).toBe(0);
     s = act(s, { type: 'setPaused', paused: false });
-    s = step(s, 7, SIMULATION); // 1ª ação de cada um termina em até 7s
+    s = step(s, 8, SIMULATION); // 1ª ação de cada um termina em até 8s
     s = act(s, { type: 'cook', recipeId: 'bife_temperado', rarity: 'comum' });
     expect(countItem(s.inventory, 'bife_temperado')).toBe(0);
     s = step(s, 5, SIMULATION); // prato comum fica pronto em 3–5s

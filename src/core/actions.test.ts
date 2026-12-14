@@ -6,14 +6,14 @@ import { createInitialState } from './state';
 import { RECIPE_IDS } from '../data/recipes';
 
 describe('ações', () => {
-  it('contratar desconta o custo, adiciona unidade e já começa uma ação de 5–7s', () => {
+  it('contratar desconta o custo, adiciona unidade e já começa uma ação de 6–8s', () => {
     const r = applyAction(createInitialState(), { type: 'buyGenerator', generatorId: 'hunter' }, SIMULATION);
     expect(r.ok).toBe(true);
     expect(r.state.resources.gold).toBe(10);
     expect(r.state.generators.hunter.owned).toBe(1);
     const [timer] = r.state.generators.hunter.timers;
-    expect(timer).toBeGreaterThanOrEqual(5);
-    expect(timer).toBeLessThan(7);
+    expect(timer).toBeGreaterThanOrEqual(6);
+    expect(timer).toBeLessThan(8);
     expect(r.state.rngSeed).not.toBe(createInitialState().rngSeed);
   });
 
