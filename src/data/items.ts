@@ -1,5 +1,6 @@
 /**
- * Catálogo de itens do estoque (ingredientes e pratos) e tags de sabor.
+ * Catálogo de itens do estoque (ingredientes, pratos, bebidas e equipamentos) e tags de sabor.
+ * Bônus e drop dos equipamentos ficam em src/data/equipment.ts.
  * Apenas dados: nenhuma lógica aqui.
  */
 import type { RarityId } from './rarities';
@@ -28,11 +29,17 @@ export const ITEM_IDS = [
   'file_especiarias',
   'salada_frutas',
   'cerveja',
+  'espada',
+  'armadura',
+  'amuleto',
 ] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
-/** ingredient = coletado; dish = prato da cozinha; drink = bebida (fila própria, seção própria no cardápio). */
-export type ItemKind = 'ingredient' | 'dish' | 'drink';
+/**
+ * ingredient = coletado; dish = prato da cozinha; drink = bebida (fila própria, seção própria no cardápio);
+ * gear = equipamento dropado em combate (não empilha, tem nível).
+ */
+export type ItemKind = 'ingredient' | 'dish' | 'drink' | 'gear';
 
 export interface ItemDef {
   id: ItemId;
@@ -105,4 +112,13 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     tags: ['doce'],
   },
   cerveja: { id: 'cerveja', kind: 'drink', name: 'Cerveja', rarities: ['comum'], tags: ['maltado'] },
+  espada: { id: 'espada', kind: 'gear', name: 'Espada', rarities: ['comum', 'incomum', 'raro', 'epico'], tags: [] },
+  armadura: {
+    id: 'armadura',
+    kind: 'gear',
+    name: 'Armadura',
+    rarities: ['comum', 'incomum', 'raro', 'epico'],
+    tags: [],
+  },
+  amuleto: { id: 'amuleto', kind: 'gear', name: 'Amuleto', rarities: ['comum', 'incomum', 'raro', 'epico'], tags: [] },
 };

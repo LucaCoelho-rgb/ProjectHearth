@@ -29,8 +29,6 @@ export interface CombatConfig {
   maxEnemies: number;
   /** Ouro por vencer a noite = base + porNoite × noite. */
   victoryGold: { base: number; perNight: number };
-  /** Chance de um inimigo (não invocado) deixar 1 ingrediente da raridade dele. */
-  dropChance: number;
   /** Linhas guardadas do registro de combate. */
   logSize: number;
   /** Formas do Druída: percentuais aplicados sobre os stats da noite. */

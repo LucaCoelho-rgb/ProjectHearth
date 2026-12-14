@@ -28,6 +28,7 @@ import { RARITIES } from './rarities';
 import { RECIPES } from './recipes';
 import { TALENTS, TALENT_PATHS, TALENT_RULES } from './talents';
 import { UPGRADES } from './upgrades';
+import { GEAR, GEAR_RULES } from './equipment';
 
 export const SIMULATION: SimulationConfig = {
   clock: CLOCK,
@@ -57,4 +58,6 @@ export const SIMULATION: SimulationConfig = {
   tavern: TAVERN,
   staff: STAFF,
   score: SCORE,
+  gear: GEAR,
+  gearRules: GEAR_RULES,
 };

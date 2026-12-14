@@ -2,10 +2,9 @@
  * Golpes e curas: dano em heróis (com escudo, vazamento para a taverna e talentos de defesa),
  * dano em inimigos (com talentos de ataque) e a queda de inimigos (ouro, XP e drop).
  */
-import type { ItemId } from '../../data/items';
 import { EPS } from '../guards';
-import { addItem } from '../inventory';
-import { pickUniform } from '../rng';
+import { rollGearDrop } from '../equipment';
+import { addGear } from '../inventory';
 import { tavernDamageFactor } from '../upgrades';
 import { log, roll, type Ctx } from './context';
 import type { Combatant } from './types';
@@ -123,7 +122,7 @@ export function mostHurt(ctx: Ctx, below = 1): Combatant | null {
   return hurt;
 }
 
-/** Inimigo derrotado (golpe, sangramento ou espinhos): sai do combate, dá ouro, XP e talvez um ingrediente. */
+/** Inimigo derrotado (golpe, sangramento ou espinhos): sai do combate, dá ouro, XP e talvez um equipamento. */
 export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-down') {
   if (!ctx.c.enemies.includes(target)) return;
   ctx.c.enemies = ctx.c.enemies.filter((e) => e !== target);
@@ -139,19 +138,16 @@ export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-dow
     resources: { ...ctx.s.resources, gold: ctx.s.resources.gold + gold },
     stats: { ...ctx.s.stats, totalGold: ctx.s.stats.totalGold + gold },
   };
-  if (ctx.rng() < ctx.tables.combat.dropChance) {
-    const options = Object.values(ctx.tables.items).filter(
-      (i) => i.kind === 'ingredient' && i.rarities.includes(target.rarity),
-    );
-    if (options.length > 0) {
-      const item: ItemId = pickUniform(ctx.rng, options).id;
-      const r = addItem(ctx.s.inventory, item, target.rarity, 1, ctx.tables.inventory);
-      ctx.c.drops += r.added;
-      ctx.s = {
-        ...ctx.s,
-        inventory: r.inventory,
-        stats: { ...ctx.s.stats, itemsLost: ctx.s.stats.itemsLost + r.lost },
-      };
-    }
+  // Drop de equipamento (Bloco 2, Fase 3): nível = noite; raridade = a do inimigo. Combate não dropa mais ingrediente.
+  const def = ctx.tables.enemies[target.enemyId];
+  const drop = rollGearDrop(def, target.rarity, ctx.c.night, ctx.rng, ctx.tables);
+  if (drop) {
+    const r = addGear(ctx.s.inventory, drop.itemId, drop.rarity, drop.level);
+    ctx.c.drops += r.added;
+    ctx.s = {
+      ...ctx.s,
+      inventory: r.inventory,
+      stats: { ...ctx.s.stats, itemsLost: ctx.s.stats.itemsLost + r.lost },
+    };
   }
 }

@@ -92,7 +92,7 @@ export function DefensePanel({ defense, onRepair }: Props) {
           </b>{' '}
           · {r.kills} inimigo(s) derrotado(s) · +{formatNumber(r.gold)} ouro
           {r.xp > 0 && ` · +${formatNumber(r.xp)} XP por herói`}
-          {r.drops > 0 && ` · ${r.drops} ingrediente(s)`} · taverna −{formatNumber(r.tavernDamage)} HP
+          {r.drops > 0 && ` · ${r.drops} equipamento(s)`} · taverna −{formatNumber(r.tavernDamage)} HP
           {r.levelUps.length > 0 && (
             <div className="text-violet-700" data-level-ups>
               <Icon name="status/nivel" size={12} /> Subiu de nível:{' '}

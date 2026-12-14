@@ -30,8 +30,13 @@ function recordOf<const K extends readonly [string, ...string[]], T extends z.Zo
 // --- Estoque, cozinha, cardápio e salão ---
 
 const itemStack = z
-  .object({ itemId, rarity, quantity: z.int().min(1).max(INVENTORY.maxStack) })
-  .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem');
+  .object({ itemId, rarity, quantity: z.int().min(1).max(INVENTORY.maxStack), level: z.int().min(1).optional() })
+  .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem')
+  // Equipamento: sempre com nível e sozinho no slot; os outros itens nunca têm nível.
+  .refine(
+    (s) => (ITEMS[s.itemId].kind === 'gear' ? s.level !== undefined && s.quantity === 1 : s.level === undefined),
+    'equipamento sem nível ou empilhado',
+  );
 
 const cookOrder = z.object({
   recipeId,

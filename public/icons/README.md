@@ -31,6 +31,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `talentos/` | os 40 talentos da árvore (mesmo id de `src/data/talents.ts`) |
 | `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao |
 | `areas/` | floresta, colinas |
+| `equipamentos/` | espada, armadura, amuleto |
 
 ## Tinta por raridade
 

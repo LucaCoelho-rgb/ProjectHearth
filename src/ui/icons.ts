@@ -26,7 +26,7 @@ const SPECIAL_ICONS: Record<string, string> = {
   garras: 'garras',
 };
 
-const ITEM_FOLDERS = { ingredient: 'ingredientes', dish: 'pratos', drink: 'bebidas' } as const;
+const ITEM_FOLDERS = { ingredient: 'ingredientes', dish: 'pratos', drink: 'bebidas', gear: 'equipamentos' } as const;
 
 export const icon = {
   upgrade: (id: string) => `upgrades/${UPGRADE_ICONS[id] ?? id}`,

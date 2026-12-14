@@ -333,6 +333,11 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       state: { ...state, schemaVersion: 19, runSeed: state.rngSeed },
     };
   },
+  19: (data) => {
+    // v0.3.8: equipamentos no estoque. Nenhum save antigo tem equipamento: só muda a versão.
+    const state = isRecord(data.state) ? data.state : {};
+    return { ...data, schemaVersion: 20, state: { ...state, schemaVersion: 20 } };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

@@ -146,6 +146,7 @@ describe('selectInventory', () => {
       rarityName: 'Comum',
       quantity: 3,
       tags: ['Terroso'],
+      gear: null,
     });
     expect(view.slots[1]).toBeNull();
   });
