@@ -59,8 +59,9 @@ describe('ações', () => {
   it('hard reset volta ao estado inicial (com nova semente)', () => {
     const s = { ...createInitialState(), elapsedSeconds: 999, resources: { gold: 500 } };
     const r = applyAction(s, { type: 'hardReset' }, SIMULATION).state;
-    expect({ ...r, rngSeed: 0 }).toEqual({ ...createInitialState(), rngSeed: 0 });
+    expect({ ...r, rngSeed: 0, runSeed: 0 }).toEqual({ ...createInitialState(), rngSeed: 0, runSeed: 0 });
     expect(r.rngSeed).not.toBe(s.rngSeed);
+    expect(r.runSeed).not.toBe(s.runSeed);
   });
 
   it('hard reset apaga também o meta', () => {
@@ -85,7 +86,21 @@ describe('ações', () => {
       relics: { x: 2 },
       records: { runs: 4, bestScore: 1600, bestNights: 12 },
     });
-    expect({ ...r.state, rngSeed: 0, meta: null }).toEqual({ ...createInitialState(), rngSeed: 0, meta: null });
+    expect({ ...r.state, rngSeed: 0, runSeed: 0, meta: null }).toEqual({
+      ...createInitialState(),
+      rngSeed: 0,
+      runSeed: 0,
+      meta: null,
+    });
+  });
+
+  it('nova partida com semente fixa repete o mesmo começo', () => {
+    const s = createInitialState();
+    const a = applyAction(s, { type: 'newRun', seed: 12345 }, SIMULATION).state;
+    const b = applyAction({ ...s, rngSeed: 999 }, { type: 'newRun', seed: 12345 }, SIMULATION).state;
+    expect(a.runSeed).toBe(12345);
+    expect(b).toEqual(a);
+    expect(a.defense.nextWave).toEqual(createInitialState(12345).defense.nextWave);
   });
 
   it('nova partida sem ter jogado não conta como run', () => {

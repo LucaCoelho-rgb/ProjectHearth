@@ -6,7 +6,7 @@
 **Atualizado em:** 2026-12-14
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Bloco 2 da Fase 3: drops de combate, equipamentos e inventário (em andamento; equipamentos esperam as decisões do Luca)
-**Versão:** 0.3.6 (tag `v0.3.6` criada no merge do #36, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Versão:** 0.3.7 (tag `v0.3.7` criada no merge do #37, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -34,7 +34,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Concluído | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
 | Bloco 1: ficha de stats do herói com cada fonte (v0.3.4) | Concluído | [#34](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34) |
 | Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5) | Concluído | [#35](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35) |
-| Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Ervas Finas e Especiarias), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Em revisão | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
+| Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Ervas Finas e Especiarias), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Concluído | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
+| Bloco 2: ferramentas de teste: painel de debug (`?debug=1`: velocidade, +ouro, receitas, pular para a noite N, semente fixa), semente da run (save v19), copiar relatório, pratos de cada classe no Balcão (v0.3.7) | Em revisão | [#37](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/37) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.

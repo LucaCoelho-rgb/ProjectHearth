@@ -11,6 +11,8 @@ export interface UseGameResult {
   command: (command: EngineCommand) => EngineCommandResult;
   /** Segura o tempo de jogo por um motivo da UI (ex.: menu aberto). */
   setHold: (reason: string, held: boolean) => void;
+  /** Velocidade do tempo de jogo (painel de debug). */
+  setSpeed: (multiplier: number) => void;
 }
 
 export function useGame(engine: GameEngine): UseGameResult {
@@ -33,5 +35,7 @@ export function useGame(engine: GameEngine): UseGameResult {
   const command = useCallback((cmd: EngineCommand) => engine.command(cmd), [engine]);
   const setHold = useCallback((reason: string, held: boolean) => engine.setHold(reason, held), [engine]);
 
-  return { snapshot, dispatch, command, setHold };
+  const setSpeed = useCallback((multiplier: number) => engine.setSpeed(multiplier), [engine]);
+
+  return { snapshot, dispatch, command, setHold, setSpeed };
 }

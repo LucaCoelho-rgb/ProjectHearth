@@ -45,8 +45,9 @@ import { createMeta, type MetaState } from './meta';
  * v14 (preparação da Fase 3): herói sem modificadores gravados (raridade vem dos dados),
  *   com Potencial, nível e XP (neutros).
  * v15 (v0.3.0): meta-estado (prestígio, relíquias e recordes), que sobrevive ao fim da run.
+ * v19 (v0.3.7): semente inicial da run (`runSeed`), para reproduzir uma partida.
  */
-export const SCHEMA_VERSION = 18 as const;
+export const SCHEMA_VERSION = 19 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -140,6 +141,8 @@ export interface GameState {
   isPaused: boolean;
   /** Estado do RNG determinístico (uint32). */
   rngSeed: number;
+  /** Semente com que a run começou (uint32): a mesma semente repete o mesmo começo de partida. */
+  runSeed: number;
   stats: StatsState;
   /** Tempo de jogo simulado acumulado, em segundos (não conta pausa). */
   elapsedSeconds: number;
@@ -158,7 +161,8 @@ export const DEFAULT_SEED = 0x48454152; // "HEAR"
 /** Cria o estado inicial a partir do balanceamento (`src/data/balance.ts`). */
 export function createInitialState(seed: number = DEFAULT_SEED, meta: MetaState = createMeta()): GameState {
   const firstPhase = CLOCK.order[0] ?? 'day';
-  const rng = createSeededRng(normalizeSeed(seed));
+  const runSeed = normalizeSeed(seed);
+  const rng = createSeededRng(runSeed);
   const defense = createDefense(COMBAT, rollWave(1, { enemies: ENEMIES, combat: COMBAT }, rng.next));
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -188,6 +192,7 @@ export function createInitialState(seed: number = DEFAULT_SEED, meta: MetaState 
     },
     isPaused: START_PAUSED,
     rngSeed: rng.seed(),
+    runSeed,
     stats: createStats(),
     elapsedSeconds: 0,
     meta,

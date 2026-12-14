@@ -50,9 +50,16 @@ export type GameAction =
   /** Ajusta o fator de preço do slot (1 = preço recomendado). */
   | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number; section?: KitchenQueueId | undefined }
   /** Nova partida: a run recomeça do zero e o meta (prestígio, relíquias, recordes) fica. */
-  | { type: 'newRun' }
+  /** `seed` fixa a semente da nova run (painel de debug); sem ela, deriva da atual. */
+  | { type: 'newRun'; seed?: number | undefined }
   /** Apaga tudo, inclusive o meta. */
-  | { type: 'hardReset' };
+  | { type: 'hardReset' }
+  /** Debug: soma ouro. */
+  | { type: 'debugAddGold'; amount: number }
+  /** Debug: aprende todas as receitas. */
+  | { type: 'debugUnlockRecipes' }
+  /** Debug: vai para o Dia da noite `night` (noites anteriores contam como vencidas). */
+  | { type: 'debugJumpToNight'; night: number };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
 export type EngineCommand = { type: 'saveNow' } | { type: 'exportSave' } | { type: 'importSave'; payload: string };

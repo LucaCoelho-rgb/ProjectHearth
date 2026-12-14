@@ -7,11 +7,11 @@ import { createInitialState } from '../state';
 import type { ActionHandlers } from './types';
 
 export const runActions = {
-  newRun: (state, _action, config) => {
-    // Nova semente derivada da atual: a nova partida não repete a anterior.
-    const rng = createSeededRng(state.rngSeed);
+  newRun: (state, action, config) => {
+    // Nova semente derivada da atual (a nova partida não repete a anterior), ou a pedida.
+    const seed = action.seed ?? Math.floor(createSeededRng(state.rngSeed).next() * 2 ** 32);
     // O estado da run começa do zero; o meta continua, com os recordes da run que acabou.
-    return { ok: true, state: createInitialState(Math.floor(rng.next() * 2 ** 32), closeRun(state, config.score)) };
+    return { ok: true, state: createInitialState(seed, closeRun(state, config.score)) };
   },
   hardReset: (state) => {
     // Nova semente derivada da atual: a nova partida não repete a anterior.

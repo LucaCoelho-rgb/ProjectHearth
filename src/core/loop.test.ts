@@ -168,6 +168,28 @@ describe('engine', () => {
     engine.stop();
   });
 
+  it('velocidade do debug multiplica o tempo de jogo, sem perder tempo no teto de dt', () => {
+    vi.useFakeTimers();
+    let t = 0;
+    const engine = make(createMemoryStorage(), { now: () => t });
+    engine.dispatch({ type: 'setPaused', paused: false });
+    engine.setSpeed(10);
+    engine.start();
+    for (let i = 0; i < 20; i++) {
+      t += 100;
+      vi.advanceTimersByTime(100);
+    }
+    expect(engine.getSnapshot().elapsedSeconds).toBeCloseTo(20);
+    engine.setSpeed(0); // valor inválido volta ao normal
+    for (let i = 0; i < 10; i++) {
+      t += 100;
+      vi.advanceTimersByTime(100);
+    }
+    expect(engine.getSnapshot().elapsedSeconds).toBeCloseTo(21);
+    engine.stop();
+    vi.useRealTimers();
+  });
+
   it('carrega o save existente ao criar', () => {
     const storage = createMemoryStorage();
     const first = make(storage);

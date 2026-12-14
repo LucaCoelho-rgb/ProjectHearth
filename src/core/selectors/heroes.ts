@@ -1,5 +1,6 @@
 /** Seletores do Balcão: equipe, visitantes, chances de classe e upkeep. */
-import type { HeroStats } from '../../data/heroes';
+import type { HeroClassId, HeroStats } from '../../data/heroes';
+import type { RecipeId } from '../../data/recipes';
 import type { RarityId } from '../../data/rarities';
 import { damageRange, reviveCost } from '../combat';
 import { classWeights, heroStats, menuTags, potentialScore, recruitFee, xpToNext, type Hero } from '../heroes';
@@ -58,9 +59,17 @@ export interface VisitorView extends HeroCardView {
   dishName: string | null;
   /** Chegou tarde e passa a noite na taverna (só pode ser recrutado amanhã, depois de comer). */
   overnight: boolean;
+  /** Pratos com alguma tag que a classe gosta: se a receita é conhecida e se está no cardápio. */
+  likedDishes: LikedDishView[];
   fee: number;
   canRecruit: boolean;
   blocker: 'team-full' | 'gold' | null;
+}
+
+export interface LikedDishView {
+  name: string;
+  known: boolean;
+  onMenu: boolean;
 }
 
 export interface HeroesView {
@@ -70,9 +79,19 @@ export interface HeroesView {
   /** Segundos até a próxima chance de herói; null à noite. */
   nextHeroIn: number | null;
   /** Chance de cada classe se um herói aparecer agora (guiada pelas tags do cardápio). */
-  classOdds: { className: string; chance: number }[];
+  classOdds: { className: string; chance: number; likedDishes: LikedDishView[] }[];
   /** Upkeep da próxima noite: pratos e ouro necessários. */
   upkeep: { dishes: number; gold: number };
+}
+
+/** Pratos (não bebidas) com alguma tag que a classe gosta. */
+function likedDishes(classId: HeroClassId, state: GameSnapshot, config: SimulationConfig): LikedDishView[] {
+  const likes = config.classes[classId].likes;
+  const onMenu = new Set(state.menu.flatMap((e) => (e ? [e.recipeId] : [])));
+  return (Object.keys(config.recipes) as RecipeId[])
+    .filter((id) => config.recipes[id].category === 'dish')
+    .filter((id) => config.items[config.recipes[id].dishId].tags.some((t) => likes.includes(t)))
+    .map((id) => ({ name: config.recipes[id].name, known: state.knownRecipes.includes(id), onMenu: onMenu.has(id) }));
 }
 
 function heroCard(hero: Hero, config: SimulationConfig): HeroCardView {
@@ -137,6 +156,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
         secondsLeft: v.status === 'ready' ? null : Math.max(0, Math.ceil(v.timeLeft - 1e-9)),
         dishName: v.dishId ? config.items[v.dishId].name : null,
         overnight: v.overnight,
+        likedDishes: likedDishes(v.hero.classId, state, config),
         fee,
         canRecruit: v.status === 'ready' && day && blocker === null,
         blocker: v.status === 'ready' ? blocker : null,
@@ -146,6 +166,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
     classOdds: weights.map((w) => ({
       className: config.classes[w.value].names.m,
       chance: total > 0 ? w.weight / total : 0,
+      likedDishes: likedDishes(w.value, state, config),
     })),
     upkeep: {
       // Recém-recrutados já têm a 1ª noite paga pela refeição da visita.

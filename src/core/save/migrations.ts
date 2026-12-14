@@ -324,6 +324,15 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  18: (data) => {
+    // v0.3.7: semente inicial da run. Saves antigos não guardaram a original: usa a atual.
+    const state = isRecord(data.state) ? data.state : {};
+    return {
+      ...data,
+      schemaVersion: 19,
+      state: { ...state, schemaVersion: 19, runSeed: state.rngSeed },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */
