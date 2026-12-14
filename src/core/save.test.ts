@@ -368,7 +368,7 @@ describe('save', () => {
     const r = migrate({ schemaVersion: 18, savedAt: 1, state: { ...state, schemaVersion: 18 } });
     if (!r.ok) throw new Error(r.error);
     expect(r.save.state.runSeed).toBe(state.rngSeed);
-    expect(r.save.state.schemaVersion).toBe(19);
+    expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
   it('o meta sobrevive a salvar e carregar', () => {

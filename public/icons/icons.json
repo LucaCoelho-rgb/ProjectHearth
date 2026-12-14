@@ -155,5 +155,10 @@
     "martelo_da_justica",
     "zelo",
     "vingador"
+  ],
+  "equipamentos": [
+    "espada",
+    "armadura",
+    "amuleto"
   ]
 }

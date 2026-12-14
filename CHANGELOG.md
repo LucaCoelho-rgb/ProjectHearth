@@ -6,6 +6,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.8] - 2026-12-14 — Equipamentos (a): dados e drops
+Fase 3, Bloco 2, etapa (a) dos equipamentos (decisões do Luca em 2026-12-14; números finais no Bloco 6).
+- **Equipamentos:** Espada (Arma, ATQ), Armadura (DEF e HP) e Amuleto (Acessório, HP), em `src/data/equipment.ts`. Bônus = base × raridade (1 / 1,5 / 2 / 3) × (1 + 10% por nível acima do 1). Base no nível 1 Comum: Espada +2 ATQ; Armadura +2 DEF e +10 HP; Amuleto +15 HP. Sem regra fixa de 1 atributo por slot.
+- **Drop no combate:** chance = 2% × custo do inimigo (Esqueleto 2%, Zumbi 4%, Necromante 6%); o Lich sempre dropa. Raridade = a do inimigo; nível = a noite. O combate não dropa mais ingrediente. Regras em `src/core/equipment/`.
+- **Estoque:** equipamento ocupa 1 slot sozinho (não empilha), mostra slot, nível e bônus e pode ser descartado (✕). Com o estoque cheio, o drop se perde. O relatório da noite conta "equipamento(s)".
+- Ainda não dá para equipar: isso vem na etapa (c), depois do estoque/Despensa da etapa (b).
+- Ícones novos: `equipamentos/espada`, `equipamentos/armadura`, `equipamentos/amuleto`.
+- Save `schemaVersion` 20 (itens com nível no estoque).
+- Status: registra o merge do #37.
+
 ## [0.3.7] - 2026-12-14 — Ferramentas de teste
 Fase 3, Bloco 2 (QoL para testes, aprovado por Luca).
 - **Painel de debug** (só com `?debug=1` no endereço, ex.: `.../ProjectHearth/?debug=1`): velocidade 1x/2x/4x/10x, +100 de ouro, liberar todas as receitas, pular para a noite N (vai para o Dia antes dela; as noites anteriores contam como vencidas, com as receitas liberadas e a onda da noite N; heróis não ganham XP) e nova partida com uma semente escolhida. Painel novo `DebugPanel`; ações `debugAddGold`, `debugUnlockRecipes`, `debugJumpToNight` em `src/core/actions/debug.ts`; `engine.setSpeed`.

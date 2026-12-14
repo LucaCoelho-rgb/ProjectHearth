@@ -17,6 +17,8 @@ export interface ItemStack {
   itemId: ItemId;
   rarity: RarityId;
   quantity: number;
+  /** Só equipamentos: nível do item (noite em que caiu). Equipamento não empilha (quantidade 1). */
+  level?: number | undefined;
 }
 
 /** Slot vazio = `null`. O array tem sempre `slotCount` posições. */
@@ -51,7 +53,13 @@ export function addItem(
 
   for (let i = 0; i < next.length && left > 0; i++) {
     const slot = next[i];
-    if (slot && slot.itemId === itemId && slot.rarity === rarity && slot.quantity < config.maxStack) {
+    if (
+      slot &&
+      slot.itemId === itemId &&
+      slot.rarity === rarity &&
+      slot.level === undefined &&
+      slot.quantity < config.maxStack
+    ) {
       const put = Math.min(left, config.maxStack - slot.quantity);
       next[i] = { ...slot, quantity: slot.quantity + put };
       left -= put;
@@ -67,6 +75,18 @@ export function addItem(
 
   const added = Math.max(0, Math.floor(quantity)) - left;
   return { inventory: added > 0 ? next : inventory, added, lost: left };
+}
+
+/**
+ * Guarda um equipamento (não empilha): ocupa sozinho o primeiro slot vazio. Sem slot vazio,
+ * ele se perde (`lost` = 1), como qualquer item com o estoque cheio.
+ */
+export function addGear(inventory: Inventory, itemId: ItemId, rarity: RarityId, level: number): AddResult {
+  const index = inventory.indexOf(null);
+  if (index < 0) return { inventory, added: 0, lost: 1 };
+  const next = inventory.slice();
+  next[index] = { itemId, rarity, quantity: 1, level: Math.max(1, Math.floor(level)) };
+  return { inventory: next, added: 1, lost: 0 };
 }
 
 /**

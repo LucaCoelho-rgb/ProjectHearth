@@ -1,5 +1,5 @@
 import type { InventoryView } from '../../core';
-import { RARITY_CLASSES, RARITY_TEXT } from '../format';
+import { RARITY_CLASSES, RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
 
@@ -39,24 +39,44 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
                 <div className="font-bold">{slot.name}</div>
                 <div className={RARITY_TEXT[slot.rarity]}>{slot.rarityName}</div>
                 {slot.tags.length > 0 && <div className="opacity-60">{slot.tags.join(', ')}</div>}
+                {slot.gear && (
+                  <div data-gear>
+                    <div className="opacity-70">
+                      {slot.gear.slotName} · Nv {slot.gear.level}
+                    </div>
+                    {slot.gear.bonuses.map((b) => (
+                      <div key={b.stat} className="tabular-nums">
+                        +{formatNumber(b.value)} {b.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="flex items-center justify-between">
                 <span className="tabular-nums">
-                  ×{slot.quantity}
-                  <span className="opacity-50">/{inventory.maxStack}</span>
+                  {slot.gear ? (
+                    <span className="opacity-50">equipamento</span>
+                  ) : (
+                    <>
+                      ×{slot.quantity}
+                      <span className="opacity-50">/{inventory.maxStack}</span>
+                    </>
+                  )}
                 </span>
                 <span className="flex gap-1">
+                  {!slot.gear && (
+                    <button
+                      type="button"
+                      title="Descartar 1"
+                      onClick={() => onDiscard(slot.index, 1)}
+                      className="rounded border border-neutral-500 px-1 hover:bg-white"
+                    >
+                      −1
+                    </button>
+                  )}
                   <button
                     type="button"
-                    title="Descartar 1"
-                    onClick={() => onDiscard(slot.index, 1)}
-                    className="rounded border border-neutral-500 px-1 hover:bg-white"
-                  >
-                    −1
-                  </button>
-                  <button
-                    type="button"
-                    title="Descartar a pilha"
+                    title={slot.gear ? 'Descartar o equipamento' : 'Descartar a pilha'}
                     onClick={() => onDiscard(slot.index)}
                     className="rounded border border-red-500 px-1 text-red-700 hover:bg-white"
                   >

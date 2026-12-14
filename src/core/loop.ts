@@ -31,6 +31,7 @@ import { customerArrives, elapseTavern, nextDinerEvent, resolveDinerEvent, servi
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
 import type { RecipeDef, RecipeId } from '../data/recipes';
+import type { GearTables } from './equipment';
 
 /** Tudo que a simulação precisa de configuração (montado a partir de `src/data`). */
 export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes' | 'items'> {
@@ -53,6 +54,8 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   staff: StaffConfig;
   score: ScoreConfig;
   enemies: Record<EnemyId, EnemyDef>;
+  gear: GearTables['gear'];
+  gearRules: GearTables['gearRules'];
 }
 
 export interface LoopConfig {

@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { GEAR_IDS } from '../data/equipment';
+import { SIMULATION } from '../data/simulation';
+import { applyAction } from './actions';
+import { gearBonus, gearDropChance, isGear, rollGearDrop } from './equipment';
+import { makeHero } from './heroes';
+import { addGear, addItem, countUsedSlots, createInventory } from './inventory';
+import { step } from './loop';
+import { deserialize, serialize } from './save';
+import { selectInventory } from './selectors';
+import { createInitialState, type GameState } from './state';
+import { fixedRng } from './test-utils';
+
+describe('equipamentos: dados e bônus', () => {
+  it('os 3 equipamentos são itens "gear" com os 3 slots', () => {
+    expect(GEAR_IDS.every((id) => SIMULATION.items[id].kind === 'gear' && isGear(id))).toBe(true);
+    expect(new Set(GEAR_IDS.map((id) => SIMULATION.gear[id].slot))).toEqual(new Set(['arma', 'armadura', 'acessorio']));
+    expect(isGear('carne')).toBe(false);
+  });
+
+  it('bônus = base × raridade × (1 + 10% por nível acima do 1)', () => {
+    expect(gearBonus('espada', 'comum', 1, SIMULATION)).toEqual({ attack: 2 });
+    expect(gearBonus('espada', 'epico', 1, SIMULATION)).toEqual({ attack: 6 });
+    expect(gearBonus('espada', 'comum', 11, SIMULATION)).toEqual({ attack: 4 });
+    expect(gearBonus('armadura', 'incomum', 3, SIMULATION)).toEqual({ defense: 3.6, hp: 18 });
+  });
+
+  it('chance de drop = 2% × custo; chefe sempre', () => {
+    expect(gearDropChance(SIMULATION.enemies.esqueleto, SIMULATION.gearRules)).toBeCloseTo(0.02);
+    expect(gearDropChance(SIMULATION.enemies.necromante, SIMULATION.gearRules)).toBeCloseTo(0.06);
+    expect(gearDropChance(SIMULATION.enemies.lich, SIMULATION.gearRules)).toBe(1);
+  });
+
+  it('o drop tem a raridade do inimigo e o nível da noite', () => {
+    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'comum', 4, fixedRng(0.5), SIMULATION)).toBeNull();
+    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'raro', 4, fixedRng(0.01, 0), SIMULATION)).toEqual({
+      itemId: 'espada',
+      rarity: 'raro',
+      level: 4,
+    });
+  });
+});
+
+describe('equipamentos no estoque', () => {
+  const config = { slotCount: 3, maxStack: 10 };
+
+  it('equipamento ocupa um slot sozinho e não empilha', () => {
+    let inv = createInventory(config);
+    inv = addGear(inv, 'espada', 'comum', 2).inventory;
+    inv = addGear(inv, 'espada', 'comum', 2).inventory;
+    expect(countUsedSlots(inv)).toBe(2);
+    expect(inv[0]).toEqual({ itemId: 'espada', rarity: 'comum', quantity: 1, level: 2 });
+    // Itens comuns não se misturam com o slot do equipamento.
+    inv = addItem(inv, 'carne', 'comum', 3, config).inventory;
+    expect(inv[2]).toEqual({ itemId: 'carne', rarity: 'comum', quantity: 3 });
+    const full = addGear(inv, 'amuleto', 'raro', 1);
+    expect(full).toMatchObject({ added: 0, lost: 1 });
+  });
+
+  it('aparece no estoque com slot, nível e bônus, e pode ser descartado', () => {
+    const s = createInitialState();
+    s.inventory = addGear(s.inventory, 'armadura', 'incomum', 3).inventory;
+    const slot = selectInventory(s, SIMULATION).slots[0]!;
+    expect(slot.gear).toEqual({
+      slotName: 'Armadura',
+      level: 3,
+      bonuses: [
+        { stat: 'defense', name: 'Defesa', value: 3.6 },
+        { stat: 'hp', name: 'HP', value: 18 },
+      ],
+    });
+    const r = applyAction(s, { type: 'discardSlot', slotIndex: 0 }, SIMULATION);
+    expect(r.ok && r.state.inventory[0]).toBeNull();
+  });
+
+  it('sobrevive a salvar e carregar; save com equipamento sem nível é recusado', () => {
+    const s = createInitialState();
+    s.inventory = addGear(s.inventory, 'amuleto', 'epico', 7).inventory;
+    const r = deserialize(serialize(s, 1));
+    expect(r.ok && r.save.state.inventory[0]).toEqual({ itemId: 'amuleto', rarity: 'epico', quantity: 1, level: 7 });
+    const bad = createInitialState();
+    bad.inventory[0] = { itemId: 'amuleto', rarity: 'epico', quantity: 2 };
+    expect(deserialize(serialize(bad, 1)).ok).toBe(false);
+  });
+});
+
+describe('drop no combate', () => {
+  it('o Lich sempre deixa um equipamento do nível da noite; combate não dá mais ingrediente', () => {
+    let s: GameState = { ...createInitialState(7), isPaused: false };
+    s.heroes.guaranteedDone = true;
+    s.heroes.team = [makeHero(1, 'barbaro', 'epico', fixedRng(0.1), SIMULATION)];
+    s.heroes.team[0] = { ...s.heroes.team[0]!, level: 30 };
+    s.defense.nextWave = [{ enemyId: 'lich', rarity: 'comum' }];
+    s.inventory = addItem(s.inventory, 'carne_cozida_fina', 'incomum', 2, SIMULATION.inventory).inventory;
+    s = applyAction(s, { type: 'skipToNight' }, SIMULATION).state;
+    for (let t = 0; t < 45 && s.clock.phase === 'night'; t += 0.1) s = step(s, 0.1, SIMULATION);
+    expect(s.defense.lastReport).toMatchObject({ won: true, drops: 1 });
+    const gear = s.inventory.filter((x) => x && SIMULATION.items[x.itemId].kind === 'gear');
+    expect(gear).toHaveLength(1);
+    expect(gear[0]).toMatchObject({ rarity: 'comum', level: 1, quantity: 1 });
+    expect(s.inventory.some((x) => x && SIMULATION.items[x.itemId].kind === 'ingredient')).toBe(false);
+  });
+});
