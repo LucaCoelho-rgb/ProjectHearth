@@ -24,7 +24,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `classes/` | barbaro, druida, druida_urso, druida_tigre, sacerdote, paladino |
 | `funcoes/` | tank, dps, healer |
 | `inimigos/` | esqueleto, zumbi, necromante, lich |
-| `upgrades/` | muralhas, reforco, cardapio_extra, fogao, linhas, salao |
+| `upgrades/` | muralhas, reforco, cardapio_extra, fogao, linhas, salao, despensa |
 | `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras, provocar |
 | `geradores/` | cacador, coletor, garcom |
 | `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |

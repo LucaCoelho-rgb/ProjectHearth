@@ -9,6 +9,7 @@ const UPGRADE_ICONS: Record<string, string> = {
   fogao: 'fogao',
   linhas: 'linhas',
   salao: 'salao',
+  despensa: 'despensa',
 };
 
 const GENERATOR_ICONS: Record<string, string> = {

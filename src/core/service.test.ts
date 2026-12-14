@@ -168,7 +168,7 @@ describe('save v13', () => {
     const s = r.save.state;
     expect(r.save.schemaVersion).toBe(SCHEMA_VERSION);
     expect(s.staff).toEqual({ waiters: 2 });
-    expect(s.upgrades).toEqual({ muralhas: 1, reforco: 0, cardapio: 0, fogao: 0, linhas: 0, salao: 0 });
+    expect(s.upgrades).toEqual({ muralhas: 1, reforco: 0, cardapio: 0, fogao: 0, linhas: 0, salao: 0, despensa: 0 });
     expect(s.tavern).toEqual({ nextCustomerIn: 4, nextTicket: 2, diners: [diner(1, 'eating', 2)] });
     expect(s.kitchen.drinks).toEqual([]);
     expect(s.drinkMenu).toEqual([null]);

@@ -188,7 +188,15 @@ describe('partida', () => {
     const r = migrate(old);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.save.state.upgrades).toEqual({ muralhas: 0, reforco: 0, cardapio: 0, fogao: 0, linhas: 0, salao: 0 });
+    expect(r.save.state.upgrades).toEqual({
+      muralhas: 0,
+      reforco: 0,
+      cardapio: 0,
+      fogao: 0,
+      linhas: 0,
+      salao: 0,
+      despensa: 0,
+    });
     expect(r.save.state.staff).toEqual({ waiters: 0 });
     expect(r.save.state.stats).toMatchObject({ totalGold: 55, enemiesDefeated: 0, heroesRecruited: 1 });
   });

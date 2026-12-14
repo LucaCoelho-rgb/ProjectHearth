@@ -100,6 +100,8 @@ export function applyUpgrade(s: GameState, id: UpgradeId, config: SimulationConf
     };
   } else if (id === 'cardapio') {
     next = { ...next, menu: [...s.menu, ...Array.from({ length: def.perLevel }, () => null)] };
+  } else if (id === 'despensa') {
+    next = { ...next, inventory: [...s.inventory, ...Array.from({ length: def.perLevel }, () => null)] };
   } else if (id === 'fogao') {
     next = { ...next, kitchen: { ...s.kitchen, timeMultiplier: kitchenTimeMultiplier(upgrades, config) } };
   }

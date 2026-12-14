@@ -55,7 +55,8 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
       };
     }),
     used: countUsedSlots(state.inventory),
-    capacity: config.inventory.slotCount,
+    // Slots da base mais os da Despensa (o array do estoque cresce com o upgrade).
+    capacity: state.inventory.length,
     maxStack: config.inventory.maxStack,
     itemsLost: state.stats.itemsLost,
   };

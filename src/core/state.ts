@@ -47,8 +47,9 @@ import { createMeta, type MetaState } from './meta';
  * v15 (v0.3.0): meta-estado (prestígio, relíquias e recordes), que sobrevive ao fim da run.
  * v19 (v0.3.7): semente inicial da run (`runSeed`), para reproduzir uma partida.
  * v20 (v0.3.8): equipamentos no estoque (itens com nível, 1 por slot).
+ * v21 (v0.3.9): upgrade Despensa (estoque cresce 4 slots por nível).
  */
-export const SCHEMA_VERSION = 20 as const;
+export const SCHEMA_VERSION = 21 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

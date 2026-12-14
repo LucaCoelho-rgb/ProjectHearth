@@ -108,7 +108,8 @@
     "cardapio_extra",
     "fogao",
     "linhas",
-    "salao"
+    "salao",
+    "despensa"
   ],
   "areas": [
     "floresta",
