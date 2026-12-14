@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import {
+  bugReportText,
   isPhaseAdvance,
+  selectDebug,
   selectClock,
   selectPhaseTransition,
   selectRunSummary,
@@ -10,6 +12,7 @@ import {
 } from '../core';
 import { LOOP } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
+import { DebugPanel } from './components/DebugPanel';
 import { DefeatScreen } from './components/DefeatScreen';
 import { SavePanel } from './components/SavePanel';
 import { StartMenu } from './components/StartMenu';
@@ -45,8 +48,25 @@ const TAB_CONTENT: Record<TabId, ComponentType<TabProps>> = {
 
 const TRANSITION_MS = LOOP.transitionSeconds * 1000;
 
+/** Painel de debug: só com `?debug=1` no endereço (ferramenta de teste). */
+const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
+
 export function App({ engine }: { engine: GameEngine }) {
-  const { snapshot, dispatch, command, setHold } = useGame(engine);
+  const { snapshot, dispatch, command, setHold, setSpeed } = useGame(engine);
+  const [speed, setSpeedState] = useState(1);
+  const changeSpeed = (value: number) => {
+    setSpeedState(value);
+    setSpeed(value);
+  };
+  const getReport = () => {
+    const exported = command({ type: 'exportSave' });
+    return bugReportText(snapshot, SIMULATION, {
+      version: __APP_VERSION__,
+      savedAt: new Date().toLocaleString('pt-BR'),
+      save: exported.type === 'exported' ? exported.payload : '(falhou ao exportar)',
+      ...(speed === 1 ? {} : { note: `velocidade ${speed}x` }),
+    });
+  };
   const clock = selectClock(snapshot, SIMULATION.clock);
   const [tab, setTab] = useState<TabId>('taverna');
   const [menuOpen, setMenuOpen] = useState(true);
@@ -122,8 +142,19 @@ export function App({ engine }: { engine: GameEngine }) {
           </header>
           <TabBar tabs={TABS} active={tab} onSelect={setTab} />
           <ActiveTab snapshot={snapshot} dispatch={dispatch} />
-          <footer className="border-t-2 border-neutral-300 pt-4">
-            <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} />
+          <footer className="space-y-4 border-t-2 border-neutral-300 pt-4">
+            {DEBUG && (
+              <DebugPanel
+                view={selectDebug(snapshot, SIMULATION)}
+                speed={speed}
+                onSpeed={changeSpeed}
+                onAddGold={(amount) => dispatch({ type: 'debugAddGold', amount })}
+                onUnlockRecipes={() => dispatch({ type: 'debugUnlockRecipes' })}
+                onJumpToNight={(n) => dispatch({ type: 'debugJumpToNight', night: n })}
+                onNewRunWithSeed={(seed) => dispatch({ type: 'newRun', seed })}
+              />
+            )}
+            <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} getReport={getReport} />
           </footer>
         </main>
       )}

@@ -6,9 +6,11 @@ import { LOAD_ERRORS } from '../loadErrors';
 interface Props {
   command: (command: EngineCommand) => EngineCommandResult;
   onHardReset: () => void;
+  /** Texto do relatório para bugs (versão, semente, momento da partida e save). */
+  getReport: () => string;
 }
 
-export function SavePanel({ command, onHardReset }: Props) {
+export function SavePanel({ command, onHardReset, getReport }: Props) {
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -29,6 +31,17 @@ export function SavePanel({ command, onHardReset }: Props) {
       setMessage('Save exportado e copiado para a área de transferência.');
     } catch {
       setMessage('Save exportado abaixo. Copie o texto manualmente.');
+    }
+  };
+
+  const copyReport = async () => {
+    const report = getReport();
+    setText(report);
+    try {
+      await navigator.clipboard.writeText(report);
+      setMessage('Relatório copiado: cole na mensagem do bug.');
+    } catch {
+      setMessage('Relatório abaixo. Copie o texto manualmente.');
     }
   };
 
@@ -65,6 +78,9 @@ export function SavePanel({ command, onHardReset }: Props) {
         </button>
         <button type="button" className={button} onClick={importSave}>
           Importar
+        </button>
+        <button type="button" className={button} onClick={copyReport} data-copy-report>
+          <Icon name="basicos/relatorio" /> Copiar relatório
         </button>
         <button
           type="button"

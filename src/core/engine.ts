@@ -42,6 +42,8 @@ export interface GameEngine {
    * houver algum motivo ativo, o tempo real não entra na simulação nem no autosave.
    */
   setHold(reason: string, held: boolean): void;
+  /** Velocidade do tempo de jogo (1 = normal; o painel de debug usa 2, 4 e 10). */
+  setSpeed(multiplier: number): void;
 }
 
 export interface EngineOptions {
@@ -69,6 +71,7 @@ export function createEngine(options: EngineOptions): GameEngine {
   let lastTime = 0;
   let sinceAutosave = 0;
   const holds = new Set<string>();
+  let speed = 1;
   /** Até quando (em `now()`) o jogo fica parado no aviso de transição de fase. */
   let transitionUntil = -Infinity;
 
@@ -96,7 +99,10 @@ export function createEngine(options: EngineOptions): GameEngine {
     // Menu aberto ou aviso de transição na tela: o tempo real passa sem virar tempo de jogo.
     if (holds.size > 0 || t < transitionUntil) return;
     const before = state;
-    state = advance(state, rawDt, simulation, loop, { stopAtPhaseChange: loop.transitionSeconds > 0 });
+    // Com velocidade, o teto de dt por tick sobe junto, para o tempo extra não se perder.
+    const dt = speed === 1 ? rawDt : Math.min(Math.max(0, rawDt), loop.maxDtSeconds) * speed;
+    const tickLoop = speed === 1 ? loop : { ...loop, maxDtSeconds: loop.maxDtSeconds * speed };
+    state = advance(state, dt, simulation, tickLoop, { stopAtPhaseChange: loop.transitionSeconds > 0 });
     holdOnPhaseAdvance(before, t);
     sinceAutosave += Math.min(Math.max(0, rawDt), loop.maxDtSeconds);
     if (sinceAutosave + EPS >= loop.autosaveSeconds) save();
@@ -152,6 +158,9 @@ export function createEngine(options: EngineOptions): GameEngine {
     setHold(reason, held) {
       if (held) holds.add(reason);
       else holds.delete(reason);
+    },
+    setSpeed(multiplier) {
+      speed = Number.isFinite(multiplier) && multiplier > 0 ? multiplier : 1;
     },
   };
 }

@@ -87,7 +87,10 @@
     "nova_partida",
     "importar",
     "bebidas",
-    "lotacao"
+    "lotacao",
+    "debug",
+    "relatorio",
+    "velocidade"
   ],
   "habilidades": [
     "golpe_brutal",

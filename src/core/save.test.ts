@@ -363,6 +363,14 @@ describe('save', () => {
     });
   });
 
+  it('migra do schema 18: a semente da run vira a semente atual do RNG', () => {
+    const { runSeed: _runSeed, ...state } = createInitialState(5);
+    const r = migrate({ schemaVersion: 18, savedAt: 1, state: { ...state, schemaVersion: 18 } });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.runSeed).toBe(state.rngSeed);
+    expect(r.save.state.schemaVersion).toBe(19);
+  });
+
   it('o meta sobrevive a salvar e carregar', () => {
     const state = createInitialState();
     state.meta = { prestigePoints: 5, relics: { a: 1 }, records: { runs: 2, bestScore: 300, bestNights: 3 } };

@@ -6,6 +6,15 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.7] - 2026-12-14 — Ferramentas de teste
+Fase 3, Bloco 2 (QoL para testes, aprovado por Luca).
+- **Painel de debug** (só com `?debug=1` no endereço, ex.: `.../ProjectHearth/?debug=1`): velocidade 1x/2x/4x/10x, +100 de ouro, liberar todas as receitas, pular para a noite N (vai para o Dia antes dela; as noites anteriores contam como vencidas, com as receitas liberadas e a onda da noite N; heróis não ganham XP) e nova partida com uma semente escolhida. Painel novo `DebugPanel`; ações `debugAddGold`, `debugUnlockRecipes`, `debugJumpToNight` em `src/core/actions/debug.ts`; `engine.setSpeed`.
+- **Semente da run:** o estado guarda a semente com que a partida começou (`runSeed`); a mesma semente repete o mesmo começo. Save `schemaVersion` 19 (saves antigos usam a semente atual do RNG).
+- **Copiar relatório** (painel Save): copia versão, data, semente, Dia/noites/ouro/HP, equipe e o save exportado, para colar quando achar um bug.
+- **Balcão:** a chance de cada classe agora lista os pratos de que ela gosta e se cada um está no cardápio, fora dele ou com a receita ainda não aprendida; o herói esperando mostra os mesmos pratos.
+- Ícones novos: `basicos/debug`, `basicos/relatorio`, `basicos/velocidade`.
+- Status: registra o merge do #36.
+
 ## [0.3.6] - 2026-12-14 — Início do Bloco 2: ajustes de teste, Colinas e ícones
 Fase 3, Bloco 2, etapa 1 (ajustes pedidos por Luca antes dos equipamentos).
 - **Ícones:** os SVGs passam a ser embutidos no jogo no build (`src/ui/iconSources.ts`) em vez de baixados um a um por URL (máscara CSS). Some o caso de ícone vazio por falha/atraso de download ou endereço base. Ícone com nome inexistente vira um quadrado tracejado, com aviso no console em dev, e um teste novo (`src/ui/icons.test.ts`) falha se a UI pedir um ícone que não existe.

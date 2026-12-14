@@ -1,4 +1,4 @@
-import type { HeroesView } from '../../core';
+import type { HeroesView, LikedDishView } from '../../core';
 import { HeroCard } from './HeroCard';
 import { Icon } from '../Icon';
 import { formatNumber } from '../format';
@@ -12,6 +12,16 @@ interface Props {
 
 const BLOCKERS = { 'team-full': 'equipe cheia', gold: 'ouro insuficiente' } as const;
 
+/** "Bife Temperado (no cardápio)", "Salada de Frutas (receita ainda não aprendida)"... */
+function dishList(dishes: readonly LikedDishView[]): string {
+  if (dishes.length === 0) return 'nenhum prato';
+  return dishes
+    .map(
+      (d) => `${d.name} (${d.onMenu ? 'no cardápio' : d.known ? 'fora do cardápio' : 'receita ainda não aprendida'})`,
+    )
+    .join(', ');
+}
+
 export function VisitorsPanel({ heroes, onRecruit, onInspect }: Props) {
   return (
     <section className="rounded border border-neutral-400 p-4" data-visitors>
@@ -23,11 +33,16 @@ export function VisitorsPanel({ heroes, onRecruit, onInspect }: Props) {
           {heroes.nextHeroIn === null ? 'À noite não chegam heróis' : `Próxima chance em ${heroes.nextHeroIn}s`}
         </span>
       </div>
-      <p className="mb-2 text-xs opacity-70">
-        Se aparecer um herói agora:{' '}
-        {heroes.classOdds.map((o) => `${o.className} ${Math.round(o.chance * 100)}%`).join(' · ')}. As tags dos pratos
-        prontos no cardápio atraem as classes que gostam delas.
-      </p>
+      <div className="mb-2 text-xs opacity-70" data-class-odds>
+        <p>Se aparecer um herói agora (as tags dos pratos prontos no cardápio atraem as classes que gostam delas):</p>
+        <ul className="ml-4 list-disc">
+          {heroes.classOdds.map((o) => (
+            <li key={o.className}>
+              {o.className} {Math.round(o.chance * 100)}%: gosta de {dishList(o.likedDishes)}
+            </li>
+          ))}
+        </ul>
+      </div>
       {heroes.visitors.length === 0 ? (
         <p className="text-sm opacity-60">Nenhum herói por aqui.</p>
       ) : (
@@ -55,6 +70,11 @@ export function VisitorsPanel({ heroes, onRecruit, onInspect }: Props) {
                       (v.overnight
                         ? `Satisfeito com ${v.dishName}.`
                         : `Satisfeito com ${v.dishName}. Fica até a noite.`)}
+                    {v.status === 'waiting' && (
+                      <span className="block text-xs opacity-70" data-liked-dishes>
+                        Gosta de: {dishList(v.likedDishes)}
+                      </span>
+                    )}
                     {v.overnight && heroes.nextHeroIn === null && (
                       <span className="block text-xs opacity-70">Recrutável amanhã, depois de comer de novo.</span>
                     )}

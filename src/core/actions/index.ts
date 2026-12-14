@@ -6,6 +6,7 @@
 import type { SimulationConfig } from '../loop';
 import type { GameState } from '../state';
 import { collectionActions } from './collection';
+import { debugActions } from './debug';
 import { heroActions } from './heroes';
 import { kitchenActions } from './kitchen';
 import { menuActions } from './menu';
@@ -24,6 +25,7 @@ const HANDLERS: ActionHandlers = {
   ...heroActions,
   ...tavernActions,
   ...collectionActions,
+  ...debugActions,
 };
 
 export function applyAction(state: GameState, action: GameAction, config: SimulationConfig): ActionResult {
