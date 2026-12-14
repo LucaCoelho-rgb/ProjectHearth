@@ -1,6 +1,6 @@
 # Ícones do Hearth (rascunho v1)
 
-Conjunto simples de ícones SVG para representar e separar os conceitos do jogo. Desde a v0.2.6 eles aparecem na UI pelo componente `Icon` (`src/ui/Icon.tsx`).
+Conjunto simples de ícones SVG para representar e separar os conceitos do jogo. Desde a v0.2.6 eles aparecem na UI pelo componente `Icon` (`src/ui/Icon.tsx`). Desde a v0.3.6 os SVGs são embutidos no bundle no build (`src/ui/iconSources.ts`), sem download de cada arquivo; um teste (`src/ui/icons.test.ts`) falha se a UI pedir um ícone que não existe.
 
 - **Ver todos:** abra `/icons/preview.html` com `npm run dev` (ou, depois do merge, em https://lucacoelho-rgb.github.io/ProjectHearth/icons/preview.html). A página lê `icons.json`, então precisa de servidor; abrir o arquivo direto do disco não carrega os ícones.
 - **Onde ficam:** `public/icons/<categoria>/<id>.svg`. O nome do arquivo é o mesmo id usado em `src/data/` (ex.: `ingredientes/ervas_finas.svg`, `pratos/file_especiarias.svg`).
@@ -30,7 +30,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
 | `talentos/` | os 40 talentos da árvore (mesmo id de `src/data/talents.ts`) |
 | `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao |
-| `areas/` | floresta |
+| `areas/` | floresta, colinas |
 
 ## Tinta por raridade
 

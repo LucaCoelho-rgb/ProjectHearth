@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { AREAS } from '../data/areas';
 import { SIMULATION } from '../data/simulation';
 import { RECIPES } from '../data/recipes';
 import { rollDrop } from './generators';
 import { createSeededRng } from './rng';
 import { ingredientValue, scarcityWeights } from './scarcity';
+
+/** Todas as plantas numa lista só (como era a Floresta antes das Colinas): testa o sorteio em si. */
+const ALL_PLANTS = ['ervas', 'ervas_finas', 'especiarias', 'frutas', 'cevada'] as const;
 
 describe('escassez pelo preço dos pratos', () => {
   it('valor = menor preço por unidade entre os pratos que usam o ingrediente', () => {
@@ -31,7 +33,7 @@ describe('escassez pelo preço dos pratos', () => {
     const rng = createSeededRng(9);
     const counts: Record<string, number> = {};
     for (let i = 0; i < 40_000; i++) {
-      const d = rollDrop(rng.next, AREAS.floresta.outputs.gatherer, SIMULATION);
+      const d = rollDrop(rng.next, ALL_PLANTS, SIMULATION);
       const key = `${d.itemId}:${d.rarity}`;
       counts[key] = (counts[key] ?? 0) + 1;
     }

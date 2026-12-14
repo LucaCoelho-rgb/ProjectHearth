@@ -3,14 +3,23 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-13
+**Atualizado em:** 2026-12-14
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 2 da Fase 3: drops de combate, equipamentos e inventário
-**Versão:** 0.3.5 (tag `v0.3.5` criada no merge do #35, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 2 da Fase 3: drops de combate, equipamentos e inventário (em andamento; equipamentos esperam as decisões do Luca)
+**Versão:** 0.3.6 (tag `v0.3.6` criada no merge do #36, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
-Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começa por uma preparação estrutural do core em 3 PRs pequenos (v0.3.0).
+Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma preparação estrutural do core em 3 PRs pequenos (v0.3.0).
+
+| Bloco | Conteúdo | Status |
+|---|---|---|
+| 1 | Leveling, Potencial, ficha de stats e talentos | Concluído |
+| 2 | Drops de combate, equipamentos e estoque | Em andamento |
+| 3 | Runs, pontuação, prestígio e relíquias | A fazer |
+| 4 | Progresso offline e automações temporárias | A fazer |
+| 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | A fazer |
+| 6 | Rebalanceamento geral (fechamento do MVP) | A fazer |
 
 ## Passos da Fase 3 (em andamento)
 
@@ -24,7 +33,8 @@ Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e re
 | Bloco 1: sorteio do Potencial e nota consolidada (v0.3.2) | Concluído | [#32](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/32) |
 | Ajuste: herói que chega tarde demais para comer antes da noite pernoita na taverna; save v17 (v0.3.3) | Concluído | [#33](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/33) |
 | Bloco 1: ficha de stats do herói com cada fonte (v0.3.4) | Concluído | [#34](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34) |
-| Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5) | Em revisão | [#35](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35) |
+| Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5) | Concluído | [#35](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35) |
+| Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Especiarias e Cevada), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Em revisão | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -63,6 +73,9 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Cronograma da Fase 3 (2026-12-14):** novo Bloco 5 "Rework dos vilões" (talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites); o rebalanceamento geral passa a ser o Bloco 6.
+- **Colinas (2026-12-14):** nova área com metade dos ingredientes da coleta, sem outras diferenças por enquanto. Floresta: Ervas, Ervas Finas, Frutas; Colinas: Especiarias, Cevada; Carne nas duas. Coleta 6–8s (era 5–7s).
+- **Heróis pelo cardápio (2026-12-14):** peso de classe por tag volta a 3 (v0.2.3; estava 1,5 desde a v0.2.9).
 - **Preparação da Fase 3 (2026-12-12):** 3 PRs pequenos (A organização, B stats em etapas, C run/meta) como um passo só, v0.3.0.
 - **Fome (2026-12-12):** aplica no fim do cálculo, −50% do ataque final.
 - **Potencial (2026-12-12):** só HP, ATQ e DEF (velocidade fora); atributos futuros (Intelecto, Agilidade) entram pelos dados.

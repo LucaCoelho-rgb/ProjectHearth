@@ -118,7 +118,7 @@ export function App({ engine }: { engine: GameEngine }) {
           />
           <header className="flex items-baseline justify-between">
             <h1 className="text-xl font-bold">Hearth</h1>
-            <p className="text-sm opacity-70">Greybox da Fase 2 · v{__APP_VERSION__}</p>
+            <p className="text-sm opacity-70">Greybox da Fase 3 · v{__APP_VERSION__}</p>
           </header>
           <TabBar tabs={TABS} active={tab} onSelect={setTab} />
           <ActiveTab snapshot={snapshot} dispatch={dispatch} />

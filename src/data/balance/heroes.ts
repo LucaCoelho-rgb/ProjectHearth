@@ -11,8 +11,9 @@ export const HEROES: HeroConfig = {
   arrivalChance: 0.5,
   waitSeconds: 20,
   eatingSeconds: 5,
-  // Reduzido de 3 para 1,5 após o playtest (v0.2.9): times saíam quase de uma classe só.
-  tagWeightBonus: 1.5,
+  // 3 (v0.2.3) → 1,5 (v0.2.9, times saíam quase de uma classe só) → 3 de novo (Luca, 2026-12-14):
+  // com 1,5 apareciam muitos heróis que ainda não dava para recrutar por falta do prato que eles gostam.
+  tagWeightBonus: 3,
   teamLimit: 4,
   // Fome: multiplica o ataque final por (1 + isto), depois de todas as fontes (Luca, 2026-12-12).
   hungryAttackPercent: -0.5,
@@ -21,7 +22,7 @@ export const HEROES: HeroConfig = {
 
 /**
  * Nível dos heróis na run (Fase 3, Bloco 1, aprovado pelo Luca em 2026-12-13; números finais
- * no rebalanceamento do Bloco 5). XP por inimigo fica em src/data/enemies.ts.
+ * no rebalanceamento do Bloco 6 da Fase 3). XP por inimigo fica em src/data/enemies.ts.
  * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% de HP, ATQ e DEF.
  */
 export const LEVELING: LevelingConfig = {

@@ -6,18 +6,50 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.5",
-    "tag": "v0.3.5",
+    "current": "0.3.6",
+    "tag": "v0.3.6",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-14",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
-    "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
+    "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block2",
-    "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 herói que pernoita (ajuste), v0.3.4 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
+    "note": "Bloco 1 concluído na v0.3.5 (#35). Bloco 2 começou em 2026-12-14 com a v0.3.6 (ajustes de teste, Colinas, ícones embutidos); equipamentos esperam as decisões do Luca. Cronograma atualizado em 2026-12-14: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
+    "blocks": [
+      {
+        "id": 1,
+        "name": "Leveling, Potencial, ficha de stats e talentos",
+        "status": "done"
+      },
+      {
+        "id": 2,
+        "name": "Drops de combate, equipamentos e estoque",
+        "status": "in_progress"
+      },
+      {
+        "id": 3,
+        "name": "Runs, pontuação, prestígio e relíquias",
+        "status": "todo"
+      },
+      {
+        "id": 4,
+        "name": "Progresso offline e automações temporárias",
+        "status": "todo"
+      },
+      {
+        "id": 5,
+        "name": "Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites",
+        "status": "todo"
+      },
+      {
+        "id": 6,
+        "name": "Rebalanceamento geral (fechamento do MVP)",
+        "status": "todo"
+      }
+    ]
   },
   "steps": [
     {
@@ -212,8 +244,14 @@
     {
       "id": "phase3-block1-talents",
       "title": "Fase 3, Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5)",
-      "status": "in_review",
+      "status": "done",
       "pr": 35
+    },
+    {
+      "id": "phase3-block2-adjustments",
+      "title": "Fase 3, Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Especiarias e Cevada), coleta 6–8s, peso de classe por tag volta a 3, texto \"Greybox da Fase 3\" (v0.3.6)",
+      "status": "in_review",
+      "pr": 36
     }
   ],
   "pullRequests": [
@@ -424,8 +462,14 @@
     {
       "number": 35,
       "title": "Fase 3, Bloco 1: árvore de talentos (v0.3.5)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35"
+    },
+    {
+      "number": 36,
+      "title": "Fase 3, Bloco 2: ajustes de teste, Colinas e ícones embutidos (v0.3.6)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36"
     }
   ],
   "decisions": [
@@ -752,6 +796,18 @@
     {
       "id": "talent-tree",
       "decision": "Luca em 2026-12-13: árvore de talentos como proposta no doc: 2 caminhos por classe (Fúria/Berserker, Urso/Tigre, Luz/Sombra, Proteção/Retribuição), 3 fileiras (2 + 2 + 1 talento final; abrem com 0, 2 e 4 pontos no caminho), 1 ponto a cada 3 níveis, aprender só de Dia, respec por 20 de ouro × pontos gastos, talentos zeram com a run. Os 40 talentos lançados juntos."
+    },
+    {
+      "id": "phase3-schedule",
+      "decision": "Luca em 2026-12-14: novo Bloco 5 \"Rework dos vilões\" (talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites, para evitar monstro forte cedo demais por sorte); o rebalanceamento geral passa a ser o Bloco 6."
+    },
+    {
+      "id": "area-colinas",
+      "decision": "Luca em 2026-12-14: nova área Colinas com metade dos ingredientes da coleta, sem outras diferenças por enquanto (exceção ao bloqueio de áreas novas da spec). Floresta: Ervas, Ervas Finas, Frutas; Colinas: Especiarias, Cevada; Carne nas duas. Coleta 6–8s (era 5–7s)."
+    },
+    {
+      "id": "hero-tag-weight",
+      "decision": "Luca em 2026-12-14: peso de classe por tag do cardápio volta a 3 (v0.2.3; estava 1,5 desde a v0.2.9)."
     }
   ],
   "outOfScopePhase1": [
