@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.9] - 2026-12-14 — Equipamentos (b): Despensa
+Fase 3, Bloco 2, etapa (b) dos equipamentos.
+- **Despensa:** melhoria nova da taverna, +4 slots no estoque por nível (Luca, 2026-12-14). Valores iniciais: 3 níveis, custo base 40g (×1,6 por nível, como as outras). O estoque passa de 20 até 32 slots.
+- Descarte: equipamentos e pilhas já saem do estoque pelo ✕ (só some; venda fica para o futuro).
+- Ícone novo `upgrades/despensa`. Save `schemaVersion` 21 (Despensa no nível 0; o tamanho do estoque é conferido contra a Despensa).
+- Status: registra o merge do #38.
+
 ## [0.3.8] - 2026-12-14 — Equipamentos (a): dados e drops
 Fase 3, Bloco 2, etapa (a) dos equipamentos (decisões do Luca em 2026-12-14; números finais no Bloco 6).
 - **Equipamentos:** Espada (Arma, ATQ), Armadura (DEF e HP) e Amuleto (Acessório, HP), em `src/data/equipment.ts`. Bônus = base × raridade (1 / 1,5 / 2 / 3) × (1 + 10% por nível acima do 1). Base no nível 1 Comum: Espada +2 ATQ; Armadura +2 DEF e +10 HP; Amuleto +15 HP. Sem regra fixa de 1 atributo por slot.

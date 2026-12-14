@@ -4,7 +4,7 @@
  * O efeito de cada um está em src/core/upgrades.ts.
  */
 /** O antigo upgrade Garçom virou gerador na v0.2.12 (ver `STAFF` em balance.ts). */
-export const UPGRADE_IDS = ['muralhas', 'reforco', 'cardapio', 'fogao', 'linhas', 'salao'] as const;
+export const UPGRADE_IDS = ['muralhas', 'reforco', 'cardapio', 'fogao', 'linhas', 'salao', 'despensa'] as const;
 export type UpgradeId = (typeof UPGRADE_IDS)[number];
 
 export interface UpgradeDef {
@@ -66,5 +66,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
     maxLevel: 3,
     baseCost: 45,
     perLevel: 1,
+  },
+  // Fase 3, Bloco 2 (Luca, 2026-12-14: +4 slots por nível). Níveis e custo iniciais; finais no Bloco 6.
+  despensa: {
+    id: 'despensa',
+    name: 'Despensa',
+    text: '+4 slots no estoque',
+    maxLevel: 3,
+    baseCost: 40,
+    perLevel: 4,
   },
 };

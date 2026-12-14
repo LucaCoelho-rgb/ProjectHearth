@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.8",
-    "tag": "v0.3.8",
+    "current": "0.3.9",
+    "tag": "v0.3.9",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-14",
@@ -262,8 +262,14 @@
     {
       "id": "phase3-block2-gear-drops",
       "title": "Fase 3, Bloco 2, equipamentos (a): Espada/Armadura/Amuleto com bônus por raridade e nível, drop ≈ 2% × custo (Lich sempre) no lugar do ingrediente, equipamento ocupa 1 slot do estoque, save v20 (v0.3.8)",
-      "status": "in_review",
+      "status": "done",
       "pr": 38
+    },
+    {
+      "id": "phase3-block2-pantry",
+      "title": "Fase 3, Bloco 2, equipamentos (b): melhoria Despensa (+4 slots de estoque por nível, 3 níveis, base 40g), save v21 (v0.3.9)",
+      "status": "in_review",
+      "pr": 39
     }
   ],
   "pullRequests": [
@@ -492,8 +498,14 @@
     {
       "number": 38,
       "title": "v0.3.8: equipamentos (a): dados e drops",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/38"
+    },
+    {
+      "number": 39,
+      "title": "v0.3.9: equipamentos (b): Despensa",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/39"
     }
   ],
   "decisions": [

@@ -6,7 +6,7 @@ import { gearBonus, gearDropChance, isGear, rollGearDrop } from './equipment';
 import { makeHero } from './heroes';
 import { addGear, addItem, countUsedSlots, createInventory } from './inventory';
 import { step } from './loop';
-import { deserialize, serialize } from './save';
+import { deserialize, migrate, serialize } from './save';
 import { selectInventory } from './selectors';
 import { createInitialState, type GameState } from './state';
 import { fixedRng } from './test-utils';
@@ -99,5 +99,40 @@ describe('drop no combate', () => {
     expect(gear).toHaveLength(1);
     expect(gear[0]).toMatchObject({ rarity: 'comum', level: 1, quantity: 1 });
     expect(s.inventory.some((x) => x && SIMULATION.items[x.itemId].kind === 'ingredient')).toBe(false);
+  });
+});
+
+describe('Despensa (+4 slots no estoque)', () => {
+  it('cada nível aumenta o estoque em 4 slots vazios, até o nível máximo', () => {
+    let s: GameState = { ...createInitialState(), resources: { gold: 10_000 } };
+    const base = s.inventory.length;
+    s.inventory = addItem(s.inventory, 'carne', 'comum', 3, SIMULATION.inventory).inventory;
+    for (let level = 1; level <= SIMULATION.upgrades.despensa.maxLevel; level++) {
+      const r = applyAction(s, { type: 'buyUpgrade', upgradeId: 'despensa' }, SIMULATION);
+      if (!r.ok) throw new Error(r.error);
+      s = r.state;
+      expect(s.inventory).toHaveLength(base + 4 * level);
+      expect(selectInventory(s, SIMULATION).capacity).toBe(base + 4 * level);
+    }
+    expect(s.inventory[0]).toEqual({ itemId: 'carne', rarity: 'comum', quantity: 3 });
+    const max = applyAction(s, { type: 'buyUpgrade', upgradeId: 'despensa' }, SIMULATION);
+    expect(max.ok === false && max.error).toBe('max-level');
+    // O estoque maior sobrevive a salvar e carregar.
+    const loaded = deserialize(serialize(s, 1));
+    expect(loaded.ok && loaded.save.state.inventory).toHaveLength(s.inventory.length);
+  });
+
+  it('save com estoque de tamanho diferente do que a Despensa dá é recusado', () => {
+    const s = createInitialState();
+    s.inventory = [...s.inventory, null, null, null, null];
+    expect(deserialize(serialize(s, 1)).ok).toBe(false);
+  });
+
+  it('migra do schema 20: Despensa no nível 0', () => {
+    const { despensa: _d, ...upgrades } = createInitialState().upgrades;
+    const state = { ...createInitialState(), schemaVersion: 20, upgrades };
+    const r = migrate({ schemaVersion: 20, savedAt: 1, state });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.upgrades.despensa).toBe(0);
   });
 });

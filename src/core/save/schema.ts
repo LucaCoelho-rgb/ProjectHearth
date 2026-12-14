@@ -235,7 +235,7 @@ const gameState = z
     resources: recordOf(RESOURCE_IDS, nonNegative),
     generators: recordOf(GENERATOR_IDS, generator),
     collectionArea: z.enum(AREA_IDS),
-    inventory: z.array(itemStack.nullable()).length(INVENTORY.slotCount),
+    inventory: z.array(itemStack.nullable()).min(INVENTORY.slotCount),
     knownRecipes: z.array(recipeId),
     menu: z.array(menuEntry.nullable()),
     drinkMenu: z.array(menuEntry.nullable()).length(MENU.drinkSlots),
@@ -261,6 +261,10 @@ const gameState = z
     // O cardápio tem os slots da base mais os comprados com o upgrade Cardápio.
     if (s.menu.length !== MENU.slots + s.upgrades.cardapio * UPGRADES.cardapio.perLevel) {
       ctx.addIssue({ code: 'custom', path: ['menu'], message: 'número de slots não bate com o upgrade' });
+    }
+    // O estoque tem os slots da base mais os da Despensa.
+    if (s.inventory.length !== INVENTORY.slotCount + s.upgrades.despensa * UPGRADES.despensa.perLevel) {
+      ctx.addIssue({ code: 'custom', path: ['inventory'], message: 'número de slots não bate com a Despensa' });
     }
     for (const [key, category] of [
       ['menu', 'dish'],

@@ -338,6 +338,16 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const state = isRecord(data.state) ? data.state : {};
     return { ...data, schemaVersion: 20, state: { ...state, schemaVersion: 20 } };
   },
+  20: (data) => {
+    // v0.3.9: upgrade Despensa no nível 0 (o estoque continua com os slots da base).
+    const state = isRecord(data.state) ? data.state : {};
+    const upgrades = isRecord(state.upgrades) ? state.upgrades : {};
+    return {
+      ...data,
+      schemaVersion: 21,
+      state: { ...state, schemaVersion: 21, upgrades: { ...upgrades, despensa: 0 } },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */
