@@ -6,6 +6,15 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.10] - 2026-12-14 — Equipamentos (c): equipar heróis
+Fase 3, Bloco 2, etapa (c) dos equipamentos. Fecha o Bloco 2.
+- **Slots no herói:** Arma, Armadura e Acessório. Qualquer classe usa qualquer item (por enquanto).
+- **Painel de equipar** (botão "Equipar (n/3)" em cada herói da equipe, no Balcão): mostra o que está em cada slot e os itens do estoque que servem nele. Equipar e tirar só de Dia; trocar devolve o item antigo ao mesmo lugar do estoque; tirar precisa de um slot livre. Painel novo `EquipmentPanel`; ações `equipItem` e `unequipItem`; seletor `selectHeroEquipment`.
+- **Ficha de stats:** a linha "Itens equipados" passa a contar. O bônus é fixo e entra depois da raridade do herói: (base × Potencial × raridade + itens) × (1 + % de nível e talentos).
+- **Dispensar** devolve os itens ao estoque; o que não couber se perde (conta em itens perdidos).
+- Ícone novo `basicos/equipamento`. Save `schemaVersion` 22 (heróis com os 3 slots vazios).
+- Status: registra o merge do #39.
+
 ## [0.3.9] - 2026-12-14 — Equipamentos (b): Despensa
 Fase 3, Bloco 2, etapa (b) dos equipamentos.
 - **Despensa:** melhoria nova da taverna, +4 slots no estoque por nível (Luca, 2026-12-14). Valores iniciais: 3 níveis, custo base 40g (×1,6 por nível, como as outras). O estoque passa de 20 até 32 slots.

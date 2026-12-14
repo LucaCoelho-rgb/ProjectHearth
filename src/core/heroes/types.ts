@@ -1,5 +1,7 @@
 /** Tipos dos heróis: herói, visitante, estado da equipe, configuração e tabelas. */
+import type { GearSlotId } from '../../data/equipment';
 import type { ItemDef, ItemId } from '../../data/items';
+import type { EquippedItem, GearTables } from '../equipment';
 import type { Gender, HeroClassDef, HeroClassId, HeroRarityDef, HeroStatId, HeroStatRule } from '../../data/heroes';
 import type { StatPotential } from '../stats';
 import type { LevelingConfig } from './leveling';
@@ -25,6 +27,8 @@ export interface Hero {
   xp: number;
   /** Talentos aprendidos na run (ids de src/data/talents.ts), na ordem em que foram comprados. */
   talents: string[];
+  /** Equipamento em cada slot (null = vazio). Some com a run, junto com o herói. */
+  equipment: Record<GearSlotId, EquippedItem | null>;
   /** Ficou sem o prato do upkeep: luta com fome esta noite. */
   hungry: boolean;
   /** Caiu em combate: não luta nem paga upkeep até ser revivido. */
@@ -99,6 +103,8 @@ export interface HeroTables {
   rarities: Record<RarityId, RarityDef>;
   recipes: Record<RecipeId, RecipeDef>;
   items: Record<ItemId, ItemDef>;
+  gear: GearTables['gear'];
+  gearRules: GearTables['gearRules'];
 }
 
 export function createHeroes(config: HeroConfig): HeroesState {

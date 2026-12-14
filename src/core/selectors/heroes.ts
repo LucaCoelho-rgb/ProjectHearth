@@ -34,6 +34,8 @@ export interface HeroCardView {
 export interface TeamHeroView extends HeroCardView {
   /** Pontos de talento livres. */
   talentPoints: number;
+  /** Itens equipados (0–3). */
+  equippedCount: number;
   hungry: boolean;
   /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
   mealCredit: boolean;
@@ -134,6 +136,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       return {
         ...heroCard(h, config),
         talentPoints: talentPointsFree(h, config.talents),
+        equippedCount: Object.values(h.equipment).filter((item) => item !== null).length,
         hungry: h.hungry,
         mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,

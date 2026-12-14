@@ -3,11 +3,11 @@ import { GEAR_IDS } from '../data/equipment';
 import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
 import { gearBonus, gearDropChance, isGear, rollGearDrop } from './equipment';
-import { makeHero } from './heroes';
+import { heroStats, makeHero } from './heroes';
 import { addGear, addItem, countUsedSlots, createInventory } from './inventory';
 import { step } from './loop';
 import { deserialize, migrate, serialize } from './save';
-import { selectInventory } from './selectors';
+import { selectHeroEquipment, selectInventory } from './selectors';
 import { createInitialState, type GameState } from './state';
 import { fixedRng } from './test-utils';
 
@@ -134,5 +134,102 @@ describe('Despensa (+4 slots no estoque)', () => {
     const r = migrate({ schemaVersion: 20, savedAt: 1, state });
     if (!r.ok) throw new Error(r.error);
     expect(r.save.state.upgrades.despensa).toBe(0);
+  });
+});
+
+describe('equipar heróis', () => {
+  function withHeroAndGear(): GameState {
+    const s = createInitialState(1);
+    s.heroes.team = [makeHero(1, 'barbaro', 'comum', fixedRng(0.1), SIMULATION)];
+    s.inventory = addGear(s.inventory, 'espada', 'raro', 3).inventory;
+    s.inventory = addGear(s.inventory, 'espada', 'comum', 1).inventory;
+    return s;
+  }
+
+  it('equipar tira o item do estoque e soma o bônus nos stats', () => {
+    const s = withHeroAndGear();
+    const before = heroStats(s.heroes.team[0]!, SIMULATION).attack;
+    const r = applyAction(s, { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.heroes.team[0]!.equipment.arma).toEqual({ itemId: 'espada', rarity: 'raro', level: 3 });
+    expect(r.state.inventory[0]).toBeNull();
+    // Espada rara nv 3: 2 × 2 × 1,2 = 4,8 de ATQ fixo (stats finais arredondados).
+    expect(heroStats(r.state.heroes.team[0]!, SIMULATION).attack).toBeCloseTo(before + 4.8, 0);
+  });
+
+  it('trocar devolve o item antigo para o mesmo slot do estoque', () => {
+    const first = applyAction(withHeroAndGear(), { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
+    if (!first.ok) throw new Error(first.error);
+    const r = applyAction(first.state, { type: 'equipItem', heroId: 1, slotIndex: 1 }, SIMULATION);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.heroes.team[0]!.equipment.arma).toEqual({ itemId: 'espada', rarity: 'comum', level: 1 });
+    expect(r.state.inventory[1]).toEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 3 });
+  });
+
+  it('não equipa de Noite, nem ingrediente, nem slot vazio', () => {
+    const s = withHeroAndGear();
+    expect(
+      applyAction(
+        { ...s, clock: { ...s.clock, phase: 'night' } },
+        { type: 'equipItem', heroId: 1, slotIndex: 0 },
+        SIMULATION,
+      ).ok,
+    ).toBe(false);
+    s.inventory = addItem(s.inventory, 'carne', 'comum', 1, SIMULATION.inventory).inventory;
+    const r = applyAction(s, { type: 'equipItem', heroId: 1, slotIndex: 2 }, SIMULATION);
+    expect(r.ok ? null : r.error).toBe('not-gear');
+    const empty = applyAction(s, { type: 'equipItem', heroId: 1, slotIndex: 10 }, SIMULATION);
+    expect(empty.ok ? null : empty.error).toBe('empty-slot');
+  });
+
+  it('tirar precisa de espaço no estoque', () => {
+    const r = applyAction(withHeroAndGear(), { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
+    if (!r.ok) throw new Error(r.error);
+    const full = {
+      ...r.state,
+      inventory: r.state.inventory.map(
+        (slot) => slot ?? { itemId: 'carne' as const, rarity: 'comum' as const, quantity: 1 },
+      ),
+    };
+    const blocked = applyAction(full, { type: 'unequipItem', heroId: 1, slot: 'arma' }, SIMULATION);
+    expect(blocked.ok ? null : blocked.error).toBe('inventory-full');
+    const ok = applyAction(r.state, { type: 'unequipItem', heroId: 1, slot: 'arma' }, SIMULATION);
+    if (!ok.ok) throw new Error(ok.error);
+    expect(ok.state.heroes.team[0]!.equipment.arma).toBeNull();
+    expect(countUsedSlots(ok.state.inventory)).toBe(2);
+  });
+
+  it('dispensar o herói devolve os itens; o que não cabe se perde', () => {
+    const r = applyAction(withHeroAndGear(), { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
+    if (!r.ok) throw new Error(r.error);
+    const back = applyAction(r.state, { type: 'dismissHero', heroId: 1 }, SIMULATION);
+    if (!back.ok) throw new Error(back.error);
+    expect(back.state.inventory[0]).toEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 3 });
+    const full = {
+      ...r.state,
+      inventory: r.state.inventory.map(
+        (slot) => slot ?? { itemId: 'carne' as const, rarity: 'comum' as const, quantity: 1 },
+      ),
+    };
+    const lost = applyAction(full, { type: 'dismissHero', heroId: 1 }, SIMULATION);
+    if (!lost.ok) throw new Error(lost.error);
+    expect(lost.state.stats.itemsLost).toBe(full.stats.itemsLost + 1);
+  });
+
+  it('o painel mostra os slots e os itens do estoque que servem em cada um', () => {
+    const view = selectHeroEquipment(withHeroAndGear(), SIMULATION, 1)!;
+    expect(view.slots.map((sl) => sl.slot)).toEqual(['arma', 'armadura', 'acessorio']);
+    expect(view.slots[0]!.candidates.map((c) => c.slotIndex)).toEqual([0, 1]);
+    expect(view.slots[1]!.candidates).toEqual([]);
+    expect(view.canChange).toBe(true);
+  });
+
+  it('migra do schema 21: heróis sem equipamento', () => {
+    const s = withHeroAndGear();
+    const team = s.heroes.team.map(({ equipment: _e, ...h }) => h);
+    const state = { ...s, schemaVersion: 21, heroes: { ...s.heroes, team } };
+    const r = migrate({ schemaVersion: 21, savedAt: 1, state });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.heroes.team[0]!.equipment).toEqual({ arma: null, armadura: null, acessorio: null });
   });
 });

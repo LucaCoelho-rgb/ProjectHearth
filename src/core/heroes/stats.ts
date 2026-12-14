@@ -13,6 +13,7 @@ import {
   type StatPotential,
   type StatRules,
 } from '../stats';
+import { equipmentModifiers } from '../equipment';
 import { talentModifiers } from '../talents';
 import { levelModifiers } from './leveling';
 import type { Hero, HeroConfig, HeroTables } from './types';
@@ -47,7 +48,7 @@ export function situationalModifiers(hero: Hero, config: HeroConfig): StatModifi
 /** Entrada do cálculo de um herói (nível, itens e relíquias entram aqui como fontes). */
 export function heroStatInput(
   hero: Hero,
-  tables: Pick<HeroTables, 'classes' | 'heroes' | 'heroRarities' | 'leveling' | 'talents'>,
+  tables: Pick<HeroTables, 'classes' | 'heroes' | 'heroRarities' | 'leveling' | 'talents' | 'gear' | 'gearRules'>,
 ): StatInput {
   return {
     base: tables.classes[hero.classId].base,
@@ -56,6 +57,7 @@ export function heroStatInput(
     modifiers: [
       ...levelModifiers(hero, tables.leveling),
       ...talentModifiers(hero.talents, tables.talents),
+      ...equipmentModifiers(hero.equipment, tables),
       ...situationalModifiers(hero, tables.heroes),
     ],
   };
@@ -63,7 +65,7 @@ export function heroStatInput(
 
 export type HeroStatTables = Pick<
   HeroTables,
-  'classes' | 'heroes' | 'heroRarities' | 'statRules' | 'leveling' | 'talents'
+  'classes' | 'heroes' | 'heroRarities' | 'statRules' | 'leveling' | 'talents' | 'gear' | 'gearRules'
 >;
 
 export function heroStats(hero: Hero, tables: HeroStatTables): HeroStats {

@@ -5,6 +5,7 @@ import { RARITY_IDS, type RarityId } from '../../data/rarities';
 import { countItem, removeItem, type Inventory } from '../inventory';
 import { pickUniform, pickWeighted, type Rng } from '../rng';
 import { dishPrice, lowestStockRarity, type MenuEntry } from '../tavern';
+import { emptyEquipment } from '../equipment';
 import { rollPotential } from './potential';
 import { neutralPotential } from './stats';
 import type { Hero, HeroTables, HeroesState } from './types';
@@ -51,6 +52,7 @@ export function makeHero(
     level: 1,
     xp: 0,
     talents: [],
+    equipment: emptyEquipment(),
     hungry: false,
     dead: false,
     mealCredit: false,
