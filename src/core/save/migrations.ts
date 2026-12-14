@@ -348,6 +348,26 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       state: { ...state, schemaVersion: 21, upgrades: { ...upgrades, despensa: 0 } },
     };
   },
+  21: (data) => {
+    // v0.3.10: heróis (equipe e visitantes) sem nada equipado.
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const withGear = (h: unknown) =>
+      isRecord(h) ? { ...h, equipment: { arma: null, armadura: null, acessorio: null } } : h;
+    const team = Array.isArray(heroes.team) ? heroes.team.map(withGear) : heroes.team;
+    const visitors = Array.isArray(heroes.visitors)
+      ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: withGear(v.hero) } : v))
+      : heroes.visitors;
+    return {
+      ...data,
+      schemaVersion: 22,
+      state: {
+        ...state,
+        schemaVersion: 22,
+        heroes: isRecord(state.heroes) ? { ...heroes, team, visitors } : state.heroes,
+      },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

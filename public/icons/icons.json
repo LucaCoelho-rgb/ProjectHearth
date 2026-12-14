@@ -90,7 +90,8 @@
     "lotacao",
     "debug",
     "relatorio",
-    "velocidade"
+    "velocidade",
+    "equipamento"
   ],
   "habilidades": [
     "golpe_brutal",

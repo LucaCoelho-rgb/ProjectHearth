@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.9",
-    "tag": "v0.3.9",
+    "current": "0.3.10",
+    "tag": "v0.3.10",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-14",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block2",
-    "note": "Bloco 1 concluído na v0.3.5 (#35). Bloco 2 em andamento: v0.3.6 ajustes (Colinas, ícones embutidos), v0.3.7 ferramentas de teste; a seguir equipamentos em 3 etapas (dados e drops; estoque, Despensa e descarte; painel de equipar). Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
+    "note": "Bloco 1 concluído na v0.3.5 (#35). Bloco 2 em revisão: v0.3.6 ajustes (Colinas, ícones embutidos), v0.3.7 ferramentas de teste, equipamentos em 3 etapas (v0.3.8 dados e drops; v0.3.9 Despensa; v0.3.10 painel de equipar, #40). Bloco 3 só com o ok do Luca. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
     "blocks": [
       {
         "id": 1,
@@ -27,7 +27,7 @@
       {
         "id": 2,
         "name": "Drops de combate, equipamentos e estoque",
-        "status": "in_progress"
+        "status": "in_review"
       },
       {
         "id": 3,
@@ -268,8 +268,14 @@
     {
       "id": "phase3-block2-pantry",
       "title": "Fase 3, Bloco 2, equipamentos (b): melhoria Despensa (+4 slots de estoque por nível, 3 níveis, base 40g), save v21 (v0.3.9)",
-      "status": "in_review",
+      "status": "done",
       "pr": 39
+    },
+    {
+      "id": "phase3-block2-equip",
+      "title": "Fase 3, Bloco 2, equipamentos (c): 3 slots no herói (Arma, Armadura, Acessório), painel de equipar no Balcão, bônus na ficha de stats (Itens equipados), herói dispensado devolve os itens, save v22 (v0.3.10)",
+      "status": "in_review",
+      "pr": 40
     }
   ],
   "pullRequests": [
@@ -504,8 +510,14 @@
     {
       "number": 39,
       "title": "v0.3.9: equipamentos (b): Despensa",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/39"
+    },
+    {
+      "number": 40,
+      "title": "v0.3.10: equipamentos (c): equipar heróis",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/40"
     }
   ],
   "decisions": [
@@ -848,6 +860,10 @@
     {
       "id": "equipment",
       "decision": "Luca em 2026-12-14: equipamentos com 3 slots (Arma, Armadura, Acessório); por enquanto Arma dá ATQ, Armadura DEF/HP e Acessório HP, mas sem regra fixa de slot = 1 atributo (no futuro itens darão atributos de outras classes, ex.: armadura com Intelecto para o Sacerdote). Nível do item = noite do drop; bônus cresce com nível e raridade. Drop ≈ 2% × custo do inimigo, Lich sempre (números finais no Bloco 6). Combate deixa de dropar ingrediente. Equipamento não empilha; melhoria Despensa +4 slots por nível. Descartar só apaga (venda de itens no futuro). Qualquer classe usa qualquer item por enquanto (no futuro itens de classe e aprendizado, ex.: Bárbaro de duas mãos que aprende espada de uma mão); herói dispensado devolve os itens. Poções no Bloco 4. Etapas: (a) dados e drops, (b) estoque/Despensa/descarte, (c) painel de equipar. QoL de teste aprovado: painel de debug com ?debug=1, seed visível/fixa, copiar relatório, chances de classe no Balcão."
+    },
+    {
+      "id": "equip-rules",
+      "decision": "Proposta do Claude na v0.3.10 (aguarda ok do Luca): equipar e tirar só de Dia; trocar devolve o item antigo ao mesmo slot do estoque; tirar precisa de slot livre; herói dispensado devolve os itens e o que não couber se perde; o bônus do item é fixo e entra depois da raridade do herói (não é multiplicado por ela)."
     }
   ],
   "outOfScopePhase1": [

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { AREA_IDS } from '../../data/areas';
 import { HEROES, INVENTORY, MENU } from '../../data/balance';
 import { ENEMY_IDS } from '../../data/enemies';
+import { GEAR_IDS, GEAR_SLOT_IDS } from '../../data/equipment';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
 import { RARITY_IDS } from '../../data/rarities';
@@ -93,6 +94,7 @@ const hero = z.object({
   level: z.int().min(1),
   xp: nonNegative,
   talents: z.array(talentId),
+  equipment: recordOf(GEAR_SLOT_IDS, z.object({ itemId: z.enum(GEAR_IDS), rarity, level: z.int().min(1) }).nullable()),
   hungry: z.boolean(),
   dead: z.boolean(),
   mealCredit: z.boolean(),

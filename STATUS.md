@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-14
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 2 da Fase 3: drops de combate, equipamentos e inventário (em andamento; equipamentos esperam as decisões do Luca)
-**Versão:** 0.3.9 (tag `v0.3.9` criada no merge do #39, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 2 da Fase 3 em revisão (painel de equipar, #40); Bloco 3 (runs, prestígio e relíquias) só com o ok do Luca
+**Versão:** 0.3.10 (tag `v0.3.10` criada no merge do #40, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -15,7 +15,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco | Conteúdo | Status |
 |---|---|---|
 | 1 | Leveling, Potencial, ficha de stats e talentos | Concluído |
-| 2 | Drops de combate, equipamentos e estoque | Em andamento |
+| 2 | Drops de combate, equipamentos e estoque | Em revisão |
 | 3 | Runs, pontuação, prestígio e relíquias | A fazer |
 | 4 | Progresso offline e automações temporárias | A fazer |
 | 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | A fazer |
@@ -37,7 +37,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 2: ajustes antes dos equipamentos: ícones embutidos no build, área Colinas (Ervas Finas e Especiarias), coleta 6–8s, peso de classe por tag volta a 3, texto "Greybox da Fase 3" (v0.3.6) | Concluído | [#36](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/36) |
 | Bloco 2: ferramentas de teste: painel de debug (`?debug=1`: velocidade, +ouro, receitas, pular para a noite N, semente fixa), semente da run (save v19), copiar relatório, pratos de cada classe no Balcão (v0.3.7) | Concluído | [#37](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/37) |
 | Bloco 2, equipamentos (a): Espada/Armadura/Amuleto com bônus por raridade e nível, drop ≈ 2% × custo (Lich sempre) no lugar do ingrediente, equipamento ocupa 1 slot do estoque, save v20 (v0.3.8) | Concluído | [#38](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/38) |
-| Bloco 2, equipamentos (b): melhoria Despensa (+4 slots de estoque por nível, 3 níveis, base 40g), save v21 (v0.3.9) | Em revisão | [#39](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/39) |
+| Bloco 2, equipamentos (b): melhoria Despensa (+4 slots de estoque por nível, 3 níveis, base 40g), save v21 (v0.3.9) | Concluído | [#39](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/39) |
+| Bloco 2, equipamentos (c): 3 slots no herói (Arma, Armadura, Acessório), painel de equipar no Balcão, bônus na ficha de stats (Itens equipados), herói dispensado devolve os itens, save v22 (v0.3.10) | Em revisão | [#40](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/40) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -79,6 +80,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Cronograma da Fase 3 (2026-12-14):** novo Bloco 5 "Rework dos vilões" (talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites); o rebalanceamento geral passa a ser o Bloco 6.
 - **Colinas (2026-12-14):** nova área com metade dos ingredientes da coleta, sem outras diferenças por enquanto. Floresta: Ervas, Frutas, Cevada; Colinas: Ervas Finas, Especiarias; Carne nas duas. Coleta 6–8s (era 5–7s).
 - **Equipamentos (2026-12-14):** equipamentos com 3 slots (Arma, Armadura, Acessório); por enquanto Arma dá ATQ, Armadura DEF/HP e Acessório HP, mas sem regra fixa de slot = 1 atributo (no futuro itens darão atributos de outras classes, ex.: armadura com Intelecto para o Sacerdote). Nível do item = noite do drop; bônus cresce com nível e raridade. Drop ≈ 2% × custo do inimigo, Lich sempre (números finais no Bloco 6). Combate deixa de dropar ingrediente. Equipamento não empilha; melhoria Despensa +4 slots por nível. Descartar só apaga (venda de itens no futuro). Qualquer classe usa qualquer item por enquanto (no futuro itens de classe e aprendizado, ex.: Bárbaro de duas mãos que aprende espada de uma mão); herói dispensado devolve os itens. Poções no Bloco 4. Etapas: (a) dados e drops, (b) estoque/Despensa/descarte, (c) painel de equipar. QoL de teste aprovado: painel de debug com ?debug=1, seed visível/fixa, copiar relatório, chances de classe no Balcão.
+- **Regras de equipar (proposta do Claude na v0.3.10, aguarda ok do Luca):** equipar e tirar só de Dia; trocar devolve o item antigo ao mesmo slot do estoque; tirar precisa de slot livre; herói dispensado devolve os itens e o que não couber se perde; o bônus do item é fixo e entra depois da raridade do herói (não é multiplicado por ela).
 - **Heróis pelo cardápio (2026-12-14):** peso de classe por tag volta a 3 (v0.2.3; estava 1,5 desde a v0.2.9).
 - **Preparação da Fase 3 (2026-12-12):** 3 PRs pequenos (A organização, B stats em etapas, C run/meta) como um passo só, v0.3.0.
 - **Fome (2026-12-12):** aplica no fim do cálculo, −50% do ataque final.

@@ -14,9 +14,11 @@ interface Props {
   onInspect: (heroId: number) => void;
   /** Abre a árvore de talentos do herói. */
   onTalents: (heroId: number) => void;
+  /** Abre o painel de equipamentos do herói. */
+  onEquip: (heroId: number) => void;
 }
 
-export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTalents }: Props) {
+export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTalents, onEquip }: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
     <section className="rounded border border-neutral-400 p-4" data-team>
@@ -114,6 +116,14 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                     >
                       <Icon name="basicos/talentos" size={12} /> Talentos
                       {h.talentPoints > 0 && ` (${h.talentPoints})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEquip(h.id)}
+                      className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200"
+                      data-equip-button
+                    >
+                      <Icon name="basicos/equipamento" size={12} /> Equipar ({h.equippedCount}/3)
                     </button>
                     {h.dead && (
                       <button

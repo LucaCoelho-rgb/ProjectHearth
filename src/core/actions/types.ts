@@ -3,6 +3,7 @@
  * Ações puras transformam o GameState; efeitos colaterais (save, import) ficam no engine.
  */
 import type { AreaId } from '../../data/areas';
+import type { GearSlotId } from '../../data/equipment';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
 import type { UpgradeId } from '../../data/upgrades';
@@ -41,6 +42,10 @@ export type GameAction =
   | { type: 'learnTalent'; heroId: number; talentId: string }
   /** Refaz os talentos do herói por ouro (só de Dia): todos os pontos voltam. */
   | { type: 'respecTalents'; heroId: number }
+  /** Equipa no herói o item do slot `slotIndex` do estoque (só de Dia). O item que estava no slot do herói volta para o mesmo lugar do estoque. */
+  | { type: 'equipItem'; heroId: number; slotIndex: number }
+  /** Tira o item do slot do herói e guarda no estoque (só de Dia; precisa de espaço). */
+  | { type: 'unequipItem'; heroId: number; slot: GearSlotId }
   /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
   | { type: 'buyUpgrade'; upgradeId: UpgradeId }
   /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */
@@ -92,7 +97,9 @@ export type ActionErrorCode =
   | 'already-on-menu'
   | 'wrong-section'
   | 'talent-unavailable'
-  | 'no-talents';
+  | 'no-talents'
+  | 'not-gear'
+  | 'empty-gear-slot';
 
 export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
 

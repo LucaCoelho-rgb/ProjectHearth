@@ -48,8 +48,9 @@ import { createMeta, type MetaState } from './meta';
  * v19 (v0.3.7): semente inicial da run (`runSeed`), para reproduzir uma partida.
  * v20 (v0.3.8): equipamentos no estoque (itens com nível, 1 por slot).
  * v21 (v0.3.9): upgrade Despensa (estoque cresce 4 slots por nível).
+ * v22 (v0.3.10): equipamento nos heróis (Arma, Armadura, Acessório).
  */
-export const SCHEMA_VERSION = 21 as const;
+export const SCHEMA_VERSION = 22 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
