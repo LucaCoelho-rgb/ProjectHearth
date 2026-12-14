@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.4",
-    "tag": "v0.3.4",
+    "current": "0.3.5",
+    "tag": "v0.3.5",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-13",
@@ -16,7 +16,7 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial e tela de stats; drops e equipamentos; runs, prestígio e relíquias; progresso offline; rebalanceamento. Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block1-talents",
+    "nextStep": "phase3-block2",
     "note": "Fase 2 concluída em 2026-12-12 (aceite de Luca na v0.2.12). Preparação da Fase 3 concluída na v0.3.0. Bloco 1 em etapas: v0.3.1 XP e leveling, v0.3.2 Potencial, v0.3.3 herói que pernoita (ajuste), v0.3.4 tela de stats; árvore de talentos proposta (aguardando decisões do Luca)."
   },
   "steps": [
@@ -206,14 +206,14 @@
     {
       "id": "phase3-block1-stats-screen",
       "title": "Fase 3, Bloco 1: ficha de stats do herói com cada fonte (v0.3.4)",
-      "status": "in_review",
+      "status": "done",
       "pr": 34
     },
     {
       "id": "phase3-block1-talents",
-      "title": "Fase 3, Bloco 1: árvore de talentos (proposta aguardando decisões do Luca)",
-      "status": "todo",
-      "pr": null
+      "title": "Fase 3, Bloco 1: árvore de talentos (2 caminhos por classe, 40 talentos, 1 ponto a cada 3 níveis, respec 20 × pontos), save v18 (v0.3.5)",
+      "status": "in_review",
+      "pr": 35
     }
   ],
   "pullRequests": [
@@ -418,8 +418,14 @@
     {
       "number": 34,
       "title": "Fase 3, Bloco 1: ficha de stats do herói (v0.3.4)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/34"
+    },
+    {
+      "number": 35,
+      "title": "Fase 3, Bloco 1: árvore de talentos (v0.3.5)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/35"
     }
   ],
   "decisions": [
@@ -742,6 +748,10 @@
     {
       "id": "healing-scaling",
       "decision": "Luca em 2026-12-13: cura e reviver continuam como % do HP máximo do alvo (o nível do Sacerdote não aumenta a cura). A evolução da cura virá dos talentos e, no futuro, de atributos novos."
+    },
+    {
+      "id": "talent-tree",
+      "decision": "Luca em 2026-12-13: árvore de talentos como proposta no doc: 2 caminhos por classe (Fúria/Berserker, Urso/Tigre, Luz/Sombra, Proteção/Retribuição), 3 fileiras (2 + 2 + 1 talento final; abrem com 0, 2 e 4 pontos no caminho), 1 ponto a cada 3 níveis, aprender só de Dia, respec por 20 de ouro × pontos gastos, talentos zeram com a run. Os 40 talentos lançados juntos."
     }
   ],
   "outOfScopePhase1": [

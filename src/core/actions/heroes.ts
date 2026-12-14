@@ -1,6 +1,8 @@
-/** Ações da equipe de heróis: recrutar, dispensar, ordenar e reviver. */
+/** Ações da equipe de heróis: recrutar, dispensar, ordenar, reviver e talentos. */
 import { reviveCost } from '../combat';
-import { recruitFee } from '../heroes';
+import { recruitFee, type Hero } from '../heroes';
+import { learnBlocker, respecCost } from '../talents';
+import type { GameState } from '../state';
 import type { ActionHandlers } from './types';
 
 export const heroActions = {
@@ -63,4 +65,30 @@ export const heroActions = {
       },
     };
   },
+  learnTalent: (state, action, config) => {
+    const hero = state.heroes.team.find((h) => h.id === action.heroId);
+    if (!hero) return { ok: false, error: 'unknown-hero', state };
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+    if (learnBlocker(hero, action.talentId, config.talents) !== null) {
+      return { ok: false, error: 'talent-unavailable', state };
+    }
+    return { ok: true, state: updateHero(state, { ...hero, talents: [...hero.talents, action.talentId] }) };
+  },
+  respecTalents: (state, action, config) => {
+    const hero = state.heroes.team.find((h) => h.id === action.heroId);
+    if (!hero) return { ok: false, error: 'unknown-hero', state };
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+    if (hero.talents.length === 0) return { ok: false, error: 'no-talents', state };
+    const cost = respecCost(hero, config.talents);
+    if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+    const paid = { ...state, resources: { ...state.resources, gold: state.resources.gold - cost } };
+    return { ok: true, state: updateHero(paid, { ...hero, talents: [] }) };
+  },
 } satisfies Partial<ActionHandlers>;
+
+function updateHero(state: GameState, hero: Hero): GameState {
+  return {
+    ...state,
+    heroes: { ...state.heroes, team: state.heroes.team.map((h) => (h.id === hero.id ? hero : h)) },
+  };
+}

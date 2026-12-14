@@ -73,6 +73,10 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   regen: null,
   bleed: null,
   taunt: null,
+  talents: [],
+  undyingUsed: false,
+  invulnerable: 0,
+  weaken: null,
   ...over,
 });
 

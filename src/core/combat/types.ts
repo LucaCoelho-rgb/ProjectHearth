@@ -80,6 +80,14 @@ export interface Combatant {
   bleed: TimedEffect | null;
   /** Provocação do Zumbi: fração de dano reduzida e segundos restantes. */
   taunt: TauntEffect | null;
+  /** Talentos do herói (vazio para inimigos). */
+  talents: string[];
+  /** Já usou o Imortal nesta noite. */
+  undyingUsed: boolean;
+  /** Segundos sem receber dano (Imortal). */
+  invulnerable: number;
+  /** Definhar: ATQ do inimigo reduzido por um tempo. */
+  weaken: TauntEffect | null;
 }
 
 export interface TauntEffect {
@@ -112,6 +120,7 @@ export const COMBAT_LOG_KINDS = [
   'bleed-down',
   'taunt',
   'escort',
+  'undying',
 ] as const;
 
 export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];
@@ -174,5 +183,14 @@ export interface DefenseState {
 
 export type CombatTables = Pick<
   SimulationConfig,
-  'combat' | 'enemies' | 'classes' | 'heroRarities' | 'heroes' | 'items' | 'inventory' | 'statRules' | 'leveling'
+  | 'combat'
+  | 'enemies'
+  | 'classes'
+  | 'heroRarities'
+  | 'heroes'
+  | 'items'
+  | 'inventory'
+  | 'statRules'
+  | 'leveling'
+  | 'talents'
 >;

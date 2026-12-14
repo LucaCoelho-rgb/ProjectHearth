@@ -37,4 +37,5 @@ export const icon = {
   heroClass: (id: string, form?: 'urso' | 'tigre' | null) => `classes/${form ? `${id}_${form}` : id}`,
   enemy: (id: string) => `inimigos/${id}`,
   special: (id: string) => `habilidades/${SPECIAL_ICONS[id] ?? id}`,
+  talent: (id: string) => `talentos/${id}`,
 };

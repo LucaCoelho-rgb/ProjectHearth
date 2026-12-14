@@ -295,6 +295,35 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  17: (data) => {
+    // v0.3.5: árvore de talentos. Heróis sem talentos; combatentes de uma noite em andamento
+    // sem talentos, sem Imortal usado, sem invulnerabilidade e sem Definhar.
+    const state = isRecord(data.state) ? data.state : {};
+    const heroes = isRecord(state.heroes) ? state.heroes : {};
+    const defense = isRecord(state.defense) ? state.defense : {};
+    const combat = isRecord(defense.combat) ? defense.combat : null;
+    const withTalents = (h: unknown) => (isRecord(h) ? { ...h, talents: [] } : h);
+    const team = Array.isArray(heroes.team) ? heroes.team.map(withTalents) : heroes.team;
+    const visitors = Array.isArray(heroes.visitors)
+      ? heroes.visitors.map((v) => (isRecord(v) ? { ...v, hero: withTalents(v.hero) } : v))
+      : heroes.visitors;
+    const unit = (list: unknown) =>
+      Array.isArray(list)
+        ? list.map((u) => (isRecord(u) ? { ...u, talents: [], undyingUsed: false, invulnerable: 0, weaken: null } : u))
+        : list;
+    return {
+      ...data,
+      schemaVersion: 18,
+      state: {
+        ...state,
+        schemaVersion: 18,
+        heroes: isRecord(state.heroes) ? { ...heroes, team, visitors } : state.heroes,
+        defense: combat
+          ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
+          : state.defense,
+      },
+    };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

@@ -37,6 +37,10 @@ export type GameAction =
   | { type: 'moveHero'; heroId: number; direction: -1 | 1 }
   /** Revive com ouro um herói caído em combate (só de Dia). */
   | { type: 'reviveHero'; heroId: number }
+  /** Aprende um talento da árvore do herói (só de Dia, com ponto livre e fileira aberta). */
+  | { type: 'learnTalent'; heroId: number; talentId: string }
+  /** Refaz os talentos do herói por ouro (só de Dia): todos os pontos voltam. */
+  | { type: 'respecTalents'; heroId: number }
   /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
   | { type: 'buyUpgrade'; upgradeId: UpgradeId }
   /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */
@@ -79,7 +83,9 @@ export type ActionErrorCode =
   | 'defeated'
   | 'invalid-menu-slot'
   | 'already-on-menu'
-  | 'wrong-section';
+  | 'wrong-section'
+  | 'talent-unavailable'
+  | 'no-talents';
 
 export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
 

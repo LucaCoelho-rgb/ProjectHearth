@@ -50,6 +50,7 @@ export function makeHero(
     potential: neutralPotential(tables.statRules),
     level: 1,
     xp: 0,
+    talents: [],
     hungry: false,
     dead: false,
     mealCredit: false,

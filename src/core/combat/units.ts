@@ -1,4 +1,5 @@
 /** Regras de cada unidade: vida, formas do Druída, provocação, stats efetivos e mitigação. */
+import { talentBonuses, type TalentBonuses } from '../talents';
 import type { CombatTables, Combatant, DruidForm, WaveEntry } from './types';
 import { enemyStats } from './wave';
 
@@ -6,6 +7,11 @@ export { EPS } from '../guards';
 
 export function alive(u: Combatant): boolean {
   return u.hp > 0;
+}
+
+/** Efeitos dos talentos da unidade (inimigos não têm). */
+export function bonusesOf(u: Combatant, tables: Pick<CombatTables, 'talents'>): TalentBonuses {
+  return talentBonuses(u.talents, tables.talents);
 }
 
 export const isDruid = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
@@ -23,8 +29,15 @@ export function mainTank(heroes: readonly Combatant[], tables: Pick<CombatTables
 }
 
 /** Atrai os ataques: o tank principal, se for Paladino ou um Druída já na forma de Urso. */
-export function isTaunting(u: Combatant, heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): boolean {
-  if (u.side !== 'hero' || u.classId === null || mainTank(heroes, tables) !== u) return false;
+export function isTaunting(
+  u: Combatant,
+  heroes: readonly Combatant[],
+  tables: Pick<CombatTables, 'classes' | 'talents'>,
+): boolean {
+  if (u.side !== 'hero' || u.classId === null) return false;
+  // Rugido (talento): o Druída na forma de Urso atrai os ataques mesmo sem ser o tank principal.
+  if (u.form === 'urso' && bonusesOf(u, tables).bearTaunt) return true;
+  if (mainTank(heroes, tables) !== u) return false;
   return tables.classes[u.classId].taunt || u.form === 'urso';
 }
 
@@ -33,18 +46,25 @@ export function isTaunting(u: Combatant, heroes: readonly Combatant[], tables: P
  * sem atrair ataques) abaixo de `bearBelow` de vida; senão Tigre.
  */
 export function druidForm(u: Combatant, heroes: readonly Combatant[], tables: CombatTables): DruidForm {
+  const fixed = bonusesOf(u, tables).fixedForm;
+  if (fixed) return fixed;
   if (mainTank(heroes, tables) === u) return 'urso';
   return u.hp < u.maxHp * tables.combat.forms.bearBelow ? 'urso' : 'tigre';
 }
 
-/** Ataque, defesa e velocidade efetivos (forma do Druída). */
-export function effectiveStats(u: Combatant, tables: Pick<CombatTables, 'combat'>) {
+/** Ataque, defesa e velocidade efetivos (forma do Druída, talentos de forma e Definhar). */
+export function effectiveStats(u: Combatant, tables: Pick<CombatTables, 'combat' | 'talents'>) {
   const f = tables.combat.forms;
-  if (u.form === 'urso') return { attack: u.attack, defense: u.defense * (1 + f.urso.defense), speed: u.speed };
-  if (u.form === 'tigre') {
-    return { attack: u.attack * (1 + f.tigre.attack), defense: u.defense, speed: u.speed * (1 + f.tigre.speed) };
+  const attack = u.weaken ? u.attack * (1 - u.weaken.reduction) : u.attack;
+  if (u.form === 'urso') {
+    const bonus = bonusesOf(u, tables).bearDefense ?? f.urso.defense;
+    return { attack, defense: u.defense * (1 + bonus), speed: u.speed };
   }
-  return { attack: u.attack, defense: u.defense, speed: u.speed };
+  if (u.form === 'tigre') {
+    const speed = bonusesOf(u, tables).tigerSpeed ?? f.tigre.speed;
+    return { attack: attack * (1 + f.tigre.attack), defense: u.defense, speed: u.speed * (1 + speed) };
+  }
+  return { attack, defense: u.defense, speed: u.speed };
 }
 
 export function mitigate(attack: number, defense: number, armor: number): number {
@@ -80,5 +100,9 @@ export function makeEnemy(
     regen: null,
     bleed: null,
     taunt: null,
+    talents: [],
+    undyingUsed: false,
+    invulnerable: 0,
+    weaken: null,
   };
 }

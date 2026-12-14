@@ -37,6 +37,10 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         regen: null,
         bleed: null,
         taunt: null,
+        talents: [...h.talents],
+        undyingUsed: false,
+        invulnerable: 0,
+        weaken: null,
       };
     });
   for (const h of heroes) {

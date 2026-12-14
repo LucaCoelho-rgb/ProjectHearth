@@ -26,6 +26,7 @@ import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES, HERO_STAT_RULES } from './hero
 import { ITEMS, TAGS } from './items';
 import { RARITIES } from './rarities';
 import { RECIPES } from './recipes';
+import { TALENTS, TALENT_PATHS, TALENT_RULES } from './talents';
 import { UPGRADES } from './upgrades';
 
 export const SIMULATION: SimulationConfig = {
@@ -49,6 +50,7 @@ export const SIMULATION: SimulationConfig = {
   heroes: HEROES,
   leveling: LEVELING,
   potential: POTENTIAL,
+  talents: { list: TALENTS, paths: TALENT_PATHS, rules: TALENT_RULES },
   combat: COMBAT,
   enemies: ENEMIES,
   upgrades: UPGRADES,
