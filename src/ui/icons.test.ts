@@ -4,6 +4,7 @@ import { ENEMIES, ENEMY_IDS } from '../data/enemies';
 import { HERO_CLASSES, HERO_CLASS_IDS } from '../data/heroes';
 import { ITEMS, type ItemId } from '../data/items';
 import { RECIPES } from '../data/recipes';
+import { RELIC_IDS } from '../data/relics';
 import { TALENT_IDS } from '../data/talents';
 import { UPGRADE_IDS } from '../data/upgrades';
 import { GENERATOR_IDS } from '../core/state';
@@ -49,6 +50,7 @@ describe('ícones embutidos', () => {
       icon.heroClass('druida', 'urso'),
       icon.heroClass('druida', 'tigre'),
       ...TALENT_IDS.map((id) => icon.talent(id)),
+      ...RELIC_IDS.map((id) => icon.relic(id)),
     ];
     expect(wanted.filter((n) => !ICON_SVGS.has(n))).toEqual([]);
   });

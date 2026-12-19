@@ -13,6 +13,8 @@ export interface LevelingConfig {
   statPercentPerLevel: number;
   /** Stats que recebem o bônus de nível. */
   stats: readonly HeroStatId[];
+  /** XP ganho × isto (1 sem relíquias; definido pelo Tomo do Veterano em src/core/relics). */
+  xpMultiplier: number;
 }
 
 /** Nome da fonte do bônus de nível no detalhamento de stats. */
@@ -27,7 +29,7 @@ export function xpToNext(level: number, config: LevelingConfig): number {
 export function gainXp(hero: Hero, amount: number, config: LevelingConfig): Hero {
   if (!(amount > 0)) return hero;
   let { level, xp } = hero;
-  xp += amount;
+  xp += Math.round(amount * config.xpMultiplier);
   for (let need = xpToNext(level, config); xp >= need; need = xpToNext(level, config)) {
     xp -= need;
     level += 1;

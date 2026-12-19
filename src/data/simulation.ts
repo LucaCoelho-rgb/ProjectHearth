@@ -23,6 +23,7 @@ import {
   TAVERN,
 } from './balance';
 import { ENEMIES } from './enemies';
+import { RELICS } from './relics';
 import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES, HERO_STAT_RULES } from './heroes';
 import { ITEMS, TAGS } from './items';
 import { RARITIES } from './rarities';
@@ -60,6 +61,7 @@ export const SIMULATION: SimulationConfig = {
   staff: STAFF,
   score: SCORE,
   prestige: PRESTIGE,
+  relics: RELICS,
   gear: GEAR,
   gearRules: GEAR_RULES,
 };

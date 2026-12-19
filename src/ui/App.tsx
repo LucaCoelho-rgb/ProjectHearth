@@ -6,6 +6,7 @@ import {
   selectClock,
   selectPhaseTransition,
   selectRunProgress,
+  selectRelics,
   selectRunSummary,
   selectStartMenu,
   type GameEngine,
@@ -15,6 +16,7 @@ import { LOOP } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
 import { DebugPanel } from './components/DebugPanel';
 import { DefeatScreen } from './components/DefeatScreen';
+import { RelicsPanel } from './components/RelicsPanel';
 import { SavePanel } from './components/SavePanel';
 import { StartMenu } from './components/StartMenu';
 import { TabBar, type TabItem } from './components/TabBar';
@@ -71,6 +73,7 @@ export function App({ engine }: { engine: GameEngine }) {
   const clock = selectClock(snapshot, SIMULATION.clock);
   const [tab, setTab] = useState<TabId>('taverna');
   const [menuOpen, setMenuOpen] = useState(true);
+  const [prestigeOpen, setPrestigeOpen] = useState(false);
   const [transition, setTransition] = useState<PhaseTransitionView | null>(null);
   const ActiveTab = TAB_CONTENT[tab];
 
@@ -93,11 +96,18 @@ export function App({ engine }: { engine: GameEngine }) {
     setMenuOpen(true);
     window.scrollTo(0, 0);
   };
+  // Da derrota para o menu: a run perdida fecha (vira PP) e a tela de Prestígio já abre.
+  const leaveDefeat = () => {
+    dispatch({ type: 'newRun' });
+    setPrestigeOpen(true);
+    openMenu();
+  };
 
   const newGame = (reset: boolean) => {
     if (reset) dispatch({ type: 'newRun' });
     setTransition(null);
     setTab('taverna');
+    setPrestigeOpen(false);
     setMenuOpen(false);
   };
 
@@ -112,9 +122,20 @@ export function App({ engine }: { engine: GameEngine }) {
           <StartMenu
             view={selectStartMenu(snapshot, SIMULATION)}
             command={command}
-            onContinue={() => setMenuOpen(false)}
+            onContinue={() => {
+              setPrestigeOpen(false);
+              setMenuOpen(false);
+            }}
             onNewGame={newGame}
+            onPrestige={() => setPrestigeOpen((v) => !v)}
           />
+          {prestigeOpen && (
+            <RelicsPanel
+              view={selectRelics(snapshot, SIMULATION)}
+              onBuy={(relicId) => dispatch({ type: 'buyRelic', relicId })}
+              onClose={() => setPrestigeOpen(false)}
+            />
+          )}
         </main>
       ) : snapshot.defense.defeated ? (
         <main className="mx-auto max-w-2xl space-y-4 p-6 font-mono">
@@ -124,7 +145,7 @@ export function App({ engine }: { engine: GameEngine }) {
           <DefeatScreen
             summary={selectRunSummary(snapshot, SIMULATION)}
             onRestart={() => newGame(true)}
-            onMenu={openMenu}
+            onMenu={leaveDefeat}
           />
         </main>
       ) : (

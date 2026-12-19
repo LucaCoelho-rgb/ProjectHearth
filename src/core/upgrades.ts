@@ -25,6 +25,8 @@ export interface TavernUpgradeConfig {
   };
   /** Queda máxima de vendas e chance de herói com a taverna em 0 HP. */
   maxPenalty: number;
+  /** Ouro das vendas × isto (1 sem relíquias; definido pela Bolsa do Mercador). */
+  saleMultiplier: number;
 }
 
 export type UpgradeTables = Pick<SimulationConfig, 'upgrades' | 'tavern'>;
@@ -65,7 +67,7 @@ export function penalizedPrice(
   defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
   config: TavernUpgradeConfig,
 ): number {
-  return Math.max(1, Math.round(price * damagePenalty(defense, config)));
+  return Math.max(1, Math.round(price * config.saleMultiplier * damagePenalty(defense, config)));
 }
 
 /** Configuração com os efeitos de upgrades e da penalidade aplicados (usada no `step`). */

@@ -6,6 +6,7 @@ import type { HeroConfig, LevelingConfig, PotentialConfig } from '../../core/her
  * O primeiro é garantido: Druída comum, que gosta de terroso (Bife Temperado) e espera até a noite.
  */
 export const HEROES: HeroConfig = {
+  relicStatPercent: 0,
   firstArrivalSeconds: 15,
   arrivalSeconds: 20,
   arrivalChance: 0.5,
@@ -29,6 +30,7 @@ export const LEVELING: LevelingConfig = {
   xpPerLevel: 20,
   statPercentPerLevel: 0.08,
   stats: ['hp', 'attack', 'defense'],
+  xpMultiplier: 1,
 };
 
 /**

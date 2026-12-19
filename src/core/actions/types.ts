@@ -6,6 +6,7 @@ import type { AreaId } from '../../data/areas';
 import type { GearSlotId } from '../../data/equipment';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
+import type { RelicId } from '../../data/relics';
 import type { UpgradeId } from '../../data/upgrades';
 import type { KitchenQueueId } from '../kitchen';
 import type { SimulationConfig } from '../loop';
@@ -59,6 +60,8 @@ export type GameAction =
   | { type: 'newRun'; seed?: number | undefined }
   /** Apaga tudo, inclusive o meta. */
   | { type: 'hardReset' }
+  /** Compra o próximo nível de uma relíquia com Pontos de Prestígio (só com a run ainda não jogada). */
+  | { type: 'buyRelic'; relicId: RelicId }
   /** Debug: soma ouro. */
   | { type: 'debugAddGold'; amount: number }
   /** Debug: aprende todas as receitas. */
@@ -99,7 +102,10 @@ export type ActionErrorCode =
   | 'talent-unavailable'
   | 'no-talents'
   | 'not-gear'
-  | 'empty-gear-slot';
+  | 'empty-gear-slot'
+  | 'unknown-relic'
+  | 'insufficient-prestige'
+  | 'run-in-progress';
 
 export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionErrorCode; state: GameState };
 

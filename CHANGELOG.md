@@ -6,6 +6,19 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.13] - 2026-12-19 — Relíquias e tela de Prestígio
+Fase 3, Bloco 3, etapa 3 de 4 (relíquias aprovadas por Luca em 2026-12-19; números finais no Bloco 6).
+- **Catálogo de relíquias** em `src/data/relics.ts`. O custo do nível N é base × N, com máximo de 5 níveis. Nesta versão entram as cinco relíquias numéricas:
+  - **Tomo do Veterano:** +10% de XP dos heróis por nível (base 3).
+  - **Estandarte Antigo:** +5% de HP, ATQ e DEF dos heróis por nível (base 5). Aparece na linha "Relíquias" da ficha de stats.
+  - **Bolsa do Mercador:** +5% no ouro das vendas por nível (base 3).
+  - **Baú sem Fundo:** +2 slots no estoque por nível (base 2).
+  - **Cofre Herdado:** +10 de ouro no começo da run por nível (base 2).
+- **Tela de Prestígio** no menu ("Prestígio e relíquias"). A compra só vale entre as partidas, com a run atual ainda não jogada, e já aplica o ouro e o estoque extras nessa run. Depois da derrota, o botão "Menu e relíquias" fecha a run (os PP entram no saldo) e abre essa tela. Componente novo `RelicsPanel`, ação `buyRelic`, seletor `selectRelics`.
+- Os efeitos de ritmo entram na configuração da simulação (`relicConfig` em `src/core/relics/`, usada no `step`, nas ações e nas abas). Os de começo de run entram no `createInitialState`.
+- Ícones novos em `reliquias/*`. O save passa a conferir as relíquias (id conhecido e nível até o máximo) e os slots do Baú. O formato do save não mudou.
+- Status: registra o merge do #42.
+
 ## [0.3.12] - 2026-12-19 — Conversão da pontuação em prestígio
 Fase 3, Bloco 3, etapa 2 de 4.
 - **Prestígio ao fechar a run:** ao começar uma nova partida, a pontuação da run que acabou vira Pontos de Prestígio (⌊√(pontuação ÷ 50)⌋) e soma ao saldo, que fica entre as runs. Vale para a derrota e para "Nova partida" no meio da run (Luca, 2026-12-19). Run sem nada jogado não conta. O hard reset continua apagando tudo.

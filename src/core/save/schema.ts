@@ -12,9 +12,11 @@ import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
 import { RARITY_IDS } from '../../data/rarities';
 import { RECIPES, RECIPE_IDS } from '../../data/recipes';
+import { RELICS, type RelicId } from '../../data/relics';
 import { TALENT_IDS } from '../../data/talents';
 import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
 import { COMBAT_LOG_KINDS } from '../combat';
+import { relicBonus } from '../relics';
 import { GENERATOR_IDS, PHASE_IDS, RESOURCE_IDS, SCHEMA_VERSION } from '../state';
 
 const nonNegative = z.number().min(0);
@@ -228,7 +230,12 @@ const upgrades = z.object(
 
 const meta = z.object({
   prestigePoints: nonNegative,
-  relics: z.record(z.string(), z.int().min(1)),
+  relics: z
+    .record(z.string(), z.int().min(1))
+    .refine(
+      (r) => Object.entries(r).every(([id, level]) => id in RELICS && level <= RELICS[id as RelicId].maxLevel),
+      'relíquia desconhecida ou acima do nível máximo',
+    ),
   records: z.object({ runs: nonNegativeInt, bestScore: nonNegative, bestNights: nonNegativeInt }),
 });
 
@@ -265,9 +272,10 @@ const gameState = z
     if (s.menu.length !== MENU.slots + s.upgrades.cardapio * UPGRADES.cardapio.perLevel) {
       ctx.addIssue({ code: 'custom', path: ['menu'], message: 'número de slots não bate com o upgrade' });
     }
-    // O estoque tem os slots da base mais os da Despensa.
-    if (s.inventory.length !== INVENTORY.slotCount + s.upgrades.despensa * UPGRADES.despensa.perLevel) {
-      ctx.addIssue({ code: 'custom', path: ['inventory'], message: 'número de slots não bate com a Despensa' });
+    // O estoque tem os slots da base mais os da Despensa e os do Baú sem Fundo.
+    const relicSlots = relicBonus(s.meta.relics, RELICS, 'inventorySlots');
+    if (s.inventory.length !== INVENTORY.slotCount + s.upgrades.despensa * UPGRADES.despensa.perLevel + relicSlots) {
+      ctx.addIssue({ code: 'custom', path: ['inventory'], message: 'número de slots não bate com a Despensa e o Baú' });
     }
     for (const [key, category] of [
       ['menu', 'dish'],

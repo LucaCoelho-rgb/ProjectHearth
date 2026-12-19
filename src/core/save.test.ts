@@ -387,8 +387,26 @@ describe('save', () => {
 
   it('o meta sobrevive a salvar e carregar', () => {
     const state = createInitialState();
-    state.meta = { prestigePoints: 5, relics: { a: 1 }, records: { runs: 2, bestScore: 300, bestNights: 3 } };
+    state.meta = {
+      prestigePoints: 5,
+      relics: { tomo_veterano: 1 },
+      records: { runs: 2, bestScore: 300, bestNights: 3 },
+    };
     const r = deserialize(serialize(state, 1));
     expect(r.ok && r.save.state.meta).toEqual(state.meta);
+  });
+
+  it('rejeita relíquia desconhecida ou acima do máximo; aceita o estoque maior do Baú sem Fundo', () => {
+    const bad = createInitialState();
+    bad.meta = { ...bad.meta, relics: { nao_existe: 1 } };
+    expect(deserialize(serialize(bad, 1)).ok).toBe(false);
+    const over = createInitialState();
+    over.meta = { ...over.meta, relics: { tomo_veterano: 6 } };
+    expect(deserialize(serialize(over, 1)).ok).toBe(false);
+    const bau = createInitialState(1, { ...createInitialState().meta, relics: { bau_sem_fundo: 2 } });
+    expect(bau.inventory).toHaveLength(24);
+    expect(deserialize(serialize(bau, 1)).ok).toBe(true);
+    // Estoque sem os slots do Baú não bate.
+    expect(deserialize(serialize({ ...bau, inventory: bau.inventory.slice(0, 20) }, 1)).ok).toBe(false);
   });
 });

@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.12",
-    "tag": "v0.3.12",
+    "current": "0.3.13",
+    "tag": "v0.3.13",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-19",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block3",
-    "note": "Blocos 1 (v0.3.5) e 2 (v0.3.10) concluídos. Bloco 3 aprovado por Luca em 2026-12-19, em 4 PRs: v0.3.11 pontuação nova e indicador na barra de cima (#41); v0.3.12 conversão em prestígio (#42); v0.3.13 relíquias numéricas e tela de Prestígio; v0.3.14 relíquias de mecânica. Relíquias de offline no Bloco 4. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
+    "note": "Blocos 1 (v0.3.5) e 2 (v0.3.10) concluídos. Bloco 3 aprovado por Luca em 2026-12-19, em 4 PRs: v0.3.11 pontuação nova e indicador na barra de cima (#41); v0.3.12 conversão em prestígio (#42); v0.3.13 relíquias numéricas e tela de Prestígio (#43); v0.3.14 relíquias de mecânica. Relíquias de offline no Bloco 4. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
     "blocks": [
       {
         "id": 1,
@@ -286,8 +286,14 @@
     {
       "id": "phase3-block3-prestige",
       "title": "Fase 3, Bloco 3: conversão da pontuação em Pontos de Prestígio ao fechar a run (derrota ou Nova partida no meio), prestígio ganho na tela de derrota, saldo no menu inicial (v0.3.12)",
-      "status": "in_review",
+      "status": "done",
       "pr": 42
+    },
+    {
+      "id": "phase3-block3-relics",
+      "title": "Fase 3, Bloco 3: catálogo de relíquias (src/data/relics.ts) e tela de Prestígio no menu; relíquias numéricas: Tomo do Veterano (XP), Estandarte Antigo (HP/ATQ/DEF), Bolsa do Mercador (ouro das vendas), Baú sem Fundo (estoque), Cofre Herdado (ouro inicial) (v0.3.13)",
+      "status": "in_review",
+      "pr": 43
     }
   ],
   "pullRequests": [
@@ -540,8 +546,14 @@
     {
       "number": 42,
       "title": "v0.3.12: conversão da pontuação em prestígio",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/42"
+    },
+    {
+      "number": 43,
+      "title": "v0.3.13: relíquias e tela de Prestígio",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/43"
     }
   ],
   "decisions": [

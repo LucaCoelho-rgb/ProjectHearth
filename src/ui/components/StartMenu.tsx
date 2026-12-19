@@ -9,10 +9,12 @@ interface Props {
   onContinue: () => void;
   /** Começa do zero; `reset` diz se é preciso apagar a partida atual. */
   onNewGame: (reset: boolean) => void;
+  /** Abre/fecha a tela de Prestígio (relíquias). */
+  onPrestige: () => void;
 }
 
 /** Menu inicial: continuar, nova partida (com confirmação) e importar save. O jogo fica parado. */
-export function StartMenu({ view, command, onContinue, onNewGame }: Props) {
+export function StartMenu({ view, command, onContinue, onNewGame, onPrestige }: Props) {
   const [confirmNew, setConfirmNew] = useState(false);
   const [importing, setImporting] = useState(false);
   const [text, setText] = useState('');
@@ -68,6 +70,9 @@ export function StartMenu({ view, command, onContinue, onNewGame }: Props) {
         >
           <Icon name="basicos/nova_partida" />{' '}
           {confirmNew ? `Encerrar a partida atual (+${view.pendingPrestige} PP)?` : 'Nova partida'}
+        </button>
+        <button type="button" className={secondary} onClick={onPrestige}>
+          <Icon name="basicos/prestigio" /> Prestígio e relíquias
         </button>
         <button type="button" className={secondary} onClick={() => setImporting((v) => !v)} aria-expanded={importing}>
           <Icon name="basicos/importar" /> Importar save
