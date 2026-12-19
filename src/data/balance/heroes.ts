@@ -42,4 +42,5 @@ export const POTENTIAL: PotentialConfig = {
   range: 0.45,
   negativeChance: 0.5,
   positiveExponent: 3,
+  negativeRange: 0.45,
 };

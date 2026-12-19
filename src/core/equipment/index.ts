@@ -44,7 +44,7 @@ export function gearBonus(
 /** Chance de um inimigo dropar equipamento: porCusto × custo; chefe sempre (se a regra mandar). */
 export function gearDropChance(enemy: { cost: number; boss: boolean }, rules: GearRules): number {
   if (enemy.boss && rules.bossAlwaysDrops) return 1;
-  return Math.min(1, Math.max(0, rules.dropChancePerCost * enemy.cost));
+  return Math.min(1, Math.max(0, rules.dropChancePerCost * enemy.cost * rules.dropMultiplier));
 }
 
 export interface GearDrop {

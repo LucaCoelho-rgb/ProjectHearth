@@ -35,7 +35,8 @@ export function relicBonus(relics: RelicLevels, tables: RelicTables, effect: Rel
 const cache = new WeakMap<SimulationConfig, Map<string, SimulationConfig>>();
 
 /**
- * Configuração com os efeitos de ritmo das relíquias (XP, stats dos heróis, ouro das vendas).
+ * Configuração com os efeitos de ritmo das relíquias (XP, stats e Potencial dos heróis, ouro das
+ * vendas, drop de equipamento, custo do reparo).
  * Idempotente: os campos são calculados a partir das relíquias, não somados ao valor anterior.
  */
 export function relicConfig(config: SimulationConfig, relics: RelicLevels): SimulationConfig {
@@ -48,7 +49,16 @@ export function relicConfig(config: SimulationConfig, relics: RelicLevels): Simu
     ...config,
     leveling: { ...config.leveling, xpMultiplier: 1 + relicBonus(relics, t, 'xp') },
     heroes: { ...config.heroes, relicStatPercent: relicBonus(relics, t, 'heroStats') },
-    tavern: { ...config.tavern, saleMultiplier: 1 + relicBonus(relics, t, 'saleGold') },
+    tavern: {
+      ...config.tavern,
+      saleMultiplier: 1 + relicBonus(relics, t, 'saleGold'),
+      repairMultiplier: Math.max(0, 1 - relicBonus(relics, t, 'repairCost')),
+    },
+    gearRules: { ...config.gearRules, dropMultiplier: 1 + relicBonus(relics, t, 'gearDrop') },
+    potential: {
+      ...config.potential,
+      negativeRange: Math.max(0, config.potential.range - relicBonus(relics, t, 'potentialFloor')),
+    },
   };
   if (!byKey) cache.set(config, (byKey = new Map()));
   byKey.set(key, next);

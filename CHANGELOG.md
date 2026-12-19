@@ -6,6 +6,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.14] - 2026-12-19 — Relíquias de mecânica
+Fase 3, Bloco 3, etapa 4 de 4 (aprovado por Luca em 2026-12-19). Fecha o Bloco 3; as relíquias de offline ficam para o Bloco 4.
+- **Pé de Coelho:** +20% na chance de drop de equipamento por nível (base 4, máx. 5). O chefe continua dropando sempre. Campo novo `gearRules.dropMultiplier`.
+- **Sangue Nobre:** o lado negativo do Potencial dos heróis novos encolhe 9 pontos por nível (base 6, máx. 4): −45% → −36% → −27% → −18% → −9%. A nota do Potencial continua medida na faixa cheia de ±45%. Campo novo `potential.negativeRange`.
+- **Martelo do Mestre de Obras:** −10% no custo do reparo da taverna por nível (base 2, máx. 5). Campo novo `tavern.repairMultiplier`.
+- Ícones novos: `reliquias/pe_de_coelho`, `reliquias/sangue_nobre`, `reliquias/martelo_mestre`.
+- Status: registra o merge do #43.
+
 ## [0.3.13] - 2026-12-19 — Relíquias e tela de Prestígio
 Fase 3, Bloco 3, etapa 3 de 4 (relíquias aprovadas por Luca em 2026-12-19; números finais no Bloco 6).
 - **Catálogo de relíquias** em `src/data/relics.ts`. O custo do nível N é base × N, com máximo de 5 níveis. Nesta versão entram as cinco relíquias numéricas:

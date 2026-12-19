@@ -2,7 +2,7 @@
  * Potencial (estilo IV): sorteado no nascimento do herói, por stat, e fixo durante a run.
  * Os números ficam em src/data/balance/heroes.ts (POTENTIAL).
  *
- * Sorteio por stat: com `negativeChance`, sai negativo e uniforme entre −range e 0;
+ * Sorteio por stat: com `negativeChance`, sai negativo e uniforme entre −negativeRange e 0;
  * senão, sai positivo = range × sorteio^positiveExponent (o topo fica raro).
  */
 import { HERO_STAT_IDS } from '../../data/heroes';
@@ -16,11 +16,13 @@ export interface PotentialConfig {
   negativeChance: number;
   /** Expoente do lado positivo: quanto maior, mais raro chegar perto do teto. */
   positiveExponent: number;
+  /** Fundo do lado negativo (0.45 = até −45%). Igual a `range` sem relíquias; o Sangue Nobre encolhe. */
+  negativeRange: number;
 }
 
 /** Sorteia o Potencial de um stat. */
 export function rollStatPotential(rng: Rng, config: PotentialConfig): number {
-  if (rng() < config.negativeChance) return -config.range * rng();
+  if (rng() < config.negativeChance) return -config.negativeRange * rng();
   return config.range * rng() ** config.positiveExponent;
 }
 
