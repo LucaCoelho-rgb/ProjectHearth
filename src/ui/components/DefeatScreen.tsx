@@ -44,7 +44,8 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
       </p>
       <p className="text-xs opacity-70">
         ⌊√(pontuação ÷ 50)⌋. Somado ao seu saldo ({formatNumber(summary.prestigeBalance)} →{' '}
-        {formatNumber(summary.prestigeBalance + summary.prestigeGained)} PP) ao começar a próxima partida.
+        {formatNumber(summary.prestigeBalance + summary.prestigeGained)} PP) ao começar a próxima partida. Gaste em
+        relíquias pelo menu.
       </p>
       <button
         type="button"
@@ -58,7 +59,7 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
         onClick={onMenu}
         className="mt-4 ml-2 rounded border border-red-700 px-4 py-2 hover:bg-red-100"
       >
-        <Icon name="basicos/menu" /> Voltar ao menu
+        <Icon name="basicos/prestigio" /> Menu e relíquias
       </button>
     </section>
   );

@@ -76,7 +76,7 @@ const AVAILABLE: Record<StatSheetSource, boolean> = {
   nivel: true,
   talentos: true,
   itens: true,
-  reliquias: false,
+  reliquias: true,
   efeitos: true,
 };
 

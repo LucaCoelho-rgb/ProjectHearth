@@ -1,5 +1,5 @@
 import { selectInventory, selectKitchen, selectKitchenQueue, type KitchenQueueId } from '../../core';
-import { SIMULATION } from '../../data/simulation';
+import { simulationFor } from '../simulation';
 import { InventoryPanel } from '../components/InventoryPanel';
 import { KitchenPanel } from '../components/KitchenPanel';
 import { KitchenQueuePanel } from '../components/KitchenQueuePanel';
@@ -12,12 +12,13 @@ const SECTIONS: { id: KitchenQueueId; title: string; iconName: string }[] = [
 
 /** Aba Cozinha: filas de preparo (pratos e bebidas), receitas e estoque. */
 export function KitchenTab({ snapshot, dispatch }: TabProps) {
+  const config = simulationFor(snapshot);
   return (
     <>
       {SECTIONS.map((s) => {
-        const queue = selectKitchenQueue(snapshot, SIMULATION, s.id);
+        const queue = selectKitchenQueue(snapshot, config, s.id);
         // A fila de bebidas só aparece quando há alguma bebida conhecida (ou pedido nela).
-        if (s.id === 'drink' && queue.orders.length === 0 && selectKitchen(snapshot, SIMULATION, s.id).length === 0)
+        if (s.id === 'drink' && queue.orders.length === 0 && selectKitchen(snapshot, config, s.id).length === 0)
           return null;
         return (
           <KitchenQueuePanel
@@ -28,7 +29,7 @@ export function KitchenTab({ snapshot, dispatch }: TabProps) {
         );
       })}
       {SECTIONS.map((s) => {
-        const recipes = selectKitchen(snapshot, SIMULATION, s.id);
+        const recipes = selectKitchen(snapshot, config, s.id);
         if (recipes.length === 0) return null;
         return (
           <KitchenPanel
@@ -41,7 +42,7 @@ export function KitchenTab({ snapshot, dispatch }: TabProps) {
         );
       })}
       <InventoryPanel
-        inventory={selectInventory(snapshot, SIMULATION)}
+        inventory={selectInventory(snapshot, config)}
         onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}
       />
     </>

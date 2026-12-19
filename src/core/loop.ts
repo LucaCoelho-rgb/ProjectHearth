@@ -24,9 +24,11 @@ import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } 
 import type { EnemyDef, EnemyId } from '../data/enemies';
 import type { UpgradeDef, UpgradeId } from '../data/upgrades';
 import { effectiveConfig, type TavernUpgradeConfig } from './upgrades';
+import { relicConfig } from './relics';
 import type { CustomerConfig, MenuConfig } from './tavern';
 import type { StaffConfig } from './service';
 import type { PrestigeConfig, ScoreConfig } from './score';
+import type { RelicDef, RelicId } from '../data/relics';
 import { customerArrives, elapseTavern, nextDinerEvent, resolveDinerEvent, servingNow } from './tavernFlow';
 import type { ItemDef, ItemId, TagId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
@@ -53,6 +55,7 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   staff: StaffConfig;
   score: ScoreConfig;
   prestige: PrestigeConfig;
+  relics: Record<RelicId, RelicDef>;
   enemies: Record<EnemyId, EnemyDef>;
 }
 
@@ -83,10 +86,12 @@ export interface StepOptions {
 export function step(
   state: GameState,
   dtSeconds: number,
-  config: SimulationConfig,
+  baseConfig: SimulationConfig,
   options: StepOptions = {},
 ): GameState {
   if (!(dtSeconds > 0) || state.isPaused || state.defense.defeated) return state;
+  // Relíquias (XP, stats dos heróis, ouro das vendas) não mudam durante a run.
+  const config = relicConfig(baseConfig, state.meta.relics);
 
   const rng = createSeededRng(state.rngSeed);
   let s = state;

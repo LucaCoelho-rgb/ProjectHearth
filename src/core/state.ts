@@ -22,6 +22,8 @@ import { createReputation, type ReputationState } from './reputation';
 import { createDrinkMenu, createMenu, createTavern, type Menu, type TavernState } from './tavern';
 import { STARTING_AREA, type AreaId } from '../data/areas';
 import { createMeta, type MetaState } from './meta';
+import { relicBonus } from './relics';
+import { RELICS } from '../data/relics';
 
 /**
  * Estado do jogo (GameState) e identificadores básicos.
@@ -170,9 +172,12 @@ export function createInitialState(seed: number = DEFAULT_SEED, meta: MetaState 
   const runSeed = normalizeSeed(seed);
   const rng = createSeededRng(runSeed);
   const defense = createDefense(COMBAT, rollWave(1, { enemies: ENEMIES, combat: COMBAT }, rng.next));
+  // Relíquias de começo de run: ouro inicial (Cofre Herdado) e slots no estoque (Baú sem Fundo).
+  const startingGold = relicBonus(meta.relics, RELICS, 'startingGold');
+  const extraSlots = relicBonus(meta.relics, RELICS, 'inventorySlots');
   return {
     schemaVersion: SCHEMA_VERSION,
-    resources: { ...STARTING_RESOURCES },
+    resources: { ...STARTING_RESOURCES, gold: STARTING_RESOURCES.gold + startingGold },
     generators: Object.fromEntries(
       GENERATOR_IDS.map((id): [GeneratorId, GeneratorState] => [
         id,
@@ -180,7 +185,7 @@ export function createInitialState(seed: number = DEFAULT_SEED, meta: MetaState 
       ]),
     ) as GeneratorMap,
     collectionArea: STARTING_AREA,
-    inventory: createInventory(INVENTORY),
+    inventory: createInventory({ ...INVENTORY, slotCount: INVENTORY.slotCount + extraSlots }),
     knownRecipes: [...STARTING_RECIPES],
     menu: createMenu(MENU),
     drinkMenu: createDrinkMenu(MENU),

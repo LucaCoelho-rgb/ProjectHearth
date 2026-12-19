@@ -4,12 +4,14 @@
  * Cada arquivo da pasta trata as ações de um assunto; `applyAction` só despacha.
  */
 import type { SimulationConfig } from '../loop';
+import { relicConfig } from '../relics';
 import type { GameState } from '../state';
 import { collectionActions } from './collection';
 import { debugActions } from './debug';
 import { heroActions } from './heroes';
 import { kitchenActions } from './kitchen';
 import { menuActions } from './menu';
+import { metaActions } from './meta';
 import { runActions } from './run';
 import { tavernActions } from './tavern';
 import type { ActionHandler, ActionHandlers, ActionResult, GameAction } from './types';
@@ -26,9 +28,10 @@ const HANDLERS: ActionHandlers = {
   ...tavernActions,
   ...collectionActions,
   ...debugActions,
+  ...metaActions,
 };
 
-export function applyAction(state: GameState, action: GameAction, config: SimulationConfig): ActionResult {
+export function applyAction(state: GameState, action: GameAction, baseConfig: SimulationConfig): ActionResult {
   // Derrota: a partida acabou; só recomeçar (nova run ou apagar tudo) e pausar continuam valendo.
   if (
     state.defense.defeated &&
@@ -39,5 +42,5 @@ export function applyAction(state: GameState, action: GameAction, config: Simula
     return { ok: false, error: 'defeated', state };
   }
   const handler = HANDLERS[action.type] as ActionHandler<GameAction['type']>;
-  return handler(state, action, config);
+  return handler(state, action, relicConfig(baseConfig, state.meta.relics));
 }

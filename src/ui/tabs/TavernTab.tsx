@@ -1,5 +1,5 @@
 import { selectDefense, selectMenu, selectReputation, selectService, selectTavern } from '../../core';
-import { SIMULATION } from '../../data/simulation';
+import { simulationFor } from '../simulation';
 import { CombatPanel } from '../components/CombatPanel';
 import { DefensePanel } from '../components/DefensePanel';
 import { MenuPanel } from '../components/MenuPanel';
@@ -10,7 +10,8 @@ import type { TabProps } from './types';
 
 /** Aba Taverna: combate, defesa, cardápio (pratos e bebidas), salão, atendimento e reputação. */
 export function TavernTab({ snapshot, dispatch }: TabProps) {
-  const defense = selectDefense(snapshot, SIMULATION);
+  const config = simulationFor(snapshot);
+  const defense = selectDefense(snapshot, config);
   return (
     <>
       <CombatPanel defense={defense} />
@@ -18,14 +19,14 @@ export function TavernTab({ snapshot, dispatch }: TabProps) {
       {(['dish', 'drink'] as const).map((section) => (
         <MenuPanel
           key={section}
-          menu={selectMenu(snapshot, SIMULATION, section)}
+          menu={selectMenu(snapshot, config, section)}
           onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId, section })}
           onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor, section })}
         />
       ))}
-      <SalonPanel tavern={selectTavern(snapshot, SIMULATION)} />
-      <StaffPanel service={selectService(snapshot, SIMULATION)} onHire={() => dispatch({ type: 'hireWaiter' })} />
-      <ReputationPanel reputation={selectReputation(snapshot, SIMULATION)} />
+      <SalonPanel tavern={selectTavern(snapshot, config)} />
+      <StaffPanel service={selectService(snapshot, config)} onHire={() => dispatch({ type: 'hireWaiter' })} />
+      <ReputationPanel reputation={selectReputation(snapshot, config)} />
     </>
   );
 }

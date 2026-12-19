@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { selectHeroEquipment, selectHeroSheet, selectHeroes, selectTalentTree } from '../../core';
-import { SIMULATION } from '../../data/simulation';
+import { simulationFor } from '../simulation';
 import { EquipmentPanel } from '../components/EquipmentPanel';
 import { HeroStatsPanel } from '../components/HeroStatsPanel';
 import { TalentPanel } from '../components/TalentPanel';
@@ -10,13 +10,14 @@ import type { TabProps } from './types';
 
 /** Aba Balcão: heróis visitantes, equipe, ficha de stats, árvore de talentos e equipamentos de um herói. */
 export function CounterTab({ snapshot, dispatch }: TabProps) {
+  const config = simulationFor(snapshot);
   const [inspecting, setInspecting] = useState<number | null>(null);
   const [talentsOf, setTalentsOf] = useState<number | null>(null);
   const [gearOf, setGearOf] = useState<number | null>(null);
-  const heroes = selectHeroes(snapshot, SIMULATION);
-  const sheet = inspecting === null ? null : selectHeroSheet(snapshot, SIMULATION, inspecting);
-  const tree = talentsOf === null ? null : selectTalentTree(snapshot, SIMULATION, talentsOf);
-  const gear = gearOf === null ? null : selectHeroEquipment(snapshot, SIMULATION, gearOf);
+  const heroes = selectHeroes(snapshot, config);
+  const sheet = inspecting === null ? null : selectHeroSheet(snapshot, config, inspecting);
+  const tree = talentsOf === null ? null : selectTalentTree(snapshot, config, talentsOf);
+  const gear = gearOf === null ? null : selectHeroEquipment(snapshot, config, gearOf);
   return (
     <>
       <VisitorsPanel

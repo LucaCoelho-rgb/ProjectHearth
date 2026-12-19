@@ -37,6 +37,7 @@ export const icon = {
   recipe: (id: string) => (id in ITEMS ? icon.item(id as ItemId) : `pratos/${id}`),
   heroClass: (id: string, form?: 'urso' | 'tigre' | null) => `classes/${form ? `${id}_${form}` : id}`,
   enemy: (id: string) => `inimigos/${id}`,
+  relic: (id: string) => `reliquias/${id}`,
   special: (id: string) => `habilidades/${SPECIAL_ICONS[id] ?? id}`,
   talent: (id: string) => `talentos/${id}`,
 };

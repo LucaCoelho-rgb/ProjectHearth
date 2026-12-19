@@ -89,6 +89,8 @@ export interface HeroConfig {
   hungryAttackPercent: number;
   /** Herói garantido do Dia 1 (gosta do prato inicial). */
   guaranteed: { classId: HeroClassId; rarity: RarityId };
+  /** Σ% extra em HP, ATQ e DEF (0 sem relíquias; definido pelo Estandarte Antigo). */
+  relicStatPercent: number;
 }
 
 export interface HeroTables {

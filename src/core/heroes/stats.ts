@@ -45,6 +45,16 @@ export function situationalModifiers(hero: Hero, config: HeroConfig): StatModifi
   return hero.hungry ? [{ source: 'fome', stat: 'attack', multiplier: 1 + config.hungryAttackPercent }] : [];
 }
 
+/** Nome da fonte das relíquias no detalhamento de stats. */
+export const RELIC_SOURCE = 'relíquias';
+
+/** Estandarte Antigo: +% em HP, ATQ e DEF (fonte "relíquias"). */
+export function relicModifiers(config: HeroConfig): StatModifier[] {
+  const percent = config.relicStatPercent;
+  if (!(percent > 0)) return [];
+  return (['hp', 'attack', 'defense'] as const).map((stat) => ({ source: RELIC_SOURCE, stat, percent }));
+}
+
 /** Entrada do cálculo de um herói (nível, itens e relíquias entram aqui como fontes). */
 export function heroStatInput(
   hero: Hero,
@@ -58,6 +68,7 @@ export function heroStatInput(
       ...levelModifiers(hero, tables.leveling),
       ...talentModifiers(hero.talents, tables.talents),
       ...equipmentModifiers(hero.equipment, tables),
+      ...relicModifiers(tables.heroes),
       ...situationalModifiers(hero, tables.heroes),
     ],
   };
