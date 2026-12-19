@@ -1,18 +1,20 @@
-import type { ClockView } from '../../core';
+import type { ClockView, RunProgressView } from '../../core';
 import { PHASE_LABELS, formatAmount } from '../format';
 import { Icon } from '../Icon';
+import { RunProgressBadge } from './RunProgressBadge';
 
 interface Props {
   clock: ClockView;
   gold: number;
+  progress: RunProgressView;
   onTogglePause: () => void;
   onSkipToNight: () => void;
   onSkipToDay: () => void;
   onMenu: () => void;
 }
 
-/** Barra fixa no topo de todas as abas: fase, tempo, pausa, pular, ouro e Menu. */
-export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay, onMenu }: Props) {
+/** Barra fixa no topo de todas as abas: fase, tempo, pausa, pular, pontuação, ouro e Menu. */
+export function TopBar({ clock, gold, progress, onTogglePause, onSkipToNight, onSkipToDay, onMenu }: Props) {
   const isDay = clock.phase === 'day';
   const button = `rounded border px-2 py-1 text-sm ${
     isDay ? 'border-amber-700 hover:bg-amber-200' : 'border-indigo-300 hover:bg-slate-700'
@@ -34,8 +36,11 @@ export function TopBar({ clock, gold, onTogglePause, onSkipToNight, onSkipToDay,
             <Icon name="basicos/tempo" size={14} /> {clock.secondsRemaining}s
           </span>
         </h2>
-        <span className="text-lg font-bold tabular-nums" data-resource="gold" title="Ouro">
-          <Icon name="basicos/ouro" size={20} className="text-yellow-600" /> {formatAmount(gold)}
+        <span className="flex items-baseline gap-3">
+          <RunProgressBadge progress={progress} />
+          <span className="text-lg font-bold tabular-nums" data-resource="gold" title="Ouro">
+            <Icon name="basicos/ouro" size={20} className="text-yellow-600" /> {formatAmount(gold)}
+          </span>
         </span>
       </div>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-black/15">

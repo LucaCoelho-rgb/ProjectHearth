@@ -216,6 +216,7 @@ const stats = z.object({
   dishesCooked: nonNegativeInt,
   totalGold: nonNegativeInt,
   enemiesDefeated: nonNegativeInt,
+  bossesDefeated: nonNegativeInt,
   heroesRecruited: nonNegativeInt,
 });
 

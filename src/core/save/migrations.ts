@@ -368,6 +368,12 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       },
     };
   },
+  22: (data) => {
+    // v0.3.11: chefes derrotados começam em 0 (saves antigos não contavam).
+    const state = isRecord(data.state) ? data.state : {};
+    const stats = isRecord(state.stats) ? { ...state.stats, bossesDefeated: 0 } : state.stats;
+    return { ...data, schemaVersion: 23, state: { ...state, schemaVersion: 23, stats } };
+  },
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

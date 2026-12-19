@@ -6,6 +6,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.11] - 2026-12-19 — Pontuação da run e indicador de prestígio
+Fase 3, Bloco 3, etapa 1 de 4 (aprovado por Luca em 2026-12-19). As runs já não tinham limite de noites e seguem acabando só quando o HP da taverna chega a 0.
+- **Pontuação nova:** noites × 100 + inimigos × 10 + ouro total ÷ 10 + **chefes derrotados × 150** + **níveis somados da equipe no fim × 10**. A tela de derrota mostra as duas linhas novas e a fórmula atualizada.
+- **Prestígio:** fórmula em `src/data/balance/run.ts` (`PRESTIGE`): Pontos de Prestígio = ⌊√(pontuação ÷ 50)⌋. A conversão no fim da run entra na v0.3.12.
+- **Indicador discreto** na barra de cima: pontuação atual e prestígio estimado se a run acabasse agora. Componente novo `RunProgressBadge`; seletor `selectRunProgress`.
+- Estatística nova `bossesDefeated`. Ícone novo `basicos/prestigio`. Save `schemaVersion` 23 (chefes derrotados começam em 0).
+- Status: registra o merge do #40 (Bloco 2 concluído) e o ok do Luca às regras de equipar.
+
 ## [0.3.10] - 2026-12-14 — Equipamentos (c): equipar heróis
 Fase 3, Bloco 2, etapa (c) dos equipamentos. Fecha o Bloco 2.
 - **Slots no herói:** Arma, Armadura e Acessório. Qualquer classe usa qualquer item (por enquanto).

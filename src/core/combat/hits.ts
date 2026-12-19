@@ -130,7 +130,8 @@ export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-dow
   ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };
   log(ctx, { kind, actor: target.name });
   if (target.summoned || target.enemyId === null) return;
-  const { gold, xp } = ctx.tables.enemies[target.enemyId];
+  const { gold, xp, boss } = ctx.tables.enemies[target.enemyId];
+  if (boss) ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, bossesDefeated: ctx.s.stats.bossesDefeated + 1 } };
   ctx.c.gold += gold;
   ctx.c.xp += xp;
   ctx.s = {

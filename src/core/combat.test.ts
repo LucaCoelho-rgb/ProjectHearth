@@ -236,6 +236,16 @@ describe('noite completa', () => {
     expect(pick(b)).toEqual(pick(a));
   });
 
+  it('chefe derrotado conta em bossesDefeated (e em enemiesDefeated); inimigo comum não', () => {
+    const weakLich = { ...SIMULATION.enemies.lich, base: { hp: 1, attack: 0, defense: 0, speed: 1 } };
+    const config = { ...SIMULATION, enemies: { ...SIMULATION.enemies, lich: weakLich } };
+    const wave: WaveEntry[] = [...skeletons(1), { enemyId: 'lich', rarity: 'comum' }];
+    let s = applyAction(setup([['barbaro', 'epico']], wave), { type: 'skipToNight' }, config).state;
+    for (let t = 0; t < 30 && s.clock.phase === 'night'; t += 0.1) s = step(s, 0.1, config);
+    expect(s.stats.bossesDefeated).toBe(1);
+    expect(s.stats.enemiesDefeated).toBeGreaterThanOrEqual(2);
+  });
+
   it('herói caído fica caído, não luta, não paga upkeep e é revivido com ouro de Dia', () => {
     let s = night(
       setup(
