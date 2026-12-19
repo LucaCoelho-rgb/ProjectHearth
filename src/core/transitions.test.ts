@@ -119,23 +119,41 @@ describe('engine: menu e aviso de transição', () => {
 
 describe('seletores do menu', () => {
   it('partida nova: só Nova partida, sem confirmação nem reset', () => {
-    expect(selectStartMenu(createInitialState(1))).toEqual({
+    expect(selectStartMenu(createInitialState(1), SIMULATION)).toEqual({
       canContinue: false,
       confirmNewGame: false,
       newGameResets: false,
       dayNumber: 1,
+      prestigePoints: 0,
+      pendingPrestige: 0,
     });
   });
 
   it('partida em andamento: Continuar e Nova partida com confirmação', () => {
     const s = { ...createInitialState(1), elapsedSeconds: 12 };
-    expect(selectStartMenu(s)).toMatchObject({ canContinue: true, confirmNewGame: true, newGameResets: true });
+    expect(selectStartMenu(s, SIMULATION)).toMatchObject({
+      canContinue: true,
+      confirmNewGame: true,
+      newGameResets: true,
+    });
   });
 
   it('partida perdida: sem Continuar, Nova partida zera sem perguntar', () => {
     const s = createInitialState(1);
     const lost = { ...s, elapsedSeconds: 500, defense: { ...s.defense, defeated: true } };
-    expect(selectStartMenu(lost)).toMatchObject({ canContinue: false, confirmNewGame: false, newGameResets: true });
+    expect(selectStartMenu(lost, SIMULATION)).toMatchObject({
+      canContinue: false,
+      confirmNewGame: false,
+      newGameResets: true,
+    });
+  });
+
+  it('mostra o saldo de prestígio e quanto a partida atual vira ao começar outra', () => {
+    const s = createInitialState(1);
+    s.meta = { ...s.meta, prestigePoints: 9 };
+    const played = { ...s, elapsedSeconds: 50, defense: { ...s.defense, nightsSurvived: 8 } };
+    // 8 × 100 = 800 → ⌊√16⌋ = 4 PP
+    expect(selectStartMenu(played, SIMULATION)).toMatchObject({ prestigePoints: 9, pendingPrestige: 4 });
   });
 
   it('texto do aviso de transição', () => {

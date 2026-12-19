@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-19
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 3 da Fase 3 (runs, prestígio e relíquias) em andamento: v0.3.11 pontuação e indicador em revisão (#41); depois v0.3.12 conversão em prestígio, v0.3.13 relíquias numéricas e tela de Prestígio, v0.3.14 relíquias de mecânica
-**Versão:** 0.3.11 (tag `v0.3.11` criada no merge do #41, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 3 da Fase 3 (runs, prestígio e relíquias) em andamento: v0.3.11 pontuação e indicador concluída (#41); v0.3.12 conversão em prestígio em revisão (#42); depois v0.3.13 relíquias numéricas e tela de Prestígio, v0.3.14 relíquias de mecânica
+**Versão:** 0.3.12 (tag `v0.3.12` criada no merge do #42, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -39,7 +39,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 2, equipamentos (a): Espada/Armadura/Amuleto com bônus por raridade e nível, drop ≈ 2% × custo (Lich sempre) no lugar do ingrediente, equipamento ocupa 1 slot do estoque, save v20 (v0.3.8) | Concluído | [#38](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/38) |
 | Bloco 2, equipamentos (b): melhoria Despensa (+4 slots de estoque por nível, 3 níveis, base 40g), save v21 (v0.3.9) | Concluído | [#39](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/39) |
 | Bloco 2, equipamentos (c): 3 slots no herói (Arma, Armadura, Acessório), painel de equipar no Balcão, bônus na ficha de stats (Itens equipados), herói dispensado devolve os itens, save v22 (v0.3.10) | Concluído | [#40](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/40) |
-| Bloco 3: pontuação nova (+ chefes × 150 + níveis da equipe × 10), fórmula de prestígio em `src/data`, indicador de pontuação e prestígio estimado na barra de cima, save v23 (v0.3.11) | Em revisão | [#41](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/41) |
+| Bloco 3: pontuação nova (+ chefes × 150 + níveis da equipe × 10), fórmula de prestígio em `src/data`, indicador de pontuação e prestígio estimado na barra de cima, save v23 (v0.3.11) | Concluído | [#41](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/41) |
+| Bloco 3: conversão da pontuação em Pontos de Prestígio ao fechar a run (derrota ou Nova partida no meio), prestígio ganho na tela de derrota, saldo no menu inicial (v0.3.12) | Em revisão | [#42](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/42) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.

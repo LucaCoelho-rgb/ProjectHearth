@@ -39,6 +39,13 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
       <p className="text-xs opacity-70">
         Noites × 100 + inimigos × 10 + ouro ganho ÷ 10 + chefes × 150 + níveis da equipe × 10
       </p>
+      <p className="mt-3 text-lg font-bold tabular-nums" data-prestige-gained>
+        <Icon name="basicos/prestigio" size={18} /> Prestígio: +{formatNumber(summary.prestigeGained)} PP
+      </p>
+      <p className="text-xs opacity-70">
+        ⌊√(pontuação ÷ 50)⌋. Somado ao seu saldo ({formatNumber(summary.prestigeBalance)} →{' '}
+        {formatNumber(summary.prestigeBalance + summary.prestigeGained)} PP) ao começar a próxima partida.
+      </p>
       <button
         type="button"
         onClick={onRestart}

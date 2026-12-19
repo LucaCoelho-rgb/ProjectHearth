@@ -167,6 +167,9 @@ describe('partida', () => {
       customersServed: 7,
       heroesRecruited: 2,
       score: 100 + 40 + 12 + 150,
+      // ⌊√(302 ÷ 50)⌋ = 2
+      prestigeGained: 2,
+      prestigeBalance: 0,
     });
   });
 

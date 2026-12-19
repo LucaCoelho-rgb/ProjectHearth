@@ -43,6 +43,13 @@ export function StartMenu({ view, command, onContinue, onNewGame }: Props) {
         <Icon name="basicos/taverna" size={48} className="text-amber-700" />
         <h1 className="mt-2 text-4xl font-bold tracking-wide">Hearth</h1>
         <p className="text-sm opacity-70">Taverna de dia, fortaleza à noite · v{__APP_VERSION__}</p>
+        <p
+          className="mt-2 text-sm tabular-nums"
+          data-prestige-balance
+          title="Pontos de Prestígio, que ficam entre as partidas"
+        >
+          <Icon name="basicos/prestigio" size={14} /> {view.prestigePoints} PP
+        </p>
       </header>
       <div className="space-y-3">
         {view.canContinue && (
@@ -59,7 +66,8 @@ export function StartMenu({ view, command, onContinue, onNewGame }: Props) {
           onClick={newGame}
           onBlur={() => setConfirmNew(false)}
         >
-          <Icon name="basicos/nova_partida" /> {confirmNew ? 'Apagar a partida atual?' : 'Nova partida'}
+          <Icon name="basicos/nova_partida" />{' '}
+          {confirmNew ? `Encerrar a partida atual (+${view.pendingPrestige} PP)?` : 'Nova partida'}
         </button>
         <button type="button" className={secondary} onClick={() => setImporting((v) => !v)} aria-expanded={importing}>
           <Icon name="basicos/importar" /> Importar save

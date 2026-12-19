@@ -70,7 +70,7 @@ describe('ações', () => {
     expect(applyAction(s, { type: 'hardReset' }, SIMULATION).state.meta).toEqual(createInitialState().meta);
   });
 
-  it('nova partida zera a run, mantém o meta e registra os recordes da run que acabou', () => {
+  it('nova partida zera a run, mantém o meta, soma o prestígio e registra os recordes da run que acabou', () => {
     const s = createInitialState();
     s.meta = { prestigePoints: 7, relics: { x: 2 }, records: { runs: 3, bestScore: 900, bestNights: 9 } };
     s.elapsedSeconds = 500;
@@ -80,9 +80,9 @@ describe('ações', () => {
     s.stats.totalGold = 1000;
     const r = applyAction(s, { type: 'newRun' }, SIMULATION);
     expect(r.ok).toBe(true);
-    // 12 × 100 + 30 × 10 + 1000 ÷ 10 = 1600
+    // 12 × 100 + 30 × 10 + 1000 ÷ 10 = 1600 → ⌊√(1600 ÷ 50)⌋ = 5 PP
     expect(r.state.meta).toEqual({
-      prestigePoints: 7,
+      prestigePoints: 7 + 5,
       relics: { x: 2 },
       records: { runs: 4, bestScore: 1600, bestNights: 12 },
     });
@@ -101,6 +101,14 @@ describe('ações', () => {
     expect(a.runSeed).toBe(12345);
     expect(b).toEqual(a);
     expect(a.defense.nextWave).toEqual(createInitialState(12345).defense.nextWave);
+  });
+
+  it('nova partida no meio da run (sem derrota) converte a pontuação igual à derrota', () => {
+    const s = createInitialState();
+    s.elapsedSeconds = 100;
+    s.defense = { ...s.defense, nightsSurvived: 2 };
+    // 2 × 100 = 200 → ⌊√4⌋ = 2 PP
+    expect(applyAction(s, { type: 'newRun' }, SIMULATION).state.meta.prestigePoints).toBe(2);
   });
 
   it('nova partida sem ter jogado não conta como run', () => {

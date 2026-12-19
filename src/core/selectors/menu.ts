@@ -1,4 +1,7 @@
 /** Menu inicial e aviso de transição de fase. */
+import type { SimulationConfig } from '../loop';
+import { runPlayed } from '../meta';
+import { prestigeForScore, runScore } from '../score';
 import type { GameSnapshot } from '../state';
 
 export interface StartMenuView {
@@ -9,9 +12,16 @@ export interface StartMenuView {
   /** "Nova partida" precisa zerar o estado (partida jogada ou perdida). */
   newGameResets: boolean;
   dayNumber: number;
+  /** Saldo de Pontos de Prestígio (fica entre as runs). */
+  prestigePoints: number;
+  /** PP que a partida atual vira ao começar uma nova (0 se nada foi jogado). */
+  pendingPrestige: number;
 }
 
-export function selectStartMenu(state: GameSnapshot): StartMenuView {
+export function selectStartMenu(
+  state: GameSnapshot,
+  config: Pick<SimulationConfig, 'score' | 'prestige'>,
+): StartMenuView {
   const played = state.elapsedSeconds > 0 || state.clock.dayNumber > 1;
   const defeated = state.defense.defeated;
   const canContinue = played && !defeated;
@@ -20,6 +30,8 @@ export function selectStartMenu(state: GameSnapshot): StartMenuView {
     confirmNewGame: canContinue,
     newGameResets: played || defeated,
     dayNumber: state.clock.dayNumber,
+    prestigePoints: state.meta.prestigePoints,
+    pendingPrestige: runPlayed(state) ? prestigeForScore(runScore(state, config.score), config.prestige) : 0,
   };
 }
 
