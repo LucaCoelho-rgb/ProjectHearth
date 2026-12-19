@@ -14,10 +14,18 @@ export interface RunSummaryView {
   customersServed: number;
   heroesRecruited: number;
   score: number;
+  /** Pontos de Prestígio que a pontuação vira ao começar a próxima run. */
+  prestigeGained: number;
+  /** Saldo de prestígio antes de somar esta run. */
+  prestigeBalance: number;
 }
 
-/** Resumo da partida e pontuação (pesos em src/data/balance/run.ts). */
-export function selectRunSummary(state: GameSnapshot, config: Pick<SimulationConfig, 'score'>): RunSummaryView {
+/** Resumo da partida, pontuação e prestígio (pesos em src/data/balance/run.ts). */
+export function selectRunSummary(
+  state: GameSnapshot,
+  config: Pick<SimulationConfig, 'score' | 'prestige'>,
+): RunSummaryView {
+  const score = runScore(state, config.score);
   const nights = state.defense.nightsSurvived;
   const { enemiesDefeated, bossesDefeated, totalGold, customersServed, heroesRecruited } = state.stats;
   return {
@@ -28,7 +36,9 @@ export function selectRunSummary(state: GameSnapshot, config: Pick<SimulationCon
     totalGold,
     customersServed,
     heroesRecruited,
-    score: runScore(state, config.score),
+    score,
+    prestigeGained: prestigeForScore(score, config.prestige),
+    prestigeBalance: state.meta.prestigePoints,
   };
 }
 

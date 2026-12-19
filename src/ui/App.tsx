@@ -110,7 +110,7 @@ export function App({ engine }: { engine: GameEngine }) {
       {menuOpen ? (
         <main className="mx-auto max-w-2xl px-6 pb-6 font-mono">
           <StartMenu
-            view={selectStartMenu(snapshot)}
+            view={selectStartMenu(snapshot, SIMULATION)}
             command={command}
             onContinue={() => setMenuOpen(false)}
             onNewGame={newGame}

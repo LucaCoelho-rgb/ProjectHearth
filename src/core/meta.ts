@@ -1,12 +1,12 @@
 /**
  * Meta-estado: o que sobrevive ao fim da run (HP da taverna em 0). Funções puras.
  *
- * Tudo no GameState fora de `meta` pertence à run e zera numa nova partida. Prestígio e
- * relíquias ainda estão vazios: a conversão de pontuação e o catálogo entram no Bloco 3
- * da Fase 3. Recordes já são atualizados ao começar uma run nova depois de jogar.
+ * Tudo no GameState fora de `meta` pertence à run e zera numa nova partida. Ao fechar a run
+ * (nova partida depois da derrota, ou no meio da run), a pontuação vira Pontos de Prestígio
+ * e os recordes são atualizados. O catálogo de relíquias entra na v0.3.13.
  */
 import type { GameState } from './state';
-import { runScore, type ScoreConfig } from './score';
+import { prestigeForScore, runScore, type PrestigeConfig, type ScoreConfig } from './score';
 
 export interface MetaRecords {
   /** Runs encerradas (derrota ou "Nova partida" depois de jogar). */
@@ -28,20 +28,28 @@ export function createMeta(): MetaState {
 }
 
 /** A run teve algum progresso (não conta como run encerrada se nada aconteceu). */
-export function runPlayed(state: GameState): boolean {
+export function runPlayed(state: Pick<GameState, 'elapsedSeconds' | 'defense'>): boolean {
   return state.elapsedSeconds > 0 || state.defense.nightsSurvived > 0;
 }
 
-/** Meta com os recordes da run que está acabando. */
-export function closeRun(state: GameState, score: ScoreConfig): MetaState {
+/** Pesos usados para fechar a run. */
+export interface CloseRunConfig {
+  score: ScoreConfig;
+  prestige: PrestigeConfig;
+}
+
+/** Meta com o prestígio e os recordes da run que está acabando. */
+export function closeRun(state: GameState, config: CloseRunConfig): MetaState {
   const meta = state.meta;
   if (!runPlayed(state)) return meta;
   const r = meta.records;
+  const score = runScore(state, config.score);
   return {
     ...meta,
+    prestigePoints: meta.prestigePoints + prestigeForScore(score, config.prestige),
     records: {
       runs: r.runs + 1,
-      bestScore: Math.max(r.bestScore, runScore(state, score)),
+      bestScore: Math.max(r.bestScore, score),
       bestNights: Math.max(r.bestNights, state.defense.nightsSurvived),
     },
   };

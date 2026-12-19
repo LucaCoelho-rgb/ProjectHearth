@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.12] - 2026-12-19 — Conversão da pontuação em prestígio
+Fase 3, Bloco 3, etapa 2 de 4.
+- **Prestígio ao fechar a run:** ao começar uma nova partida, a pontuação da run que acabou vira Pontos de Prestígio (⌊√(pontuação ÷ 50)⌋) e soma ao saldo, que fica entre as runs. Vale para a derrota e para "Nova partida" no meio da run (Luca, 2026-12-19). Run sem nada jogado não conta. O hard reset continua apagando tudo.
+- **Tela de derrota:** mostra o prestígio ganho e o saldo antes e depois.
+- **Menu inicial:** mostra o saldo de PP; a confirmação de "Nova partida" diz quantos PP a partida atual vira.
+- Status: registra o merge do #41.
+
 ## [0.3.11] - 2026-12-19 — Pontuação da run e indicador de prestígio
 Fase 3, Bloco 3, etapa 1 de 4 (aprovado por Luca em 2026-12-19). As runs já não tinham limite de noites e seguem acabando só quando o HP da taverna chega a 0.
 - **Pontuação nova:** noites × 100 + inimigos × 10 + ouro total ÷ 10 + **chefes derrotados × 150** + **níveis somados da equipe no fim × 10**. A tela de derrota mostra as duas linhas novas e a fórmula atualizada.

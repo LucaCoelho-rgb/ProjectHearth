@@ -10,8 +10,9 @@ export const runActions = {
   newRun: (state, action, config) => {
     // Nova semente derivada da atual (a nova partida não repete a anterior), ou a pedida.
     const seed = action.seed ?? Math.floor(createSeededRng(state.rngSeed).next() * 2 ** 32);
-    // O estado da run começa do zero; o meta continua, com os recordes da run que acabou.
-    return { ok: true, state: createInitialState(seed, closeRun(state, config.score)) };
+    // O estado da run começa do zero; o meta continua, com o prestígio e os recordes da run que
+    // acabou (derrota ou "Nova partida" no meio da run, que converte do mesmo jeito).
+    return { ok: true, state: createInitialState(seed, closeRun(state, config)) };
   },
   hardReset: (state) => {
     // Nova semente derivada da atual: a nova partida não repete a anterior.
