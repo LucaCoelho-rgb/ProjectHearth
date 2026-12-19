@@ -5,6 +5,7 @@ import {
   selectDebug,
   selectClock,
   selectPhaseTransition,
+  selectRunProgress,
   selectRunSummary,
   selectStartMenu,
   type GameEngine,
@@ -131,6 +132,7 @@ export function App({ engine }: { engine: GameEngine }) {
           <TopBar
             clock={clock}
             gold={snapshot.resources.gold}
+            progress={selectRunProgress(snapshot, SIMULATION)}
             onTogglePause={() => dispatch({ type: 'setPaused', paused: !clock.isPaused })}
             onSkipToNight={() => dispatch({ type: 'skipToNight' })}
             onSkipToDay={() => dispatch({ type: 'skipToDay' })}

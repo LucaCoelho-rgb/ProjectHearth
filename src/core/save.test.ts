@@ -376,6 +376,15 @@ describe('save', () => {
     expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
+  it('migra do schema 22: chefes derrotados começam em 0', () => {
+    const st = createInitialState(5);
+    const { bossesDefeated: _b, ...stats } = st.stats;
+    const r = migrate({ schemaVersion: 22, savedAt: 1, state: { ...st, stats, schemaVersion: 22 } });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.stats.bossesDefeated).toBe(0);
+    expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
   it('o meta sobrevive a salvar e carregar', () => {
     const state = createInitialState();
     state.meta = { prestigePoints: 5, relics: { a: 1 }, records: { runs: 2, bestScore: 300, bestNights: 3 } };

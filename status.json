@@ -6,18 +6,18 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.10",
-    "tag": "v0.3.10",
+    "current": "0.3.11",
+    "tag": "v0.3.11",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-19",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block2",
-    "note": "Bloco 1 concluído na v0.3.5 (#35). Bloco 2 em revisão: v0.3.6 ajustes (Colinas, ícones embutidos), v0.3.7 ferramentas de teste, equipamentos em 3 etapas (v0.3.8 dados e drops; v0.3.9 Despensa; v0.3.10 painel de equipar, #40). Bloco 3 só com o ok do Luca. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
+    "nextStep": "phase3-block3",
+    "note": "Blocos 1 (v0.3.5) e 2 (v0.3.10) concluídos. Bloco 3 aprovado por Luca em 2026-12-19, em 4 PRs: v0.3.11 pontuação nova e indicador na barra de cima (#41); v0.3.12 conversão em prestígio; v0.3.13 relíquias numéricas e tela de Prestígio; v0.3.14 relíquias de mecânica. Relíquias de offline no Bloco 4. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
     "blocks": [
       {
         "id": 1,
@@ -27,12 +27,12 @@
       {
         "id": 2,
         "name": "Drops de combate, equipamentos e estoque",
-        "status": "in_review"
+        "status": "done"
       },
       {
         "id": 3,
         "name": "Runs, pontuação, prestígio e relíquias",
-        "status": "todo"
+        "status": "in_progress"
       },
       {
         "id": 4,
@@ -274,8 +274,14 @@
     {
       "id": "phase3-block2-equip",
       "title": "Fase 3, Bloco 2, equipamentos (c): 3 slots no herói (Arma, Armadura, Acessório), painel de equipar no Balcão, bônus na ficha de stats (Itens equipados), herói dispensado devolve os itens, save v22 (v0.3.10)",
-      "status": "in_review",
+      "status": "done",
       "pr": 40
+    },
+    {
+      "id": "phase3-block3-score",
+      "title": "Fase 3, Bloco 3: pontuação nova (+ chefes × 150 + níveis da equipe × 10), fórmula de prestígio em src/data, indicador de pontuação e prestígio estimado na barra de cima, save v23 (v0.3.11)",
+      "status": "in_review",
+      "pr": 41
     }
   ],
   "pullRequests": [
@@ -516,8 +522,14 @@
     {
       "number": 40,
       "title": "v0.3.10: equipamentos (c): equipar heróis",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/40"
+    },
+    {
+      "number": 41,
+      "title": "v0.3.11: pontuação da run e indicador de prestígio",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/41"
     }
   ],
   "decisions": [
@@ -863,7 +875,11 @@
     },
     {
       "id": "equip-rules",
-      "decision": "Proposta do Claude na v0.3.10 (aguarda ok do Luca): equipar e tirar só de Dia; trocar devolve o item antigo ao mesmo slot do estoque; tirar precisa de slot livre; herói dispensado devolve os itens e o que não couber se perde; o bônus do item é fixo e entra depois da raridade do herói (não é multiplicado por ela)."
+      "decision": "Luca aprovou \"por enquanto\" em 2026-12-19: equipar e tirar só de Dia; trocar devolve o item antigo ao mesmo slot do estoque; tirar precisa de slot livre; herói dispensado devolve os itens e o que não couber se perde; o bônus do item é fixo e entra depois da raridade do herói (não é multiplicado por ela)."
+    },
+    {
+      "id": "block3-prestige",
+      "decision": "Luca em 2026-12-19: runs sem limite de noites, acabam só com o HP da taverna em 0. Pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10 + chefes × 150 + níveis somados da equipe no fim × 10. Pontos de Prestígio = ⌊√(pontuação ÷ 50)⌋. Relíquias com custo do nível N = base × N, máximo 5 níveis (Sangue Nobre 4): Tomo do Veterano +10% XP (base 3), Estandarte Antigo +5% HP/ATQ/DEF (5), Bolsa do Mercador +5% ouro das vendas (3), Baú sem Fundo +2 slots de estoque (2), Cofre Herdado +10 ouro inicial (2), Pé de Coelho +20% na chance de drop de equipamento (4), Sangue Nobre: lado negativo do Potencial encolhe 9 pontos por nível (6), Martelo do Mestre de Obras −10% no custo do reparo (2). Compra só entre runs (tela de derrota ou menu), valendo na run seguinte; \"Nova partida\" no meio da run converte a pontuação como a derrota. Relíquias de offline no Bloco 4. 4 PRs: v0.3.11 pontuação + indicador, v0.3.12 conversão, v0.3.13 relíquias numéricas + tela de Prestígio, v0.3.14 relíquias de mecânica."
     }
   ],
   "outOfScopePhase1": [

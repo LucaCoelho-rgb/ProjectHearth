@@ -13,6 +13,8 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
   const rows: [string, number][] = [
     ['Noites sobrevividas', summary.nightsSurvived],
     ['Inimigos derrotados', summary.enemiesDefeated],
+    ['Chefes derrotados', summary.bossesDefeated],
+    ['Níveis da equipe (soma)', summary.teamLevels],
     ['Ouro ganho na partida', summary.totalGold],
     ['Clientes servidos', summary.customersServed],
     ['Heróis recrutados', summary.heroesRecruited],
@@ -34,7 +36,9 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
       <p className="mt-4 text-xl font-bold tabular-nums" data-score>
         <Icon name="basicos/pontuacao" size={20} /> Pontuação: {formatNumber(summary.score)}
       </p>
-      <p className="text-xs opacity-70">Noites × 100 + inimigos × 10 + ouro ganho ÷ 10</p>
+      <p className="text-xs opacity-70">
+        Noites × 100 + inimigos × 10 + ouro ganho ÷ 10 + chefes × 150 + níveis da equipe × 10
+      </p>
       <button
         type="button"
         onClick={onRestart}

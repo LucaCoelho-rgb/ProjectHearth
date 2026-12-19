@@ -16,6 +16,7 @@ import {
   LEVELING,
   MENU,
   POTENTIAL,
+  PRESTIGE,
   SCORE,
   SCARCITY,
   STAFF,
@@ -58,6 +59,7 @@ export const SIMULATION: SimulationConfig = {
   tavern: TAVERN,
   staff: STAFF,
   score: SCORE,
+  prestige: PRESTIGE,
   gear: GEAR,
   gearRules: GEAR_RULES,
 };

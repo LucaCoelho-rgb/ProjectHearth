@@ -135,7 +135,7 @@ describe('reparo e penalidade', () => {
 });
 
 describe('partida', () => {
-  it('ouro total soma todas as fontes; pontuação = noites×100 + inimigos×10 + ouro÷10', () => {
+  it('ouro total soma todas as fontes; pontuação = noites×100 + inimigos×10 + ouro÷10 + chefes×150 + níveis×10', () => {
     let s: GameState = { ...rich(0), isPaused: false };
     s.heroes.guaranteedDone = true;
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
@@ -147,17 +147,26 @@ describe('partida', () => {
     const summary = selectRunSummary(
       {
         ...s,
-        stats: { ...s.stats, totalGold: 123, enemiesDefeated: 4, customersServed: 7, heroesRecruited: 2 },
+        stats: {
+          ...s.stats,
+          totalGold: 123,
+          enemiesDefeated: 4,
+          bossesDefeated: 1,
+          customersServed: 7,
+          heroesRecruited: 2,
+        },
       },
       SIMULATION,
     );
     expect(summary).toEqual({
       nightsSurvived: 1,
       enemiesDefeated: 4,
+      bossesDefeated: 1,
+      teamLevels: 0,
       totalGold: 123,
       customersServed: 7,
       heroesRecruited: 2,
-      score: 100 + 40 + 12,
+      score: 100 + 40 + 12 + 150,
     });
   });
 

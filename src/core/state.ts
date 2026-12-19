@@ -49,8 +49,9 @@ import { createMeta, type MetaState } from './meta';
  * v20 (v0.3.8): equipamentos no estoque (itens com nível, 1 por slot).
  * v21 (v0.3.9): upgrade Despensa (estoque cresce 4 slots por nível).
  * v22 (v0.3.10): equipamento nos heróis (Arma, Armadura, Acessório).
+ * v23 (v0.3.11): chefes derrotados nas estatísticas da run (pontuação).
  */
-export const SCHEMA_VERSION = 22 as const;
+export const SCHEMA_VERSION = 23 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
@@ -108,6 +109,8 @@ export interface StatsState {
   /** Todo o ouro recebido na partida (vendas, heróis, combate), não o saldo. */
   totalGold: number;
   enemiesDefeated: number;
+  /** Chefes derrotados (também contam em enemiesDefeated). */
+  bossesDefeated: number;
   heroesRecruited: number;
 }
 
@@ -213,6 +216,7 @@ export function createStats(): StatsState {
     dishesCooked: 0,
     totalGold: 0,
     enemiesDefeated: 0,
+    bossesDefeated: 0,
     heroesRecruited: 0,
   };
 }
