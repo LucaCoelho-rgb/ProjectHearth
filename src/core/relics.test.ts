@@ -8,7 +8,9 @@ import { nextRelicCost, relicBonus, relicConfig } from './relics';
 import { selectRelics } from './selectors';
 import { createInitialState } from './state';
 import { fixedRng } from './test-utils';
-import { penalizedPrice } from './upgrades';
+import { penalizedPrice, repairCost } from './upgrades';
+import { gearDropChance } from './equipment';
+import { rollStatPotential } from './heroes/potential';
 
 const metaWith = (relics: Record<string, number>, prestigePoints = 0): MetaState => ({
   ...createMeta(),
@@ -114,5 +116,33 @@ describe('tela de Prestígio', () => {
     const playing = selectRelics({ ...s, elapsedSeconds: 5 }, SIMULATION);
     expect(playing.shopOpen).toBe(false);
     expect(playing.relics.every((r) => !r.canBuy)).toBe(true);
+  });
+});
+
+describe('relíquias de mecânica', () => {
+  it('Pé de Coelho: +20% na chance de drop por nível; chefe continua sempre', () => {
+    const rules = relicConfig(SIMULATION, { pe_de_coelho: 2 }).gearRules;
+    const base = gearDropChance({ cost: 3, boss: false }, SIMULATION.gearRules);
+    expect(gearDropChance({ cost: 3, boss: false }, rules)).toBeCloseTo(base * 1.4);
+    expect(gearDropChance({ cost: 10, boss: true }, rules)).toBe(1);
+  });
+
+  it('Sangue Nobre: o lado negativo do Potencial encolhe 9 pontos por nível (nota usa a faixa cheia)', () => {
+    const p = relicConfig(SIMULATION, { sangue_nobre: 2 }).potential;
+    expect(p.negativeRange).toBeCloseTo(0.27);
+    expect(p.range).toBe(SIMULATION.potential.range);
+    // Sorteio negativo no fundo (rng 0 = negativo, depois 1 = fundo da faixa).
+    expect(rollStatPotential(fixedRng(0, 0.999999), p)).toBeCloseTo(-0.27, 4);
+    expect(
+      rollStatPotential(fixedRng(0, 0.999999), relicConfig(SIMULATION, { sangue_nobre: 4 }).potential),
+    ).toBeCloseTo(-0.09, 4);
+  });
+
+  it('Martelo do Mestre de Obras: −10% no custo do reparo por nível', () => {
+    const d = { tavernHp: 0, tavernMaxHp: 400 };
+    const base = repairCost(d, 100, SIMULATION.tavern);
+    expect(repairCost(d, 100, relicConfig(SIMULATION, { martelo_mestre: 3 }).tavern)).toBe(
+      Math.ceil(base * 0.7 - 1e-9),
+    );
   });
 });

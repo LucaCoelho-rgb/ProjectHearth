@@ -60,6 +60,7 @@ export const TAVERN: TavernUpgradeConfig = {
   repair: { costPerHp: 0.15, steps: [0.25, 1] },
   maxPenalty: 0.5,
   saleMultiplier: 1,
+  repairMultiplier: 1,
 };
 
 /** Atendimento (v0.2.12): o taverneiro atende sozinho; cada Garçom contratado soma 1 atendente. */

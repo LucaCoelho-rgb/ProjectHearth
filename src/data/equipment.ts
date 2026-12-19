@@ -47,6 +47,8 @@ export interface GearRules {
   dropChancePerCost: number;
   /** Chefes sempre dropam. */
   bossAlwaysDrops: boolean;
+  /** Chance de drop × isto (1 sem relíquias; definido pelo Pé de Coelho). */
+  dropMultiplier: number;
 }
 
 export const GEAR_RULES: GearRules = {
@@ -54,4 +56,5 @@ export const GEAR_RULES: GearRules = {
   perLevel: 0.1,
   dropChancePerCost: 0.02,
   bossAlwaysDrops: true,
+  dropMultiplier: 1,
 };

@@ -27,6 +27,8 @@ export interface TavernUpgradeConfig {
   maxPenalty: number;
   /** Ouro das vendas × isto (1 sem relíquias; definido pela Bolsa do Mercador). */
   saleMultiplier: number;
+  /** Custo do reparo × isto (1 sem relíquias; definido pelo Martelo do Mestre de Obras). */
+  repairMultiplier: number;
 }
 
 export type UpgradeTables = Pick<SimulationConfig, 'upgrades' | 'tavern'>;
@@ -124,5 +126,5 @@ export function repairCost(
 ): number {
   if (!(amount > 0)) return 0;
   const lostFraction = defense.tavernMaxHp > 0 ? 1 - defense.tavernHp / defense.tavernMaxHp : 0;
-  return Math.ceil(amount * config.repair.costPerHp * (1 + lostFraction) - 1e-9);
+  return Math.ceil(amount * config.repair.costPerHp * config.repairMultiplier * (1 + lostFraction) - 1e-9);
 }

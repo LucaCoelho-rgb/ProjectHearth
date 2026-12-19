@@ -10,6 +10,9 @@ export const RELIC_IDS = [
   'bolsa_mercador',
   'bau_sem_fundo',
   'cofre_herdado',
+  'pe_de_coelho',
+  'sangue_nobre',
+  'martelo_mestre',
 ] as const;
 export type RelicId = (typeof RELIC_IDS)[number];
 
@@ -24,7 +27,13 @@ export type RelicEffect =
   /** +perLevel × nível slots no estoque. */
   | 'inventorySlots'
   /** +perLevel × nível de ouro no começo da run. */
-  | 'startingGold';
+  | 'startingGold'
+  /** Chance de drop de equipamento × (1 + perLevel × nível) (chefe continua sempre). */
+  | 'gearDrop'
+  /** Lado negativo do Potencial encolhe perLevel × nível (0,09 = 9 pontos). */
+  | 'potentialFloor'
+  /** Custo do reparo × (1 − perLevel × nível). */
+  | 'repairCost';
 
 export interface RelicDef {
   id: RelicId;
@@ -81,6 +90,33 @@ export const RELICS: Record<RelicId, RelicDef> = {
     text: '+10 de ouro no começo da run',
     effect: 'startingGold',
     perLevel: 10,
+    maxLevel: 5,
+    baseCost: 2,
+  },
+  pe_de_coelho: {
+    id: 'pe_de_coelho',
+    name: 'Pé de Coelho',
+    text: '+20% na chance de drop de equipamento',
+    effect: 'gearDrop',
+    perLevel: 0.2,
+    maxLevel: 5,
+    baseCost: 4,
+  },
+  sangue_nobre: {
+    id: 'sangue_nobre',
+    name: 'Sangue Nobre',
+    text: '−9 pontos no pior Potencial possível dos heróis novos (de −45%)',
+    effect: 'potentialFloor',
+    perLevel: 0.09,
+    maxLevel: 4,
+    baseCost: 6,
+  },
+  martelo_mestre: {
+    id: 'martelo_mestre',
+    name: 'Martelo do Mestre de Obras',
+    text: '−10% no custo do reparo da taverna',
+    effect: 'repairCost',
+    perLevel: 0.1,
     maxLevel: 5,
     baseCost: 2,
   },
