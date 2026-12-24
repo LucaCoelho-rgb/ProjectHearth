@@ -50,7 +50,7 @@ export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack
   }
   let reduction = b.damageReduction;
   for (const g of b.lowHpGuard) if (target.hp < target.maxHp * g.below) reduction += g.reduction;
-  const raw = mitigate(attack * roll(ctx), def, armor);
+  const raw = mitigate(attack * roll(ctx), def, armor, ctx.tables.combat.minDamageFraction);
   const dmg = reduction > 0 ? Math.max(1, Math.round(raw * Math.max(0, 1 - reduction))) : raw;
   const shielded = target.shield > 0;
   const absorbed = Math.min(target.shield, dmg);
@@ -97,7 +97,9 @@ export function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attac
   const boosted = b ? attack * (1 + heroDamageBonus(ctx, attacker, target)) : attack;
   // Provocação do Zumbi reduz o dano dos golpes (o sangramento que já corre não muda).
   const reduction = target.taunt ? target.taunt.reduction : 0;
-  const dmg = mitigate(boosted * roll(ctx), target.defense, ctx.tables.combat.armor) * (1 - reduction);
+  const dmg =
+    mitigate(boosted * roll(ctx), target.defense, ctx.tables.combat.armor, ctx.tables.combat.minDamageFraction) *
+    (1 - reduction);
   target.hp = Math.max(0, target.hp - dmg);
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
   if (b) {

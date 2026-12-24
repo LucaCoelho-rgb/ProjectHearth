@@ -5,14 +5,17 @@ import type { RarityId } from '../data/rarities';
 import { applyAction } from './actions';
 import {
   damageRange,
+  dawnHits,
   effectiveStats,
   elapseCombat,
+  endCombat,
   enemyStats,
   mitigate,
   nextCombatEvent,
   resolveCombatEvent,
   isBossNight,
   rollWave,
+  spawnInterval,
   startCombat,
   type Combatant,
   type WaveEntry,
@@ -125,6 +128,16 @@ describe('dano', () => {
     expect(mitigate(1, 100, 30)).toBe(1);
   });
 
+  it('com dano mínimo, defesa alta ainda deixa passar a fração do ataque bruto', () => {
+    expect(C.minDamageFraction).toBe(0.1);
+    // 45 × 30/(30 + 217) ≈ 5,5 → mínimo 10% = 4,5: vale o maior.
+    expect(mitigate(45, 217, 30, 0.1)).toBe(5);
+    // 45 × 30/(30 + 600) ≈ 2,1 → o mínimo de 10% vence.
+    expect(mitigate(45, 600, 30, 0.1)).toBe(5);
+    expect(mitigate(100, 1000, 30, 0.1)).toBe(10);
+    expect(mitigate(100, 1000, 30)).toBe(3);
+  });
+
   it('golpe em herói vaza 30/(30 + defesa) do dano para a taverna', () => {
     let s = startCombat(
       { ...setup([['paladino', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } },
@@ -171,6 +184,57 @@ describe('dano', () => {
       actor: 'Esqueleto',
       amount: Math.round(lost),
     });
+  });
+});
+
+describe('ritmo e amanhecer', () => {
+  it('o intervalo de entrada cai 0,05 s por noite depois da 10, até 0,75 s', () => {
+    expect(spawnInterval(1, C)).toBe(2);
+    expect(spawnInterval(10, C)).toBe(2);
+    expect(spawnInterval(20, C)).toBeCloseTo(1.5);
+    expect(spawnInterval(35, C)).toBeCloseTo(0.75);
+    expect(spawnInterval(80, C)).toBeCloseTo(0.75);
+  });
+
+  it('a fila da noite usa o intervalo daquela noite', () => {
+    const s0 = setup([['paladino', 'comum']], skeletons(3));
+    const s = startCombat({ ...s0, clock: { phase: 'night', phaseRemaining: 45, dayNumber: 30 } }, SIMULATION);
+    const times = s.defense.combat!.pending.map((p) => p.in);
+    expect(times[1]! - times[0]!).toBeCloseTo(spawnInterval(30, C));
+  });
+
+  it('no amanhecer, quem sobrou (em campo ou na fila) bate na taverna com o ATQ', () => {
+    const s0 = setup([['paladino', 'comum']], skeletons(2));
+    let s = startCombat({ ...s0, clock: { phase: 'night', phaseRemaining: 0, dayNumber: 3 } }, SIMULATION);
+    const c = s.defense.combat!;
+    s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 12 })] } } };
+    const pendingAtk = enemyStats('esqueleto', 'comum', 3, SIMULATION).attack * 2;
+    const dawn = dawnHits(s.defense.combat!, s, SIMULATION);
+    expect(dawn).toEqual({ survivors: 3, damage: 12 + pendingAtk });
+    const after = endCombat({ ...s, clock: { ...s.clock, phase: 'day', dayNumber: 4 } }, SIMULATION, fixedRng(0.5));
+    const r = after.defense.lastReport!;
+    expect(r).toMatchObject({ won: false, dawnSurvivors: 3, dawnDamage: 12 + pendingAtk });
+    expect(r.tavernDamage).toBeCloseTo(12 + pendingAtk);
+    expect(after.defense.tavernHp).toBeCloseTo(C.tavernMaxHp - 12 - pendingAtk);
+  });
+
+  it('o Reforço reduz o golpe do amanhecer, e ele pode derrubar a taverna', () => {
+    const s0 = setup([['paladino', 'comum']], []);
+    let s = startCombat({ ...s0, clock: { phase: 'night', phaseRemaining: 0, dayNumber: 3 } }, SIMULATION);
+    const c = s.defense.combat!;
+    s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 100 })] } } };
+    const reforco = { ...s, upgrades: { ...s.upgrades, reforco: 1 } };
+    const factor = 1 - SIMULATION.upgrades.reforco.perLevel;
+    expect(dawnHits(reforco.defense.combat!, reforco, SIMULATION).damage).toBeCloseTo(100 * factor);
+    const weak = { ...s, defense: { ...s.defense, tavernHp: 50 } };
+    const after = endCombat(
+      { ...weak, clock: { ...weak.clock, phase: 'day', dayNumber: 4 } },
+      SIMULATION,
+      fixedRng(0.5),
+    );
+    expect(after.defense.tavernHp).toBe(0);
+    expect(after.defense.defeated).toBe(true);
+    expect(after.defense.lastReport!.dawnDamage).toBe(50);
   });
 });
 

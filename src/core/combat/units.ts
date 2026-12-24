@@ -67,8 +67,10 @@ export function effectiveStats(u: Combatant, tables: Pick<CombatTables, 'combat'
   return { attack, defense: u.defense, speed: u.speed };
 }
 
-export function mitigate(attack: number, defense: number, armor: number): number {
-  return Math.max(1, Math.round((attack * armor) / (armor + Math.max(0, defense))));
+/** Dano depois da defesa: A/(A + DEF) do ataque, nunca menos que `minFraction` do ataque nem que 1. */
+export function mitigate(attack: number, defense: number, armor: number, minFraction = 0): number {
+  const reduced = (attack * armor) / (armor + Math.max(0, defense));
+  return Math.max(1, Math.round(Math.max(reduced, attack * minFraction)));
 }
 
 export function makeEnemy(

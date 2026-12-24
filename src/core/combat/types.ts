@@ -18,6 +18,18 @@ export interface CombatConfig {
   /** Primeiro inimigo entra aos X s da noite; os outros, a cada Y s. */
   firstSpawnSeconds: number;
   spawnIntervalSeconds: number;
+  /**
+   * O intervalo de entrada encolhe com as noites: a partir de `fromNight`, −`perNight` s por
+   * noite, até `minSeconds`. Assim a onda inteira chega mesmo nas noites longas.
+   */
+  spawnIntervalDecay: { fromNight: number; perNight: number; minSeconds: number };
+  /** Todo golpe causa pelo menos esta fração do ataque bruto (defesa alta não dá imunidade). */
+  minDamageFraction: number;
+  /**
+   * Ao amanhecer, cada inimigo que sobrou (em campo ou na fila) bate na taverna com
+   * `fraction` × ATQ (reduzido pelo Reforço). 0 desliga.
+   */
+  dawnSurvivorHit: number;
   /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
   scalingPerNight: number;
   /** Primeira noite de chefe; depois, a cada `bossEvery` noites. */
@@ -161,7 +173,12 @@ export interface NightReport {
   /** Heróis que subiram de nível no amanhecer, com o nível novo. */
   levelUps: { name: string; level: number }[];
   drops: number;
+  /** Dano total na taverna nesta noite, incluindo o do amanhecer. */
   tavernDamage: number;
+  /** Inimigos que sobraram no amanhecer e bateram na taverna. */
+  dawnSurvivors: number;
+  /** Parte de `tavernDamage` causada por eles. */
+  dawnDamage: number;
   /** Nomes dos heróis que caíram. */
   fallen: string[];
   unlocked: RecipeId[];
