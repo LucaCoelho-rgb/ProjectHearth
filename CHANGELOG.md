@@ -5,6 +5,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
+- Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46).
 
 ## [0.3.14] - 2026-12-19 — Relíquias de mecânica
 Fase 3, Bloco 3, etapa 4 de 4 (aprovado por Luca em 2026-12-19). Fecha o Bloco 3; as relíquias de offline ficam para o Bloco 4.

@@ -10,7 +10,7 @@
     "tag": "v0.3.14",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-24",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
@@ -566,9 +566,19 @@
       "title": "v0.3.14: relíquias de mecânica",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44"
+    },
+    {
+      "number": 46,
+      "title": "Docs: configura as skills do Matt Pocock",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46"
     }
   ],
   "decisions": [
+    {
+      "id": "agent-skills",
+      "decision": "Luca em 2026-12-24: tarefas e specs criadas pelas skills do Matt Pocock ficam nas GitHub Issues do repositório; status.json continua sendo a fonte de verdade do andamento. Configuração em docs/agents/."
+    },
     {
       "id": "stack",
       "decision": "Vite + React + TypeScript + Tailwind + Vitest"

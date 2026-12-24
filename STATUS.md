@@ -3,7 +3,7 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-19
+**Atualizado em:** 2026-12-24
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Bloco 3 da Fase 3 (runs, prestígio e relíquias) em andamento: v0.3.11 pontuação e indicador concluída (#41); v0.3.12 conversão em prestígio concluída (#42); v0.3.13 relíquias numéricas e tela de Prestígio concluída (#43); v0.3.14 relíquias de mecânica em revisão (#44), que fecha o bloco
 **Versão:** 0.3.14 (tag `v0.3.14` criada no merge do #44, histórico em [`CHANGELOG.md`](CHANGELOG.md))
@@ -153,6 +153,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Garçons (v0.2.12):** atendimento de 3s por pessoa antes de comer; o taverneiro atende 1 por vez e cada Garçom contratado (20g, ×1,5) soma 1. O upgrade antigo Garçom virou Garçons no save.
 - **Cozinha (v0.2.12):** fila de pratos com 10 lugares; Linhas de produção +1 prato em paralelo (2 níveis). Fogão e Linhas valem só para pratos.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
+- **Skills do Matt Pocock (2026-12-24):** tarefas e specs criadas por elas ficam nas GitHub Issues; `status.json` continua sendo a fonte de verdade do andamento. Configuração em `docs/agents/`.
 
 ## Outros PRs
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
@@ -164,6 +165,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
 - [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: mergeado
 - [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): mergeado
+- [#46](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46) Configuração das skills do Matt Pocock: aberto
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).
