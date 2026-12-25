@@ -11,6 +11,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 Fase 3, Bloco 5, etapa 2 (rework dos vilões; decisões do Luca em 2026-12-24 e 2026-12-25).
 - **Potencial dos inimigos:** cada inimigo sorteia Potencial em HP, ATQ e DEF ao entrar em campo (invocados também), com a mesma curva dos heróis e tetos pela noite. O lado positivo vai de 0 na noite 1 até +45% na noite 40. O negativo fica em −45% até a noite 40 e some na noite 80. Config própria em `combat.enemyPotential`, então o Sangue Nobre não afeta os inimigos.
 - **Modo debug:** com `?debug=1`, o painel de combate mostra a nota de Potencial de cada inimigo (0–100%). Fora do debug ela não aparece, até o tutorial. O flag `DEBUG` foi para `src/ui/debug.ts`.
+- **Painel de debug, controles novos** (pedido do Luca): +10 Pontos de Prestígio; herói direto na equipe com classe, raridade e nota de Potencial (0–100%, igual nos três stats); +5 níveis para a equipe; reviver caídos de graça (de Dia); HP da taverna em 100%, 50% ou 10%; equipamento no estoque com tipo, raridade e nível. Ações `debugAddPrestige`, `debugAddHero`, `debugLevelTeam`, `debugReviveTeam`, `debugSetTavernHp`, `debugAddGear`.
 - Save v25: combatentes ganham `potential` (null nos heróis e nas noites em andamento de saves antigos).
 - Status: registra o merge do #46 e do #47.
 

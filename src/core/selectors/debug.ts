@@ -1,4 +1,7 @@
 /** Seletores do painel de debug e do relatório para bugs (ferramentas de teste). */
+import { GEAR_IDS, type GearId } from '../../data/equipment';
+import { HERO_CLASS_IDS, type HeroClassId } from '../../data/heroes';
+import { RARITY_IDS, type RarityId } from '../../data/rarities';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
 
@@ -13,6 +16,15 @@ export interface DebugView {
   canJump: boolean;
   /** Receitas ainda não aprendidas. */
   missingRecipes: number;
+  prestigePoints: number;
+  /** HP da taverna em % do máximo. */
+  tavernHpPercent: number;
+  teamSize: number;
+  teamLimit: number;
+  deadHeroes: number;
+  classes: { id: HeroClassId; name: string }[];
+  rarities: { id: RarityId; name: string }[];
+  gear: { id: GearId; name: string }[];
 }
 
 export function selectDebug(state: GameSnapshot, config: SimulationConfig): DebugView {
@@ -24,6 +36,14 @@ export function selectDebug(state: GameSnapshot, config: SimulationConfig): Debu
     gold: Math.floor(state.resources.gold),
     canJump: state.clock.phase === 'day' && !state.defense.defeated,
     missingRecipes: Object.keys(config.recipes).length - state.knownRecipes.length,
+    prestigePoints: Math.floor(state.meta.prestigePoints),
+    tavernHpPercent: Math.round((state.defense.tavernHp / state.defense.tavernMaxHp) * 100),
+    teamSize: state.heroes.team.length,
+    teamLimit: config.heroes.teamLimit,
+    deadHeroes: state.heroes.team.filter((h) => h.dead).length,
+    classes: HERO_CLASS_IDS.map((id) => ({ id, name: config.classes[id].names.m })),
+    rarities: RARITY_IDS.map((id) => ({ id, name: config.rarities[id].name })),
+    gear: GEAR_IDS.map((id) => ({ id, name: config.items[id].name })),
   };
 }
 

@@ -2,8 +2,11 @@
  * Ferramentas de teste (painel de debug da UI, aberto com `?debug=1`). Mexem no estado como
  * atalhos para testar; o jogo normal não as usa.
  */
+import { HERO_STAT_IDS } from '../../data/heroes';
 import { RECIPES, type RecipeId } from '../../data/recipes';
 import { rollWave } from '../combat/wave';
+import { makeHero } from '../heroes';
+import { addGear } from '../inventory';
 import { createSeededRng } from '../rng';
 import type { ActionHandlers } from './types';
 
@@ -51,5 +54,55 @@ export const debugActions = {
         rngSeed: rng.seed(),
       },
     };
+  },
+  debugAddPrestige: (state, action) => {
+    const amount = Math.max(0, Math.floor(action.amount));
+    return {
+      ok: true,
+      state: { ...state, meta: { ...state.meta, prestigePoints: state.meta.prestigePoints + amount } },
+    };
+  },
+  /** Herói direto na equipe, já alimentado para a 1ª noite. Nota 0 = −faixa em tudo, 0,5 = neutro, 1 = +faixa. */
+  debugAddHero: (state, action, config) => {
+    if (state.heroes.team.length >= config.heroes.teamLimit) return { ok: false, error: 'team-full', state };
+    const rng = createSeededRng(state.rngSeed);
+    const score = Math.min(1, Math.max(0, action.potential));
+    const value = config.potential.range * (2 * score - 1);
+    const potential = Object.fromEntries(
+      HERO_STAT_IDS.filter((st) => config.statRules[st].potential).map((st) => [st, value]),
+    );
+    const hero = {
+      ...makeHero(state.heroes.nextId, action.classId, action.rarity, rng.next, config),
+      potential,
+      mealCredit: true,
+    };
+    return {
+      ok: true,
+      state: {
+        ...state,
+        heroes: { ...state.heroes, team: [...state.heroes.team, hero], nextId: state.heroes.nextId + 1 },
+        rngSeed: rng.seed(),
+      },
+    };
+  },
+  debugLevelTeam: (state, action) => {
+    const levels = Math.max(0, Math.floor(action.levels));
+    const team = state.heroes.team.map((h) => ({ ...h, level: h.level + levels, xp: 0 }));
+    return { ok: true, state: { ...state, heroes: { ...state.heroes, team } } };
+  },
+  debugReviveTeam: (state) => {
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+    const team = state.heroes.team.map((h) => (h.dead ? { ...h, dead: false } : h));
+    return { ok: true, state: { ...state, heroes: { ...state.heroes, team } } };
+  },
+  debugSetTavernHp: (state, action) => {
+    const fraction = Math.min(1, Math.max(0.1, action.fraction));
+    const d = state.defense;
+    return { ok: true, state: { ...state, defense: { ...d, tavernHp: d.tavernMaxHp * fraction } } };
+  },
+  debugAddGear: (state, action) => {
+    const r = addGear(state.inventory, action.gearId, action.rarity, action.level);
+    if (r.added === 0) return { ok: false, error: 'inventory-full', state };
+    return { ok: true, state: { ...state, inventory: r.inventory } };
   },
 } satisfies Partial<ActionHandlers>;

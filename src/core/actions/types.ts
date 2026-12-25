@@ -3,7 +3,8 @@
  * Ações puras transformam o GameState; efeitos colaterais (save, import) ficam no engine.
  */
 import type { AreaId } from '../../data/areas';
-import type { GearSlotId } from '../../data/equipment';
+import type { GearId, GearSlotId } from '../../data/equipment';
+import type { HeroClassId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
 import type { RelicId } from '../../data/relics';
@@ -67,7 +68,19 @@ export type GameAction =
   /** Debug: aprende todas as receitas. */
   | { type: 'debugUnlockRecipes' }
   /** Debug: vai para o Dia da noite `night` (noites anteriores contam como vencidas). */
-  | { type: 'debugJumpToNight'; night: number };
+  | { type: 'debugJumpToNight'; night: number }
+  /** Debug: soma Pontos de Prestígio ao saldo do meta. */
+  | { type: 'debugAddPrestige'; amount: number }
+  /** Debug: põe na equipe um herói com classe, raridade e nota de Potencial (0–1, igual em todos os stats). */
+  | { type: 'debugAddHero'; classId: HeroClassId; rarity: RarityId; potential: number }
+  /** Debug: sobe `levels` níveis em toda a equipe (XP do nível zerado). */
+  | { type: 'debugLevelTeam'; levels: number }
+  /** Debug: revive os heróis caídos, de graça. */
+  | { type: 'debugReviveTeam' }
+  /** Debug: HP da taverna numa fração do máximo (0,1 a 1). */
+  | { type: 'debugSetTavernHp'; fraction: number }
+  /** Debug: equipamento no estoque, com raridade e nível. */
+  | { type: 'debugAddGear'; gearId: GearId; rarity: RarityId; level: number };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
 export type EngineCommand =

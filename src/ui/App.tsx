@@ -179,6 +179,14 @@ export function App({ engine }: { engine: GameEngine }) {
                 onUnlockRecipes={() => dispatch({ type: 'debugUnlockRecipes' })}
                 onJumpToNight={(n) => dispatch({ type: 'debugJumpToNight', night: n })}
                 onNewRunWithSeed={(seed) => dispatch({ type: 'newRun', seed })}
+                onAddPrestige={(amount) => dispatch({ type: 'debugAddPrestige', amount })}
+                onAddHero={(classId, rarity, potential) =>
+                  dispatch({ type: 'debugAddHero', classId, rarity, potential })
+                }
+                onLevelTeam={(levels) => dispatch({ type: 'debugLevelTeam', levels })}
+                onReviveTeam={() => dispatch({ type: 'debugReviveTeam' })}
+                onSetTavernHp={(fraction) => dispatch({ type: 'debugSetTavernHp', fraction })}
+                onAddGear={(gearId, rarity, level) => dispatch({ type: 'debugAddGear', gearId, rarity, level })}
               />
             )}
             <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} getReport={getReport} />
