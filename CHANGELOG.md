@@ -15,7 +15,7 @@ Achados das auditorias da v0.3.20 (código e navegador), corrigidos a pedido do 
 - **Herói caído:** perde Definhar e corte de cura ao cair; se for revivido na mesma noite, volta sem eles.
 - **Preço dos pratos em ouro** (decisões do Luca em 2026-12-25): o ajuste em % virou −1g/+1g no preço cobrado, um preço por raridade, de metade ao dobro do recomendado, com −5g/+5g nos pratos de 20g ou mais. A chance de entrar usa o preço cobrado, então preços diferentes não rendem mais igual (antes, Cerveja a 90% e a 100% custava o mesmo).
 - **Pedido de prato + bebida:** a chance usa a conta total (soma cobrada ÷ soma recomendada), não a média dos itens.
-- **Ouro com fração:** Bolsa do Mercador e taverna danificada não arredondam mais cada venda; a tela mostra o total inteiro. Prato novo no slot começa no preço recomendado. Save v28: a % vira o preço em ouro que já era cobrado.
+- **Ouro com fração:** Bolsa do Mercador e taverna danificada não arredondam mais cada venda; a tela mostra o total inteiro. Prato novo no slot começa no preço recomendado. Save v28: a % vira o preço em ouro que já era cobrado. Preço igual ao recomendado acompanha mudanças futuras do recomendado.
 - Registra o merge do #51 e a conclusão do Bloco 5.
 
 ## [0.3.20] - 2026-12-25 — Inimigos novos

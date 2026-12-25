@@ -500,6 +500,6 @@ describe('save v28', () => {
       { recipeId: 'bife_temperado', prices: {} },
       { recipeId: 'file_especiarias', prices: { raro: 13, epico: 20 } },
     ]);
-    expect(r.save.state.drinkMenu).toEqual([{ recipeId: 'cerveja', prices: { comum: 4 } }]);
+    expect(r.save.state.drinkMenu).toEqual([{ recipeId: 'cerveja', prices: {} }]); // 3,6g já era cobrado como 4g
   });
 });

@@ -41,7 +41,10 @@ export const menuActions = {
     }
     const menu = state[key].slice();
     const price = clampPrice(action.price, recommended, config.menu);
-    menu[action.slotIndex] = { ...entry, prices: { ...entry.prices, [action.rarity]: price } };
+    const prices = { ...entry.prices, [action.rarity]: price };
+    // No recomendado, fica "sem escolha": acompanha se o balanceamento mudar o recomendado.
+    if (price === recommended) delete prices[action.rarity];
+    menu[action.slotIndex] = { ...entry, prices };
     return { ok: true, state: { ...state, [key]: menu } };
   },
 } satisfies Partial<ActionHandlers>;

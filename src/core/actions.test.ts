@@ -188,6 +188,9 @@ describe('cozinha e cardápio', () => {
     expect(s.menu[0]?.prices).toEqual({ comum: 12 });
     s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 0 }, SIMULATION).state;
     expect(s.menu[0]?.prices).toEqual({ comum: 3 });
+    // Voltar ao recomendado (6g) desfaz a escolha: o preço acompanha o recomendado.
+    const back = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 6 }, SIMULATION).state;
+    expect(back.menu[0]?.prices).toEqual({});
     // Reescolher o mesmo prato mantém o preço; outro prato começa no recomendado.
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
     expect(s.menu[0]?.prices).toEqual({ comum: 3 });

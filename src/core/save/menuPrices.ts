@@ -12,14 +12,18 @@ export function pricesInGold(data: Record<string, unknown>): Record<string, unkn
   };
 }
 
-/** 100% vira "sem escolha" (recomendado); o resto, o valor em ouro que já era cobrado. */
+/** Vira o valor em ouro que já era cobrado; igual ao recomendado fica "sem escolha". */
 function convert(menu: OldMenu): unknown {
   if (!Array.isArray(menu)) return menu;
   return menu.map((entry) => {
     if (!entry) return entry;
     const { priceFactor, ...rest } = entry;
     const recommended = Object.entries(RECIPES[entry.recipeId]?.recommendedPrice ?? {});
-    const charged = recommended.map(([rarity, price]) => [rarity, Math.max(1, Math.round(price * priceFactor))]);
-    return { ...rest, prices: priceFactor === 1 ? {} : Object.fromEntries(charged) };
+    const prices: Record<string, number> = {};
+    for (const [rarity, price] of recommended) {
+      const charged = Math.max(1, Math.round(price * priceFactor));
+      if (charged !== price) prices[rarity] = charged;
+    }
+    return { ...rest, prices };
   });
 }
