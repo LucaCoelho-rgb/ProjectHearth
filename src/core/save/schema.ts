@@ -189,6 +189,8 @@ const report = z.object({
   levelUps: z.array(z.object({ name: z.string(), level: z.int().min(1) })),
   drops: nonNegativeInt,
   tavernDamage: nonNegative,
+  dawnSurvivors: nonNegativeInt,
+  dawnDamage: nonNegative,
   fallen: z.array(z.string()),
   unlocked: z.array(recipeId),
 });

@@ -5,7 +5,7 @@
 
 **Atualizado em:** 2026-12-25
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 3 da Fase 3 (runs, prestígio e relíquias) em andamento: v0.3.11 pontuação e indicador concluída (#41); v0.3.12 conversão em prestígio concluída (#42); v0.3.13 relíquias numéricas e tela de Prestígio concluída (#43); v0.3.14 relíquias de mecânica em revisão (#44), que fecha o bloco
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); depois v0.3.17 Potencial dos inimigos, v0.3.18 equipamentos dos inimigos, v0.3.19 talentos de vilão, v0.3.20 inimigos novos. A v0.3.16 é dos ajustes da auditoria, em revisão (#47). Bloco 4 (offline) fica para depois do rebalanceamento
 **Versão:** 0.3.16 (tag `v0.3.16` criada no merge do #47, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
@@ -16,9 +16,9 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 |---|---|---|
 | 1 | Leveling, Potencial, ficha de stats e talentos | Concluído |
 | 2 | Drops de combate, equipamentos e estoque | Concluído |
-| 3 | Runs, pontuação, prestígio e relíquias | Em andamento |
+| 3 | Runs, pontuação, prestígio e relíquias | Concluído |
 | 4 | Progresso offline e automações temporárias | A fazer |
-| 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | A fazer |
+| 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | Em andamento |
 | 6 | Rebalanceamento geral (fechamento do MVP) | A fazer |
 
 ## Passos da Fase 3 (em andamento)
@@ -42,7 +42,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 3: pontuação nova (+ chefes × 150 + níveis da equipe × 10), fórmula de prestígio em `src/data`, indicador de pontuação e prestígio estimado na barra de cima, save v23 (v0.3.11) | Concluído | [#41](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/41) |
 | Bloco 3: conversão da pontuação em Pontos de Prestígio ao fechar a run (derrota ou Nova partida no meio), prestígio ganho na tela de derrota, saldo no menu inicial (v0.3.12) | Concluído | [#42](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/42) |
 | Bloco 3: catálogo de relíquias e tela de Prestígio no menu; relíquias numéricas (Tomo do Veterano, Estandarte Antigo, Bolsa do Mercador, Baú sem Fundo, Cofre Herdado) (v0.3.13) | Concluído | [#43](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/43) |
-| Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) | Em revisão | [#44](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44) |
+| Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) | Concluído | [#44](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44) |
+| Bloco 5: regras de base do combate: dano mínimo de 10% do ataque bruto, intervalo de entrada 2 s → 0,75 s (noites 10–35), inimigos que sobram batem na taverna no amanhecer, escala dos inimigos 10%/noite, save v24 (v0.3.15) | Concluído | [#45](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/45) |
 | Ajustes da auditoria de código: save que não abre fica guardado e pode ser recuperado no menu; saves antigos se ajustam ao balanceamento atual (v0.3.16) | Em revisão | [#47](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47) |
 
 ## Objetivo da Fase 2
@@ -82,6 +83,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Bloco 5: rework dos vilões (2026-12-24):** dano mínimo = 10% do ataque bruto; intervalo de entrada dos inimigos 2 s até a noite 10, −0,05 s/noite até 0,75 s; cada inimigo que sobra no amanhecer bate na taverna com o ATQ (reduzido pelo Reforço); escala dos inimigos 10%/noite (antes 8%); Potencial dos inimigos com teto por noite (positivo cheio na 40, negativo some na 80); equipamentos dos inimigos 2%/noite por slot a partir da 8, até 60%, sem drop vindo do item vestido; talentos de vilão nas noites 15/30/45 (Lich por aparição); inimigos novos Carniçal, Espectro, Cavaleiro da Morte e Abominação. Nível do item dropado = max(1, ⌊noite²/(100 + noite)⌋) (2026-12-22). 5 PRs, v0.3.15 a v0.3.19.
 - **Bloco 3: runs, pontuação, prestígio e relíquias (2026-12-19):** runs sem limite de noites, acabam só com o HP da taverna em 0. Pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10 + chefes × 150 + níveis somados da equipe no fim × 10. Pontos de Prestígio = ⌊√(pontuação ÷ 50)⌋. Relíquias com custo do nível N = base × N, máximo 5 níveis (Sangue Nobre 4): Tomo do Veterano +10% XP (base 3), Estandarte Antigo +5% HP/ATQ/DEF (5), Bolsa do Mercador +5% ouro das vendas (3), Baú sem Fundo +2 slots de estoque (2), Cofre Herdado +10 ouro inicial (2), Pé de Coelho +20% na chance de drop de equipamento (4), Sangue Nobre: lado negativo do Potencial encolhe 9 pontos por nível (6), Martelo do Mestre de Obras −10% no custo do reparo (2). Compra só entre runs (tela de derrota ou menu), valendo na run seguinte; "Nova partida" no meio da run converte a pontuação como a derrota. Relíquias de offline no Bloco 4. 4 PRs: v0.3.11 pontuação + indicador, v0.3.12 conversão, v0.3.13 relíquias numéricas + tela de Prestígio, v0.3.14 relíquias de mecânica.
 - **Cronograma da Fase 3 (2026-12-14):** novo Bloco 5 "Rework dos vilões" (talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites); o rebalanceamento geral passa a ser o Bloco 6.
 - **Colinas (2026-12-14):** nova área com metade dos ingredientes da coleta, sem outras diferenças por enquanto. Floresta: Ervas, Frutas, Cevada; Colinas: Ervas Finas, Especiarias; Carne nas duas. Coleta 6–8s (era 5–7s).

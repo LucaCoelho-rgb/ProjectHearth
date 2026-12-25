@@ -7,11 +7,20 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
 ## [0.3.16] - 2026-12-25 — Proteção dos saves
-Primeiros ajustes da auditoria de código de 2026-12-24 (achados 1 e 2, pedidos por Luca). A v0.3.15 é o #45.
+Primeiros ajustes da auditoria de código de 2026-12-24 (achados 1 e 2, pedidos por Luca). Status: registra o merge do #45.
 - **Save que não abre não é mais apagado:** antes de começar uma partida nova, o jogo guarda o save antigo em `hearth.save.backup`. O menu inicial avisa e tem o botão "Tentar abrir o save guardado". O hard reset apaga também essa cópia.
 - **Rebalanceamento não invalida saves:** ao carregar, `fitToBalance` (`src/core/save/fit.ts`) ajusta estoque, cardápio, preços, upgrades e relíquias aos números atuais. Itens nunca são descartados. Upgrade ou relíquia acima do nível máximo atual desce para o máximo.
 - Teste fixo com um save da v0.3.14 (`src/core/fixtures/`): se uma mudança impedir esse save de abrir, o CI falha.
 - O formato do save não mudou.
+
+## [0.3.15] - 2026-12-24 — Regras de base dos vilões
+Fase 3, Bloco 5, etapa 1 de 5 (rework dos vilões, aprovado por Luca em 2026-12-24). Corrige as regras que deixavam o fim de jogo sem risco no lote L007.
+- **Dano mínimo:** todo golpe causa pelo menos 10% do ataque bruto (antes, 1). Vale para heróis e inimigos. Campo novo `combat.minDamageFraction`.
+- **Ritmo de entrada:** o intervalo entre inimigos é 2 s até a noite 10 e cai 0,05 s por noite até 0,75 s (noite 35), para a onda inteira chegar. Campo novo `combat.spawnIntervalDecay`.
+- **Amanhecer:** cada inimigo que sobra (em campo ou na fila) bate uma vez na taverna com o ATQ, reduzido pelo Reforço, e pode derrubar a taverna. O relatório da noite mostra quantos sobraram e o dano. Campo novo `combat.dawnSurvivorHit`.
+- **Escala por noite:** HP e ATQ dos inimigos crescem 10% por noite (antes 8%).
+- Save v24: o relatório da noite ganha `dawnSurvivors` e `dawnDamage` (0 nos saves antigos).
+- Status: registra o merge do #44 e o fim do Bloco 3.
 
 ## [0.3.14] - 2026-12-19 — Relíquias de mecânica
 Fase 3, Bloco 3, etapa 4 de 4 (aprovado por Luca em 2026-12-19). Fecha o Bloco 3; as relíquias de offline ficam para o Bloco 4.

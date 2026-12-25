@@ -16,8 +16,8 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block3",
-    "note": "Blocos 1 (v0.3.5) e 2 (v0.3.10) concluídos. Bloco 3 aprovado por Luca em 2026-12-19, em 4 PRs: v0.3.11 pontuação nova e indicador na barra de cima (#41); v0.3.12 conversão em prestígio (#42); v0.3.13 relíquias numéricas e tela de Prestígio (#43); v0.3.14 relíquias de mecânica (#44). Relíquias de offline no Bloco 4. Cronograma: Bloco 5 = rework dos vilões, Bloco 6 = rebalanceamento.",
+    "nextStep": "phase3-block5",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos; v0.3.18 equipamentos dos inimigos e nova fórmula de nível dos itens; v0.3.19 talentos de vilão; v0.3.20 inimigos novos (a v0.3.16 é dos ajustes da auditoria, #47).",
     "blocks": [
       {
         "id": 1,
@@ -32,7 +32,7 @@
       {
         "id": 3,
         "name": "Runs, pontuação, prestígio e relíquias",
-        "status": "in_progress"
+        "status": "done"
       },
       {
         "id": 4,
@@ -42,7 +42,7 @@
       {
         "id": 5,
         "name": "Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites",
-        "status": "todo"
+        "status": "in_progress"
       },
       {
         "id": 6,
@@ -298,8 +298,14 @@
     {
       "id": "phase3-block3-mechanic-relics",
       "title": "Fase 3, Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) — fecha o Bloco 3",
-      "status": "in_review",
+      "status": "done",
       "pr": 44
+    },
+    {
+      "id": "phase3-block5-base-rules",
+      "title": "Fase 3, Bloco 5: regras de base do combate: dano mínimo de 10% do ataque bruto, intervalo de entrada 2 s → 0,75 s (noites 10–35), inimigos que sobram batem na taverna no amanhecer, escala dos inimigos 10%/noite, save v24 (v0.3.15)",
+      "status": "done",
+      "pr": 45
     },
     {
       "id": "audit-fixes",
@@ -570,8 +576,14 @@
     {
       "number": 44,
       "title": "v0.3.14: relíquias de mecânica",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44"
+    },
+    {
+      "number": 45,
+      "title": "v0.3.15: regras de base dos vilões",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/45"
     },
     {
       "number": 47,
@@ -928,6 +940,10 @@
     {
       "id": "block3-prestige",
       "decision": "Luca em 2026-12-19: runs sem limite de noites, acabam só com o HP da taverna em 0. Pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10 + chefes × 150 + níveis somados da equipe no fim × 10. Pontos de Prestígio = ⌊√(pontuação ÷ 50)⌋. Relíquias com custo do nível N = base × N, máximo 5 níveis (Sangue Nobre 4): Tomo do Veterano +10% XP (base 3), Estandarte Antigo +5% HP/ATQ/DEF (5), Bolsa do Mercador +5% ouro das vendas (3), Baú sem Fundo +2 slots de estoque (2), Cofre Herdado +10 ouro inicial (2), Pé de Coelho +20% na chance de drop de equipamento (4), Sangue Nobre: lado negativo do Potencial encolhe 9 pontos por nível (6), Martelo do Mestre de Obras −10% no custo do reparo (2). Compra só entre runs (tela de derrota ou menu), valendo na run seguinte; \"Nova partida\" no meio da run converte a pontuação como a derrota. Relíquias de offline no Bloco 4. 4 PRs: v0.3.11 pontuação + indicador, v0.3.12 conversão, v0.3.13 relíquias numéricas + tela de Prestígio, v0.3.14 relíquias de mecânica."
+    },
+    {
+      "id": "block5-villains",
+      "decision": "Luca em 2026-12-24 (proposta https://claude.ai/artifact/L3xDXK7ui5yFgEVzz4pZYe): dano mínimo = 10% do ataque bruto; intervalo de entrada dos inimigos 2 s até a noite 10, −0,05 s/noite até 0,75 s; cada inimigo que sobra no amanhecer (em campo ou na fila) bate na taverna com o ATQ (reduzido pelo Reforço); escala dos inimigos 10%/noite (antes 8%; fórmula própria depois); Potencial dos inimigos com a curva dos heróis, lado positivo 0 → +45% até a noite 40 e lado negativo −45% → 0 entre as noites 40 e 80; equipamentos dos inimigos 2%/noite por slot a partir da 8, até 60%, mas o drop NÃO vem do item vestido; talentos de vilão em escada fixa nas noites 15/30/45 (Lich por aparição); inimigos novos Carniçal, Espectro, Cavaleiro da Morte e Abominação. Nível do item dropado = max(1, ⌊noite²/(100 + noite)⌋) (Luca, 2026-12-22)."
     }
   ],
   "outOfScopePhase1": [
