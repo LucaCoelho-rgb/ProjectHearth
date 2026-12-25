@@ -6,11 +6,11 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.14",
-    "tag": "v0.3.14",
+    "current": "0.3.16",
+    "tag": "v0.3.16",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-25",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
@@ -300,6 +300,12 @@
       "title": "Fase 3, Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) — fecha o Bloco 3",
       "status": "in_review",
       "pr": 44
+    },
+    {
+      "id": "audit-fixes",
+      "title": "Ajustes da auditoria de código: save que não abre fica guardado e pode ser recuperado no menu; saves antigos se ajustam ao balanceamento atual (v0.3.16)",
+      "status": "in_review",
+      "pr": 47
     }
   ],
   "pullRequests": [
@@ -566,6 +572,12 @@
       "title": "v0.3.14: relíquias de mecânica",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44"
+    },
+    {
+      "number": 47,
+      "title": "v0.3.16: ajustes da auditoria (proteção dos saves)",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47"
     }
   ],
   "decisions": [

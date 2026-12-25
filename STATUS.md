@@ -3,10 +3,10 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-19
+**Atualizado em:** 2026-12-25
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
 **Próximo passo:** Bloco 3 da Fase 3 (runs, prestígio e relíquias) em andamento: v0.3.11 pontuação e indicador concluída (#41); v0.3.12 conversão em prestígio concluída (#42); v0.3.13 relíquias numéricas e tela de Prestígio concluída (#43); v0.3.14 relíquias de mecânica em revisão (#44), que fecha o bloco
-**Versão:** 0.3.14 (tag `v0.3.14` criada no merge do #44, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Versão:** 0.3.16 (tag `v0.3.16` criada no merge do #47, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -43,6 +43,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 3: conversão da pontuação em Pontos de Prestígio ao fechar a run (derrota ou Nova partida no meio), prestígio ganho na tela de derrota, saldo no menu inicial (v0.3.12) | Concluído | [#42](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/42) |
 | Bloco 3: catálogo de relíquias e tela de Prestígio no menu; relíquias numéricas (Tomo do Veterano, Estandarte Antigo, Bolsa do Mercador, Baú sem Fundo, Cofre Herdado) (v0.3.13) | Concluído | [#43](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/43) |
 | Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) | Em revisão | [#44](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44) |
+| Ajustes da auditoria de código: save que não abre fica guardado e pode ser recuperado no menu; saves antigos se ajustam ao balanceamento atual (v0.3.16) | Em revisão | [#47](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
