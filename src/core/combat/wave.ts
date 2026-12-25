@@ -41,16 +41,17 @@ export function enemyPotentialConfig(night: number, combat: Pick<CombatConfig, '
   };
 }
 
-/** Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + escala da noite. */
+/** Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + itens vestidos + escala da noite. */
 export function enemyStats(
   enemyId: EnemyId,
   rarity: RarityId,
   night: number,
   tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat' | 'statRules'>,
   potential?: StatPotential,
+  gearMods: readonly StatModifier[] = [],
 ): HeroStats {
   const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
-  const mods: StatModifier[] = [...rarityModifiers(rarity, tables)];
+  const mods: StatModifier[] = [...rarityModifiers(rarity, tables), ...gearMods];
   if (scale > 0) {
     mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
   }

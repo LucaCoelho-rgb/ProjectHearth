@@ -53,6 +53,26 @@ export interface GearDrop {
   level: number;
 }
 
+/** Nível do item na noite x: max(1, ⌊x² / (curva + x)⌋). */
+export function gearLevel(night: number, rules: Pick<GearRules, 'levelCurve'>): number {
+  const x = Math.max(0, night);
+  return Math.max(1, Math.floor((x * x) / (rules.levelCurve + x)));
+}
+
+/** Chance de cada slot de um inimigo vir equipado naquela noite. */
+export function enemyGearChance(night: number, rules: Pick<GearRules, 'enemyGear'>): number {
+  const g = rules.enemyGear;
+  return Math.min(g.maxChance, Math.max(0, g.chancePerNight * (night - g.fromNight)));
+}
+
+/** Sorteia o equipamento de um inimigo: cada slot com a chance da noite, raridade = a do inimigo. */
+export function rollEnemyGear(night: number, rarity: RarityId, rng: Rng, tables: GearTables): EquippedItem[] {
+  const chance = enemyGearChance(night, tables.gearRules);
+  if (!(chance > 0)) return [];
+  const level = gearLevel(night, tables.gearRules);
+  return GEAR_IDS.filter(() => rng() < chance).map((itemId) => ({ itemId, rarity, level }));
+}
+
 /** Sorteia o drop de um inimigo derrotado na noite `night` (raridade = a do inimigo), ou `null`. */
 export function rollGearDrop(
   enemy: { cost: number; boss: boolean },
@@ -62,7 +82,7 @@ export function rollGearDrop(
   tables: GearTables,
 ): GearDrop | null {
   if (rng() >= gearDropChance(enemy, tables.gearRules)) return null;
-  return { itemId: pickUniform(rng, GEAR_IDS), rarity, level: Math.max(1, night) };
+  return { itemId: pickUniform(rng, GEAR_IDS), rarity, level: gearLevel(night, tables.gearRules) };
 }
 
 /** Item num slot de herói (mesmos dados do item no estoque). */

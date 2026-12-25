@@ -44,6 +44,7 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         invulnerable: 0,
         weaken: null,
         potential: null,
+        gear: 0,
       };
     });
   for (const h of heroes) {

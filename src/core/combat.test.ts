@@ -83,6 +83,7 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   invulnerable: 0,
   weaken: null,
   potential: 0.5,
+  gear: 0,
   ...over,
 });
 
@@ -224,6 +225,36 @@ describe('Potencial dos inimigos', () => {
     const a = makeEnemy(1, w, 50, false, SIMULATION, fixedRng(0.1, 0.5));
     const b = makeEnemy(1, w, 50, false, relic, fixedRng(0.1, 0.5));
     expect(b).toEqual(a);
+  });
+});
+
+describe('equipamento dos inimigos', () => {
+  it('o item vestido soma nos stats e é multiplicado pela noite; invocado não veste', () => {
+    const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
+    // Potencial neutro: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
+    const rng = fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0);
+    const e = makeEnemy(1, w, 50, false, SIMULATION, rng);
+    const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
+    expect(e.gear).toBe(3);
+    // Espada +5 (nível 16) × (1 + 4,9) da noite 50.
+    expect(e.attack).toBe(Math.round((5 + 5) * (1 + 0.1 * 49)));
+    expect(e.maxHp).toBeGreaterThan(plain.hp * 2);
+    const summon = makeEnemy(2, w, 50, true, SIMULATION, fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0));
+    expect(summon.gear).toBe(0);
+    expect(summon.attack).toBe(plain.attack);
+  });
+
+  it('inimigo equipado dá +15% de XP por item', () => {
+    let s = startCombat(
+      { ...setup([['barbaro', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 3 } },
+      SIMULATION,
+    );
+    const c = s.defense.combat!;
+    const target = unit({ uid: 9, hp: 1, maxHp: 1, defense: 0, gear: 2 });
+    s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [target] } } };
+    s.defense.combat!.heroes[0]!.bar = 1;
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.xp).toBe(Math.round(SIMULATION.enemies.esqueleto.xp * 1.3));
   });
 });
 

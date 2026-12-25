@@ -19,6 +19,11 @@ function Unit({ u }: { u: CombatantView }) {
           {u.side === 'hero' && <span className="opacity-70"> · {u.kind}</span>}
           {u.form && <span className="text-amber-700"> ({u.form})</span>}{' '}
           <span className={RARITY_TEXT[u.rarity]}>{u.rarityName}</span>
+          {u.gear > 0 && (
+            <span className="ml-1" data-equipped>
+              <Icon name="basicos/equipamento" size={12} title="Equipado" />
+            </span>
+          )}
           {DEBUG && u.potential !== null && (
             <span className="opacity-70" data-potential title="Potencial (modo debug)">
               {' '}

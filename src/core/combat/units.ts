@@ -1,4 +1,5 @@
 /** Regras de cada unidade: vida, formas do Druída, provocação, stats efetivos e mitigação. */
+import { equipmentModifiers, rollEnemyGear } from '../equipment';
 import { potentialScore, rollPotential } from '../heroes';
 import type { Rng } from '../rng';
 import { talentBonuses, type TalentBonuses } from '../talents';
@@ -95,7 +96,15 @@ export function makeEnemy(
 ): Combatant {
   // Potencial sorteado na entrada, com o teto daquela noite; a nota usa a faixa cheia, como nos heróis.
   const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
-  const st = enemyStats(w.enemyId, w.rarity, night, tables, potential);
+  const gear = summoned ? [] : rollEnemyGear(night, w.rarity, rng, tables);
+  const st = enemyStats(
+    w.enemyId,
+    w.rarity,
+    night,
+    tables,
+    potential,
+    equipmentModifiers(Object.fromEntries(gear.map((g) => [tables.gear[g.itemId].slot, g])), tables),
+  );
   const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
   return {
     uid,
@@ -123,5 +132,6 @@ export function makeEnemy(
     invulnerable: 0,
     weaken: null,
     potential: score,
+    gear: gear.length,
   };
 }

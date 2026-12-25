@@ -53,7 +53,7 @@ import { RELICS } from '../data/relics';
  * v22 (v0.3.10): equipamento nos heróis (Arma, Armadura, Acessório).
  * v23 (v0.3.11): chefes derrotados nas estatísticas da run (pontuação).
  */
-export const SCHEMA_VERSION = 25 as const;
+export const SCHEMA_VERSION = 26 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */
