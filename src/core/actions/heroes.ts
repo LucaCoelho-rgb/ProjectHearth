@@ -34,22 +34,20 @@ export const heroActions = {
   dismissHero: (state, action) => {
     const hero = state.heroes.team.find((h) => h.id === action.heroId);
     if (!hero) return { ok: false, error: 'unknown-hero', state };
-    // Os itens equipados voltam para o estoque; o que não couber se perde.
+    // Os itens equipados voltam para o estoque; sem espaço para todos, o herói não é dispensado.
     let inventory = state.inventory;
-    let lost = 0;
     for (const slot of GEAR_SLOT_IDS) {
       const item = hero.equipment[slot];
       if (!item) continue;
       const r = addGear(inventory, item.itemId, item.rarity, item.level);
+      if (r.lost > 0) return { ok: false, error: 'inventory-full', state };
       inventory = r.inventory;
-      lost += r.lost;
     }
     return {
       ok: true,
       state: {
         ...state,
         inventory,
-        stats: lost > 0 ? { ...state.stats, itemsLost: state.stats.itemsLost + lost } : state.stats,
         heroes: { ...state.heroes, team: state.heroes.team.filter((h) => h.id !== action.heroId) },
       },
     };

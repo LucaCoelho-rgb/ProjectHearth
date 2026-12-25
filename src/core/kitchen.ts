@@ -253,7 +253,7 @@ export function nextKitchenEvent(kitchen: KitchenState, config: CookingConfig): 
 }
 
 /**
- * Entrega no estoque os itens prontos das linhas ativas, na ordem da fila, enquanto couberem.
+ * Entrega no estoque os itens prontos das linhas ativas, na ordem da fila. O que não cabe espera.
  * Devolve quantos foram entregues.
  */
 export function deliverReady(
@@ -273,7 +273,10 @@ export function deliverReady(
         continue;
       }
       const added = addItem(inv, tables.recipes[order.recipeId].dishId, order.rarity, 1, tables.inventory);
-      if (added.lost > 0) break;
+      if (added.lost > 0) {
+        i++; // não cabe: espera na linha, sem segurar os outros prontos
+        continue;
+      }
       inv = added.inventory;
       orders = orders.filter((_, j) => j !== i);
       delivered++;

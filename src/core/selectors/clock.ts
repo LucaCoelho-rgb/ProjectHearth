@@ -1,5 +1,6 @@
 /** Seletor do relógio (Dia/Noite) e dos botões de pular fase. */
 import type { ClockConfig } from '../clock';
+import { waveCleared } from '../combat';
 import type { GameSnapshot, PhaseId } from '../state';
 
 export interface ClockView {
@@ -27,11 +28,6 @@ export function selectClock(state: GameSnapshot, config: ClockConfig): ClockView
     dayNumber,
     isPaused: state.isPaused,
     canSkipToNight: phase === 'day',
-    canSkipToDay: phase === 'night' && waveCleared(state),
+    canSkipToDay: phase === 'night' && waveCleared(state.defense.combat),
   };
-}
-
-function waveCleared(state: GameSnapshot): boolean {
-  const combat = state.defense.combat;
-  return combat !== null && combat.enemies.length === 0 && combat.pending.length === 0;
 }

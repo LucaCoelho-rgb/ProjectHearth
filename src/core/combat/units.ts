@@ -1,5 +1,6 @@
 /** Regras de cada unidade: vida, formas do Druída, provocação, stats efetivos e mitigação. */
 import { talentBonuses, type TalentBonuses } from '../talents';
+import type { HeroClassId } from '../../data/heroes';
 import type { CombatTables, Combatant, DruidForm, WaveEntry } from './types';
 import { enemyStats } from './wave';
 
@@ -14,17 +15,26 @@ export function bonusesOf(u: Combatant, tables: Pick<CombatTables, 'talents'>): 
   return talentBonuses(u.talents, tables.talents);
 }
 
-export const isDruid = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
+export const isDruid = (u: Pick<Combatant, 'classId'>, tables: Pick<CombatTables, 'classes'>) =>
   u.classId !== null && tables.classes[u.classId].special.id === 'forma';
 
-const canTank = (u: Combatant, tables: Pick<CombatTables, 'classes'>) =>
-  u.classId !== null && (tables.classes[u.classId].taunt || isDruid(u, tables));
+/** Pode ser o tank: Paladino ou Druída, menos o Druída preso na forma de Tigre (Espírito do Tigre). */
+export const canTank = (
+  u: { classId: HeroClassId | null; talents: readonly string[] },
+  tables: Pick<CombatTables, 'classes' | 'talents'>,
+) =>
+  u.classId !== null &&
+  (tables.classes[u.classId].taunt ||
+    (isDruid(u, tables) && talentBonuses(u.talents, tables.talents).fixedForm !== 'tigre'));
 
 /**
  * Tank principal: o primeiro Paladino ou Druída vivo na ordem da equipe (o jogador escolhe
  * a ordem de Dia). Só ele atrai os ataques; se cair, o próximo da lista assume.
  */
-export function mainTank(heroes: readonly Combatant[], tables: Pick<CombatTables, 'classes'>): Combatant | null {
+export function mainTank(
+  heroes: readonly Combatant[],
+  tables: Pick<CombatTables, 'classes' | 'talents'>,
+): Combatant | null {
   return heroes.find((h) => alive(h) && canTank(h, tables)) ?? null;
 }
 

@@ -29,12 +29,6 @@ describe('chance de entrar', () => {
     for (const f of [0.5, 0.8, 0.9, 1.1, 1.2, 1.5, 2]) expect(value(f)).toBeLessThan(value(1));
   });
 
-  it('a fórmula antiga (power) continua disponível como regra', () => {
-    const old = { ...CUSTOMERS, chance: { kind: 'power' as const, base: 0.6, exponent: 2 } };
-    expect(entryChance(2, old)).toBeCloseTo(0.15);
-    expect(entryChance(0.8, old)).toBeCloseTo(0.9375);
-  });
-
   it('preço cobrado = recomendado × fator, arredondado, mínimo 1', () => {
     expect(dishPrice(RECIPES.bife_temperado, 'comum', 1)).toBe(6);
     expect(dishPrice(RECIPES.bife_temperado, 'comum', 1.5)).toBe(9);
@@ -97,11 +91,6 @@ describe('cliente na porta', () => {
     );
     expect(resolveArrival(inv, two, noDrinks, SIMULATION, fixedRng(0.2, 0)).diner?.items[0]?.itemId).toBe(
       'file_especiarias',
-    );
-    // Com a regra uniforme, 0,2 cairia no Bife (primeira metade).
-    const uniform = { ...SIMULATION, customers: { ...SIMULATION.customers, choice: { kind: 'uniform' as const } } };
-    expect(resolveArrival(inv, two, noDrinks, uniform, fixedRng(0.2, 0)).diner?.items[0]?.itemId).toBe(
-      'bife_temperado',
     );
   });
 

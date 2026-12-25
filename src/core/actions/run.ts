@@ -1,5 +1,6 @@
 /** Ações do ciclo da partida: reiniciar, pausar e pular de fase. */
 import { skipToDay, skipToNight } from '../clock';
+import { waveCleared } from '../combat';
 import { onPhaseStart } from '../phases';
 import { createSeededRng } from '../rng';
 import { closeRun } from '../meta';
@@ -34,7 +35,7 @@ export const runActions = {
     const clock = skipToDay(state.clock, config.clock);
     const c = state.defense.combat;
     if (!clock || !c) return { ok: false, error: 'not-night', state };
-    if (c.enemies.length > 0 || c.pending.length > 0) return { ok: false, error: 'enemies-left', state };
+    if (!waveCleared(c)) return { ok: false, error: 'enemies-left', state };
     // Amanhecer na hora: relatório, recompensas e nova onda, como no fim normal da noite.
     const rng = createSeededRng(state.rngSeed);
     const next = onPhaseStart({ ...state, clock }, 'day', config, rng.next);

@@ -22,11 +22,11 @@ export const CUSTOMERS: CustomerConfig = {
   capacity: 3,
   // Pedido quando há prato e bebida no cardápio; com só um dos dois, pede esse.
   order: { dishOnly: 0.45, drinkOnly: 0.3, both: 0.25 },
-  // Escolha do prato com peso pelo preço recomendado (antes: { kind: 'uniform' }).
-  choice: { kind: 'byPrice', exponent: 1 },
+  // Escolha do prato com peso pelo preço recomendado.
+  choice: { exponent: 1 },
   // Chance de entrar = 60% × e^−(fator − 1), limitada a 5–95%: o ouro por cliente é máximo
-  // no preço recomendado. Fórmula antiga: { kind: 'power', base: 0.6, exponent: 2 }.
-  chance: { kind: 'exponential', base: 0.6, k: 1 },
+  // no preço recomendado.
+  chance: { base: 0.6, k: 1 },
   minChance: 0.05,
   maxChance: 0.95,
 };
@@ -53,7 +53,8 @@ export const COOKING: CookingConfig = {
 
 /**
  * Upgrades, reparo e penalidade da taverna (Bloco 5). Ver src/data/upgrades.ts.
- * Reparo: 0,15 ouro/HP com a taverna quase inteira, até 0,30 quando quase destruída.
+ * Reparo: 0,15 ouro/HP com a taverna quase inteira, até 0,30 quando quase destruída, cobrado no menor
+ * passo (o primeiro): "Reparar tudo" soma os passos.
  */
 export const TAVERN: TavernUpgradeConfig = {
   costGrowth: 1.6,

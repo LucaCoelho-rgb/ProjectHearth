@@ -4,9 +4,9 @@ import type { LoopConfig } from '../../core/loop';
 
 export const CLOCK: ClockConfig = {
   phases: {
-    day: { id: 'day', durationSeconds: 60, productionActive: true },
+    day: { id: 'day', durationSeconds: 60 },
     // Teto da Noite: ela acaba antes, quando a onda cai (COMBAT.endNightWhenWaveCleared).
-    night: { id: 'night', durationSeconds: 45, productionActive: false },
+    night: { id: 'night', durationSeconds: 45 },
   },
   order: ['day', 'night'],
 };

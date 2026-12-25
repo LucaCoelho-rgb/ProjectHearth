@@ -6,18 +6,18 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.15",
-    "tag": "v0.3.15",
+    "current": "0.3.16",
+    "tag": "v0.3.16",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block5",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base concluída (#45); v0.3.16 Potencial dos inimigos; v0.3.17 equipamentos dos inimigos e nova fórmula de nível dos itens; v0.3.18 talentos de vilão; v0.3.19 inimigos novos.",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos; v0.3.18 equipamentos dos inimigos e nova fórmula de nível dos itens; v0.3.19 talentos de vilão; v0.3.20 inimigos novos (a v0.3.16 é dos ajustes da auditoria, #47).",
     "blocks": [
       {
         "id": 1,
@@ -306,6 +306,12 @@
       "title": "Fase 3, Bloco 5: regras de base do combate: dano mínimo de 10% do ataque bruto, intervalo de entrada 2 s → 0,75 s (noites 10–35), inimigos que sobram batem na taverna no amanhecer, escala dos inimigos 10%/noite, save v24 (v0.3.15)",
       "status": "done",
       "pr": 45
+    },
+    {
+      "id": "audit-fixes",
+      "title": "Ajustes da auditoria de código, achados 1 a 20: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela, dispensa de herói, preço do reparo, testes de talentos e limpeza de código (v0.3.16)",
+      "status": "done",
+      "pr": 47
     }
   ],
   "pullRequests": [
@@ -584,6 +590,12 @@
       "title": "Docs: configura as skills do Matt Pocock",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46"
+    },
+    {
+      "number": 47,
+      "title": "v0.3.16: ajustes da auditoria (achados 1 a 20)",
+      "state": "merged",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47"
     }
   ],
   "decisions": [
@@ -942,6 +954,10 @@
     {
       "id": "block5-villains",
       "decision": "Luca em 2026-12-24 (proposta https://claude.ai/artifact/L3xDXK7ui5yFgEVzz4pZYe): dano mínimo = 10% do ataque bruto; intervalo de entrada dos inimigos 2 s até a noite 10, −0,05 s/noite até 0,75 s; cada inimigo que sobra no amanhecer (em campo ou na fila) bate na taverna com o ATQ (reduzido pelo Reforço); escala dos inimigos 10%/noite (antes 8%; fórmula própria depois); Potencial dos inimigos com a curva dos heróis, lado positivo 0 → +45% até a noite 40 e lado negativo −45% → 0 entre as noites 40 e 80; equipamentos dos inimigos 2%/noite por slot a partir da 8, até 60%, mas o drop NÃO vem do item vestido; talentos de vilão em escada fixa nas noites 15/30/45 (Lich por aparição); inimigos novos Carniçal, Espectro, Cavaleiro da Morte e Abominação. Nível do item dropado = max(1, ⌊noite²/(100 + noite)⌋) (Luca, 2026-12-22)."
+    },
+    {
+      "id": "audit-rules",
+      "decision": "Luca em 2026-12-25 (auditoria https://claude.ai/artifact/GG26fGHbgbPWnC8Qg5bh9r, achados 3 a 20 aprovados): herói que já recebeu o prato quando anoitece pernoita e paga; dispensar um herói é recusado se o estoque não tem espaço para os itens equipados (substitui, em equip-rules, 'o que não couber se perde'); 'Reparar tudo' custa a soma dos reparos de 25% (do zero, 99 de ouro em vez de 120)."
     }
   ],
   "outOfScopePhase1": [

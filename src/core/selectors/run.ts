@@ -1,6 +1,6 @@
 /** Resumo da partida (tela de derrota) e progresso da run (barra de cima). */
 import type { SimulationConfig } from '../loop';
-import { prestigeForScore, runScore, teamLevels } from '../score';
+import { prestigeForScore, runScore, teamLevels, type PrestigeConfig, type ScoreConfig } from '../score';
 import type { GameSnapshot } from '../state';
 
 export interface RunSummaryView {
@@ -18,6 +18,9 @@ export interface RunSummaryView {
   prestigeGained: number;
   /** Saldo de prestígio antes de somar esta run. */
   prestigeBalance: number;
+  /** Pesos usados nas contas acima, para a tela explicar a fórmula. */
+  scoreRules: ScoreConfig;
+  prestigeRules: PrestigeConfig;
 }
 
 /** Resumo da partida, pontuação e prestígio (pesos em src/data/balance/run.ts). */
@@ -39,6 +42,8 @@ export function selectRunSummary(
     score,
     prestigeGained: prestigeForScore(score, config.prestige),
     prestigeBalance: state.meta.prestigePoints,
+    scoreRules: config.score,
+    prestigeRules: config.prestige,
   };
 }
 

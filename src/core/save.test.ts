@@ -6,6 +6,7 @@ import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, seria
 import { createInitialState, SCHEMA_VERSION, type GameState } from './state';
 import { heroStats, makeHero } from './heroes';
 import { fixedRng } from './test-utils';
+import SAVE_V0_3_14 from './fixtures/save-v0.3.14.txt?raw';
 
 const played = (): GameState => {
   let s: GameState = { ...createInitialState(5), isPaused: false };
@@ -188,14 +189,12 @@ describe('save', () => {
       { ...st, clock: { ...st.clock, phase: 'dusk' } },
       { ...st, isPaused: 'sim' },
       { ...st, rngSeed: -3 },
-      { ...st, inventory: st.inventory.slice(1) },
-      { ...st, inventory: slot({ itemId: 'carne', rarity: 'comum', quantity: 11 }) },
+      { ...st, inventory: slot({ itemId: 'carne', rarity: 'comum', quantity: 0 }) },
       { ...st, inventory: slot({ itemId: 'ervas', rarity: 'epico', quantity: 1 }) },
       { ...st, inventory: slot({ itemId: 'pao', rarity: 'comum', quantity: 1 }) },
       { ...st, stats: { itemsCollected: 0 } },
       { ...st, knownRecipes: ['pudim'] },
-      { ...st, menu: [null] },
-      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: 3 }, null] },
+      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: -3 }, null] },
       {
         ...st,
         menu: [
@@ -260,7 +259,7 @@ describe('save', () => {
         kitchen: { queue: [{ recipeId: 'pudim', rarity: 'comum', ingredients: [], remaining: 1 }], timeMultiplier: 1 },
       },
       { ...st, tavern: { nextCustomerIn: 1, diners: [{ dishId: 'x', rarity: 'comum', price: 1, remaining: 1 }] } },
-      { ...st, upgrades: { ...st.upgrades, muralhas: 99 } },
+      { ...st, upgrades: { ...st.upgrades, muralhas: -1 } },
       { ...st, defense: { ...st.defense, tavernHp: st.defense.tavernMaxHp + 1 } },
     ];
     for (const state of bad) expect(migrate({ ...base, state })).toEqual({ ok: false, error: 'invalid-shape' });
@@ -417,17 +416,63 @@ describe('save', () => {
     expect(r.ok && r.save.state.meta).toEqual(state.meta);
   });
 
-  it('rejeita relíquia desconhecida ou acima do máximo; aceita o estoque maior do Baú sem Fundo', () => {
+  it('rejeita relíquia desconhecida; aceita o estoque maior do Baú sem Fundo', () => {
     const bad = createInitialState();
     bad.meta = { ...bad.meta, relics: { nao_existe: 1 } };
     expect(deserialize(serialize(bad, 1)).ok).toBe(false);
-    const over = createInitialState();
-    over.meta = { ...over.meta, relics: { tomo_veterano: 6 } };
-    expect(deserialize(serialize(over, 1)).ok).toBe(false);
     const bau = createInitialState(1, { ...createInitialState().meta, relics: { bau_sem_fundo: 2 } });
     expect(bau.inventory).toHaveLength(24);
     expect(deserialize(serialize(bau, 1)).ok).toBe(true);
-    // Estoque sem os slots do Baú não bate.
-    expect(deserialize(serialize({ ...bau, inventory: bau.inventory.slice(0, 20) }, 1)).ok).toBe(false);
+  });
+});
+
+describe('save antigo depois de um rebalanceamento', () => {
+  const load = (state: GameState) => {
+    const r = deserialize(serialize(state, 1));
+    if (!r.ok) throw new Error(r.error);
+    return r.save.state;
+  };
+
+  /** Export feito pelo código da v0.3.14: Noite em combate, equipe com talentos e itens, relíquias e upgrades. */
+  it('um save da v0.3.14 continua abrindo, sem perder nada', () => {
+    const old = JSON.parse(atob(SAVE_V0_3_14.trim())) as { state: GameState };
+    const r = decodeExport(SAVE_V0_3_14);
+    if (!r.ok) throw new Error(`${r.error}: falta uma migração ou um ajuste em fitToBalance`);
+    const { state } = r.save;
+    expect(state.meta).toEqual(old.state.meta);
+    expect(state.resources).toEqual(old.state.resources);
+    expect(state.heroes.team.map((h) => h.level)).toEqual(old.state.heroes.team.map((h) => h.level));
+    expect(state.inventory.filter(Boolean)).toEqual(old.state.inventory.filter(Boolean));
+    expect(() => step(state, 60, SIMULATION)).not.toThrow();
+  });
+
+  it('estoque: ganha os slots que faltam; se diminuiu, só saem slots vazios', () => {
+    const s = createInitialState();
+    const carne = { itemId: 'carne', rarity: 'comum', quantity: 3 } as const;
+    expect(load({ ...s, inventory: [null, carne] }).inventory).toEqual([null, carne, ...Array(18).fill(null)]);
+    expect(load({ ...s, inventory: [...Array(23).fill(null), carne] }).inventory).toEqual([
+      ...Array(19).fill(null),
+      carne,
+    ]);
+    // Mais itens do que slots: nenhum item se perde.
+    expect(load({ ...s, inventory: Array.from({ length: 22 }, () => carne) }).inventory).toHaveLength(22);
+    // Pilha maior que o limite atual também fica.
+    expect(load({ ...s, inventory: [{ ...carne, quantity: 50 }] }).inventory[0]!.quantity).toBe(50);
+  });
+
+  it('cardápio, preço, upgrades e relíquias ficam dentro dos limites atuais', () => {
+    const s = createInitialState();
+    const entry = { recipeId: 'bife_temperado', priceFactor: 99 } as const;
+    const loaded = load({
+      ...s,
+      menu: [null, null, entry],
+      drinkMenu: [],
+      upgrades: { ...s.upgrades, muralhas: 99 },
+      meta: { ...s.meta, relics: { tomo_veterano: 99 } },
+    });
+    expect(loaded.menu).toEqual([null, { ...entry, priceFactor: SIMULATION.menu.priceFactor.max }]);
+    expect(loaded.drinkMenu).toEqual(s.drinkMenu);
+    expect(loaded.upgrades.muralhas).toBe(SIMULATION.upgrades.muralhas.maxLevel);
+    expect(loaded.meta.relics).toEqual({ tomo_veterano: SIMULATION.relics.tomo_veterano.maxLevel });
   });
 });

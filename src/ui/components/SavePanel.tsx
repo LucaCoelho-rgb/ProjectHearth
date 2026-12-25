@@ -17,9 +17,12 @@ export function SavePanel({ command, onHardReset, getReport }: Props) {
 
   const saveNow = () => {
     const result = command({ type: 'saveNow' });
-    if (result.type === 'saved') {
-      setMessage(`Salvo às ${new Date(result.savedAt).toLocaleTimeString('pt-BR')}.`);
-    }
+    if (result.type !== 'saved') return;
+    setMessage(
+      result.savedAt === null
+        ? 'Não foi possível salvar. Exporte o save para não perder o progresso.'
+        : `Salvo às ${new Date(result.savedAt).toLocaleTimeString('pt-BR')}.`,
+    );
   };
 
   const exportSave = async () => {

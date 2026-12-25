@@ -2,7 +2,7 @@
 import type { HeroClassId, HeroStats } from '../../data/heroes';
 import type { RecipeId } from '../../data/recipes';
 import type { RarityId } from '../../data/rarities';
-import { damageRange, reviveCost } from '../combat';
+import { canTank, damageRange, reviveCost } from '../combat';
 import { classWeights, heroStats, menuTags, potentialScore, recruitFee, xpToNext, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import { attendants, servingTickets } from '../service';
@@ -36,6 +36,8 @@ export interface TeamHeroView extends HeroCardView {
   talentPoints: number;
   /** Itens equipados (0–3). */
   equippedCount: number;
+  /** Pode ser dispensado: o estoque tem espaço para os itens equipados. */
+  canDismiss: boolean;
   hungry: boolean;
   /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
   mealCredit: boolean;
@@ -77,6 +79,8 @@ export interface LikedDishView {
 export interface HeroesView {
   team: TeamHeroView[];
   teamLimit: number;
+  /** Quanto a fome tira do ataque final (−0,5 = metade). */
+  hungryAttackPercent: number;
   visitors: VisitorView[];
   /** Segundos até a próxima chance de herói; null à noite. */
   nextHeroIn: number | null;
@@ -124,19 +128,17 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
   const weights = classWeights(menuTags(state.inventory, state.menu, config), config);
   const total = weights.reduce((n, w) => n + w.weight, 0);
   const serving = servingTickets(state.tavern, state.heroes, attendants(state.staff, config.staff));
-  // Mesma regra do combate: 1º Paladino (provoca) ou Druída (forma) de pé na ordem.
-  const tankId =
-    team.find((h) => {
-      const cls = config.classes[h.classId];
-      return !h.dead && (cls.taunt || cls.special.id === 'forma');
-    })?.id ?? null;
+  const tankId = team.find((h) => !h.dead && canTank(h, config))?.id ?? null;
+  const freeSlots = state.inventory.filter((slot) => slot === null).length;
   return {
     team: team.map((h, i) => {
       const cost = reviveCost(h.rarity, config);
+      const equippedCount = Object.values(h.equipment).filter((item) => item !== null).length;
       return {
         ...heroCard(h, config),
         talentPoints: talentPointsFree(h, config.talents),
-        equippedCount: Object.values(h.equipment).filter((item) => item !== null).length,
+        equippedCount,
+        canDismiss: equippedCount <= freeSlots,
         hungry: h.hungry,
         mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
@@ -149,6 +151,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       };
     }),
     teamLimit: config.heroes.teamLimit,
+    hungryAttackPercent: config.heroes.hungryAttackPercent,
     visitors: visitors.map((v) => {
       const fee = recruitFee(v.hero, config);
       const blocker = full ? 'team-full' : state.resources.gold < fee ? 'gold' : null;

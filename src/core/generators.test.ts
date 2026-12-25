@@ -5,7 +5,6 @@ import { SIMULATION } from '../data/simulation';
 import { RARITIES } from '../data/rarities';
 import { addItem, countItem, createInventory } from './inventory';
 import {
-  applyCollection,
   getGeneratorCost,
   rollActionSeconds,
   knownRecipeDropFilter,
@@ -17,6 +16,7 @@ import {
 import { createSeededRng } from './rng';
 import { fixedRng } from './test-utils';
 import { applyAction } from './actions';
+import { step } from './loop';
 import { createInitialState, type GameState } from './state';
 
 /** Todas as plantas numa lista só (como era a Floresta antes das Colinas): testa o sorteio em si. */
@@ -48,6 +48,14 @@ const collection = (hunterTimers: number[], gathererTimers: number[] = []): Coll
   inventory: createInventory(SIMULATION.inventory),
   itemsCollected: 0,
   itemsLost: 0,
+});
+
+/** Jogo em andamento, no Dia 1, com essas unidades de coleta. */
+const playing = (c: CollectionState, seed = 1): GameState => ({
+  ...createInitialState(seed),
+  isPaused: false,
+  generators: c.generators,
+  inventory: c.inventory,
 });
 
 describe('custo dos geradores', () => {
@@ -155,59 +163,62 @@ describe('coleta só do que as receitas conhecidas usam', () => {
   });
 
   it('a regra vale na coleta do jogo e dá para desligar', () => {
-    const state = { ...collection([0.01], [0.01]), knownRecipes: ['bife_temperado' as const] };
+    const state = playing(collection([0.01], [0.01]), 3);
+    state.knownRecipes = ['bife_temperado'];
     state.generators.hunter.firstActionDone = true;
     state.generators.gatherer.firstActionDone = true;
-    const on = applyCollection(state, 'day', 60, SIMULATION, createSeededRng(3).next);
+    const on = step(state, 55, SIMULATION);
     const kinds = on.inventory.filter((x) => x).map((x) => `${x!.itemId}:${x!.rarity}`);
     expect(new Set(kinds)).toEqual(new Set(['carne:comum', 'ervas:comum']));
-    const off = applyCollection(
-      state,
-      'day',
-      60,
-      { ...SIMULATION, collection: { onlyKnownRecipeIngredients: false } },
-      createSeededRng(3).next,
-    );
+    const off = step(state, 55, { ...SIMULATION, collection: { onlyKnownRecipeIngredients: false } });
     expect(off.inventory.some((x) => x && x.itemId !== 'carne' && x.itemId !== 'ervas')).toBe(true);
   });
 });
 
 describe('coleta', () => {
   it('1ª ação do Caçador garante Carne Comum e a do Coletor garante Ervas', () => {
-    // RNG sempre 0.99: sem a garantia daria raridade Épica.
-    const r = applyCollection(collection([3], [3]), 'day', 3, SIMULATION, fixedRng(0.99));
-    expect(countItem(r.inventory, 'carne', 'comum')).toBe(1);
-    expect(countItem(r.inventory, 'ervas', 'comum')).toBe(1);
-    expect(r.generators.hunter.firstActionDone).toBe(true);
-    expect(r.generators.gatherer.firstActionDone).toBe(true);
+    // Com todas as receitas, sem a garantia viriam outras raridades e plantas em alguma semente.
+    for (let seed = 1; seed <= 20; seed++) {
+      const start = playing(collection([3], [3]), seed);
+      start.knownRecipes = Object.keys(SIMULATION.recipes) as typeof start.knownRecipes;
+      const r = step(start, 3, SIMULATION);
+      expect(countItem(r.inventory, 'carne', 'comum')).toBe(1);
+      expect(countItem(r.inventory, 'ervas', 'comum')).toBe(1);
+      expect(r.generators.hunter.firstActionDone).toBe(true);
+      expect(r.generators.gatherer.firstActionDone).toBe(true);
+    }
   });
 
   it('depois da 1ª ação, a raridade é sorteada', () => {
-    const r = applyCollection(collection([1]), 'day', 1 + 3, SIMULATION, fixedRng(0.99, 0.99, 0));
-    // 1ª ação garantida; próxima dura 6 + 2×0.99 = 7.98s → ainda não terminou
-    expect(r.itemsCollected).toBe(1);
-    const r2 = applyCollection(r, 'day', 5, SIMULATION, fixedRng(0.99, 0, 0));
-    expect(countItem(r2.inventory, 'carne', 'epico')).toBe(1);
+    const first = completeCollection(collection([0]), 'hunter', 0, SIMULATION, fixedRng(0.99));
+    expect(countItem(first.inventory, 'carne', 'comum')).toBe(1);
+    // Próxima ação: 6 + 2 × 0,99 = 7,98s.
+    expect(first.generators.hunter.timers[0]).toBeCloseTo(7.98);
+    const second = completeCollection(first, 'hunter', 0, SIMULATION, fixedRng(0.99, 0, 0));
+    expect(countItem(second.inventory, 'carne', 'epico')).toBe(1);
   });
 
   it('várias unidades trabalham em paralelo', () => {
-    const r = applyCollection(collection([2, 2, 2]), 'day', 2, SIMULATION, fixedRng(0.1));
-    expect(r.itemsCollected).toBe(3);
+    const r = step(playing(collection([2, 2, 2])), 2, SIMULATION);
+    expect(r.stats.itemsCollected).toBe(3);
     expect(r.generators.hunter.timers).toHaveLength(3);
   });
 
   it('não coleta à noite', () => {
-    const start = collection([1], [1]);
-    expect(applyCollection(start, 'night', 10, SIMULATION, fixedRng(0.5))).toEqual(start);
+    const start = playing(collection([1], [1]));
+    start.clock = { ...start.clock, phase: 'night', phaseRemaining: 45 };
+    const r = step(start, 10, SIMULATION);
+    expect(r.generators).toEqual(start.generators);
+    expect(r.stats.itemsCollected).toBe(0);
   });
 
   it('estoque cheio: o item se perde e é contado', () => {
-    const start = collection([1]);
-    let inv = start.inventory;
-    for (let i = 0; i < 20; i++) inv = addItem(inv, 'frutas', 'incomum', 10, SIMULATION.inventory).inventory;
-    const r = applyCollection({ ...start, inventory: inv }, 'day', 1, SIMULATION, fixedRng(0.5));
-    expect(r.itemsLost).toBe(1);
-    expect(r.itemsCollected).toBe(0);
+    const start = playing(collection([1]));
+    for (let i = 0; i < 20; i++)
+      start.inventory = addItem(start.inventory, 'frutas', 'incomum', 10, SIMULATION.inventory).inventory;
+    const r = step(start, 1, SIMULATION);
+    expect(r.stats.itemsLost).toBe(1);
+    expect(r.stats.itemsCollected).toBe(0);
     expect(r.generators.hunter.firstActionDone).toBe(true);
   });
 });

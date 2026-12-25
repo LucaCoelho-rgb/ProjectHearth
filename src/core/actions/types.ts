@@ -70,7 +70,12 @@ export type GameAction =
   | { type: 'debugJumpToNight'; night: number };
 
 /** Comandos com efeito colateral, tratados pelo engine (persistência). */
-export type EngineCommand = { type: 'saveNow' } | { type: 'exportSave' } | { type: 'importSave'; payload: string };
+export type EngineCommand =
+  | { type: 'saveNow' }
+  | { type: 'exportSave' }
+  | { type: 'importSave'; payload: string }
+  /** Tenta abrir o save guardado por não ter aberto; se abrir, ele substitui a partida atual. */
+  | { type: 'restoreBackup' };
 
 export type ActionErrorCode =
   | 'insufficient-resources'

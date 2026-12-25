@@ -305,7 +305,6 @@ describe('upkeep', () => {
     const r = applyUpkeep(team, inv, 10, SIMULATION);
     expect(r.team.map((h) => h.hungry)).toEqual([false, false, true, true]);
     expect(r.gold).toBe(5);
-    expect(r.hungry).toBe(2);
     expect(countItem(r.inventory, 'bife_temperado')).toBe(0);
     expect(countItem(r.inventory, 'salada_frutas', 'comum')).toBe(0); // raridade mais baixa primeiro
     expect(countItem(r.inventory, 'salada_frutas', 'incomum')).toBe(1);

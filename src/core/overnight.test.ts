@@ -57,6 +57,23 @@ describe('herói que chega tarde pernoita', () => {
     expect(at(25).overnight).toBe(false);
   });
 
+  it('a espera e o pernoite não dependem do tamanho do passo', () => {
+    const run = (dt: number) => {
+      let s: GameState = { ...createInitialState(4), isPaused: false };
+      s.heroes = { ...s.heroes, guaranteedDone: true, nextHeroIn: 55 };
+      s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
+      const config = { ...SIMULATION, heroes: { ...SIMULATION.heroes, arrivalChance: 1 } };
+      for (let i = 0; i < Math.round(58 / dt); i++) s = step(s, dt, config);
+      return s;
+    };
+    const small = run(0.1).heroes.visitors[0]!;
+    const big = run(58).heroes.visitors[0]!;
+    // Chegou aos 55s: faltam 5s para a noite, então pernoita.
+    expect(small.overnight).toBe(true);
+    expect(big.overnight).toBe(true);
+    expect(big.timeLeft).toBeCloseTo(small.timeLeft, 3);
+  });
+
   it('come de noite e paga, mas só pode ser recrutado de Dia', () => {
     let s = lateDay();
     s.heroes = { ...s.heroes, visitors: [guest()] };
@@ -112,6 +129,20 @@ describe('herói que chega tarde pernoita', () => {
     expect(s.resources.gold).toBeGreaterThan(gold);
     expect(s.heroes.visitors[0]).toMatchObject({ status: 'waiting', dishId: null, overnight: false });
     expect(s.heroes.visitors[0]!.timeLeft).toBeCloseTo(HEROES.waitSeconds, 1);
+  });
+
+  it.each(['ordered', 'eating'] as const)('quem já recebeu o prato (%s) pernoita, termina e paga', (status) => {
+    let s = lateDay(0);
+    const dish = { status, price: 10, dishId: 'bife_temperado', ticket: 1 } as const;
+    // timeLeft maior que o resto do Dia, para a noite chegar no meio.
+    s.heroes = { ...s.heroes, visitors: [guest({ ...dish, timeLeft: 6, overnight: false })] };
+    s = step(s, 5, SIMULATION);
+    expect(s.clock.phase).toBe('night');
+    expect(s.heroes.visitors[0]).toMatchObject({ status, overnight: true });
+    const gold = s.resources.gold;
+    s = step(s, 8, SIMULATION);
+    expect(s.heroes.visitors[0]?.status).toBe('ready');
+    expect(s.resources.gold).toBe(gold + 10);
   });
 
   it('quem não chegou tarde vai embora quando a noite começa', () => {

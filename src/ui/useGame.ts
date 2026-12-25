@@ -3,10 +3,11 @@
  * A UI nunca calcula dt, custos ou transições de fase.
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import type { EngineCommand, EngineCommandResult, GameAction, GameEngine, GameSnapshot } from '../core';
+import type { EngineCommand, EngineCommandResult, GameAction, GameEngine, GameSnapshot, SaveStatus } from '../core';
 
 export interface UseGameResult {
   snapshot: GameSnapshot;
+  saveStatus: SaveStatus;
   dispatch: (action: GameAction) => void;
   command: (command: EngineCommand) => EngineCommandResult;
   /** Segura o tempo de jogo por um motivo da UI (ex.: menu aberto). */
@@ -17,6 +18,7 @@ export interface UseGameResult {
 
 export function useGame(engine: GameEngine): UseGameResult {
   const snapshot = useSyncExternalStore(engine.subscribe, engine.getSnapshot);
+  const saveStatus = useSyncExternalStore(engine.subscribe, engine.getSaveStatus);
 
   useEffect(() => {
     engine.start();
@@ -37,5 +39,5 @@ export function useGame(engine: GameEngine): UseGameResult {
 
   const setSpeed = useCallback((multiplier: number) => engine.setSpeed(multiplier), [engine]);
 
-  return { snapshot, dispatch, command, setHold, setSpeed };
+  return { snapshot, saveStatus, dispatch, command, setHold, setSpeed };
 }

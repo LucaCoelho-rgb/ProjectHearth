@@ -5,8 +5,6 @@
  * Ele decide o pedido (prato, bebida ou os dois, pelo `order`), escolhe cada item entre os
  * do cardápio com estoque (sorteado com peso pelo `choice`) e entra com a chance do `chance`
  * para o fator de preço (média dos itens), limitada a [minChance, maxChance].
- * `choice` e `chance` são regras com `kind`: estilos de clientes diferentes no futuro
- * entram como novos `kind` (ou como uma lista de estilos, cada um com suas regras).
  * Ao entrar, tira 1 unidade de cada item do estoque (a de raridade mais baixa), espera o
  * atendimento (`serviceSeconds` com um atendente livre), come por `eatingSeconds` e paga
  * tudo ao terminar.
@@ -26,21 +24,6 @@ export interface MenuConfig {
   priceFactor: { min: number; max: number; step: number; default: number };
 }
 
-/**
- * Como o cliente escolhe o prato entre os que têm estoque.
- * - uniform: todos com o mesmo peso.
- * - byPrice: peso = (preço recomendado do prato)^exponent; pratos mais valiosos atraem mais.
- */
-export type CustomerChoiceRule = { kind: 'uniform' } | { kind: 'byPrice'; exponent: number };
-
-/**
- * Chance de entrar dado o fator de preço `f` (escolhido / recomendado).
- * - power: `base × (1/f)^exponent` (fórmula da v0.2.1; o ótimo de ouro fica abaixo de 100%).
- * - exponential: `base × e^(−k·(f−1))`; com k = 1 o ouro por cliente é máximo em f = 1.
- */
-export type CustomerChanceRule =
-  { kind: 'power'; base: number; exponent: number } | { kind: 'exponential'; base: number; k: number };
-
 export interface CustomerConfig {
   /** Intervalo entre clientes = baseSeconds ÷ (1 + perSale × vendas), no mínimo minSeconds. */
   arrival: { baseSeconds: number; perSale: number; minSeconds: number };
@@ -51,8 +34,10 @@ export interface CustomerConfig {
   capacity: number;
   /** Chance de cada pedido quando há prato e bebida disponíveis. */
   order: { dishOnly: number; drinkOnly: number; both: number };
-  choice: CustomerChoiceRule;
-  chance: CustomerChanceRule;
+  /** Peso do prato na escolha = (preço recomendado)^exponent; pratos mais valiosos atraem mais. */
+  choice: { exponent: number };
+  /** Chance de entrar = base × e^(−k·(f−1)), com f = preço escolhido / recomendado. */
+  chance: { base: number; k: number };
   minChance: number;
   maxChance: number;
 }
@@ -112,23 +97,15 @@ export function createDrinkMenu(config: MenuConfig): Menu {
 
 /** Chance de um cliente entrar dado o fator de preço (preço escolhido / recomendado). */
 export function entryChance(priceFactor: number, config: CustomerConfig): number {
-  const rule = config.chance;
-  let raw: number;
-  if (rule.kind === 'power') {
-    const ratio = priceFactor > 0 ? 1 / priceFactor : Infinity;
-    raw = rule.base * Math.pow(ratio, rule.exponent);
-  } else {
-    raw = rule.base * Math.exp(-rule.k * (priceFactor - 1));
-  }
+  const { base, k } = config.chance;
+  const raw = base * Math.exp(-k * (priceFactor - 1));
   return Math.min(config.maxChance, Math.max(config.minChance, raw));
 }
 
 /** Peso de um prato do cardápio na escolha do cliente. */
 export function choiceWeight(recipe: RecipeDef, rarity: RarityId, config: CustomerConfig): number {
-  const rule = config.choice;
-  if (rule.kind === 'uniform') return 1;
   const price = recipe.recommendedPrice[rarity] ?? 1;
-  return Math.pow(Math.max(1, price), rule.exponent);
+  return Math.pow(Math.max(1, price), config.choice.exponent);
 }
 
 /** Preço cobrado por um prato numa raridade com um fator de preço (mínimo 1). */

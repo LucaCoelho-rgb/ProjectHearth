@@ -91,7 +91,8 @@
     "debug",
     "relatorio",
     "velocidade",
-    "equipamento"
+    "equipamento",
+    "prestigio"
   ],
   "habilidades": [
     "golpe_brutal",
@@ -162,5 +163,15 @@
     "espada",
     "armadura",
     "amuleto"
+  ],
+  "reliquias": [
+    "tomo_veterano",
+    "estandarte_antigo",
+    "bolsa_mercador",
+    "bau_sem_fundo",
+    "cofre_herdado",
+    "pe_de_coelho",
+    "sangue_nobre",
+    "martelo_mestre"
   ]
 }

@@ -10,6 +10,7 @@ interface Props {
 
 /** Tela de derrota: resumo da partida, pontuação e reinício. */
 export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
+  const w = summary.scoreRules;
   const rows: [string, number][] = [
     ['Noites sobrevividas', summary.nightsSurvived],
     ['Inimigos derrotados', summary.enemiesDefeated],
@@ -37,15 +38,16 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
         <Icon name="basicos/pontuacao" size={20} /> Pontuação: {formatNumber(summary.score)}
       </p>
       <p className="text-xs opacity-70">
-        Noites × 100 + inimigos × 10 + ouro ganho ÷ 10 + chefes × 150 + níveis da equipe × 10
+        Noites × {w.perNight} + inimigos × {w.perEnemy} + ouro ganho ÷ {w.goldDivisor} + chefes × {w.perBoss} + níveis
+        da equipe × {w.perTeamLevel}
       </p>
       <p className="mt-3 text-lg font-bold tabular-nums" data-prestige-gained>
         <Icon name="basicos/prestigio" size={18} /> Prestígio: +{formatNumber(summary.prestigeGained)} PP
       </p>
       <p className="text-xs opacity-70">
-        ⌊√(pontuação ÷ 50)⌋. Somado ao seu saldo ({formatNumber(summary.prestigeBalance)} →{' '}
-        {formatNumber(summary.prestigeBalance + summary.prestigeGained)} PP) ao começar a próxima partida. Gaste em
-        relíquias pelo menu.
+        ⌊√(pontuação ÷ {summary.prestigeRules.scoreDivisor})⌋. Somado ao seu saldo (
+        {formatNumber(summary.prestigeBalance)} → {formatNumber(summary.prestigeBalance + summary.prestigeGained)} PP)
+        ao começar a próxima partida. Gaste em relíquias pelo menu.
       </p>
       <button
         type="button"

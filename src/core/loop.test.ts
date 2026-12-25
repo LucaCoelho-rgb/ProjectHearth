@@ -5,8 +5,8 @@ import { applyAction } from './actions';
 import { addItem, countItem, countUsedSlots } from './inventory';
 import { createEngine } from './engine';
 import { advance, step } from './loop';
-import { SAVE_STORAGE_KEY, createMemoryStorage, deserialize } from './save';
-import { createInitialState, type GameState } from './state';
+import { SAVE_BACKUP_KEY, SAVE_STORAGE_KEY, createMemoryStorage, deserialize } from './save';
+import { createInitialState, SCHEMA_VERSION, type GameState } from './state';
 
 /** Estado rodando (despausado) com `hunters` Caçadores e `gatherers` Coletores. */
 const running = (hunters: number, gatherers = 0, seed = 1): GameState => {
@@ -198,7 +198,7 @@ describe('engine', () => {
     expect(make(storage).getSnapshot().generators.hunter.owned).toBe(1);
   });
 
-  it('save da Fase 1 (schema 1) é descartado sem aviso: partida nova', () => {
+  it('save da Fase 1 (schema 1) não abre: partida nova', () => {
     const v1 = JSON.stringify({
       schemaVersion: 1,
       savedAt: 1,
@@ -212,6 +212,106 @@ describe('engine', () => {
     });
     const engine = make(createMemoryStorage({ [SAVE_STORAGE_KEY]: v1 }));
     expect(engine.getSnapshot()).toEqual(createInitialState(99));
+  });
+
+  it('save que não abre fica guardado e volta quando a versão certa do jogo o abre', () => {
+    const oldStorage = createMemoryStorage();
+    const old = make(oldStorage);
+    old.dispatch({ type: 'buyGenerator', generatorId: 'hunter' });
+    old.command({ type: 'saveNow' });
+    const good = oldStorage.read(SAVE_STORAGE_KEY)!;
+    const newer = good.replaceAll(`"schemaVersion":${SCHEMA_VERSION}`, `"schemaVersion":${SCHEMA_VERSION + 1}`);
+    const storage = createMemoryStorage({ [SAVE_STORAGE_KEY]: newer });
+
+    const engine = make(storage);
+    engine.command({ type: 'saveNow' }); // autosave da partida nova
+    expect(storage.read(SAVE_BACKUP_KEY)).toBe(newer);
+    expect(engine.hasBackup()).toBe(true);
+    expect(engine.command({ type: 'restoreBackup' })).toEqual({
+      type: 'imported',
+      result: { ok: false, error: 'unsupported-version' },
+    });
+
+    storage.write(SAVE_BACKUP_KEY, good); // como se o jogo tivesse voltado à versão que lê o save
+    const reloaded = make(storage);
+    expect(reloaded.hasBackup()).toBe(true); // continua guardado depois de recarregar
+    reloaded.command({ type: 'restoreBackup' });
+    expect(reloaded.getSnapshot().generators.hunter.owned).toBe(1);
+    expect(make(storage).getSnapshot().generators.hunter.owned).toBe(1);
+    expect(reloaded.hasBackup()).toBe(false);
+  });
+
+  it('falha ao gravar não para o jogo: avisa e volta ao normal quando grava', () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let t = 0;
+    let full = true;
+    const memory = createMemoryStorage();
+    const storage = {
+      ...memory,
+      write: (key: string, value: string) => {
+        if (full) throw new Error('QuotaExceededError');
+        memory.write(key, value);
+      },
+    };
+    const engine = make(storage, { now: () => t });
+    const wait = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        t += 100;
+        vi.advanceTimersByTime(100);
+      }
+    };
+    engine.dispatch({ type: 'setPaused', paused: false });
+    engine.start();
+    wait(15);
+    expect(engine.getSnapshot().elapsedSeconds).toBeCloseTo(15);
+    expect(engine.getSaveStatus()).toBe('failed');
+    full = false;
+    wait(10);
+    expect(engine.getSaveStatus()).toBe('ok');
+    expect(memory.read(SAVE_STORAGE_KEY)).not.toBeNull();
+    engine.stop();
+    error.mockRestore();
+  });
+
+  it('save guardado não é apagado se a gravação dele falhar', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const source = createMemoryStorage();
+    make(source).command({ type: 'saveNow' });
+    const memory = createMemoryStorage({ [SAVE_BACKUP_KEY]: source.read(SAVE_STORAGE_KEY)! });
+    const engine = make({
+      ...memory,
+      write: () => {
+        throw new Error('QuotaExceededError');
+      },
+    });
+    engine.command({ type: 'restoreBackup' });
+    expect(engine.hasBackup()).toBe(true);
+    error.mockRestore();
+  });
+
+  it('duas abas: a mais antiga para e não grava por cima da nova', () => {
+    const storage = createMemoryStorage();
+    const older = make(storage);
+    const newer = make(storage);
+    newer.dispatch({ type: 'buyGenerator', generatorId: 'hunter' });
+    newer.command({ type: 'saveNow' });
+    const saved = storage.read(SAVE_STORAGE_KEY);
+
+    expect(older.command({ type: 'saveNow' })).toEqual({ type: 'saved', savedAt: null });
+    older.dispatch({ type: 'hardReset' });
+    expect(storage.read(SAVE_STORAGE_KEY)).toBe(saved);
+    expect(older.getSaveStatus()).toBe('other-tab');
+    expect(newer.getSaveStatus()).toBe('ok');
+  });
+
+  it('hard reset apaga também o save guardado; nova partida não', () => {
+    const storage = createMemoryStorage({ [SAVE_STORAGE_KEY]: '{quebrado' });
+    const engine = make(storage);
+    engine.dispatch({ type: 'newRun' });
+    expect(engine.hasBackup()).toBe(true);
+    engine.dispatch({ type: 'hardReset' });
+    expect(engine.hasBackup()).toBe(false);
   });
 
   it('hard reset limpa o progresso salvo', () => {

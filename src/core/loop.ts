@@ -20,7 +20,7 @@ import type { HeroTables } from './heroes';
 import { elapseHeroes, nextHeroEvent, resolveHeroEvent, seatHeroes } from './heroes';
 import { onPhaseStart } from './phases';
 import { EPS, LOOP_GUARDS, guardExceeded } from './guards';
-import { elapseCombat, nextCombatEvent, resolveCombatEvent, type CombatConfig } from './combat';
+import { elapseCombat, nextCombatEvent, resolveCombatEvent, waveCleared, type CombatConfig } from './combat';
 import type { EnemyDef, EnemyId } from '../data/enemies';
 import type { UpgradeDef, UpgradeId } from '../data/upgrades';
 import { effectiveConfig, type TavernUpgradeConfig } from './upgrades';
@@ -177,14 +177,7 @@ interface PhaseResult {
 
 /** A Noite acaba antes do teto: combate em andamento sem inimigos de pé nem por entrar. */
 function nightOver(s: GameState, phase: PhaseId, config: SimulationConfig): boolean {
-  const c = s.defense.combat;
-  return (
-    phase === 'night' &&
-    config.combat.endNightWhenWaveCleared &&
-    c !== null &&
-    c.enemies.length === 0 &&
-    c.pending.length === 0
-  );
+  return phase === 'night' && config.combat.endNightWhenWaveCleared && waveCleared(s.defense.combat);
 }
 
 /** Simula `dt` segundos dentro de uma única fase, evento a evento. */
@@ -201,7 +194,11 @@ function simulatePhase(
   const customersActive = phase === 'day';
   let s = seatHeroes(deliver(state, config), config);
   let left = dt;
-  const done = (x: GameState, waveCleared = false): PhaseResult => ({ state: x, consumed: dt - left, waveCleared });
+  const done = (x: GameState, cleared = false): PhaseResult => ({
+    state: x,
+    consumed: dt - left,
+    waveCleared: cleared,
+  });
   if (nightOver(s, phase, config)) return done(s, true);
 
   for (let guard = 0; guard < LOOP_GUARDS.eventsPerPhaseStep; guard++) {
@@ -272,6 +269,8 @@ function elapse(
   const serving = servingNow(s, config);
   return {
     ...s,
+    // Os eventos leem quanto falta para a fase acabar; no fim do passo o `step` grava o relógio de `advanceClock`.
+    clock: { ...s.clock, phaseRemaining: Math.max(0, s.clock.phaseRemaining - t) },
     kitchen: elapseKitchen(s.kitchen, t, config.cooking),
     heroes: elapseHeroes(s.heroes, t, customersActive, serving),
     defense: s.defense.combat ? { ...s.defense, combat: elapseCombat(s.defense.combat, t, config) } : s.defense,
