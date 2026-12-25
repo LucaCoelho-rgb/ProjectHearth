@@ -45,7 +45,9 @@ export function DebugPanel({
   const [heroPotential, setHeroPotential] = useState({ hp: 50, attack: 50, defense: 50 });
   const [gearId, setGearId] = useState<GearId>(view.gear[0]!.id);
   const [gearRarity, setGearRarity] = useState<RarityId>('comum');
-  const [gearLevel, setGearLevel] = useState(Math.max(1, view.dayNumber));
+  const [gearLevel, setGearLevel] = useState(String(Math.max(1, view.dayNumber)));
+  const parsedLevel = Number(gearLevel);
+  const levelOk = Number.isInteger(parsedLevel) && parsedLevel >= 1 && parsedLevel <= 999;
   const select = 'rounded border border-neutral-400 px-1';
   const rarityOptions = view.rarities.map((r) => (
     <option key={r.id} value={r.id}>
@@ -181,14 +183,18 @@ export function DebugPanel({
         <label className="flex items-center gap-1">
           Nível
           <input
-            type="number"
-            min={1}
             value={gearLevel}
-            onChange={(e) => setGearLevel(Math.max(1, Math.floor(Number(e.target.value))))}
+            onChange={(e) => setGearLevel(e.target.value)}
+            inputMode="numeric"
             className="w-14 rounded border border-neutral-400 px-1"
           />
         </label>
-        <button type="button" className={button} onClick={() => onAddGear(gearId, gearRarity, gearLevel)}>
+        <button
+          type="button"
+          className={button}
+          disabled={!levelOk}
+          onClick={() => onAddGear(gearId, gearRarity, parsedLevel)}
+        >
           Pôr no estoque
         </button>
       </div>

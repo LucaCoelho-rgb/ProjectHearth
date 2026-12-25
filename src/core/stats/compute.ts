@@ -10,7 +10,7 @@
  * O resultado é arredondado no fim, com as casas decimais da regra do stat.
  */
 import { HERO_STAT_IDS, type HeroStatId, type HeroStatRule, type HeroStats } from '../../data/heroes';
-import type { StatBreakdown, StatInput, StatLine, StatModifier } from './types';
+import type { StatBreakdown, StatInput, StatLine } from './types';
 
 export type StatRules = Record<HeroStatId, HeroStatRule>;
 
@@ -60,11 +60,6 @@ export function statBreakdowns(input: StatInput, rules: StatRules): Record<HeroS
 /** Stats finais (todas as etapas). */
 export function computeStatsStaged(input: StatInput, rules: StatRules): HeroStats {
   return Object.fromEntries(HERO_STAT_IDS.map((s) => [s, statBreakdown(s, input, rules).final])) as HeroStats;
-}
-
-/** Stats finais só com modificadores: (base + Σ fixos) × (1 + Σ %) × multiplicadores. */
-export function computeStats(base: HeroStats, modifiers: readonly StatModifier[], rules: StatRules): HeroStats {
-  return computeStatsStaged({ base, modifiers }, rules);
 }
 
 const sum = (lines: readonly StatLine[]) => lines.reduce((n, l) => n + l.value, 0);
