@@ -17,6 +17,7 @@ Fase 3, Bloco 5, etapa 5 (decisões do Luca em 2026-12-24 e 2026-12-25).
 - XP = 10 × custo; ouro 3/5/10. Talentos podem ter degrau próprio (`tier`), usado pelo Cavaleiro, que não tem talento na 15.
 - **Registro da noite:** linha para o Intangível (`dodge`); Lamento usa a de Definhar e os Zumbis da Abominação a de invocação.
 - Ícones SVG dos 4 inimigos.
+- **Escala dos inimigos:** 10% → 7% de HP e ATQ por noite (`combat.scalingPerNight`), escolhida pelo Luca após testes locais do bot: com o bloco completo, os otimizados ficam com mediana 51 e 42 (alvo 40–60).
 - Status: registra o merge do #50.
 
 ## [0.3.19] - 2026-12-25 — Talentos de vilão

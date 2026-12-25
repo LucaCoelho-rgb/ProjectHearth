@@ -240,8 +240,8 @@ describe('equipamento dos inimigos', () => {
     const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
-    // Espada +5 (nível 16) × (1 + 4,9) da noite 50.
-    expect(e.attack).toBe(Math.round((5 + 5) * (1 + 0.1 * 49)));
+    // Espada +5 (nível 16) × a escala da noite 50.
+    expect(e.attack).toBe(Math.round((5 + 5) * (1 + C.scalingPerNight * 49)));
     expect(e.maxHp).toBeGreaterThan(plain.hp * 2);
     const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0));
     expect(summon.gear).toBe(0);

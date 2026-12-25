@@ -31,7 +31,7 @@ export const COMBAT: CombatConfig = {
     negativeFadeEnd: 80,
   },
   // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24), fórmula própria fica para depois.
-  scalingPerNight: 0.1,
+  scalingPerNight: 0.07,
   // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.
   // Talentos de vilão: 1º, 2º e 3º talento nessas noites; chefes contam aparições desde bossFromNight.
   villainTalents: { nights: [15, 30, 45], bossFromNight: 15 },

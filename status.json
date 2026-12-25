@@ -333,7 +333,7 @@
     },
     {
       "id": "phase3-block5-new-enemies",
-      "title": "Fase 3, Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones (v0.3.20)",
+      "title": "Fase 3, Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20)",
       "status": "in_review",
       "pr": 51
     }
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "block5-new-enemies",
-      "decision": "Luca em 2026-12-25 (entrevista do PR de inimigos novos): Carniçal estreia na noite 12 (sem talento até a 15), Espectro na 16 (raro a partir da 25), Cavaleiro da Morte na 20 e Abominação na 22, com os stats da proposta; XP = 10 × custo e ouro 3/5/10; a Abominação dá o mesmo que o Lich (20 de ouro, 100 de XP, drop garantido); o Intangível evita golpes e habilidades, não o sangramento que já corre; um chefe por noite, alternando da 22 em diante (Abominação 22, Lich 27...), com a Abominação evoluindo nas 32/42/52; os dois chefes podem vir equipados."
+      "decision": "Luca em 2026-12-25 (entrevista do PR de inimigos novos): Carniçal estreia na noite 12 (sem talento até a 15), Espectro na 16 (raro a partir da 25), Cavaleiro da Morte na 20 e Abominação na 22, com os stats da proposta; XP = 10 × custo e ouro 3/5/10; a Abominação dá o mesmo que o Lich (20 de ouro, 100 de XP, drop garantido); o Intangível evita golpes e habilidades, não o sangramento que já corre; um chefe por noite, alternando da 22 em diante (Abominação 22, Lich 27...), com a Abominação evoluindo nas 32/42/52; os dois chefes podem vir equipados. Depois dos testes locais do bot com o bloco completo, Luca escolheu escala dos inimigos de 7% por noite (antes 10%): otimizados com mediana 51 (1 prato) e 42 (2 pratos)."
     },
     {
       "id": "block5-villain-talents",
