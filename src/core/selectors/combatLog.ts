@@ -48,6 +48,8 @@ function describe(e: CombatLogEntry): string {
       return `${e.actor} usa ${e.ability}: atrai os golpes (−${n}% de dano${e.seconds !== undefined ? ` por ${e.seconds}s` : ''})`;
     case 'escort':
       return `${e.actor} chega protegido por um ${e.target}`;
+    case 'dodge':
+      return `${e.actor} usa ${e.ability}: evita o golpe de ${e.target}`;
     case 'rise':
       return `${e.actor} usa ${e.ability}: volta com ${n} HP`;
     case 'curse':

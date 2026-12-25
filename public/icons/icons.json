@@ -40,7 +40,11 @@
     "esqueleto",
     "zumbi",
     "necromante",
-    "lich"
+    "lich",
+    "carnical",
+    "espectro",
+    "cavaleiro",
+    "abominacao"
   ],
   "geradores": [
     "cacador",

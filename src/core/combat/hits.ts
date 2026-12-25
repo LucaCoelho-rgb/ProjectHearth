@@ -8,8 +8,10 @@ import { addGear } from '../inventory';
 import { tavernDamageFactor } from '../upgrades';
 import { log, roll, type Ctx } from './context';
 import type { Combatant } from './types';
-import { alive, bonusesOf, effectiveStats, mitigate } from './units';
-import { villainEffect } from './villain';
+import type { EnemyId } from '../../data/enemies';
+import { alive, bonusesOf, effectiveStats, makeEnemy, mitigate } from './units';
+import { auraBonus, pierceOf, villainEffect } from './villain';
+import { enemyRarity } from './wave';
 
 export function hitTavern(ctx: Ctx, raw: number) {
   // Reforço (upgrade) reduz o que chega à taverna.
@@ -43,7 +45,8 @@ export function healHero(target: Combatant, amount: number): number {
 /** Golpe inimigo num herói: escudo absorve primeiro; uma fração vaza para a taverna. */
 export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string) {
   const armor = ctx.tables.combat.armor;
-  const def = effectiveStats(target, ctx.tables).defense;
+  // Garras Perfurantes / Dilacerar: o golpe ignora parte da DEF.
+  const def = effectiveStats(target, ctx.tables).defense * (1 - pierceOf(attacker, ctx.tables));
   const b = bonusesOf(target, ctx.tables);
   // Imortal: alguns segundos sem receber dano.
   if (target.invulnerable > 0) {
@@ -63,6 +66,9 @@ export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack
   // Mordida Infecta (talento de vilão): o herói atingido recebe menos cura por um tempo.
   const bite = villainEffect(attacker, 'healCut', ctx.tables);
   if (bite) target.healCut = { reduction: bite.effect.reduction, left: bite.effect.seconds };
+  // Banquete: o inimigo se cura com parte do dano.
+  const feast = villainEffect(attacker, 'lifesteal', ctx.tables);
+  if (feast && alive(attacker)) attacker.hp = Math.min(attacker.maxHp, attacker.hp + dmg * feast.effect.fraction);
   if (!alive(target) && b.undyingSeconds > 0 && !target.undyingUsed) {
     target.hp = 1;
     target.undyingUsed = true;
@@ -98,12 +104,23 @@ function heroDamageBonus(ctx: Ctx, u: Combatant, target: Combatant): number {
 
 /** Golpe de herói num inimigo; derrotado sai do combate e pode dar ouro e ingrediente. */
 export function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attack: number, ability?: string): number {
+  // Intangível: chance de evitar o golpe ou a habilidade.
+  const dodge = villainEffect(target, 'dodge', ctx.tables);
+  if (dodge && ctx.rng() < dodge.effect.chance) {
+    log(ctx, { kind: 'dodge', actor: target.name, target: attacker.name, ability: dodge.name });
+    return 0;
+  }
   const b = attacker.side === 'hero' ? bonusesOf(attacker, ctx.tables) : null;
   const boosted = b ? attack * (1 + heroDamageBonus(ctx, attacker, target)) : attack;
   // Provocação do Zumbi reduz o dano dos golpes (o sangramento que já corre não muda).
   const reduction = target.taunt ? target.taunt.reduction : 0;
   const dmg =
-    mitigate(boosted * roll(ctx), target.defense, ctx.tables.combat.armor, ctx.tables.combat.minDamageFraction) *
+    mitigate(
+      boosted * roll(ctx),
+      target.defense * (1 + auraBonus(target, ctx.c.enemies, ctx.tables)),
+      ctx.tables.combat.armor,
+      ctx.tables.combat.minDamageFraction,
+    ) *
     (1 - reduction);
   target.hp = Math.max(0, target.hp - dmg);
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
@@ -117,6 +134,44 @@ export function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attac
   }
   if (!alive(target)) killEnemy(ctx, target, 'down');
   return dmg;
+}
+
+/** Invocado (ou escolta) de `summoner`: entra sem ouro nem drop; com Elo Sombrio, mais forte. */
+export function summonFor(ctx: Ctx, summoner: Combatant, enemyId: EnemyId): Combatant {
+  const def = ctx.tables.enemies[enemyId];
+  const e = makeEnemy(
+    ctx.c.nextUid++,
+    { enemyId, rarity: enemyRarity(def, ctx.c.night) },
+    ctx.c.night,
+    true,
+    ctx.tables,
+    ctx.rng,
+  );
+  const boost = villainEffect(summoner, 'summonBoost', ctx.tables);
+  if (boost) {
+    e.maxHp = Math.round(e.maxHp * (1 + boost.effect.percent));
+    e.hp = e.maxHp;
+    e.attack *= 1 + boost.effect.percent;
+  }
+  return e;
+}
+
+/** Efeitos de quando um inimigo cai: Lamento (Espectro) e invocados ao cair (Abominação). */
+function onEnemyDeath(ctx: Ctx, target: Combatant) {
+  const curse = villainEffect(target, 'deathCurse', ctx.tables);
+  if (curse) {
+    const { reduction, seconds } = curse.effect;
+    for (const h of ctx.c.heroes) if (alive(h)) h.weaken = { reduction, left: seconds };
+    log(ctx, { kind: 'curse', actor: target.name, amount: Math.round(reduction * 100), ability: curse.name, seconds });
+  }
+  const spawn = target.enemyId === null ? undefined : ctx.tables.enemies[target.enemyId].onDeathSummon;
+  if (!spawn) return;
+  const count = villainEffect(target, 'deathSummon', ctx.tables)?.effect.count ?? spawn.count;
+  for (let i = 0; i < count && ctx.c.enemies.length < ctx.tables.combat.maxEnemies; i++) {
+    const e = summonFor(ctx, target, spawn.enemyId);
+    ctx.c.enemies = [...ctx.c.enemies, e];
+    log(ctx, { kind: 'summon', actor: target.name, target: e.name, ability: spawn.name });
+  }
 }
 
 /** Herói de pé com a menor fração de vida (null se todos estão cheios). */
@@ -145,6 +200,7 @@ export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-dow
   ctx.c.kills += 1;
   ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };
   log(ctx, { kind, actor: target.name });
+  onEnemyDeath(ctx, target);
   if (target.summoned || target.enemyId === null) return;
   const { gold, xp, boss } = ctx.tables.enemies[target.enemyId];
   if (boss) ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, bossesDefeated: ctx.s.stats.bossesDefeated + 1 } };

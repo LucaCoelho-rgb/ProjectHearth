@@ -44,7 +44,7 @@ export interface CombatConfig {
     negativeFadeStart: number;
     negativeFadeEnd: number;
   };
-  /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
+  /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.07 = +7%/noite). */
   scalingPerNight: number;
   /**
    * Talentos de vilão (Bloco 5): o inimigo tem o 1º, 2º e 3º talento a partir das noites de
@@ -160,6 +160,7 @@ export const COMBAT_LOG_KINDS = [
   'undying',
   'rise',
   'curse',
+  'dodge',
 ] as const;
 
 export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];

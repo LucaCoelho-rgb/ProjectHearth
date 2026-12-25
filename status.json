@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.19",
-    "tag": "v0.3.19",
+    "current": "0.3.20",
+    "tag": "v0.3.20",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-25",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block5",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (a v0.3.16 é dos ajustes da auditoria, #47).",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51); depois, ajuste de dificuldade com testes locais do bot e escolha do Luca (a v0.3.16 é dos ajustes da auditoria, #47).",
     "blocks": [
       {
         "id": 1,
@@ -328,8 +328,14 @@
     {
       "id": "phase3-block5-villain-talents",
       "title": "Fase 3, Bloco 5: talentos de vilão do Esqueleto, Zumbi e Necromante nas noites 15/30/45 e do Lich por aparição a partir da 15; talentos de stat multiplicam o valor final; registro mostra os talentos que disparam; save v27 (v0.3.19)",
-      "status": "in_review",
+      "status": "done",
       "pr": 50
+    },
+    {
+      "id": "phase3-block5-new-enemies",
+      "title": "Fase 3, Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20)",
+      "status": "in_review",
+      "pr": 51
     }
   ],
   "pullRequests": [
@@ -630,8 +636,14 @@
     {
       "number": 50,
       "title": "v0.3.19: talentos de vilão",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/50"
+    },
+    {
+      "number": 51,
+      "title": "v0.3.20: inimigos novos",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/51"
     }
   ],
   "decisions": [
@@ -998,6 +1010,10 @@
     {
       "id": "block5-villains-grill",
       "decision": "Luca em 2026-12-25 (entrevista no chat do projeto; vale sobre a proposta onde diferir): sem relíquias, quem joga bem cai entre as noites 40 e 60, e chegar à 100 exige relíquias; qualquer jogador vê o conteúdo base (até a noite 22) em ~5 runs; a dificuldade nova pesa a partir da noite 15 e nada novo surge depois da 45. Item vestido pelo inimigo usa a fórmula nova de nível; inimigo equipado dá +15% de XP por item (até +45%), sem aumentar o drop. Sem avisos de talentos ou mecânicas dos inimigos antes do tutorial; o registro da noite mostra só o ícone de equipado e a nota de Potencial fica no modo debug. Lich e Abominação alternam da noite 22 em diante e evoluem por aparição. Talentos dos inimigos novos: Carniçal (Frenesi +20% velocidade / Dilacerar ignora 75% da DEF / Banquete cura 30% do dano), Espectro (Toque Gélido +20% ATQ / Intangível 20% de evitar golpe / Lamento −15% ATQ nos heróis por 5 s ao cair), Cavaleiro da Morte (30 Armadura Maldita +25% HP / 45 Ceifar a cada 2 ações); Abominação 2ª aparição +25% HP, 3ª solta 5 Zumbis, 4ª+ Vômito a cada 3 ações. Variações de balanceamento só em testes locais; valores no PR só com decisão do Luca. 4 PRs: Potencial, equipamentos, talentos, inimigos novos (os 4 num PR só)."
+    },
+    {
+      "id": "block5-new-enemies",
+      "decision": "Luca em 2026-12-25 (entrevista do PR de inimigos novos): Carniçal estreia na noite 12 (sem talento até a 15), Espectro na 16 (raro a partir da 25), Cavaleiro da Morte na 20 e Abominação na 22, com os stats da proposta; XP = 10 × custo e ouro 3/5/10; a Abominação dá o mesmo que o Lich (20 de ouro, 100 de XP, drop garantido); o Intangível evita golpes e habilidades, não o sangramento que já corre; um chefe por noite, alternando da 22 em diante (Abominação 22, Lich 27...), com a Abominação evoluindo nas 32/42/52; os dois chefes podem vir equipados. Depois dos testes locais do bot com o bloco completo, Luca escolheu escala dos inimigos de 7% por noite (antes 10%): otimizados com mediana 51 (1 prato) e 42 (2 pratos)."
     },
     {
       "id": "block5-villain-talents",
