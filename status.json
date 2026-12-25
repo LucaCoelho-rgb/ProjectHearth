@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.20",
-    "tag": "v0.3.20",
+    "current": "0.3.21",
+    "tag": "v0.3.21",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-25",
@@ -16,8 +16,8 @@
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
-    "nextStep": "phase3-block5",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51); depois, ajuste de dificuldade com testes locais do bot e escolha do Luca (a v0.3.16 é dos ajustes da auditoria, #47).",
+    "nextStep": "phase3-block6",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) (a v0.3.16 é dos ajustes da auditoria, #47).",
     "blocks": [
       {
         "id": 1,
@@ -42,7 +42,7 @@
       {
         "id": 5,
         "name": "Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites",
-        "status": "in_progress"
+        "status": "done"
       },
       {
         "id": 6,
@@ -334,8 +334,14 @@
     {
       "id": "phase3-block5-new-enemies",
       "title": "Fase 3, Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20)",
-      "status": "in_review",
+      "status": "done",
       "pr": 51
+    },
+    {
+      "id": "phase3-audit-fixes-v0321",
+      "title": "Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura (v0.3.21)",
+      "status": "in_review",
+      "pr": 52
     }
   ],
   "pullRequests": [
@@ -642,8 +648,14 @@
     {
       "number": 51,
       "title": "v0.3.20: inimigos novos",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/51"
+    },
+    {
+      "number": 52,
+      "title": "v0.3.21: correções das auditorias",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52"
     }
   ],
   "decisions": [

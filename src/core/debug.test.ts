@@ -14,11 +14,11 @@ describe('ferramentas de teste (debug)', () => {
     expect(selectDebug(s, SIMULATION).runSeed).toBe(777);
   });
 
-  it('+ouro soma no ouro e no total da partida', () => {
+  it('+ouro soma no ouro, mas não no ouro ganho da partida', () => {
     const s = createInitialState();
     const r = applyAction(s, { type: 'debugAddGold', amount: 100 }, SIMULATION);
     expect(r.ok && r.state.resources.gold).toBe(s.resources.gold + 100);
-    expect(r.state.stats.totalGold).toBe(s.stats.totalGold + 100);
+    expect(r.state.stats.totalGold).toBe(s.stats.totalGold);
   });
 
   it('+PP soma ao saldo do meta', () => {

@@ -7,6 +7,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.21] - 2026-12-25 — Correções das auditorias
+Achados das auditorias da v0.3.20 (código e navegador), corrigidos a pedido do Luca.
+- **Debug:** o "+100" de ouro não conta mais como ouro ganho na partida (não infla pontuação nem PP).
+- **Amanhecer:** inimigo que ficou na fila bate na taverna com os talentos de stat da noite (ex.: Ossos Afiados +20% ATQ), como os que entraram.
+- **Garras (Druída Tigre):** golpe esquivado pelo Intangível do Espectro não deixa sangramento.
+- **Herói caído:** perde Definhar e corte de cura ao cair; se for revivido na mesma noite, volta sem eles.
+- Registra o merge do #51 e a conclusão do Bloco 5.
+
 ## [0.3.20] - 2026-12-25 — Inimigos novos
 Fase 3, Bloco 5, etapa 5 (decisões do Luca em 2026-12-24 e 2026-12-25).
 - **Carniçal** (noite 12, custo 2, incomum, 30/7/1/1,3): Garras Perfurantes, golpes ignoram 50% da DEF. Talentos: Frenesi +20% velocidade (15), Dilacerar ignora 75% da DEF (30), Banquete cura 30% do dano causado (45).
