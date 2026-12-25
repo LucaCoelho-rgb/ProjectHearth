@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { InventoryView } from '../../core';
 import { RARITY_CLASSES, RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export function InventoryPanel({ inventory, onDiscard }: Props) {
+  // Guarda o item, não só o slot: se outro item ocupar o lugar, a confirmação não vale para ele.
+  const [confirm, setConfirm] = useState<string | null>(null);
   const full = inventory.used >= inventory.capacity;
   return (
     <section className="rounded border border-neutral-400 p-4">
@@ -23,8 +26,12 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
         </span>
       </div>
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-        {inventory.slots.map((slot, i) =>
-          slot ? (
+        {inventory.slots.map((slot, i) => {
+          if (!slot)
+            return <li key={i} data-slot={i} className="min-h-20 rounded border border-dashed border-neutral-300" />;
+          const id = `${slot.index}:${slot.itemId}:${slot.rarity}:${slot.gear?.level ?? ''}`;
+          const confirming = confirm === id;
+          return (
             <li
               key={i}
               data-slot={i}
@@ -64,7 +71,7 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
                   )}
                 </span>
                 <span className="flex gap-1">
-                  {!slot.gear && (
+                  {!slot.gear && !confirming && (
                     <button
                       type="button"
                       title="Descartar 1"
@@ -77,18 +84,19 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
                   <button
                     type="button"
                     title={slot.gear ? 'Descartar o equipamento' : 'Descartar a pilha'}
-                    onClick={() => onDiscard(slot.index)}
-                    className="rounded border border-red-500 px-1 text-red-700 hover:bg-white"
+                    onClick={() => (confirming ? (onDiscard(slot.index), setConfirm(null)) : setConfirm(id))}
+                    onBlur={() => setConfirm(null)}
+                    className={`rounded border px-1 ${
+                      confirming ? 'border-red-700 bg-red-600 text-white' : 'border-red-500 text-red-700 hover:bg-white'
+                    }`}
                   >
-                    ✕
+                    {confirming ? 'Confirmar?' : '✕'}
                   </button>
                 </span>
               </div>
             </li>
-          ) : (
-            <li key={i} data-slot={i} className="min-h-20 rounded border border-dashed border-neutral-300" />
-          ),
-        )}
+          );
+        })}
       </ul>
     </section>
   );

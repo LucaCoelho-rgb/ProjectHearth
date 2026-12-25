@@ -22,7 +22,19 @@ function literalIconNames(): string[] {
   return Object.values(UI_SOURCES).flatMap((text) => [...text.matchAll(pattern)].map((m) => m[1]!));
 }
 
+/** Lista lida pela página de prévia (public/icons/preview.html). */
+const MANIFEST = Object.values(
+  import.meta.glob('../../public/icons/icons.json', { query: '?raw', import: 'default', eager: true }),
+)[0] as string;
+
 describe('ícones embutidos', () => {
+  it('icons.json lista todos os SVGs, para a página de prévia', () => {
+    const listed = Object.entries(JSON.parse(MANIFEST) as Record<string, string[]>).flatMap(([category, ids]) =>
+      ids.map((id) => `${category}/${id}`),
+    );
+    expect(listed.sort()).toEqual([...ICON_SVGS.keys()].sort());
+  });
+
   it('carrega todos os SVGs de public/icons, com tamanho relativo e currentColor', () => {
     expect(ICON_SVGS.size).toBeGreaterThan(100);
     const bad = [...ICON_SVGS].filter(

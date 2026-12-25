@@ -22,6 +22,8 @@ Ajustes da auditoria de código de 2026-12-24 (achados 1 a 20, pedidos por Luca)
 - **Herói na porta:** o tempo de espera e o pernoite usam quanto falta do Dia no momento da chegada, então o resultado não depende mais do tamanho do passo da simulação.
 - **Textos com números** (fórmula da pontuação e do prestígio, fome, pontos de talento, custo de refazer) vêm do balanceamento.
 - **Leitor de tela:** a barra do topo anuncia só a troca de fase, não cada segundo.
+- **Estoque:** descartar a pilha inteira ou um equipamento pede confirmação (segundo clique em "Confirmar?"). Descartar 1 unidade continua direto.
+- Página de prévia dos ícones: entram as 8 relíquias e o prestígio.
 - Código: janela única (`Modal`) para ficha, talentos e equipamentos; uma só função para "a onda acabou" (`waveCleared`); código sem uso removido (regras antigas de cliente, `applyCollection`, `selectCustomerInterval`, "em breve" da ficha).
 - Testes para os talentos de combate que não tinham nenhum; o CI também roda `npm run build`.
 - O formato do save não mudou.
