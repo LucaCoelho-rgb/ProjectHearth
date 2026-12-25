@@ -385,6 +385,27 @@ describe('save', () => {
     expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
+  it('migra do schema 23: relatório da noite ganha sobreviventes do amanhecer em 0', () => {
+    const st = createInitialState(5);
+    const lastReport = {
+      night: 2,
+      won: true,
+      kills: 3,
+      gold: 9,
+      xp: 30,
+      levelUps: [],
+      drops: 0,
+      tavernDamage: 4,
+      fallen: [],
+      unlocked: [],
+    };
+    const state = { ...st, schemaVersion: 23, defense: { ...st.defense, lastReport } };
+    const r = migrate({ schemaVersion: 23, savedAt: 1, state });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.defense.lastReport).toMatchObject({ dawnSurvivors: 0, dawnDamage: 0, tavernDamage: 4 });
+    expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
   it('o meta sobrevive a salvar e carregar', () => {
     const state = createInitialState();
     state.meta = {

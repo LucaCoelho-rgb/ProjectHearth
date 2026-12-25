@@ -5,7 +5,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
-- Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46).
+- Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #45.
+
+## [0.3.15] - 2026-12-24 — Regras de base dos vilões
+Fase 3, Bloco 5, etapa 1 de 5 (rework dos vilões, aprovado por Luca em 2026-12-24). Corrige as regras que deixavam o fim de jogo sem risco no lote L007.
+- **Dano mínimo:** todo golpe causa pelo menos 10% do ataque bruto (antes, 1). Vale para heróis e inimigos. Campo novo `combat.minDamageFraction`.
+- **Ritmo de entrada:** o intervalo entre inimigos é 2 s até a noite 10 e cai 0,05 s por noite até 0,75 s (noite 35), para a onda inteira chegar. Campo novo `combat.spawnIntervalDecay`.
+- **Amanhecer:** cada inimigo que sobra (em campo ou na fila) bate uma vez na taverna com o ATQ, reduzido pelo Reforço, e pode derrubar a taverna. O relatório da noite mostra quantos sobraram e o dano. Campo novo `combat.dawnSurvivorHit`.
+- **Escala por noite:** HP e ATQ dos inimigos crescem 10% por noite (antes 8%).
+- Save v24: o relatório da noite ganha `dawnSurvivors` e `dawnDamage` (0 nos saves antigos).
+- Status: registra o merge do #44 e o fim do Bloco 3.
 
 ## [0.3.14] - 2026-12-19 — Relíquias de mecânica
 Fase 3, Bloco 3, etapa 4 de 4 (aprovado por Luca em 2026-12-19). Fecha o Bloco 3; as relíquias de offline ficam para o Bloco 4.
