@@ -57,11 +57,11 @@ describe('equipamentos: dados e bônus', () => {
 
   it('inimigos: chance por slot 0 até a noite 8, +2%/noite, teto de 60%', () => {
     const R = SIMULATION.gearRules;
-    expect(enemyGearChance(8, R)).toBe(0);
-    expect(enemyGearChance(9, R)).toBeCloseTo(0.02);
-    expect(enemyGearChance(23, R)).toBeCloseTo(0.3);
-    expect(enemyGearChance(38, R)).toBeCloseTo(0.6);
-    expect(enemyGearChance(90, R)).toBeCloseTo(0.6);
+    expect(enemyGearChance(20, R)).toBe(0);
+    expect(enemyGearChance(21, R)).toBeCloseTo(0.01);
+    expect(enemyGearChance(35, R)).toBeCloseTo(0.15);
+    expect(enemyGearChance(60, R)).toBeCloseTo(0.4);
+    expect(enemyGearChance(90, R)).toBeCloseTo(0.4);
     // Antes da noite 9 não gasta sorteio.
     expect(rollEnemyGear(5, 'comum', () => 0, SIMULATION)).toEqual([]);
     // Cada slot sorteia separado: 0,1 < 60% veste, 0,9 não.

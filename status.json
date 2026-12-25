@@ -321,7 +321,7 @@
     },
     {
       "id": "phase3-block5-enemy-gear",
-      "title": "Fase 3, Bloco 5: equipamentos dos inimigos (2%/noite por slot a partir da noite 8, até 60%; nível pela fórmula nova; bônus multiplicado pela escala da noite; +15% de XP por item; ícone no combate) e nível dos drops = max(1, ⌊noite²/(100 + noite)⌋); save v26 (v0.3.18)",
+      "title": "Fase 3, Bloco 5: equipamentos dos inimigos (1%/noite por slot a partir da noite 20, até 40%; nível pela fórmula nova; bônus multiplicado pela escala da noite; +15% de XP por item; ícone no combate) e nível dos drops = max(1, ⌊noite²/(100 + noite)⌋); save v26 (v0.3.18)",
       "status": "in_review",
       "pr": 49
     }
@@ -989,7 +989,7 @@
     },
     {
       "id": "block5-enemy-gear",
-      "decision": "Luca em 2026-12-25 (entrevista do PR de equipamentos): o bônus do item vestido pelo inimigo é multiplicado pela escala da noite, como o dos heróis é pelos níveis; os itens começam depois da noite 8; o Lich também pode vir equipado, com a mesma chance."
+      "decision": "Luca em 2026-12-25 (entrevista do PR de equipamentos): o bônus do item vestido pelo inimigo é multiplicado pela escala da noite, como o dos heróis é pelos níveis; o Lich também pode vir equipado, com a mesma chance. Após testes locais do bot (mediana do melhor jogador ~30 com 2%/noite desde a 8 e teto 60%), Luca escolheu: começa depois da noite 20, +1% por noite em cada slot, teto 40% (mediana ~53 com 1 prato e ~41 com 2 pratos, um pouco acima do alvo para sobrar espaço para talentos e inimigos novos)."
     }
   ],
   "outOfScopePhase1": [

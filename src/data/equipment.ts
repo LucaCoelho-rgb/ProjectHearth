@@ -68,5 +68,5 @@ export const GEAR_RULES: GearRules = {
   // Luca, 2026-12-22 (antes: nível = noite). Noite 20 → 3, 50 → 16, 100 → 50.
   levelCurve: 100,
   // Bloco 5 (Luca, 2026-12-24/25): 2%/noite por slot a partir da noite 8, até 60%; +15% de XP por item.
-  enemyGear: { fromNight: 8, chancePerNight: 0.02, maxChance: 0.6, xpPerItem: 0.15 },
+  enemyGear: { fromNight: 20, chancePerNight: 0.01, maxChance: 0.4, xpPerItem: 0.15 },
 };

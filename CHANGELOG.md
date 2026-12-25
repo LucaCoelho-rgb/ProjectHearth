@@ -9,7 +9,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [0.3.18] - 2026-12-25 — Equipamentos dos inimigos
 Fase 3, Bloco 5, etapa 3 (decisões do Luca em 2026-12-22, 2026-12-24 e 2026-12-25).
-- **Inimigos equipados:** cada slot (Espada, Armadura, Amuleto) tem chance própria de vir com item: 0 até a noite 8, depois +2% por noite, até 60% (noite 38). O item tem a raridade do inimigo e o nível pela fórmula nova. O bônus entra como fixo e é multiplicado pela raridade e pela escala da noite. O Lich também pode vir equipado; invocados nunca vêm. Config em `gearRules.enemyGear`.
+- **Inimigos equipados:** cada slot (Espada, Armadura, Amuleto) tem chance própria de vir com item: 0 até a noite 20, depois +1% por noite, até 40% (noite 60); valores escolhidos pelo Luca nos testes locais do bot. O item tem a raridade do inimigo e o nível pela fórmula nova. O bônus entra como fixo e é multiplicado pela raridade e pela escala da noite. O Lich também pode vir equipado; invocados nunca vêm. Config em `gearRules.enemyGear`.
 - **XP:** cada item vestido dá +15% do XP do inimigo (até +45%).
 - **Drop:** a chance não mudou e o item continua sorteado (não vem do que o inimigo veste).
 - **Nível dos itens:** max(1, ⌊noite² / (100 + noite)⌋) para drops e itens dos inimigos (antes, nível = noite). Noite 20 → 3, 50 → 16, 100 → 50. Campo `gearRules.levelCurve`.
