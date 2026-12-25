@@ -1,6 +1,6 @@
 /**
  * O que acontece na virada de fase (também usado por "Pular para a Noite").
- * - Noite: os heróis visitantes vão embora (menos os que chegaram tarde e pernoitam), a equipe paga o upkeep (prato + ouro) e o
+ * - Noite: os heróis visitantes vão embora (menos os que pernoitam: chegaram tarde ou já receberam o prato), a equipe paga o upkeep (prato + ouro) e o
  *   combate começa com a onda sorteada.
  * - Dia: o combate termina (relatório, heróis caídos, recompensas, nova onda), a fome
  *   passa, quem pernoitou volta a esperar um prato e o relógio de heróis recomeça.

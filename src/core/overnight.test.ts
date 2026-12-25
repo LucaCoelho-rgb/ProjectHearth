@@ -114,6 +114,20 @@ describe('herói que chega tarde pernoita', () => {
     expect(s.heroes.visitors[0]!.timeLeft).toBeCloseTo(HEROES.waitSeconds, 1);
   });
 
+  it.each(['ordered', 'eating'] as const)('quem já recebeu o prato (%s) pernoita, termina e paga', (status) => {
+    let s = lateDay(0);
+    const dish = { status, price: 10, dishId: 'bife_temperado', ticket: 1 } as const;
+    // timeLeft maior que o resto do Dia, para a noite chegar no meio.
+    s.heroes = { ...s.heroes, visitors: [guest({ ...dish, timeLeft: 6, overnight: false })] };
+    s = step(s, 5, SIMULATION);
+    expect(s.clock.phase).toBe('night');
+    expect(s.heroes.visitors[0]).toMatchObject({ status, overnight: true });
+    const gold = s.resources.gold;
+    s = step(s, 8, SIMULATION);
+    expect(s.heroes.visitors[0]?.status).toBe('ready');
+    expect(s.resources.gold).toBe(gold + 10);
+  });
+
   it('quem não chegou tarde vai embora quando a noite começa', () => {
     let s = lateDay();
     s.heroes = {

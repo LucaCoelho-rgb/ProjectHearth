@@ -4,6 +4,7 @@ import { damageRange, effectiveStats, type Combatant } from '../combat';
 import type { Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
+import { talentBonuses, talentSpecial } from '../talents';
 import { damagePenalty, repairAmount, repairCost, tavernDamageFactor } from '../upgrades';
 import { formatCombatLog } from './combatLog';
 
@@ -115,7 +116,7 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
   if (u.side === 'hero' && u.classId) {
     const cls = config.classes[u.classId];
     kind = cls.names[team.find((h) => h.id === u.heroId)?.gender ?? 'm'];
-    const sp = cls.special;
+    const sp = talentSpecial(cls.special, talentBonuses(u.talents, config.talents));
     const tiger = sp.id === 'forma' && u.form === 'tigre';
     const name = sp.id === 'forma' ? (tiger ? sp.tiger.name : sp.bear.name) : sp.name;
     const id = sp.id === 'forma' ? (tiger ? 'garras' : 'regeneracao') : sp.id;

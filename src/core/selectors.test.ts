@@ -246,6 +246,9 @@ describe('lotes e fila da cozinha', () => {
     ];
     const view = selectKitchenQueue(state, SIMULATION);
     expect(view.totalSecondsLeft).toBe(10);
+    // Com 3 linhas (Linhas de produção no nível 2), os dois cozinham juntos: vale o mais demorado.
+    const upgraded = { ...state, upgrades: { ...state.upgrades, linhas: 2 } };
+    expect(selectKitchenQueue(upgraded, SIMULATION).totalSecondsLeft).toBe(7);
     expect(view.orders.map((o) => [o.name, o.cooking, o.secondsLeft])).toEqual([
       ['Bife Temperado', true, 3],
       ['Salada de Frutas', false, 7],

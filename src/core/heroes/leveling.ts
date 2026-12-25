@@ -25,11 +25,16 @@ export function xpToNext(level: number, config: LevelingConfig): number {
   return config.xpPerLevel * Math.max(1, level);
 }
 
+/** XP que cada herói recebe por `amount` de XP do combate, com o bônus das relíquias. */
+export function xpGained(amount: number, config: LevelingConfig): number {
+  return Math.round(amount * config.xpMultiplier);
+}
+
 /** Soma XP ao herói, subindo quantos níveis o XP pagar (o que sobra fica no nível novo). */
 export function gainXp(hero: Hero, amount: number, config: LevelingConfig): Hero {
   if (!(amount > 0)) return hero;
   let { level, xp } = hero;
-  xp += Math.round(amount * config.xpMultiplier);
+  xp += xpGained(amount, config);
   for (let need = xpToNext(level, config); xp >= need; need = xpToNext(level, config)) {
     xp -= need;
     level += 1;

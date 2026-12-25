@@ -6,11 +6,18 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
-## [0.3.16] - 2026-12-25 — Proteção dos saves
-Primeiros ajustes da auditoria de código de 2026-12-24 (achados 1 e 2, pedidos por Luca). Status: registra o merge do #45.
+## [0.3.16] - 2026-12-25 — Proteção dos saves e correções da auditoria
+Ajustes da auditoria de código de 2026-12-24 (achados 1 a 11, pedidos por Luca). Status: registra o merge do #45.
 - **Save que não abre não é mais apagado:** antes de começar uma partida nova, o jogo guarda o save antigo em `hearth.save.backup`. O menu inicial avisa e tem o botão "Tentar abrir o save guardado". O hard reset apaga também essa cópia.
 - **Rebalanceamento não invalida saves:** ao carregar, `fitToBalance` (`src/core/save/fit.ts`) ajusta estoque, cardápio, preços, upgrades e relíquias aos números atuais. Itens nunca são descartados. Upgrade ou relíquia acima do nível máximo atual desce para o máximo.
 - Teste fixo com um save da v0.3.14 (`src/core/fixtures/`): se uma mudança impedir esse save de abrir, o CI falha.
+- **Falha ao gravar não para o jogo:** aparece um aviso e o jogo tenta de novo no próximo autosave. "Nova partida" e o hard reset não apagam mais o save antes de gravar o novo.
+- **Duas abas:** a aba aberta por último é a que vale. A mais antiga para, avisa e não grava mais (chave `hearth.tab`).
+- **Tank:** o Druída com Espírito do Tigre não ocupa mais a vaga de tank. Combate e tela usam a mesma função (`canTank`).
+- **Heróis à noite:** quem já recebeu o prato (esperando atendimento ou comendo) pernoita e paga, em vez de ir embora.
+- **Cozinha:** um prato pronto sem espaço não segura mais os outros que cabem; "tudo pronto em" considera as linhas de produção corretamente.
+- **Números na tela:** a carga da habilidade no combate usa os talentos; o XP do relatório e os preços do cardápio e do salão incluem relíquias e a perda por dano na taverna.
+- **Dispensar herói:** é recusado se o estoque não tem espaço para os itens equipados (antes, os itens se perdiam).
 - O formato do save não mudou.
 
 ## [0.3.15] - 2026-12-24 — Regras de base dos vilões

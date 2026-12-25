@@ -309,7 +309,7 @@
     },
     {
       "id": "audit-fixes",
-      "title": "Ajustes da auditoria de código: save que não abre fica guardado e pode ser recuperado no menu; saves antigos se ajustam ao balanceamento atual (v0.3.16)",
+      "title": "Ajustes da auditoria de código, achados 1 a 11: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela e dispensa de herói (v0.3.16)",
       "status": "in_review",
       "pr": 47
     }
@@ -944,6 +944,10 @@
     {
       "id": "block5-villains",
       "decision": "Luca em 2026-12-24 (proposta https://claude.ai/artifact/L3xDXK7ui5yFgEVzz4pZYe): dano mínimo = 10% do ataque bruto; intervalo de entrada dos inimigos 2 s até a noite 10, −0,05 s/noite até 0,75 s; cada inimigo que sobra no amanhecer (em campo ou na fila) bate na taverna com o ATQ (reduzido pelo Reforço); escala dos inimigos 10%/noite (antes 8%; fórmula própria depois); Potencial dos inimigos com a curva dos heróis, lado positivo 0 → +45% até a noite 40 e lado negativo −45% → 0 entre as noites 40 e 80; equipamentos dos inimigos 2%/noite por slot a partir da 8, até 60%, mas o drop NÃO vem do item vestido; talentos de vilão em escada fixa nas noites 15/30/45 (Lich por aparição); inimigos novos Carniçal, Espectro, Cavaleiro da Morte e Abominação. Nível do item dropado = max(1, ⌊noite²/(100 + noite)⌋) (Luca, 2026-12-22)."
+    },
+    {
+      "id": "audit-rules",
+      "decision": "Luca em 2026-12-25 (auditoria https://claude.ai/artifact/GG26fGHbgbPWnC8Qg5bh9r, achados 3 a 11 aprovados): herói que já recebeu o prato quando anoitece pernoita e paga; dispensar um herói é recusado se o estoque não tem espaço para os itens equipados (substitui, em equip-rules, 'o que não couber se perde')."
     }
   ],
   "outOfScopePhase1": [

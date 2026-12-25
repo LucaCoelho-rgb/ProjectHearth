@@ -231,13 +231,78 @@ describe('engine', () => {
       type: 'imported',
       result: { ok: false, error: 'unsupported-version' },
     });
-    expect(make(storage).hasBackup()).toBe(true); // continua guardado depois de recarregar
 
     storage.write(SAVE_BACKUP_KEY, good); // como se o jogo tivesse voltado à versão que lê o save
-    engine.command({ type: 'restoreBackup' });
-    expect(engine.getSnapshot().generators.hunter.owned).toBe(1);
+    const reloaded = make(storage);
+    expect(reloaded.hasBackup()).toBe(true); // continua guardado depois de recarregar
+    reloaded.command({ type: 'restoreBackup' });
+    expect(reloaded.getSnapshot().generators.hunter.owned).toBe(1);
     expect(make(storage).getSnapshot().generators.hunter.owned).toBe(1);
-    expect(engine.hasBackup()).toBe(false);
+    expect(reloaded.hasBackup()).toBe(false);
+  });
+
+  it('falha ao gravar não para o jogo: avisa e volta ao normal quando grava', () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let t = 0;
+    let full = true;
+    const memory = createMemoryStorage();
+    const storage = {
+      ...memory,
+      write: (key: string, value: string) => {
+        if (full) throw new Error('QuotaExceededError');
+        memory.write(key, value);
+      },
+    };
+    const engine = make(storage, { now: () => t });
+    const wait = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        t += 100;
+        vi.advanceTimersByTime(100);
+      }
+    };
+    engine.dispatch({ type: 'setPaused', paused: false });
+    engine.start();
+    wait(15);
+    expect(engine.getSnapshot().elapsedSeconds).toBeCloseTo(15);
+    expect(engine.getSaveStatus()).toBe('failed');
+    full = false;
+    wait(10);
+    expect(engine.getSaveStatus()).toBe('ok');
+    expect(memory.read(SAVE_STORAGE_KEY)).not.toBeNull();
+    engine.stop();
+    error.mockRestore();
+  });
+
+  it('save guardado não é apagado se a gravação dele falhar', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const source = createMemoryStorage();
+    make(source).command({ type: 'saveNow' });
+    const memory = createMemoryStorage({ [SAVE_BACKUP_KEY]: source.read(SAVE_STORAGE_KEY)! });
+    const engine = make({
+      ...memory,
+      write: () => {
+        throw new Error('QuotaExceededError');
+      },
+    });
+    engine.command({ type: 'restoreBackup' });
+    expect(engine.hasBackup()).toBe(true);
+    error.mockRestore();
+  });
+
+  it('duas abas: a mais antiga para e não grava por cima da nova', () => {
+    const storage = createMemoryStorage();
+    const older = make(storage);
+    const newer = make(storage);
+    newer.dispatch({ type: 'buyGenerator', generatorId: 'hunter' });
+    newer.command({ type: 'saveNow' });
+    const saved = storage.read(SAVE_STORAGE_KEY);
+
+    expect(older.command({ type: 'saveNow' })).toEqual({ type: 'saved', savedAt: null });
+    older.dispatch({ type: 'hardReset' });
+    expect(storage.read(SAVE_STORAGE_KEY)).toBe(saved);
+    expect(older.getSaveStatus()).toBe('other-tab');
+    expect(newer.getSaveStatus()).toBe('ok');
   });
 
   it('hard reset apaga também o save guardado; nova partida não', () => {

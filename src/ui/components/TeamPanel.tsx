@@ -39,8 +39,8 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
       )}
       {heroes.team.length > 1 && (
         <p className="mb-2 text-xs opacity-70">
-          A ordem define o tank: o 1º Paladino ou Druída de pé atrai os ataques. Sem tank, os inimigos batem em quem
-          está mais acima. Reordene de Dia com ↑ e ↓.
+          A ordem define o tank: o 1º Paladino ou Druída de pé atrai os ataques (menos o Druída com Espírito do Tigre).
+          Sem tank, os inimigos batem em quem está mais acima. Reordene de Dia com ↑ e ↓.
         </p>
       )}
       {heroes.team.length === 0 ? (
@@ -138,11 +138,13 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                     )}
                     <button
                       type="button"
+                      disabled={!h.canDismiss}
+                      title={h.canDismiss ? undefined : 'Libere espaço no estoque para os itens equipados'}
                       onClick={() => (confirm === h.id ? (onDismiss(h.id), setConfirm(null)) : setConfirm(h.id))}
                       onBlur={() => setConfirm(null)}
-                      className="rounded border border-red-500 px-2 py-0.5 text-red-700 hover:bg-red-50"
+                      className="rounded border border-red-500 px-2 py-0.5 text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      {confirm === h.id ? 'Confirmar?' : 'Dispensar'}
+                      {!h.canDismiss ? 'Dispensar (sem espaço)' : confirm === h.id ? 'Confirmar?' : 'Dispensar'}
                     </button>
                   </div>
                 </HeroCard>

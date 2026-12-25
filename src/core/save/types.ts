@@ -10,6 +10,9 @@ export const SAVE_STORAGE_KEY = 'hearth.save';
  */
 export const SAVE_BACKUP_KEY = 'hearth.save.backup';
 
+/** Id da última aba que abriu o jogo: só ela pode gravar o save. */
+export const ACTIVE_TAB_KEY = 'hearth.tab';
+
 /** Envelope gravado no localStorage e exportado. */
 export interface SaveFile {
   schemaVersion: SchemaVersion;

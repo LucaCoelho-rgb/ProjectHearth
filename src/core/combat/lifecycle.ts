@@ -1,6 +1,6 @@
 /** Começo e fim da noite: monta o combate, fecha o relatório e calcula custos de reviver. */
 import type { RarityId } from '../../data/rarities';
-import { gainXp, heroStats, type Hero } from '../heroes';
+import { gainXp, heroStats, xpGained, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { Rng } from '../rng';
 import type { GameState } from '../state';
@@ -96,7 +96,7 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
     won,
     kills: c.kills,
     gold: c.gold + bonus,
-    xp: c.xp,
+    xp: xpGained(c.xp, config.leveling),
     levelUps,
     drops: c.drops,
     tavernDamage: c.tavernDamage + dawn.damage,

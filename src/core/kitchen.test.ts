@@ -165,6 +165,23 @@ describe('fila da cozinha', () => {
     expect(deliverReady(full, k, small).delivered).toBe(0);
   });
 
+  it('com mais de uma linha, um prato pronto sem espaço não segura o outro que cabe', () => {
+    const config = {
+      ...SIMULATION,
+      cooking: { ...SIMULATION.cooking, lines: 2 },
+      inventory: { slotCount: 1, maxStack: 10 },
+    };
+    const stock = addItem(createInventory(config.inventory), 'salada_frutas', 'comum', 1, config.inventory).inventory;
+    const ready = { rarity: 'comum', ingredients: [], remaining: 0 } as const;
+    const queue = [
+      { ...ready, recipeId: 'bife_temperado' as const, ingredients: [] },
+      { ...ready, recipeId: 'salada_frutas' as const, ingredients: [] },
+    ];
+    const d = deliverReady(stock, { ...createKitchen(), queue }, config);
+    expect(countItem(d.inventory, 'salada_frutas')).toBe(2);
+    expect(d.kitchen.queue.map((o) => o.recipeId)).toEqual(['bife_temperado']);
+  });
+
   it('cancelar devolve os ingredientes', () => {
     const r = orderCook(bifes(1), createKitchen(), RECIPES.bife_temperado, 'comum', 1, SIMULATION, fixedRng(0));
     if (!r.ok) throw new Error(r.error);

@@ -6,7 +6,7 @@ import { applyAction } from './actions';
 import { mitigate, resolveCombatEvent, startCombat, type Combatant } from './combat';
 import { druidForm, isTaunting } from './combat/units';
 import { heroStats, makeHero, type Hero } from './heroes';
-import { selectHeroSheet, selectTalentTree } from './selectors';
+import { selectDefense, selectHeroes, selectHeroSheet, selectTalentTree } from './selectors';
 import { deserialize, migrate, serialize } from './save';
 import { createInitialState, type GameState } from './state';
 import { learnBlocker, respecCost, talentBonuses, talentPointsFree, talentSpecial } from './talents';
@@ -54,6 +54,31 @@ describe('pontos e fileiras', () => {
     expect(learnBlocker(hero('barbaro', 2), 'lamina_afiada', T)).toBe('points');
     expect(learnBlocker(hero('barbaro', 3), 'bastiao', T)).toBe('class');
     expect(learnBlocker(hero('barbaro', 6, ['lamina_afiada']), 'lamina_afiada', T)).toBe('learned');
+  });
+});
+
+describe('talentos na tela e na escolha do tank', () => {
+  const team = (...heroes: Hero[]) => {
+    const s = createInitialState(1);
+    s.heroes.team = heroes.map((h, i) => ({ ...h, id: i + 1 }));
+    return s;
+  };
+
+  it('Druída com Espírito do Tigre não ocupa a vaga de tank do Paladino', () => {
+    const s = team(hero('druida', 15, ['espirito_do_tigre']), hero('paladino'));
+    const c = startCombat(s, SIMULATION).defense.combat!;
+    expect(c.heroes.map((h) => isTaunting(h, c.heroes, SIMULATION))).toEqual([false, true]);
+    expect(selectHeroes(s, SIMULATION).team.map((h) => h.isMainTank)).toEqual([false, true]);
+    // Sem o talento, o Druída acima continua sendo o tank.
+    const normal = team(hero('druida'), hero('paladino'));
+    expect(selectHeroes(normal, SIMULATION).team.map((h) => h.isMainTank)).toEqual([true, false]);
+  });
+
+  it('o combate mostra a carga da habilidade com o talento', () => {
+    const every = (h: Hero) =>
+      selectDefense(startCombat(team(h), SIMULATION), SIMULATION).combat!.heroes[0]!.special!.every;
+    expect(every(hero('barbaro'))).toBe(4);
+    expect(every(hero('barbaro', 15, ['ritmo_de_guerra']))).toBe(3);
   });
 });
 

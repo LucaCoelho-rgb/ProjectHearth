@@ -67,7 +67,7 @@ export function EquipmentPanel({ equipment, onEquip, onUnequip, onClose }: Props
         </div>
         <p className="mb-2 text-xs opacity-70">
           Equipar e tirar só de Dia. Trocar devolve o item antigo ao mesmo lugar do estoque; tirar precisa de um slot
-          livre. Ao dispensar o herói, os itens voltam ao estoque.
+          livre. Ao dispensar o herói, os itens voltam ao estoque, então precisa haver espaço para eles.
           {!equipment.canChange && <b className="ml-1 text-red-700">Agora é Noite.</b>}
         </p>
         <div className="space-y-2">

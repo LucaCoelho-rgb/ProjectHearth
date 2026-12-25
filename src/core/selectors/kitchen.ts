@@ -130,6 +130,9 @@ export function selectKitchenQueue(
   const cooking = effectiveConfig(config, state).cooking;
   const lines = queueLines(id, cooking);
   const queue = queueOf(state.kitchen, id);
+  // Cada pedido entra na linha que ficar livre primeiro; a fila acaba quando a última linha esvazia.
+  const busy = Array.from({ length: lines }, () => 0);
+  for (const o of queue) busy[busy.indexOf(Math.min(...busy))]! += o.remaining;
   const orders = queue.map((o, index) => ({
     index,
     recipeId: o.recipeId,
@@ -145,7 +148,6 @@ export function selectKitchenQueue(
     orders,
     limit: queueLimit(id, config.cooking),
     lines,
-    // Estimativa: o tempo total dividido entre as linhas.
-    totalSecondsLeft: Math.ceil(queue.reduce((n, o) => n + o.remaining, 0) / lines - 1e-9),
+    totalSecondsLeft: Math.ceil(Math.max(...busy) - 1e-9),
   };
 }
