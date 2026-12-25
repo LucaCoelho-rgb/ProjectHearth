@@ -4,9 +4,11 @@ import { gainXp, heroStats, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { Rng } from '../rng';
 import type { GameState } from '../state';
+import { tavernDamageFactor } from '../upgrades';
+import { EPS } from '../guards';
 import type { CombatState, CombatTables, Combatant, NightReport } from './types';
 import { alive, druidForm, isDruid } from './units';
-import { rollWave } from './wave';
+import { enemyStats, rollWave, spawnInterval } from './wave';
 
 /** Monta o combate da noite com a equipe viva e a onda sorteada. */
 export function startCombat(s: GameState, config: SimulationConfig): GameState {
@@ -46,8 +48,9 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
   for (const h of heroes) {
     if (isDruid(h, config)) h.form = druidForm(h, heroes, config);
   }
-  const { firstSpawnSeconds, spawnIntervalSeconds } = config.combat;
-  const pending = s.defense.nextWave.map((w, i) => ({ ...w, in: firstSpawnSeconds + i * spawnIntervalSeconds }));
+  const { firstSpawnSeconds } = config.combat;
+  const interval = spawnInterval(night, config.combat);
+  const pending = s.defense.nextWave.map((w, i) => ({ ...w, in: firstSpawnSeconds + i * interval }));
   const combat: CombatState = {
     night,
     heroes,
@@ -72,6 +75,8 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
   if (!c) return { ...s, defense: { ...s.defense, nextWave } };
 
   const won = c.enemies.length === 0 && c.pending.length === 0;
+  const dawn = dawnHits(c, s, config);
+  const tavernHp = Math.max(0, s.defense.tavernHp - dawn.damage);
   const bonus = won ? config.combat.victoryGold.base + config.combat.victoryGold.perNight * c.night : 0;
   const fallenIds = new Set(c.heroes.filter((u) => !alive(u)).map((u) => u.heroId));
   const nightsSurvived = s.defense.nightsSurvived + 1;
@@ -94,7 +99,9 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
     xp: c.xp,
     levelUps,
     drops: c.drops,
-    tavernDamage: c.tavernDamage,
+    tavernDamage: c.tavernDamage + dawn.damage,
+    dawnSurvivors: dawn.survivors,
+    dawnDamage: dawn.damage,
     fallen: c.heroes.filter((u) => !alive(u)).map((u) => u.name),
     unlocked,
   };
@@ -104,8 +111,36 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
     stats: { ...s.stats, totalGold: s.stats.totalGold + bonus },
     knownRecipes: [...s.knownRecipes, ...unlocked],
     heroes: { ...s.heroes, team },
-    defense: { ...s.defense, combat: null, lastReport: report, nightsSurvived, nextWave },
+    defense: {
+      ...s.defense,
+      tavernHp,
+      defeated: s.defense.defeated || tavernHp <= EPS,
+      combat: null,
+      lastReport: report,
+      nightsSurvived,
+      nextWave,
+    },
   };
+}
+
+/**
+ * Amanhecer: cada inimigo que sobrou (vivo em campo ou ainda na fila) bate uma vez na taverna
+ * com `dawnSurvivorHit` × ATQ, reduzido pelo Reforço. Devolve quantos sobraram e o dano real.
+ */
+export function dawnHits(
+  c: CombatState,
+  s: Pick<GameState, 'upgrades' | 'defense'>,
+  config: SimulationConfig,
+): { survivors: number; damage: number } {
+  const fraction = config.combat.dawnSurvivorHit;
+  const living = c.enemies.filter(alive);
+  const survivors = living.length + c.pending.length;
+  if (!(fraction > 0) || survivors === 0) return { survivors, damage: 0 };
+  let attack = 0;
+  for (const e of living) attack += e.attack;
+  for (const p of c.pending) attack += enemyStats(p.enemyId, p.rarity, c.night, config).attack;
+  const raw = attack * fraction * tavernDamageFactor(s.upgrades, config);
+  return { survivors, damage: Math.min(s.defense.tavernHp, raw) };
 }
 
 /** Custo para reviver um herói caído. */

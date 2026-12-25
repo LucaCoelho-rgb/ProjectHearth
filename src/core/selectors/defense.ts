@@ -61,6 +61,9 @@ export interface NightReportView {
   levelUps: { name: string; level: number }[];
   drops: number;
   tavernDamage: number;
+  /** Inimigos que sobraram no amanhecer e o dano que eles causaram (já somado em tavernDamage). */
+  dawnSurvivors: number;
+  dawnDamage: number;
   fallen: string[];
   unlocked: string[];
 }
@@ -217,6 +220,8 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
           levelUps: r.levelUps.map((u) => ({ ...u })),
           drops: r.drops,
           tavernDamage: Math.round(r.tavernDamage),
+          dawnSurvivors: r.dawnSurvivors,
+          dawnDamage: Math.round(r.dawnDamage),
           fallen: [...r.fallen],
           unlocked: r.unlocked.map((id) => config.recipes[id].name),
         }

@@ -15,7 +15,14 @@ export const COMBAT: CombatConfig = {
   waveBudget: { base: 1, perNight: 1 },
   firstSpawnSeconds: 1,
   spawnIntervalSeconds: 2,
-  scalingPerNight: 0.08,
+  // Bloco 5 (Luca, 2026-12-24): 2 s até a noite 10, depois −0,05 s por noite até 0,75 s (noite 35).
+  spawnIntervalDecay: { fromNight: 10, perNight: 0.05, minSeconds: 0.75 },
+  // Bloco 5 (Luca, 2026-12-24): antes o mínimo era 1 de dano por golpe.
+  minDamageFraction: 0.1,
+  // Bloco 5 (Luca, 2026-12-24): sobreviventes do amanhecer batem na taverna com o ATQ inteiro.
+  dawnSurvivorHit: 1,
+  // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24), fórmula própria fica para depois.
+  scalingPerNight: 0.1,
   // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.
   firstBossNight: 7,
   bossEvery: 5,

@@ -35,6 +35,7 @@ import type { LoadResult, SaveFile } from './types';
  * agora vem dos dados) e ganham Potencial neutro, nível 1 e XP 0. Os stats não mudam.
  * 14 → 15 (v0.3.0): meta-estado vazio (prestígio 0, sem relíquias, recordes zerados).
  * 16 → 17: visitantes ganham `overnight` (falso): ninguém está pernoitando.
+ * 23 → 24 (v0.3.15): relatório da noite com `dawnSurvivors`/`dawnDamage` em 0.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -373,6 +374,16 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const state = isRecord(data.state) ? data.state : {};
     const stats = isRecord(state.stats) ? { ...state.stats, bossesDefeated: 0 } : state.stats;
     return { ...data, schemaVersion: 23, state: { ...state, schemaVersion: 23, stats } };
+  },
+  23: (data) => {
+    // v0.3.15: relatório da noite ganha os sobreviventes do amanhecer (0 nos saves antigos).
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : null;
+    const report = defense && isRecord(defense.lastReport) ? defense.lastReport : null;
+    const nextDefense = report
+      ? { ...defense, lastReport: { ...report, dawnSurvivors: 0, dawnDamage: 0 } }
+      : state.defense;
+    return { ...data, schemaVersion: 24, state: { ...state, schemaVersion: 24, defense: nextDefense } };
   },
 };
 

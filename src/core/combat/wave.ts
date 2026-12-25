@@ -40,6 +40,16 @@ export function enemyStats(
   return computeStats(tables.enemies[enemyId].base, mods, tables.statRules);
 }
 
+/** Segundos entre a entrada de um inimigo e a do próximo naquela noite (encolhe com as noites). */
+export function spawnInterval(
+  night: number,
+  combat: Pick<CombatConfig, 'spawnIntervalSeconds' | 'spawnIntervalDecay'>,
+): number {
+  const { fromNight, perNight, minSeconds } = combat.spawnIntervalDecay;
+  const cut = perNight * Math.max(0, night - fromNight);
+  return Math.max(Math.min(minSeconds, combat.spawnIntervalSeconds), combat.spawnIntervalSeconds - cut);
+}
+
 /** Noite de chefe: `firstBossNight` e depois a cada `bossEvery` noites. */
 export function isBossNight(night: number, combat: Pick<CombatConfig, 'firstBossNight' | 'bossEvery'>): boolean {
   if (night < combat.firstBossNight) return false;
