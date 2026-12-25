@@ -92,9 +92,14 @@ function payMeal(s: GameState, v: HeroVisitor, config: SimulationConfig): GameSt
   };
 }
 
-/** Noite: só ficam os heróis que pernoitam; os outros vão embora. */
+/** Noite: ficam os heróis que pernoitam e os que já receberam o prato (passam a pernoitar); os outros vão embora. */
 export function keepOvernightGuests(heroes: HeroesState): HeroesState {
-  return { ...heroes, visitors: heroes.visitors.filter((v) => v.overnight) };
+  return {
+    ...heroes,
+    visitors: heroes.visitors
+      .filter((v) => v.overnight || v.status === 'ordered' || v.status === 'eating')
+      .map((v) => ({ ...v, overnight: true })),
+  };
 }
 
 /**

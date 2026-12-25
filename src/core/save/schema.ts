@@ -1,22 +1,21 @@
 /**
  * Forma do save, validada com zod. O `parse` também descarta campos desconhecidos
  * (lixo vindo de um import), então não é preciso copiar campo a campo.
- * Regras que cruzam campos (ex.: tamanho do cardápio × upgrade Cardápio) ficam nos `refine`.
+ * Regras que cruzam campos ficam nos `refine`. Números do balanceamento (slots, níveis máximos,
+ * limite da equipe, tamanho da pilha) não entram aqui: quem ajusta o save a eles é `fitToBalance`.
  */
 import { z } from 'zod';
 import { AREA_IDS } from '../../data/areas';
-import { HEROES, INVENTORY, MENU } from '../../data/balance';
 import { ENEMY_IDS } from '../../data/enemies';
 import { GEAR_IDS, GEAR_SLOT_IDS } from '../../data/equipment';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
 import { RARITY_IDS } from '../../data/rarities';
 import { RECIPES, RECIPE_IDS } from '../../data/recipes';
-import { RELICS, type RelicId } from '../../data/relics';
+import { RELICS } from '../../data/relics';
 import { TALENT_IDS } from '../../data/talents';
-import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
+import { UPGRADE_IDS } from '../../data/upgrades';
 import { COMBAT_LOG_KINDS } from '../combat';
-import { relicBonus } from '../relics';
 import { GENERATOR_IDS, PHASE_IDS, RESOURCE_IDS, SCHEMA_VERSION } from '../state';
 
 const nonNegative = z.number().min(0);
@@ -33,7 +32,7 @@ function recordOf<const K extends readonly [string, ...string[]], T extends z.Zo
 // --- Estoque, cozinha, cardápio e salão ---
 
 const itemStack = z
-  .object({ itemId, rarity, quantity: z.int().min(1).max(INVENTORY.maxStack), level: z.int().min(1).optional() })
+  .object({ itemId, rarity, quantity: z.int().min(1), level: z.int().min(1).optional() })
   .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem')
   // Equipamento: sempre com nível e sozinho no slot; os outros itens nunca têm nível.
   .refine(
@@ -56,7 +55,7 @@ const kitchen = z.object({
 
 const menuEntry = z.object({
   recipeId,
-  priceFactor: z.number().min(MENU.priceFactor.min).max(MENU.priceFactor.max),
+  priceFactor: z.number().positive(),
 });
 
 const tavern = z.object({
@@ -103,7 +102,7 @@ const hero = z.object({
 });
 
 const heroes = z.object({
-  team: z.array(hero).max(HEROES.teamLimit),
+  team: z.array(hero),
   visitors: z.array(
     z.object({
       hero,
@@ -224,20 +223,13 @@ const stats = z.object({
   heroesRecruited: nonNegativeInt,
 });
 
-const upgrades = z.object(
-  Object.fromEntries(UPGRADE_IDS.map((id) => [id, nonNegativeInt.max(UPGRADES[id].maxLevel)])) as {
-    [K in (typeof UPGRADE_IDS)[number]]: typeof nonNegativeInt;
-  },
-);
+const upgrades = recordOf(UPGRADE_IDS, nonNegativeInt);
 
 const meta = z.object({
   prestigePoints: nonNegative,
   relics: z
     .record(z.string(), z.int().min(1))
-    .refine(
-      (r) => Object.entries(r).every(([id, level]) => id in RELICS && level <= RELICS[id as RelicId].maxLevel),
-      'relíquia desconhecida ou acima do nível máximo',
-    ),
+    .refine((r) => Object.keys(r).every((id) => id in RELICS), 'relíquia desconhecida'),
   records: z.object({ runs: nonNegativeInt, bestScore: nonNegative, bestNights: nonNegativeInt }),
 });
 
@@ -247,10 +239,10 @@ const gameState = z
     resources: recordOf(RESOURCE_IDS, nonNegative),
     generators: recordOf(GENERATOR_IDS, generator),
     collectionArea: z.enum(AREA_IDS),
-    inventory: z.array(itemStack.nullable()).min(INVENTORY.slotCount),
+    inventory: z.array(itemStack.nullable()),
     knownRecipes: z.array(recipeId),
     menu: z.array(menuEntry.nullable()),
-    drinkMenu: z.array(menuEntry.nullable()).length(MENU.drinkSlots),
+    drinkMenu: z.array(menuEntry.nullable()),
     staff: z.object({ waiters: nonNegativeInt }),
     tavern,
     kitchen,
@@ -269,15 +261,6 @@ const gameState = z
   .superRefine((s, ctx) => {
     if (new Set(s.knownRecipes).size !== s.knownRecipes.length) {
       ctx.addIssue({ code: 'custom', path: ['knownRecipes'], message: 'receita repetida' });
-    }
-    // O cardápio tem os slots da base mais os comprados com o upgrade Cardápio.
-    if (s.menu.length !== MENU.slots + s.upgrades.cardapio * UPGRADES.cardapio.perLevel) {
-      ctx.addIssue({ code: 'custom', path: ['menu'], message: 'número de slots não bate com o upgrade' });
-    }
-    // O estoque tem os slots da base mais os da Despensa e os do Baú sem Fundo.
-    const relicSlots = relicBonus(s.meta.relics, RELICS, 'inventorySlots');
-    if (s.inventory.length !== INVENTORY.slotCount + s.upgrades.despensa * UPGRADES.despensa.perLevel + relicSlots) {
-      ctx.addIssue({ code: 'custom', path: ['inventory'], message: 'número de slots não bate com a Despensa e o Baú' });
     }
     for (const [key, category] of [
       ['menu', 'dish'],

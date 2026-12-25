@@ -29,9 +29,10 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `geradores/` | cacador, coletor, garcom |
 | `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
 | `talentos/` | os 40 talentos da árvore (mesmo id de `src/data/talents.ts`) |
-| `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), equipamento (equipar herói), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao |
+| `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), equipamento (equipar herói), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao, prestigio (Pontos de Prestígio) |
 | `areas/` | floresta, colinas |
 | `equipamentos/` | espada, armadura, amuleto |
+| `reliquias/` | tomo_veterano, estandarte_antigo, bolsa_mercador, bau_sem_fundo, cofre_herdado, pe_de_coelho, sangue_nobre, martelo_mestre |
 
 ## Tinta por raridade
 
@@ -48,7 +49,7 @@ Sugestões fixas: ouro `#ca8a04` (`text-yellow-600`), vida `#dc2626` (`text-red-
 
 ## Como a UI usa
 
-`src/ui/Icon.tsx` desenha o SVG como máscara CSS (`mask-image: url(...)`) pintada com `currentColor`, então o ícone herda a cor do texto ao redor (ex.: `text-blue-700` para raro) sem colocar o SVG no bundle:
+`src/ui/Icon.tsx` coloca o SVG embutido direto na página, com `currentColor`, então o ícone herda a cor do texto ao redor (ex.: `text-blue-700` para raro):
 
 ```tsx
 <Icon name="ingredientes/carne" />

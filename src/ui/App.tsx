@@ -17,6 +17,8 @@ import { SIMULATION } from '../data/simulation';
 import { DebugPanel } from './components/DebugPanel';
 import { DefeatScreen } from './components/DefeatScreen';
 import { RelicsPanel } from './components/RelicsPanel';
+import { OtherTabScreen } from './components/OtherTabScreen';
+import { SaveFailedNotice } from './components/SaveFailedNotice';
 import { SavePanel } from './components/SavePanel';
 import { StartMenu } from './components/StartMenu';
 import { TabBar, type TabItem } from './components/TabBar';
@@ -55,7 +57,7 @@ const TRANSITION_MS = LOOP.transitionSeconds * 1000;
 const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
 
 export function App({ engine }: { engine: GameEngine }) {
-  const { snapshot, dispatch, command, setHold, setSpeed } = useGame(engine);
+  const { snapshot, saveStatus, dispatch, command, setHold, setSpeed } = useGame(engine);
   const [speed, setSpeedState] = useState(1);
   const changeSpeed = (value: number) => {
     setSpeedState(value);
@@ -111,16 +113,20 @@ export function App({ engine }: { engine: GameEngine }) {
     setMenuOpen(false);
   };
 
+  if (saveStatus === 'other-tab') return <OtherTabScreen />;
+
   const night = clock.phase === 'night' && !menuOpen;
   return (
     <div
       className={`min-h-screen transition-colors duration-700 ${night ? 'bg-slate-300' : 'bg-white'}`}
       data-theme={night ? 'night' : 'day'}
     >
+      {saveStatus === 'failed' && <SaveFailedNotice />}
       {menuOpen ? (
         <main className="mx-auto max-w-2xl px-6 pb-6 font-mono">
           <StartMenu
             view={selectStartMenu(snapshot, SIMULATION)}
+            hasBackup={engine.hasBackup()}
             command={command}
             onContinue={() => {
               setPrestigeOpen(false);

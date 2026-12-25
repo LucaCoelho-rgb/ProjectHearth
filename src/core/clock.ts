@@ -6,10 +6,8 @@ import type { ClockState, PhaseId } from './state';
 /** Configuração de uma fase. */
 export interface PhaseConfig {
   id: PhaseId;
-  /** Duração em segundos (Dia 60s, Noite 30s na Fase 2). */
+  /** Duração em segundos (valores em src/data/balance/time.ts). */
   durationSeconds: number;
-  /** Informativo: se a fase é de produção (os geradores usam `activePhases`). */
-  productionActive: boolean;
 }
 
 export type PhaseConfigMap = Record<PhaseId, PhaseConfig>;

@@ -4,9 +4,9 @@ import { TALENTS, TALENT_PATHS } from '../data/talents';
 import type { HeroClassId } from '../data/heroes';
 import { applyAction } from './actions';
 import { mitigate, resolveCombatEvent, startCombat, type Combatant } from './combat';
-import { druidForm, isTaunting } from './combat/units';
+import { druidForm, effectiveStats, isTaunting } from './combat/units';
 import { heroStats, makeHero, type Hero } from './heroes';
-import { selectHeroSheet, selectTalentTree } from './selectors';
+import { selectDefense, selectHeroes, selectHeroSheet, selectTalentTree } from './selectors';
 import { deserialize, migrate, serialize } from './save';
 import { createInitialState, type GameState } from './state';
 import { learnBlocker, respecCost, talentBonuses, talentPointsFree, talentSpecial } from './talents';
@@ -54,6 +54,31 @@ describe('pontos e fileiras', () => {
     expect(learnBlocker(hero('barbaro', 2), 'lamina_afiada', T)).toBe('points');
     expect(learnBlocker(hero('barbaro', 3), 'bastiao', T)).toBe('class');
     expect(learnBlocker(hero('barbaro', 6, ['lamina_afiada']), 'lamina_afiada', T)).toBe('learned');
+  });
+});
+
+describe('talentos na tela e na escolha do tank', () => {
+  const team = (...heroes: Hero[]) => {
+    const s = createInitialState(1);
+    s.heroes.team = heroes.map((h, i) => ({ ...h, id: i + 1 }));
+    return s;
+  };
+
+  it('Druída com Espírito do Tigre não ocupa a vaga de tank do Paladino', () => {
+    const s = team(hero('druida', 15, ['espirito_do_tigre']), hero('paladino'));
+    const c = startCombat(s, SIMULATION).defense.combat!;
+    expect(c.heroes.map((h) => isTaunting(h, c.heroes, SIMULATION))).toEqual([false, true]);
+    expect(selectHeroes(s, SIMULATION).team.map((h) => h.isMainTank)).toEqual([false, true]);
+    // Sem o talento, o Druída acima continua sendo o tank.
+    const normal = team(hero('druida'), hero('paladino'));
+    expect(selectHeroes(normal, SIMULATION).team.map((h) => h.isMainTank)).toEqual([true, false]);
+  });
+
+  it('o combate mostra a carga da habilidade com o talento', () => {
+    const every = (h: Hero) =>
+      selectDefense(startCombat(team(h), SIMULATION), SIMULATION).combat!.heroes[0]!.special!.every;
+    expect(every(hero('barbaro'))).toBe(4);
+    expect(every(hero('barbaro', 15, ['ritmo_de_guerra']))).toBe(3);
   });
 });
 
@@ -262,6 +287,99 @@ describe('gatilhos no combate', () => {
     let s = arena('sacerdote', ['definhar'], [unit({})], { bar: 1 });
     s = act(s);
     expect(s.defense.combat!.enemies[0]!.weaken).toEqual({ reduction: 0.15, left: 5 });
+  });
+
+  it('Ira Crescente: +3% de ataque a cada 10% de vida perdida', () => {
+    let s = arena('barbaro', ['ira_crescente'], [unit({})], { bar: 1 });
+    const { attack, maxHp } = h0(s);
+    h0(s).hp = maxHp / 2;
+    s = act(s);
+    expect(500 - s.defense.combat!.enemies[0]!.hp).toBe(mitigate(attack * 1.15, 0, 30));
+  });
+
+  it('Sem Dor: 15% menos dano, só abaixo de metade da vida', () => {
+    const lost = (hp: number) => {
+      const s = arena('barbaro', ['sem_dor'], [unit({ attack: 60, bar: 1 })]);
+      h0(s).hp = h0(s).maxHp * hp;
+      return h0(s).hp - h0(act(s)).hp;
+    };
+    const dmg = mitigate(60, h0(arena('barbaro', ['sem_dor'], [])).defense, 30);
+    expect(lost(1)).toBeCloseTo(dmg);
+    expect(lost(0.49)).toBeCloseTo(Math.round(dmg * 0.85));
+  });
+
+  it('Caçador: +25% de dano só em inimigo sangrando', () => {
+    const dealt = (bleed: Combatant['bleed']) => {
+      const s = arena('druida', ['cacador'], [unit({ bleed })], { bar: 1 });
+      return 500 - act(s).defense.combat!.enemies[0]!.hp;
+    };
+    const { attack } = effectiveStats(h0(arena('druida', ['cacador'], [])), SIMULATION);
+    expect(dealt(null)).toBe(mitigate(attack, 0, 30));
+    expect(dealt({ perSecond: 0, left: 5 })).toBe(mitigate(attack * 1.25, 0, 30));
+  });
+
+  it('Drenar: metade do dano cura o aliado com menos vida', () => {
+    let s = arena('sacerdote', ['drenar'], [unit({})], { bar: 1 });
+    const priest = h0(s);
+    const ally = (uid: number, hp: number) => ({ ...priest, uid, heroId: uid, talents: [], bar: 0, hp });
+    s.defense.combat!.heroes = [priest, ally(20, priest.maxHp - 1), ally(21, 10)];
+    s = act(s);
+    const dmg = 500 - s.defense.combat!.enemies[0]!.hp;
+    expect(s.defense.combat!.heroes.map((h) => h.hp)).toEqual([priest.maxHp, priest.maxHp - 1, 10 + dmg * 0.5]);
+  });
+
+  it('Martelo da Justiça: o escudo também causa 1,5× ATQ no primeiro inimigo', () => {
+    let s = arena('paladino', ['martelo_da_justica'], [unit({}), unit({ uid: 10 })], { bar: 1, charge: 10 });
+    const { attack } = h0(s);
+    s = act(s);
+    expect(h0(s).shield).toBeGreaterThan(0);
+    expect(s.defense.combat!.enemies.map((e) => 500 - e.hp)).toEqual([mitigate(attack * 1.5, 0, 30), 0]);
+  });
+
+  it('Zelo: +5% de ataque por inimigo em campo, no máximo +25%', () => {
+    const dealt = (enemies: number) => {
+      const s = arena(
+        'paladino',
+        ['zelo'],
+        Array.from({ length: enemies }, (_, i) => unit({ uid: 10 + i })),
+        { bar: 1, attack: 100 },
+      );
+      return 500 - act(s).defense.combat!.enemies[0]!.hp;
+    };
+    expect(dealt(3)).toBe(115);
+    expect(dealt(8)).toBe(125);
+  });
+
+  it('Vingador: com escudo, +50% de dano e Espinhos em dobro', () => {
+    const dealt = (shield: number) => {
+      const s = arena('paladino', ['vingador'], [unit({})], { bar: 1, attack: 100, shield });
+      return 500 - act(s).defense.combat!.enemies[0]!.hp;
+    };
+    expect(dealt(0)).toBe(100);
+    expect(dealt(50)).toBe(150);
+    const thorns = (shield: number) => {
+      const s = arena('paladino', ['espinhos_sagrados', 'vingador'], [unit({ bar: 1 })], { shield });
+      return 500 - act(s).defense.combat!.enemies[0]!.hp;
+    };
+    expect(thorns(50)).toBeCloseTo(thorns(0) * 2);
+  });
+
+  it('Guardião Eterno: o escudo cura 10% da vida de quem recebe', () => {
+    let s = arena('paladino', ['guardiao_eterno'], [unit({})], { bar: 1, charge: 10 });
+    const { maxHp } = h0(s);
+    h0(s).hp = maxHp / 2;
+    s = act(s);
+    expect(h0(s).hp).toBeCloseTo(maxHp * 0.6);
+  });
+
+  it('Agilidade Felina e Casca de Carvalho trocam os números da forma', () => {
+    const druid = h0(arena('druida', [], []));
+    const stats = (form: 'urso' | 'tigre', talents: string[]) =>
+      effectiveStats({ ...druid, form, talents, defense: 100, speed: 1 }, SIMULATION);
+    expect(stats('tigre', []).speed).toBeCloseTo(1.2);
+    expect(stats('tigre', ['agilidade_felina']).speed).toBeCloseTo(1.3);
+    expect(stats('urso', []).defense).toBeCloseTo(150);
+    expect(stats('urso', ['casca_de_carvalho']).defense).toBeCloseTo(175);
   });
 
   it('Espírito do Urso/Tigre fixa a forma; Rugido faz o Urso atrair os ataques', () => {

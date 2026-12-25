@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
 import type { TalentPathView, TalentTreeView, TalentView } from '../../core';
-import { RARITY_CLASSES, RARITY_TEXT, formatNumber } from '../format';
+import { RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
+import { Modal } from './Modal';
 
 interface Props {
   tree: TalentTreeView;
@@ -81,66 +81,49 @@ function Path({ path, onLearn }: { path: TalentPathView; onLearn: (id: string) =
 
 /** Árvore de talentos de um herói da equipe: dois caminhos, três fileiras e o respec. */
 export function TalentPanel({ tree, onLearn, onRespec, onClose }: Props) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
-      role="presentation"
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Talentos de ${tree.name}`}
-        className={`max-h-full w-full max-w-3xl overflow-y-auto rounded border-2 p-4 ${RARITY_CLASSES[tree.rarity]}`}
-        onClick={(e) => e.stopPropagation()}
-        data-talent-tree={tree.heroId}
-      >
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <h2 className="text-base">
-            <Icon name={icon.heroClass(tree.classId)} size={20} className={RARITY_TEXT[tree.rarity]} />{' '}
-            <b>Talentos de {tree.name}</b> · {tree.className}{' '}
-            <span className="ml-1 text-sm whitespace-nowrap">
-              <Icon name="status/nivel" size={12} /> Nv. {tree.level}
-            </span>
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded border border-neutral-600 bg-white px-2 py-0.5 text-sm hover:bg-neutral-200"
-          >
-            Fechar
-          </button>
-        </div>
-        <p className="mb-2 text-sm" data-talent-points>
-          <b className={tree.pointsFree > 0 ? 'text-violet-700' : ''}>{tree.pointsFree} ponto(s) livre(s)</b>{' '}
-          <span className="text-xs opacity-70">
-            · 1 ponto a cada 3 níveis (próximo no nível {tree.nextPointLevel}) · aprender só de Dia
+    <Modal
+      label={`Talentos de ${tree.name}`}
+      title={
+        <>
+          <Icon name={icon.heroClass(tree.classId)} size={20} className={RARITY_TEXT[tree.rarity]} />{' '}
+          <b>Talentos de {tree.name}</b> · {tree.className}{' '}
+          <span className="ml-1 text-sm whitespace-nowrap">
+            <Icon name="status/nivel" size={12} /> Nv. {tree.level}
           </span>
-        </p>
-        <div className="grid gap-2 md:grid-cols-2">
-          {tree.paths.map((p) => (
-            <Path key={p.id} path={p} onLearn={onLearn} />
-          ))}
-        </div>
-        <div className="mt-3 flex items-center gap-2 text-sm">
-          <button
-            type="button"
-            disabled={!tree.respec.canRespec}
-            onClick={onRespec}
-            title={tree.respec.blocker ? RESPEC_BLOCKERS[tree.respec.blocker] : undefined}
-            className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Refazer talentos ({formatNumber(tree.respec.cost)}{' '}
-            <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
-          </button>
-          <span className="text-xs opacity-70">Devolve todos os pontos. Custa 20 de ouro por ponto gasto.</span>
-        </div>
-      </section>
-    </div>
+        </>
+      }
+      rarity={tree.rarity}
+      width="max-w-3xl"
+      onClose={onClose}
+      data-talent-tree={tree.heroId}
+    >
+      <p className="mb-2 text-sm" data-talent-points>
+        <b className={tree.pointsFree > 0 ? 'text-violet-700' : ''}>{tree.pointsFree} ponto(s) livre(s)</b>{' '}
+        <span className="text-xs opacity-70">
+          · 1 ponto a cada {tree.levelsPerPoint} níveis (próximo no nível {tree.nextPointLevel}) · aprender só de Dia
+        </span>
+      </p>
+      <div className="grid gap-2 md:grid-cols-2">
+        {tree.paths.map((p) => (
+          <Path key={p.id} path={p} onLearn={onLearn} />
+        ))}
+      </div>
+      <div className="mt-3 flex items-center gap-2 text-sm">
+        <button
+          type="button"
+          disabled={!tree.respec.canRespec}
+          onClick={onRespec}
+          title={tree.respec.blocker ? RESPEC_BLOCKERS[tree.respec.blocker] : undefined}
+          className="rounded border border-neutral-600 bg-white px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Refazer talentos ({formatNumber(tree.respec.cost)}{' '}
+          <Icon name="basicos/ouro" className="text-yellow-600" title="Ouro" />)
+        </button>
+        <span className="text-xs opacity-70">
+          Devolve todos os pontos. Custa {formatNumber(tree.respec.costPerPoint)} de ouro por ponto gasto.
+        </span>
+      </div>
+    </Modal>
   );
 }

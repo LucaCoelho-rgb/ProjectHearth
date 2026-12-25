@@ -7,7 +7,8 @@ import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
 import { dishPrice, entryChance } from '../tavern';
 import type { KitchenQueueId } from '../kitchen';
-import { attendants, capacity, customerInterval, occupancy, servingTickets, waiterCost } from '../service';
+import { penalizedPrice } from '../upgrades';
+import { attendants, capacity, occupancy, servingTickets, waiterCost } from '../service';
 
 export interface MenuSlotView {
   index: number;
@@ -16,7 +17,7 @@ export interface MenuSlotView {
   priceFactor: number;
   /** Chance de um cliente entrar por este prato (0–1). */
   entryChance: number;
-  /** Preço cobrado em cada raridade do prato. */
+  /** Ouro recebido em cada raridade do prato, com relíquias e a perda por dano na taverna. */
   prices: { rarity: RarityId; rarityName: string; price: number }[];
   /** Unidades prontas no estoque (todas as raridades). */
   inStock: number;
@@ -50,7 +51,7 @@ export function selectMenu(state: GameSnapshot, config: SimulationConfig, sectio
         prices: dishRarities(recipe).map((rarity) => ({
           rarity,
           rarityName: config.rarities[rarity].name,
-          price: dishPrice(recipe, rarity, entry.priceFactor),
+          price: penalizedPrice(dishPrice(recipe, rarity, entry.priceFactor), state.defense, config.tavern),
         })),
         inStock: countItem(state.inventory, recipe.dishId),
       };
@@ -105,7 +106,7 @@ export function selectTavern(state: GameSnapshot, config: SimulationConfig): Tav
     nextCustomerIn: state.clock.phase === 'day' ? Math.max(0, Math.ceil(state.tavern.nextCustomerIn - 1e-9)) : null,
     diners: state.tavern.diners.map((d) => ({
       names: d.items.map((it) => `${config.items[it.itemId].name} (${config.rarities[it.rarity].name})`).join(' + '),
-      price: d.price,
+      price: penalizedPrice(d.price, state.defense, config.tavern),
       status: d.status,
       queued: d.status === 'ordered' && !serving.has(d.ticket),
       secondsLeft: Math.max(0, Math.ceil(d.remaining - 1e-9)),
@@ -145,9 +146,4 @@ export function selectService(state: GameSnapshot, config: SimulationConfig): Se
       state.tavern.diners.filter((d) => d.status === 'ordered').length +
       state.heroes.visitors.filter((v) => v.status === 'ordered').length,
   };
-}
-
-/** Intervalo atual entre clientes (encurtado pela reputação). */
-export function selectCustomerInterval(state: GameSnapshot, config: SimulationConfig): number {
-  return customerInterval(state.reputation.sales, config.customers);
 }

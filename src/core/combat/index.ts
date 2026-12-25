@@ -5,7 +5,7 @@
  * - Na virada para a Noite, a equipe viva entra com HP cheio e os inimigos chegam em sequência.
  * - Cada unidade enche a barra de ação (`actionSeconds / speed`) e ataca ao completar.
  *   A cada `every` ações sai a habilidade especial da classe (ver src/data/heroes.ts).
- * - Dano = ataque × A/(A + defesa), mínimo 1 (A = `armor`).
+ * - Dano = ataque × A/(A + defesa), no mínimo 10% do ataque (`minDamageFraction`) e nunca menos que 1 (A = `armor`).
  * - Golpe inimigo em herói vaza para a taverna: dano × A/(A + defesa do herói), reduzido
  *   pelo upgrade Reforço.
  *   Sem heróis de pé, o golpe acerta a taverna em cheio. Taverna em 0 = derrota.
@@ -13,8 +13,8 @@
  *   e vencer a noite (todos os inimigos derrotados) dá ouro extra. Receitas novas por marco.
  */
 export * from './types';
-export { createDefense, enemyRarity, enemyStats, isBossNight, rollWave, spawnInterval } from './wave';
-export { effectiveStats, mainTank, mitigate } from './units';
+export { createDefense, enemyRarity, enemyStats, isBossNight, rollWave, spawnInterval, waveCleared } from './wave';
+export { canTank, effectiveStats, mainTank, mitigate } from './units';
 export { elapseCombat, nextCombatEvent } from './timeline';
 export { damageRange, resolveCombatEvent } from './resolve';
 export { dawnHits, endCombat, reviveCost, startCombat } from './lifecycle';

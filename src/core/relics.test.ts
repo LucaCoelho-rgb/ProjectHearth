@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
+import { endCombat, startCombat } from './combat';
 import { gainXp, makeHero } from './heroes';
 import { heroStats } from './heroes/stats';
 import { createMeta, type MetaState } from './meta';
 import { nextRelicCost, relicBonus, relicConfig } from './relics';
-import { selectRelics } from './selectors';
+import { selectMenu, selectRelics } from './selectors';
 import { createInitialState } from './state';
 import { fixedRng } from './test-utils';
 import { penalizedPrice, repairCost } from './upgrades';
@@ -97,6 +98,23 @@ describe('relíquias: efeitos de ritmo', () => {
     // DEF é arredondada no cálculo: só confere que subiu.
     expect(boosted.defense).toBeGreaterThan(base.defense);
     expect(boosted.speed).toBe(base.speed);
+  });
+
+  it('o relatório da noite e o cardápio mostram os números com as relíquias', () => {
+    const relics = { tomo_veterano: 1, bolsa_mercador: 2 };
+    const config = relicConfig(SIMULATION, relics);
+    const s = createInitialState(1, metaWith(relics, 0));
+    s.heroes.team = [makeHero(1, 'barbaro', 'comum', fixedRng(0.1), SIMULATION)];
+    const night = startCombat(s, config);
+    night.defense.combat = { ...night.defense.combat!, xp: 10 };
+    const dawn = endCombat(night, config, fixedRng(0.5));
+    expect(dawn.defense.lastReport!.xp).toBe(11);
+    expect(dawn.heroes.team[0]!.xp).toBe(11);
+
+    s.menu = [{ recipeId: 'bife_temperado', priceFactor: 1 }, null];
+    const price = (c: typeof config) => selectMenu(s, c).slots[0]!.prices[0]!.price;
+    expect(price(config)).toBe(penalizedPrice(price(SIMULATION), s.defense, config.tavern));
+    expect(price(config)).toBeGreaterThan(price(SIMULATION));
   });
 
   it('Bolsa do Mercador: +5% no ouro das vendas por nível', () => {

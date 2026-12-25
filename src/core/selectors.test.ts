@@ -45,9 +45,7 @@ describe('selectGenerators', () => {
       affordable: true,
       nextDeliveryIn: null,
     });
-    expect(hunter!.units).toEqual([
-      { index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 },
-    ]);
+    expect(hunter!.units).toEqual([{ index: 0, areaId: 'floresta', outputNames: ['Carne'], nextDeliveryIn: 5 }]);
     expect(gatherer!.units).toEqual([]);
     expect(selectCollectionAreas(state, SIMULATION)).toEqual({
       areas: [
@@ -246,6 +244,9 @@ describe('lotes e fila da cozinha', () => {
     ];
     const view = selectKitchenQueue(state, SIMULATION);
     expect(view.totalSecondsLeft).toBe(10);
+    // Com 3 linhas (Linhas de produção no nível 2), os dois cozinham juntos: vale o mais demorado.
+    const upgraded = { ...state, upgrades: { ...state.upgrades, linhas: 2 } };
+    expect(selectKitchenQueue(upgraded, SIMULATION).totalSecondsLeft).toBe(7);
     expect(view.orders.map((o) => [o.name, o.cooking, o.secondsLeft])).toEqual([
       ['Bife Temperado', true, 3],
       ['Salada de Frutas', false, 7],

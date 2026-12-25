@@ -42,8 +42,6 @@ export interface StatSheetLine {
   amount: number | null;
   /** Percentual da fonte, quando ela é um % (Potencial, raridade, nível, fome). */
   percent: number | null;
-  /** Fontes que ainda não existem no jogo (itens e relíquias chegam nos Blocos 2 e 3). */
-  available: boolean;
 }
 
 export interface StatSheetRow {
@@ -65,20 +63,10 @@ export interface HeroSheetView {
   level: number;
   potentialScore: number;
   hungry: boolean;
+  /** Quanto a fome tira do ataque final (−0,5 = metade). */
+  hungryAttackPercent: number;
   rows: StatSheetRow[];
 }
-
-/** Ainda não há itens nem relíquias no jogo (Blocos 2 e 3 da Fase 3). */
-const AVAILABLE: Record<StatSheetSource, boolean> = {
-  base: true,
-  potencial: true,
-  raridade: true,
-  nivel: true,
-  talentos: true,
-  itens: true,
-  reliquias: true,
-  efeitos: true,
-};
 
 function groupOf(source: string): StatSheetSource {
   if (source === LEVEL_SOURCE) return 'nivel';
@@ -117,7 +105,6 @@ function sheetLines(b: StatBreakdown, rules: SimulationConfig['statRules'][HeroS
       name: SOURCE_NAMES[source],
       amount,
       percent,
-      available: AVAILABLE[source],
     });
     if (source === 'base') return line(b.base, null);
     if (source === 'potencial')
@@ -140,6 +127,7 @@ function sheet(hero: Hero, config: SimulationConfig): HeroSheetView {
     level: hero.level,
     potentialScore: Math.round(potentialScore(hero.potential, config.statRules, config.potential) * 100),
     hungry: hero.hungry,
+    hungryAttackPercent: config.heroes.hungryAttackPercent,
     rows: HERO_STAT_IDS.map((stat) => ({
       stat,
       name: HERO_STAT_NAMES[stat],

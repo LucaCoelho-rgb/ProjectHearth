@@ -84,3 +84,8 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
   }
   return wave;
 }
+
+/** A onda acabou: há combate e não sobrou inimigo de pé nem por entrar. */
+export function waveCleared(combat: { enemies: readonly unknown[]; pending: readonly unknown[] } | null): boolean {
+  return combat !== null && combat.enemies.length === 0 && combat.pending.length === 0;
+}

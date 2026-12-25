@@ -26,7 +26,6 @@ export interface GeneratorView {
 export interface CollectorUnitView {
   index: number;
   areaId: AreaId;
-  areaName: string;
   /** Nomes dos itens que essa unidade pode trazer agora na área dela (só os de receitas conhecidas, com a regra ligada). */
   outputNames: string[];
   /** Segundos até a entrega dessa unidade (arredondados para cima). */
@@ -71,7 +70,6 @@ export function selectGenerators(state: GameSnapshot, config: SimulationConfig):
         return {
           index,
           areaId: area.id,
-          areaName: area.name,
           outputNames: names(area.id, id),
           nextDeliveryIn: Math.max(0, Math.ceil(t - 1e-9)),
         };

@@ -7,7 +7,7 @@ import { heroStats, makeHero } from './heroes';
 import { addGear, addItem, countUsedSlots, createInventory } from './inventory';
 import { step } from './loop';
 import { deserialize, migrate, serialize } from './save';
-import { selectHeroEquipment, selectInventory } from './selectors';
+import { selectHeroEquipment, selectHeroes, selectInventory } from './selectors';
 import { createInitialState, type GameState } from './state';
 import { fixedRng } from './test-utils';
 
@@ -122,10 +122,11 @@ describe('Despensa (+4 slots no estoque)', () => {
     expect(loaded.ok && loaded.save.state.inventory).toHaveLength(s.inventory.length);
   });
 
-  it('save com estoque de tamanho diferente do que a Despensa dá é recusado', () => {
+  it('save com estoque de tamanho diferente do que a Despensa dá é ajustado ao carregar', () => {
     const s = createInitialState();
     s.inventory = [...s.inventory, null, null, null, null];
-    expect(deserialize(serialize(s, 1)).ok).toBe(false);
+    const loaded = deserialize(serialize(s, 1));
+    expect(loaded.ok && loaded.save.state.inventory).toHaveLength(20);
   });
 
   it('migra do schema 20: Despensa no nível 0', () => {
@@ -199,7 +200,7 @@ describe('equipar heróis', () => {
     expect(countUsedSlots(ok.state.inventory)).toBe(2);
   });
 
-  it('dispensar o herói devolve os itens; o que não cabe se perde', () => {
+  it('dispensar o herói devolve os itens; sem espaço no estoque, a dispensa é recusada', () => {
     const r = applyAction(withHeroAndGear(), { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
     if (!r.ok) throw new Error(r.error);
     const back = applyAction(r.state, { type: 'dismissHero', heroId: 1 }, SIMULATION);
@@ -211,9 +212,10 @@ describe('equipar heróis', () => {
         (slot) => slot ?? { itemId: 'carne' as const, rarity: 'comum' as const, quantity: 1 },
       ),
     };
-    const lost = applyAction(full, { type: 'dismissHero', heroId: 1 }, SIMULATION);
-    if (!lost.ok) throw new Error(lost.error);
-    expect(lost.state.stats.itemsLost).toBe(full.stats.itemsLost + 1);
+    const refused = applyAction(full, { type: 'dismissHero', heroId: 1 }, SIMULATION);
+    expect(refused).toEqual({ ok: false, error: 'inventory-full', state: full });
+    expect(selectHeroes(full, SIMULATION).team[0]!.canDismiss).toBe(false);
+    expect(selectHeroes(r.state, SIMULATION).team[0]!.canDismiss).toBe(true);
   });
 
   it('o painel mostra os slots e os itens do estoque que servem em cada um', () => {
