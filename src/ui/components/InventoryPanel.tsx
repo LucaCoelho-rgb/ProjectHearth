@@ -60,16 +60,19 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
                 )}
               </div>
               <div className="flex items-center justify-between">
-                <span className="tabular-nums">
-                  {slot.gear ? (
-                    <span className="opacity-50">equipamento</span>
-                  ) : (
-                    <>
-                      ×{slot.quantity}
-                      <span className="opacity-50">/{inventory.maxStack}</span>
-                    </>
-                  )}
-                </span>
+                {/* Confirmando, o botão ocupa a linha toda: o cartão é estreito. */}
+                {!confirming && (
+                  <span className="tabular-nums">
+                    {slot.gear ? (
+                      <span className="opacity-50">equipamento</span>
+                    ) : (
+                      <>
+                        ×{slot.quantity}
+                        <span className="opacity-50">/{inventory.maxStack}</span>
+                      </>
+                    )}
+                  </span>
+                )}
                 <span className="flex gap-1">
                   {!slot.gear && !confirming && (
                     <button
