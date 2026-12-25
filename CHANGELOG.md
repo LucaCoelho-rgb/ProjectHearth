@@ -6,6 +6,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
+## [0.3.16] - 2026-12-25 — Proteção dos saves
+Primeiros ajustes da auditoria de código de 2026-12-24 (achados 1 e 2, pedidos por Luca). A v0.3.15 é o #45.
+- **Save que não abre não é mais apagado:** antes de começar uma partida nova, o jogo guarda o save antigo em `hearth.save.backup`. O menu inicial avisa e tem o botão "Tentar abrir o save guardado". O hard reset apaga também essa cópia.
+- **Rebalanceamento não invalida saves:** ao carregar, `fitToBalance` (`src/core/save/fit.ts`) ajusta estoque, cardápio, preços, upgrades e relíquias aos números atuais. Itens nunca são descartados. Upgrade ou relíquia acima do nível máximo atual desce para o máximo.
+- Teste fixo com um save da v0.3.14 (`src/core/fixtures/`): se uma mudança impedir esse save de abrir, o CI falha.
+- O formato do save não mudou.
+
 ## [0.3.14] - 2026-12-19 — Relíquias de mecânica
 Fase 3, Bloco 3, etapa 4 de 4 (aprovado por Luca em 2026-12-19). Fecha o Bloco 3; as relíquias de offline ficam para o Bloco 4.
 - **Pé de Coelho:** +20% na chance de drop de equipamento por nível (base 4, máx. 5). O chefe continua dropando sempre. Campo novo `gearRules.dropMultiplier`.

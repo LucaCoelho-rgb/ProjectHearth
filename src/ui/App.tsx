@@ -121,6 +121,7 @@ export function App({ engine }: { engine: GameEngine }) {
         <main className="mx-auto max-w-2xl px-6 pb-6 font-mono">
           <StartMenu
             view={selectStartMenu(snapshot, SIMULATION)}
+            hasBackup={engine.hasBackup()}
             command={command}
             onContinue={() => {
               setPrestigeOpen(false);

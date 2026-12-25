@@ -7,6 +7,7 @@ import { isPhaseAdvance } from './clock';
 import { EPS } from './guards';
 import { advance, type LoopConfig, type SimulationConfig } from './loop';
 import {
+  SAVE_BACKUP_KEY,
   SAVE_STORAGE_KEY,
   createSaveFile,
   decodeExport,
@@ -37,6 +38,8 @@ export interface GameEngine {
   subscribe(listener: EngineListener): () => void;
   dispatch(action: GameAction): void;
   command(command: EngineCommand): EngineCommandResult;
+  /** Há um save guardado que não abriu (ver `restoreBackup`). */
+  hasBackup(): boolean;
   /**
    * Segura (ou solta) o tempo por um motivo da UI, como o menu inicial aberto. Enquanto
    * houver algum motivo ativo, o tempo real não entra na simulação nem no autosave.
@@ -64,7 +67,6 @@ export function createEngine(options: EngineOptions): GameEngine {
   const wallClock = options.wallClock ?? (() => Date.now());
   const newSeed = options.newSeed ?? (() => Math.floor(Math.random() * 2 ** 32));
 
-  // Save ausente, corrompido ou de versão antiga (Fase 1) vira partida nova, sem aviso.
   let state: GameState = loadFromStorage(storage) ?? createInitialState(newSeed());
   const listeners = new Set<EngineListener>();
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -134,6 +136,7 @@ export function createEngine(options: EngineOptions): GameEngine {
       holdOnPhaseAdvance(before, now()); // botões de pular também mostram a transição
       if (action.type === 'hardReset' || action.type === 'newRun') {
         storage.remove(SAVE_STORAGE_KEY);
+        if (action.type === 'hardReset') storage.remove(SAVE_BACKUP_KEY);
         save();
       }
       notify();
@@ -144,17 +147,23 @@ export function createEngine(options: EngineOptions): GameEngine {
           return { type: 'saved', savedAt: save() };
         case 'exportSave':
           return { type: 'exported', payload: encodeExport(createSaveFile(state, wallClock())) };
-        case 'importSave': {
-          const result = decodeExport(command.payload);
+        case 'importSave':
+        case 'restoreBackup': {
+          const result =
+            command.type === 'importSave'
+              ? decodeExport(command.payload)
+              : deserialize(storage.read(SAVE_BACKUP_KEY) ?? '');
           if (result.ok) {
             state = result.save.state;
             save();
+            if (command.type === 'restoreBackup') storage.remove(SAVE_BACKUP_KEY);
             notify();
           }
           return { type: 'imported', result };
         }
       }
     },
+    hasBackup: () => storage.read(SAVE_BACKUP_KEY) !== null,
     setHold(reason, held) {
       if (held) holds.add(reason);
       else holds.delete(reason);
@@ -165,10 +174,13 @@ export function createEngine(options: EngineOptions): GameEngine {
   };
 }
 
-/** Lê o save do armazenamento; save ausente, corrompido ou antigo vira `null` (começa do zero). */
+/** Lê o save do armazenamento. Se ele não abre, guarda uma cópia e devolve `null` (começa do zero). */
 export function loadFromStorage(storage: SaveStorage): GameState | null {
   const raw = storage.read(SAVE_STORAGE_KEY);
-  if (raw === null) return null;
+  if (!raw) return null;
   const result: LoadResult = deserialize(raw);
-  return result.ok ? result.save.state : null;
+  if (result.ok) return result.save.state;
+  // Se a cópia falhar, o erro sobe de propósito: melhor não abrir o jogo do que apagar o save.
+  storage.write(SAVE_BACKUP_KEY, raw);
+  return null;
 }

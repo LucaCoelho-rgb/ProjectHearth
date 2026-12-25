@@ -4,6 +4,12 @@ import type { GameState, SchemaVersion } from '../state';
 /** Chave usada no localStorage. */
 export const SAVE_STORAGE_KEY = 'hearth.save';
 
+/**
+ * Cópia do último save que não abriu, para a partida nova não apagar o progresso.
+ * shortcut: guarda só um; usar chaves com data se for preciso guardar vários.
+ */
+export const SAVE_BACKUP_KEY = 'hearth.save.backup';
+
 /** Envelope gravado no localStorage e exportado. */
 export interface SaveFile {
   schemaVersion: SchemaVersion;

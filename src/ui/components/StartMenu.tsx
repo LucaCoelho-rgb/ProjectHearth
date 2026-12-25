@@ -5,6 +5,8 @@ import { LOAD_ERRORS } from '../loadErrors';
 
 interface Props {
   view: StartMenuView;
+  /** Há um save guardado que não abriu. */
+  hasBackup: boolean;
   command: (command: EngineCommand) => EngineCommandResult;
   onContinue: () => void;
   /** Começa do zero; `reset` diz se é preciso apagar a partida atual. */
@@ -14,11 +16,12 @@ interface Props {
 }
 
 /** Menu inicial: continuar, nova partida (com confirmação) e importar save. O jogo fica parado. */
-export function StartMenu({ view, command, onContinue, onNewGame, onPrestige }: Props) {
+export function StartMenu({ view, hasBackup, command, onContinue, onNewGame, onPrestige }: Props) {
   const [confirmNew, setConfirmNew] = useState(false);
   const [importing, setImporting] = useState(false);
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
 
   const newGame = () => {
     if (view.confirmNewGame && !confirmNew) {
@@ -33,6 +36,13 @@ export function StartMenu({ view, command, onContinue, onNewGame, onPrestige }: 
     if (result.type !== 'imported') return;
     if (result.result.ok) onContinue();
     else setMessage(LOAD_ERRORS[result.result.error]);
+  };
+
+  const restoreBackup = () => {
+    const result = command({ type: 'restoreBackup' });
+    if (result.type !== 'imported') return;
+    if (result.result.ok) onContinue();
+    else setBackupMessage(`${LOAD_ERRORS[result.result.error]} Ele continua guardado.`);
   };
 
   const button = 'flex w-full items-center justify-center gap-2 rounded border-2 px-4 py-2 font-bold transition-colors';
@@ -53,6 +63,22 @@ export function StartMenu({ view, command, onContinue, onNewGame, onPrestige }: 
           <Icon name="basicos/prestigio" size={14} /> {view.prestigePoints} PP
         </p>
       </header>
+      {hasBackup && (
+        <div className="space-y-2 rounded border-2 border-red-700 p-3 text-left text-sm" role="alert" data-save-backup>
+          <p>
+            <b>Um save seu não abriu nesta versão do jogo.</b> Ele está guardado neste navegador. Se abrir agora, ele
+            substitui a partida atual.
+          </p>
+          <button type="button" className={secondary} onClick={restoreBackup}>
+            Tentar abrir o save guardado
+          </button>
+          {backupMessage && (
+            <p className="text-red-700" role="status">
+              {backupMessage}
+            </p>
+          )}
+        </div>
+      )}
       <div className="space-y-3">
         {view.canContinue && (
           <button type="button" className={primary} onClick={onContinue}>

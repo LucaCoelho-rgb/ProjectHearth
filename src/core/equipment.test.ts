@@ -122,10 +122,11 @@ describe('Despensa (+4 slots no estoque)', () => {
     expect(loaded.ok && loaded.save.state.inventory).toHaveLength(s.inventory.length);
   });
 
-  it('save com estoque de tamanho diferente do que a Despensa dá é recusado', () => {
+  it('save com estoque de tamanho diferente do que a Despensa dá é ajustado ao carregar', () => {
     const s = createInitialState();
     s.inventory = [...s.inventory, null, null, null, null];
-    expect(deserialize(serialize(s, 1)).ok).toBe(false);
+    const loaded = deserialize(serialize(s, 1));
+    expect(loaded.ok && loaded.save.state.inventory).toHaveLength(20);
   });
 
   it('migra do schema 20: Despensa no nível 0', () => {

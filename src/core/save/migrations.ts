@@ -14,6 +14,7 @@ import { createSeededRng } from '../rng';
 import { SCHEMA_VERSION } from '../state';
 import { createMenu, createTavern } from '../tavern';
 import { createUpgrades } from '../upgrades';
+import { fitToBalance } from './fit';
 import { saveFileSchema } from './schema';
 import type { LoadResult, SaveFile } from './types';
 
@@ -395,7 +396,7 @@ export function migrate(data: unknown): LoadResult {
 
   const parsed = saveFileSchema.safeParse(current);
   if (!parsed.success) return { ok: false, error: 'invalid-shape' };
-  const save: SaveFile = parsed.data;
+  const save: SaveFile = { ...parsed.data, state: fitToBalance(parsed.data.state) };
   return { ok: true, save };
 }
 
