@@ -43,6 +43,8 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         undyingUsed: false,
         invulnerable: 0,
         weaken: null,
+        healCut: null,
+        summons: 0,
         potential: null,
         gear: 0,
       };

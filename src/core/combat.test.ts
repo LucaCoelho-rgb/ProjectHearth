@@ -84,6 +84,8 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   weaken: null,
   potential: 0.5,
   gear: 0,
+  healCut: null,
+  summons: 0,
   ...over,
 });
 
@@ -231,15 +233,17 @@ describe('Potencial dos inimigos', () => {
 describe('equipamento dos inimigos', () => {
   it('o item vestido soma nos stats e é multiplicado pela noite; invocado não veste', () => {
     const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
+    // Sem talentos de vilão, para isolar o item.
+    const cfg = { ...SIMULATION, combat: { ...SIMULATION.combat, villainTalents: { nights: [], bossFromNight: 999 } } };
     // Potencial neutro: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
     const rng = fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0);
-    const e = makeEnemy(1, w, 50, false, SIMULATION, rng);
+    const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
     // Espada +5 (nível 16) × (1 + 4,9) da noite 50.
     expect(e.attack).toBe(Math.round((5 + 5) * (1 + 0.1 * 49)));
     expect(e.maxHp).toBeGreaterThan(plain.hp * 2);
-    const summon = makeEnemy(2, w, 50, true, SIMULATION, fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0));
+    const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0));
     expect(summon.gear).toBe(0);
     expect(summon.attack).toBe(plain.attack);
   });

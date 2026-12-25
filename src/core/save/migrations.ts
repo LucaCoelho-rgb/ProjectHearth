@@ -39,6 +39,7 @@ import type { LoadResult, SaveFile } from './types';
  * 23 → 24 (v0.3.15): relatório da noite com `dawnSurvivors`/`dawnDamage` em 0.
  * 24 → 25 (v0.3.17): combatentes de uma noite em andamento com `potential` null.
  * 25 → 26 (v0.3.18): combatentes de uma noite em andamento com `gear` 0.
+ * 26 → 27 (v0.3.19): combatentes de uma noite em andamento com `healCut` null e `summons` 0.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -390,27 +391,15 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   },
   24: (data) => {
     // v0.3.17: combatentes de uma noite em andamento ganham a nota de Potencial (null: sem sorteio).
-    const state = isRecord(data.state) ? data.state : {};
-    const defense = isRecord(state.defense) ? state.defense : null;
-    const combat = defense && isRecord(defense.combat) ? defense.combat : null;
-    const unit = (list: unknown) =>
-      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, potential: null } : u)) : list;
-    const nextDefense = combat
-      ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
-      : state.defense;
-    return { ...data, schemaVersion: 25, state: { ...state, schemaVersion: 25, defense: nextDefense } };
+    return patchCombatants(data, 25, { potential: null });
   },
   25: (data) => {
     // v0.3.18: combatentes de uma noite em andamento ganham `gear` 0 (ninguém vestia item).
-    const state = isRecord(data.state) ? data.state : {};
-    const defense = isRecord(state.defense) ? state.defense : null;
-    const combat = defense && isRecord(defense.combat) ? defense.combat : null;
-    const unit = (list: unknown) =>
-      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, gear: 0 } : u)) : list;
-    const nextDefense = combat
-      ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
-      : state.defense;
-    return { ...data, schemaVersion: 26, state: { ...state, schemaVersion: 26, defense: nextDefense } };
+    return patchCombatants(data, 26, { gear: 0 });
+  },
+  26: (data) => {
+    // v0.3.19: combatentes de uma noite em andamento ganham `healCut` null e `summons` 0 (talentos de vilão).
+    return patchCombatants(data, 27, { healCut: null, summons: 0 });
   },
 };
 
@@ -435,6 +424,19 @@ export function migrate(data: unknown): LoadResult {
   if (!parsed.success) return { ok: false, error: 'invalid-shape' };
   const save: SaveFile = { ...parsed.data, state: fitToBalance(parsed.data.state) };
   return { ok: true, save };
+}
+
+/** Soma `fields` a cada combatente de uma noite em andamento e sobe o save para `version`. */
+function patchCombatants(data: Record<string, unknown>, version: number, fields: Record<string, unknown>) {
+  const state = isRecord(data.state) ? data.state : {};
+  const defense = isRecord(state.defense) ? state.defense : null;
+  const combat = defense && isRecord(defense.combat) ? defense.combat : null;
+  const unit = (list: unknown) =>
+    Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, ...fields } : u)) : list;
+  const nextDefense = combat
+    ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
+    : state.defense;
+  return { ...data, schemaVersion: version, state: { ...state, schemaVersion: version, defense: nextDefense } };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

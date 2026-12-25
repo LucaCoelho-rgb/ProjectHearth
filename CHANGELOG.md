@@ -7,6 +7,18 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.19] - 2026-12-25 — Talentos de vilão
+Fase 3, Bloco 5, etapa 4 (decisões do Luca em 2026-12-24 e 2026-12-25).
+- **Talentos de vilão:** o Esqueleto, o Zumbi e o Necromante ganham o 1º, 2º e 3º talento nas noites 15, 30 e 45, acumulando. Sem aviso antes da noite.
+  - Esqueleto: Ossos Afiados (+20% ATQ), Remontar (25% de chance de voltar com 30% do HP, uma vez) e Legião (+5% ATQ por outro Esqueleto vivo, até +25%).
+  - Zumbi: Carne Podre (+25% HP), Mordida Infecta (herói atingido recebe 30% menos cura por 5 s) e Horda (Provocar também cura 10% do HP).
+  - Necromante: Ritual Rápido (invoca a cada 2 ações), Erguer Zumbi (uma invocação em cada 3 é um Zumbi) e Elo Sombrio (invocados e escolta com +30% HP e ATQ).
+- **Lich:** evolui por aparição a partir da noite 15: Filactéria (volta uma vez com 40% do HP), Nova Sombria a cada 3 ações e Definhar (−20% ATQ nos heróis atingidos por 6 s). Até a Abominação entrar (v0.3.20), o Lich aparece em toda noite de chefe, então os poderes chegam nas noites 17, 22 e 27; com a alternância, nas 17, 27 e 37.
+- Talentos de stat multiplicam o valor final (+20% vale +20% em qualquer noite). Invocados também têm os talentos da noite. Dados em `ENEMIES[].talents`, noites em `combat.villainTalents`, regras em `src/core/combat/villain.ts`.
+- **Registro da noite:** linhas para Remontar, Filactéria, Horda e Definhar.
+- Save v27: combatentes ganham `healCut` e `summons`; migrações de combatentes usam um helper só.
+- Status: registra o merge do #49.
+
 ## [0.3.18] - 2026-12-25 — Equipamentos dos inimigos
 Fase 3, Bloco 5, etapa 3 (decisões do Luca em 2026-12-22, 2026-12-24 e 2026-12-25).
 - **Inimigos equipados:** cada slot (Espada, Armadura, Amuleto) tem chance própria de vir com item: 0 até a noite 20, depois +1% por noite, até 40% (noite 60); valores escolhidos pelo Luca nos testes locais do bot. O item tem a raridade do inimigo e o nível pela fórmula nova. O bônus entra como fixo e é multiplicado pela raridade e pela escala da noite. O Lich também pode vir equipado; invocados nunca vêm. Config em `gearRules.enemyGear`.

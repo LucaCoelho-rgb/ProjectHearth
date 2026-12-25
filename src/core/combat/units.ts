@@ -5,6 +5,7 @@ import type { Rng } from '../rng';
 import { talentBonuses, type TalentBonuses } from '../talents';
 import type { HeroClassId } from '../../data/heroes';
 import type { CombatTables, Combatant, DruidForm, WaveEntry } from './types';
+import { villainEffects, villainTalentsAt } from './villain';
 import { enemyPotentialConfig, enemyStats } from './wave';
 
 export { EPS } from '../guards';
@@ -13,9 +14,9 @@ export function alive(u: Combatant): boolean {
   return u.hp > 0;
 }
 
-/** Efeitos dos talentos da unidade (inimigos não têm). */
+/** Efeitos dos talentos de herói da unidade (os inimigos têm talentos de vilão, ver `villain.ts`). */
 export function bonusesOf(u: Combatant, tables: Pick<CombatTables, 'talents'>): TalentBonuses {
-  return talentBonuses(u.talents, tables.talents);
+  return talentBonuses(u.side === 'hero' ? u.talents : [], tables.talents);
 }
 
 export const isDruid = (u: Pick<Combatant, 'classId'>, tables: Pick<CombatTables, 'classes'>) =>
@@ -97,14 +98,15 @@ export function makeEnemy(
   // Potencial sorteado na entrada, com o teto daquela noite; a nota usa a faixa cheia, como nos heróis.
   const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
   const gear = summoned ? [] : rollEnemyGear(night, w.rarity, rng, tables);
-  const st = enemyStats(
-    w.enemyId,
-    w.rarity,
-    night,
-    tables,
-    potential,
-    equipmentModifiers(Object.fromEntries(gear.map((g) => [tables.gear[g.itemId].slot, g])), tables),
+  const talents = villainTalentsAt(w.enemyId, night, tables);
+  // Talentos de stat multiplicam o valor final: +20% de ATQ vale +20% em qualquer noite.
+  const talentMods = villainEffects({ side: 'enemy', enemyId: w.enemyId, talents }, tables).flatMap((e) =>
+    e.kind === 'stat' ? [{ source: 'talento', stat: e.stat, multiplier: 1 + e.percent }] : [],
   );
+  const st = enemyStats(w.enemyId, w.rarity, night, tables, potential, [
+    ...equipmentModifiers(Object.fromEntries(gear.map((g) => [tables.gear[g.itemId].slot, g])), tables),
+    ...talentMods,
+  ]);
   const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
   return {
     uid,
@@ -127,10 +129,12 @@ export function makeEnemy(
     regen: null,
     bleed: null,
     taunt: null,
-    talents: [],
+    talents,
     undyingUsed: false,
     invulnerable: 0,
     weaken: null,
+    healCut: null,
+    summons: 0,
     potential: score,
     gear: gear.length,
   };

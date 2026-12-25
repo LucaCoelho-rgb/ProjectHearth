@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { AREA_IDS } from '../../data/areas';
-import { ENEMY_IDS } from '../../data/enemies';
+import { ENEMY_IDS, VILLAIN_TALENT_IDS } from '../../data/enemies';
 import { GEAR_IDS, GEAR_SLOT_IDS } from '../../data/equipment';
 import { HERO_CLASS_IDS, HERO_STAT_IDS } from '../../data/heroes';
 import { ITEMS, ITEM_IDS } from '../../data/items';
@@ -147,10 +147,13 @@ const combatant = z
     regen: effect,
     bleed: effect,
     taunt,
-    talents: z.array(talentId),
+    // Herói: talentos da árvore; inimigo: talentos de vilão.
+    talents: z.array(z.union([talentId, z.enum(VILLAIN_TALENT_IDS as [string, ...string[]])])),
     undyingUsed: z.boolean(),
     invulnerable: nonNegative,
     weaken: taunt,
+    healCut: taunt,
+    summons: nonNegativeInt,
     potential: z.number().min(0).max(1).nullable(),
     gear: z.int().min(0).max(3),
   })

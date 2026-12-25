@@ -1,6 +1,6 @@
 /** Seletores da defesa: HP e reparo da taverna, próxima onda, combate ao vivo e relatório. */
 import type { RarityId } from '../../data/rarities';
-import { damageRange, effectiveStats, waveCleared, type Combatant } from '../combat';
+import { damageRange, effectiveStats, specialEvery, waveCleared, type Combatant } from '../combat';
 import type { Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
@@ -128,13 +128,10 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
   } else if (u.enemyId) {
     const def = config.enemies[u.enemyId];
     kind = def.name;
-    if (def.special)
-      special = {
-        id: def.special.id,
-        name: def.special.name,
-        charge: Math.min(u.charge, def.special.every),
-        every: def.special.every,
-      };
+    if (def.special) {
+      const every = specialEvery(u, def.special.every, config);
+      special = { id: def.special.id, name: def.special.name, charge: Math.min(u.charge, every), every };
+    }
   }
   const eff = effectiveStats(u, config);
   return {
