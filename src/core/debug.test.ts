@@ -66,6 +66,12 @@ describe('ferramentas de teste (debug)', () => {
     expect(selectDebug(s, SIMULATION).tavernHpPercent).toBe(10);
     s = applyAction(s, { type: 'debugAddGear', gearId: 'espada', rarity: 'raro', level: 12 }, SIMULATION).state;
     expect(s.inventory).toContainEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 12 });
+    s = applyAction(
+      s,
+      { type: 'debugAddGear', gearId: 'amuleto', rarity: 'comum', level: Number.NaN },
+      SIMULATION,
+    ).state;
+    expect(s.inventory).toContainEqual({ itemId: 'amuleto', rarity: 'comum', quantity: 1, level: 1 });
   });
 
   it('liberar receitas aprende todas', () => {

@@ -96,7 +96,7 @@ export function makeEnemy(
   // Potencial sorteado na entrada, com o teto daquela noite; a nota usa a faixa cheia, como nos heróis.
   const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
   const st = enemyStats(w.enemyId, w.rarity, night, tables, potential);
-  const score = potentialScore(potential, tables.statRules, { ...tables.combat.enemyPotential, negativeRange: 0 });
+  const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
   return {
     uid,
     side: 'enemy',

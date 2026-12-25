@@ -37,7 +37,11 @@ export function rollPotential(rng: Rng, rules: StatRules, config: PotentialConfi
  * Nota consolidada, de 0 a 1: média do Potencial dos stats, onde 0 = −range em tudo,
  * 0,5 = neutro e 1 = +range em tudo.
  */
-export function potentialScore(potential: StatPotential, rules: StatRules, config: PotentialConfig): number {
+export function potentialScore(
+  potential: StatPotential,
+  rules: StatRules,
+  config: Pick<PotentialConfig, 'range'>,
+): number {
   const stats = HERO_STAT_IDS.filter((s) => rules[s].potential);
   if (stats.length === 0 || config.range <= 0) return 0.5;
   const mean = stats.reduce((n, s) => n + (potential[s] ?? 0), 0) / stats.length;

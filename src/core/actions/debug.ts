@@ -100,7 +100,9 @@ export const debugActions = {
     return { ok: true, state: { ...state, defense: { ...d, tavernHp: d.tavernMaxHp * fraction } } };
   },
   debugAddGear: (state, action) => {
-    const r = addGear(state.inventory, action.gearId, action.rarity, action.level);
+    // Nível inválido (NaN, infinito) quebraria a validação do save.
+    const level = Number.isFinite(action.level) ? Math.min(999, Math.max(1, Math.floor(action.level))) : 1;
+    const r = addGear(state.inventory, action.gearId, action.rarity, level);
     if (r.added === 0) return { ok: false, error: 'inventory-full', state };
     return { ok: true, state: { ...state, inventory: r.inventory } };
   },
