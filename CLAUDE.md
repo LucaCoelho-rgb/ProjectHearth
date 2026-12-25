@@ -24,3 +24,18 @@
 - Arquivos com mais de 400 linhas ou funções muito longas devem ser divididos por assunto (como `src/core/combat/`, `src/core/selectors/` e `src/core/save/`).
 - A UI segue a regra da seção UI: cada aba em `src/ui/tabs/` chama só os seletores dela.
 
+## Agent skills
+
+Configuração das [skills do Matt Pocock](https://github.com/mattpocock/skills). Onde uma skill divergir deste arquivo, vale este arquivo.
+
+### Issue tracker
+
+Tarefas e specs ficam nas GitHub Issues deste repositório, via `gh api`. Veja `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Os cinco papéis usam as etiquetas padrão, de mesmo nome. Veja `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` e `docs/adr/` na raiz, criados quando forem necessários. Veja `docs/agents/domain.md`.

@@ -5,7 +5,7 @@
 
 **Atualizado em:** 2026-12-25
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); depois v0.3.17 Potencial dos inimigos, v0.3.18 equipamentos dos inimigos, v0.3.19 talentos de vilão, v0.3.20 inimigos novos. A v0.3.16 é dos ajustes da auditoria, em revisão (#47). Bloco 4 (offline) fica para depois do rebalanceamento
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); depois v0.3.17 Potencial dos inimigos, v0.3.18 equipamentos dos inimigos, v0.3.19 talentos de vilão, v0.3.20 inimigos novos. A v0.3.16 é dos ajustes da auditoria, concluída (#47). Bloco 4 (offline) fica para depois do rebalanceamento
 **Versão:** 0.3.16 (tag `v0.3.16` criada no merge do #47, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
@@ -44,7 +44,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 3: catálogo de relíquias e tela de Prestígio no menu; relíquias numéricas (Tomo do Veterano, Estandarte Antigo, Bolsa do Mercador, Baú sem Fundo, Cofre Herdado) (v0.3.13) | Concluído | [#43](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/43) |
 | Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) | Concluído | [#44](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44) |
 | Bloco 5: regras de base do combate: dano mínimo de 10% do ataque bruto, intervalo de entrada 2 s → 0,75 s (noites 10–35), inimigos que sobram batem na taverna no amanhecer, escala dos inimigos 10%/noite, save v24 (v0.3.15) | Concluído | [#45](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/45) |
-| Ajustes da auditoria de código, achados 1 a 20: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela, dispensa de herói, preço do reparo, testes de talentos e limpeza de código (v0.3.16) | Em revisão | [#47](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47) |
+| Ajustes da auditoria de código, achados 1 a 20: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela, dispensa de herói, preço do reparo, testes de talentos e limpeza de código (v0.3.16) | Concluído | [#47](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -157,6 +157,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - **Garçons (v0.2.12):** atendimento de 3s por pessoa antes de comer; o taverneiro atende 1 por vez e cada Garçom contratado (20g, ×1,5) soma 1. O upgrade antigo Garçom virou Garçons no save.
 - **Cozinha (v0.2.12):** fila de pratos com 10 lugares; Linhas de produção +1 prato em paralelo (2 níveis). Fogão e Linhas valem só para pratos.
 - **GitHub Pages:** a `main` é publicada em https://lucacoelho-rgb.github.io/ProjectHearth/ a cada merge; a base `/ProjectHearth/` vai só no build do workflow. PRs de infraestrutura não sobem a versão.
+- **Skills do Matt Pocock (2026-12-24):** tarefas e specs criadas por elas ficam nas GitHub Issues; `status.json` continua sendo a fonte de verdade do andamento. Configuração em `docs/agents/`.
 
 ## Outros PRs
 - [#4](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/4) Status do projeto: mergeado
@@ -168,6 +169,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
 - [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: mergeado
 - [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): mergeado
+- [#46](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46) Configuração das skills do Matt Pocock: aberto
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

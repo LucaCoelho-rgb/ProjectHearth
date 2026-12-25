@@ -310,7 +310,7 @@
     {
       "id": "audit-fixes",
       "title": "Ajustes da auditoria de código, achados 1 a 20: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela, dispensa de herói, preço do reparo, testes de talentos e limpeza de código (v0.3.16)",
-      "status": "in_review",
+      "status": "done",
       "pr": 47
     }
   ],
@@ -586,13 +586,23 @@
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/45"
     },
     {
+      "number": 46,
+      "title": "Docs: configura as skills do Matt Pocock",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46"
+    },
+    {
       "number": 47,
       "title": "v0.3.16: ajustes da auditoria (achados 1 a 20)",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47"
     }
   ],
   "decisions": [
+    {
+      "id": "agent-skills",
+      "decision": "Luca em 2026-12-24: tarefas e specs criadas pelas skills do Matt Pocock ficam nas GitHub Issues do repositório; status.json continua sendo a fonte de verdade do andamento. Configuração em docs/agents/."
+    },
     {
       "id": "stack",
       "decision": "Vite + React + TypeScript + Tailwind + Vitest"

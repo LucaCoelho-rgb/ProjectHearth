@@ -5,6 +5,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 
 ## [Não lançado]
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
+- Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
 ## [0.3.16] - 2026-12-25 — Proteção dos saves e correções da auditoria
 Ajustes da auditoria de código de 2026-12-24 (achados 1 a 20, pedidos por Luca). Status: registra o merge do #45.
