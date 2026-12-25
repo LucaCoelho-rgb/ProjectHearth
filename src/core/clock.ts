@@ -8,8 +8,6 @@ export interface PhaseConfig {
   id: PhaseId;
   /** Duração em segundos (valores em src/data/balance/time.ts). */
   durationSeconds: number;
-  /** Informativo: se a fase é de produção (os geradores usam `activePhases`). */
-  productionActive: boolean;
 }
 
 export type PhaseConfigMap = Record<PhaseId, PhaseConfig>;

@@ -45,9 +45,7 @@ describe('selectGenerators', () => {
       affordable: true,
       nextDeliveryIn: null,
     });
-    expect(hunter!.units).toEqual([
-      { index: 0, areaId: 'floresta', areaName: 'Floresta', outputNames: ['Carne'], nextDeliveryIn: 5 },
-    ]);
+    expect(hunter!.units).toEqual([{ index: 0, areaId: 'floresta', outputNames: ['Carne'], nextDeliveryIn: 5 }]);
     expect(gatherer!.units).toEqual([]);
     expect(selectCollectionAreas(state, SIMULATION)).toEqual({
       areas: [

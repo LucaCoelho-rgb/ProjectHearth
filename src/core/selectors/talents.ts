@@ -47,7 +47,6 @@ export interface TalentTreeView {
   className: string;
   rarity: RarityId;
   level: number;
-  pointsEarned: number;
   pointsFree: number;
   /** Nível em que vem o próximo ponto. */
   nextPointLevel: number;
@@ -74,7 +73,6 @@ export function selectTalentTree(state: GameSnapshot, config: SimulationConfig, 
     className: config.classes[hero.classId].names[hero.gender],
     rarity: hero.rarity,
     level: hero.level,
-    pointsEarned: earned,
     pointsFree: talentPointsFree(hero, catalog),
     nextPointLevel: (earned + 1) * catalog.rules.levelsPerPoint,
     levelsPerPoint: catalog.rules.levelsPerPoint,

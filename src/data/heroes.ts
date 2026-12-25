@@ -9,8 +9,6 @@ import type { RarityId } from './rarities';
 export const HERO_CLASS_IDS = ['barbaro', 'druida', 'sacerdote', 'paladino'] as const;
 export type HeroClassId = (typeof HERO_CLASS_IDS)[number];
 
-export type HeroRole = 'dps' | 'tank' | 'healer' | 'hybrid';
-
 export const HERO_STAT_IDS = ['hp', 'attack', 'defense', 'speed'] as const;
 export type HeroStatId = (typeof HERO_STAT_IDS)[number];
 export type HeroStats = Record<HeroStatId, number>;
@@ -50,7 +48,6 @@ export interface HeroClassDef {
   id: HeroClassId;
   /** Nome da classe por gênero (ex.: Bárbaro / Bárbara). */
   names: Record<Gender, string>;
-  role: HeroRole;
   /** Descrição curta da função (a habilidade em si entra no Bloco 4). */
   roleText: string;
   /** Tags de prato que a classe gosta: atraem a classe e pagam o upkeep. */
@@ -90,7 +87,6 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   barbaro: {
     id: 'barbaro',
     names: { m: 'Bárbaro', f: 'Bárbara' },
-    role: 'dps',
     roleText: 'Dano',
     likes: ['picante'],
     base: { hp: 90, attack: 14, defense: 4, speed: 1.1 },
@@ -100,7 +96,6 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   druida: {
     id: 'druida',
     names: { m: 'Druída', f: 'Druída' },
-    role: 'hybrid',
     roleText: 'Urso (tanque) / Tigre (dano)',
     likes: ['terroso'],
     base: { hp: 100, attack: 10, defense: 8, speed: 1 },
@@ -116,7 +111,6 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   sacerdote: {
     id: 'sacerdote',
     names: { m: 'Sacerdote', f: 'Sacerdotisa' },
-    role: 'healer',
     roleText: 'Cura',
     likes: ['doce'],
     base: { hp: 70, attack: 6, defense: 4, speed: 1 },
@@ -126,7 +120,6 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   paladino: {
     id: 'paladino',
     names: { m: 'Paladino', f: 'Paladina' },
-    role: 'tank',
     roleText: 'Tanque',
     likes: ['picante', 'salgado'],
     base: { hp: 130, attack: 8, defense: 12, speed: 0.9 },

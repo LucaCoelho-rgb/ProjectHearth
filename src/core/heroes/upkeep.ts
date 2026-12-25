@@ -6,8 +6,6 @@ export interface UpkeepResult {
   team: Hero[];
   inventory: Inventory;
   gold: number;
-  /** Heróis que ficaram com fome. */
-  hungry: number;
 }
 
 /**
@@ -24,7 +22,6 @@ export function applyUpkeep(
 ): UpkeepResult {
   let inv = inventory;
   let g = gold;
-  let hungry = 0;
   const dishes = Object.values(tables.items).filter((i) => i.kind === 'dish');
   const next = team.map((hero) => {
     if (hero.dead) return hero.hungry ? { ...hero, hungry: false } : hero;
@@ -36,13 +33,10 @@ export function applyUpkeep(
       .flatMap((d) => d.rarities.filter((r) => countItem(inv, d.id, r) > 0).map((r) => ({ id: d.id, r })))
       .sort((a, b) => tables.rarities[a.r].tier - tables.rarities[b.r].tier);
     const pick = options[0];
-    if (!pick || g < fee) {
-      hungry++;
-      return { ...hero, hungry: true };
-    }
+    if (!pick || g < fee) return { ...hero, hungry: true };
     inv = removeItem(inv, pick.id, pick.r, 1)!;
     g -= fee;
     return { ...hero, hungry: false };
   });
-  return { team: next, inventory: inv, gold: g, hungry };
+  return { team: next, inventory: inv, gold: g };
 }
