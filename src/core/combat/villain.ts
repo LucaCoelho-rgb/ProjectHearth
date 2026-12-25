@@ -1,7 +1,7 @@
 /** Talentos de vilão (Bloco 5): quais o inimigo tem na noite e os efeitos deles. */
 import type { EnemyId, VillainEffect } from '../../data/enemies';
 import type { CombatTables, Combatant } from './types';
-import { isBossNight } from './wave';
+import { bossAt } from './wave';
 
 type VillainHolder = Pick<Combatant, 'side' | 'enemyId' | 'talents'>;
 
@@ -18,12 +18,13 @@ export function villainTalentsAt(
   const vt = tables.combat.villainTalents;
   let tier = 0;
   if (def.boss) {
-    // shortcut: todo chefe aparece em toda noite de chefe; com a alternância Lich/Abominação, contar só as dele.
-    for (let n = vt.bossFromNight; n <= night; n++) if (isBossNight(n, tables.combat) && def.unlockNight <= n) tier++;
+    let seen = 0;
+    for (let n = vt.bossFromNight; n <= night; n++) if (bossAt(n, tables)?.id === enemyId) seen++;
+    tier = seen - (def.evolvesFromAppearance ?? 1) + 1;
   } else {
     tier = vt.nights.filter((n) => night >= n).length;
   }
-  return def.talents.slice(0, tier).map((t) => t.id);
+  return def.talents.filter((t, i) => (t.tier ?? i + 1) <= tier).map((t) => t.id);
 }
 
 /** Efeitos dos talentos de vilão da unidade (vazio para heróis). */
@@ -50,6 +51,22 @@ export function villainEffect<K extends VillainEffect['kind']>(
 /** Intervalo da habilidade especial do inimigo, com Ritual Rápido / Nova veloz. */
 export function specialEvery(u: VillainHolder, every: number, tables: Pick<CombatTables, 'enemies'>): number {
   return villainEffect(u, 'specialEvery', tables)?.effect.every ?? every;
+}
+
+/** Fração da DEF do herói que os golpes do inimigo ignoram (Garras Perfurantes / Dilacerar). */
+export function pierceOf(u: Combatant, tables: Pick<CombatTables, 'enemies'>): number {
+  if (u.side !== 'enemy' || u.enemyId === null) return 0;
+  return villainEffect(u, 'pierce', tables)?.effect.fraction ?? tables.enemies[u.enemyId].pierce ?? 0;
+}
+
+/** DEF extra do inimigo pela Aura de Terror de outro inimigo vivo (a maior, sem somar). */
+export function auraBonus(u: Combatant, enemies: readonly Combatant[], tables: Pick<CombatTables, 'enemies'>): number {
+  let bonus = 0;
+  for (const e of enemies) {
+    if (e === u || e.hp <= 0 || e.enemyId === null) continue;
+    bonus = Math.max(bonus, tables.enemies[e.enemyId].aura?.defense ?? 0);
+  }
+  return bonus;
 }
 
 /** Bônus de ATQ da Legião: outros inimigos do mesmo tipo vivos em campo. */

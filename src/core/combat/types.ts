@@ -160,6 +160,7 @@ export const COMBAT_LOG_KINDS = [
   'undying',
   'rise',
   'curse',
+  'dodge',
 ] as const;
 
 export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];

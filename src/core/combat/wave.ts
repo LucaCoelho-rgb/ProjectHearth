@@ -96,11 +96,27 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
     wave.push({ enemyId: def.id, rarity: enemyRarity(def, night) });
     budget -= def.cost;
   }
-  if (isBossNight(night, tables.combat)) {
-    for (const d of defs)
-      if (d.boss && d.unlockNight <= night) wave.push({ enemyId: d.id, rarity: enemyRarity(d, night) });
-  }
+  const boss = bossAt(night, tables);
+  if (boss) wave.push({ enemyId: boss.id, rarity: enemyRarity(boss, night) });
   return wave;
+}
+
+/**
+ * Chefe da noite `night` (null fora das noites de chefe). Um por noite: o mais novo estreia na
+ * primeira noite de chefe depois de liberar e, dali em diante, os liberados se revezam
+ * (do mais novo para o mais antigo).
+ */
+export function bossAt(night: number, tables: Pick<CombatTables, 'enemies' | 'combat'>): EnemyDef | null {
+  if (!isBossNight(night, tables.combat)) return null;
+  const bosses = ENEMY_IDS.map((id) => tables.enemies[id])
+    .filter((d) => d.boss && d.unlockNight <= night)
+    .sort((a, b) => b.unlockNight - a.unlockNight);
+  const newest = bosses[0];
+  if (!newest) return null;
+  let first = Math.max(newest.unlockNight, tables.combat.firstBossNight);
+  while (!isBossNight(first, tables.combat)) first++;
+  const turn = tables.combat.bossEvery > 0 ? Math.round((night - first) / tables.combat.bossEvery) : 0;
+  return bosses[turn % bosses.length]!;
 }
 
 /** A onda acabou: há combate e não sobrou inimigo de pé nem por entrar. */

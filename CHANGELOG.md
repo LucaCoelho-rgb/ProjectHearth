@@ -7,6 +7,18 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.20] - 2026-12-25 — Inimigos novos
+Fase 3, Bloco 5, etapa 5 (decisões do Luca em 2026-12-24 e 2026-12-25).
+- **Carniçal** (noite 12, custo 2, incomum, 30/7/1/1,3): Garras Perfurantes, golpes ignoram 50% da DEF. Talentos: Frenesi +20% velocidade (15), Dilacerar ignora 75% da DEF (30), Banquete cura 30% do dano causado (45).
+- **Espectro** (noite 16, custo 3, incomum e raro na 25, 28/8/2/1,0): Assombrar, ignora a provocação e ataca o herói com menos vida. Talentos: Toque Gélido +20% ATQ (15), Intangível 20% de evitar golpes e habilidades, não o sangramento (30), Lamento −15% ATQ nos heróis por 5 s ao cair (45).
+- **Cavaleiro da Morte** (noite 20, custo 6, raro, 90/10/12/0,7): Aura de Terror, os outros inimigos vivos têm +15% DEF (auras não somam); Ceifar a cada 3 ações, 0,5 × ATQ em todos. Talentos: Armadura Maldita +25% HP (30), Ceifar a cada 2 ações (45).
+- **Abominação** (chefe a partir da 22, épica, 260/12/6/0,6): Vômito Pútrido a cada 4 ações, 0,5 × ATQ em todos e −30% de cura por 5 s; ao cair solta 3 Zumbis invocados (respeitando o limite de campo). Evolui da 2ª aparição: Carne Inchada +25% HP, Ninhada 5 Zumbis, Vômito a cada 3 ações. Dá o mesmo que o Lich.
+- **Chefes:** um por noite; da noite 22 em diante a Abominação e o Lich se revezam (`bossAt`). O Lich evolui nas 17/27/37, a Abominação nas 32/42/52. Os dois podem vir equipados.
+- XP = 10 × custo; ouro 3/5/10. Talentos podem ter degrau próprio (`tier`), usado pelo Cavaleiro, que não tem talento na 15.
+- **Registro da noite:** linha para o Intangível (`dodge`); Lamento usa a de Definhar e os Zumbis da Abominação a de invocação.
+- Ícones SVG dos 4 inimigos.
+- Status: registra o merge do #50.
+
 ## [0.3.19] - 2026-12-25 — Talentos de vilão
 Fase 3, Bloco 5, etapa 4 (decisões do Luca em 2026-12-24 e 2026-12-25).
 - **Talentos de vilão:** o Esqueleto, o Zumbi e o Necromante ganham o 1º, 2º e 3º talento nas noites 15, 30 e 45, acumulando. Sem aviso antes da noite.

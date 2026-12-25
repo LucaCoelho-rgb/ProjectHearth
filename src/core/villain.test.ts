@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/simulation';
 import type { HeroClassId } from '../data/heroes';
-import { makeEnemy, resolveCombatEvent, startCombat, villainTalentsAt, type Combatant } from './combat';
+import { bossAt } from './combat/wave';
+import {
+  makeEnemy,
+  mitigate,
+  resolveCombatEvent,
+  rollWave,
+  startCombat,
+  villainTalentsAt,
+  type Combatant,
+} from './combat';
 import { healHero } from './combat/hits';
 import { legionBonus } from './combat/villain';
 import { makeHero } from './heroes';
@@ -37,7 +46,15 @@ describe('talentos de vilão', () => {
     expect(villainTalentsAt('necromante', 80, SIMULATION)).toHaveLength(3);
     expect(villainTalentsAt('lich', 12, SIMULATION)).toEqual([]);
     expect(villainTalentsAt('lich', 17, SIMULATION)).toEqual(['filacteria']);
-    expect(villainTalentsAt('lich', 27, SIMULATION)).toHaveLength(3);
+    // A Abominação estreia na 22 e alterna com o Lich: Lich nas 17/27/37, Abominação evolui nas 32/42/52.
+    expect(villainTalentsAt('lich', 22, SIMULATION)).toHaveLength(1);
+    expect(villainTalentsAt('lich', 27, SIMULATION)).toHaveLength(2);
+    expect(villainTalentsAt('lich', 37, SIMULATION)).toHaveLength(3);
+    expect(villainTalentsAt('abominacao', 22, SIMULATION)).toEqual([]);
+    expect(villainTalentsAt('abominacao', 32, SIMULATION)).toEqual(['carne_inchada']);
+    expect(villainTalentsAt('abominacao', 52, SIMULATION)).toHaveLength(3);
+    expect(villainTalentsAt('cavaleiro', 20, SIMULATION)).toEqual([]);
+    expect(villainTalentsAt('cavaleiro', 30, SIMULATION)).toEqual(['armadura_maldita']);
   });
 
   it('talento de stat multiplica o valor final (Ossos Afiados +20% ATQ)', () => {
@@ -125,5 +142,94 @@ describe('talentos de vilão', () => {
     s = resolveCombatEvent(fight(['paladino', 'barbaro'], [lich]), SIMULATION, fixedRng(0.5));
     for (const h of s.defense.combat!.heroes) expect(h.weaken).toEqual({ reduction: 0.2, left: 6 });
     expect(s.defense.combat!.log.at(-1)!.kind).toBe('curse');
+  });
+});
+
+/** Heróis da noite com mudanças (ex.: barra cheia para agir agora). */
+const heroes = (s: GameState, over: (h: Combatant, i: number) => Partial<Combatant>): GameState => {
+  const c = s.defense.combat!;
+  return {
+    ...s,
+    defense: { ...s.defense, combat: { ...c, heroes: c.heroes.map((h, i) => ({ ...h, ...over(h, i) })) } },
+  };
+};
+
+describe('inimigos novos', () => {
+  it('um chefe por noite: Lich até a 17, depois Abominação e Lich se revezam', () => {
+    expect([17, 22, 27, 32, 37].map((n) => bossAt(n, SIMULATION)?.id)).toEqual([
+      'lich',
+      'abominacao',
+      'lich',
+      'abominacao',
+      'lich',
+    ]);
+    expect(bossAt(23, SIMULATION)).toBeNull();
+    const wave = rollWave(22, SIMULATION, fixedRng(0.3));
+    expect(wave.filter((w) => SIMULATION.enemies[w.enemyId].boss).map((w) => w.enemyId)).toEqual(['abominacao']);
+  });
+
+  it('Carniçal ignora 50% da DEF (75% com Dilacerar)', () => {
+    const hit = (talents: string[]) => {
+      const car = enemy('carnical', { bar: 1, talents, attack: 40 });
+      const s0 = fight(['paladino'], [car]);
+      const pal = s0.defense.combat!.heroes[0]!;
+      const s = resolveCombatEvent(s0, SIMULATION, fixedRng(0.5));
+      return { taken: pal.hp - s.defense.combat!.heroes[0]!.hp, def: pal.defense };
+    };
+    const base = hit([]);
+    expect(base.taken).toBe(mitigate(40, base.def * 0.5, 30, 0.1));
+    const torn = hit(['dilacerar']);
+    expect(torn.taken).toBe(mitigate(40, torn.def * 0.25, 30, 0.1));
+  });
+
+  it('Espectro ignora a provocação e ataca o herói com menos vida', () => {
+    const spec = enemy('espectro', { bar: 1 });
+    let s = heroes(fight(['paladino', 'sacerdote'], [spec]), (h, i) => (i === 1 ? { hp: h.maxHp / 2 } : {}));
+    const priest = s.defense.combat!.heroes[1]!;
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.heroes[1]!.hp).toBeLessThan(priest.hp);
+    expect(s.defense.combat!.heroes[0]!.hp).toBe(s.defense.combat!.heroes[0]!.maxHp);
+  });
+
+  it('Intangível evita o golpe; Lamento tira ATQ dos heróis quando o Espectro cai', () => {
+    const spec = enemy('espectro', { hp: 1 });
+    const s0 = heroes(fight(['barbaro'], [spec]), () => ({ bar: 1, attack: 999 }));
+    const dodged = resolveCombatEvent(s0, SIMULATION, fixedRng(0.1));
+    expect(dodged.defense.combat!.enemies[0]!.hp).toBe(1);
+    expect(dodged.defense.combat!.log.at(-1)!.kind).toBe('dodge');
+    const killed = resolveCombatEvent(s0, SIMULATION, fixedRng(0.9));
+    expect(killed.defense.combat!.enemies).toHaveLength(0);
+    expect(killed.defense.combat!.heroes[0]!.weaken).toEqual({ reduction: 0.15, left: 5 });
+  });
+
+  it('Aura de Terror: os outros inimigos têm +15% de DEF enquanto o Cavaleiro vive', () => {
+    const sk = enemy('esqueleto', { uid: 1, defense: 20, hp: 500, maxHp: 500, talents: [] });
+    const run = (withKnight: boolean) => {
+      const list = withKnight ? [sk, enemy('cavaleiro', { uid: 2 })] : [sk];
+      const s = resolveCombatEvent(
+        heroes(fight(['barbaro'], list), () => ({ bar: 1, attack: 50 })),
+        SIMULATION,
+        fixedRng(0.5),
+      );
+      return 500 - s.defense.combat!.enemies.find((e) => e.uid === 1)!.hp;
+    };
+    expect(run(false)).toBeCloseTo(mitigate(50, 20, 30, 0.1));
+    expect(run(true)).toBeCloseTo(mitigate(50, 23, 30, 0.1));
+  });
+
+  it('Abominação: Vômito corta a cura; ao cair solta Zumbis (5 com Ninhada), até o limite de campo', () => {
+    const vomit = enemy('abominacao', { bar: 1, charge: 4, talents: [] });
+    const s = resolveCombatEvent(fight(['paladino'], [vomit]), SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.heroes[0]!.healCut).toEqual({ reduction: 0.3, left: 5 });
+    const drop = (talents: string[], others: Combatant[] = []) => {
+      const ab = enemy('abominacao', { uid: 1, hp: 1, talents });
+      const s1 = heroes(fight(['barbaro'], [ab, ...others]), () => ({ bar: 1, attack: 999 }));
+      const after = resolveCombatEvent(s1, SIMULATION, fixedRng(0.5)).defense.combat!.enemies;
+      return after.filter((e) => e.enemyId === 'zumbi' && e.summoned).length;
+    };
+    expect(drop([])).toBe(3);
+    expect(drop(['ninhada'])).toBe(5);
+    const crowd = Array.from({ length: 5 }, (_, i) => enemy('esqueleto', { uid: 10 + i }));
+    expect(drop(['ninhada'], crowd)).toBe(SIMULATION.combat.maxEnemies - 5);
   });
 });
