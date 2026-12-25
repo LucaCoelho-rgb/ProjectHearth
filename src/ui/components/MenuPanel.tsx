@@ -1,4 +1,5 @@
 import type { MenuView } from '../../core';
+import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
@@ -7,7 +8,7 @@ import { formatNumber } from '../format';
 interface Props {
   menu: MenuView;
   onSetSlot: (slotIndex: number, recipeId: RecipeId | null) => void;
-  onSetPrice: (slotIndex: number, priceFactor: number) => void;
+  onSetPrice: (slotIndex: number, rarity: RarityId, price: number) => void;
 }
 
 const percent = (v: number) => `${Math.round(v * 100)}%`;
@@ -53,35 +54,38 @@ export function MenuPanel({ menu, onSetSlot, onSetPrice }: Props) {
               </div>
               {slot.recipeId && (
                 <div className="mt-1 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span>Preço</span>
-                    <button
-                      type="button"
-                      className={button}
-                      aria-label="Baixar preço"
-                      disabled={slot.priceFactor <= menu.priceFactor.min + 1e-9}
-                      onClick={() => onSetPrice(slot.index, slot.priceFactor - menu.priceFactor.step)}
-                    >
-                      −
-                    </button>
-                    <span className="w-12 text-center tabular-nums" data-price-factor>
-                      {percent(slot.priceFactor)}
-                    </span>
-                    <button
-                      type="button"
-                      className={button}
-                      aria-label="Subir preço"
-                      disabled={slot.priceFactor >= menu.priceFactor.max - 1e-9}
-                      onClick={() => onSetPrice(slot.index, slot.priceFactor + menu.priceFactor.step)}
-                    >
-                      +
-                    </button>
-                    <span className="text-xs opacity-70">do recomendado</span>
-                  </div>
-                  <div className="text-xs">
-                    {slot.prices.map((p) => `${p.rarityName}: ${formatNumber(p.price)}g`).join(' · ')} · chance de
-                    entrar <b data-entry-chance>{percent(slot.entryChance)}</b>
-                  </div>
+                  {slot.prices.map((p) => {
+                    const step = (delta: number) => (
+                      <button
+                        key={delta}
+                        type="button"
+                        className={button}
+                        aria-label={`${delta < 0 ? 'Baixar' : 'Subir'} ${Math.abs(delta)}g: ${slot.name} (${p.rarityName})`}
+                        disabled={delta < 0 ? p.price <= p.min : p.price >= p.max}
+                        onClick={() => onSetPrice(slot.index, p.rarity, p.price + delta)}
+                      >
+                        {delta < 0 ? '−' : '+'}
+                        {Math.abs(delta)}g
+                      </button>
+                    );
+                    return (
+                      <div key={p.rarity} data-price-rarity={p.rarity}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>{p.rarityName}</span>
+                          {p.steps.filter((n) => n < 0).map(step)}
+                          <span className="w-10 text-center font-bold tabular-nums" data-price>
+                            {formatNumber(p.price)}g
+                          </span>
+                          {p.steps.filter((n) => n > 0).map(step)}
+                        </div>
+                        <div className="text-xs">
+                          recomendado {formatNumber(p.recommended)}g · chance de entrar{' '}
+                          <b data-entry-chance>{percent(p.entryChance)}</b>
+                          {p.received !== p.price && <> · você recebe {formatNumber(p.received)}g</>}
+                        </div>
+                      </div>
+                    );
+                  })}
                   <div className={`text-xs ${slot.inStock === 0 ? 'text-red-700' : 'opacity-70'}`}>
                     Prontos no estoque: {slot.inStock}
                   </div>

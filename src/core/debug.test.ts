@@ -114,7 +114,7 @@ describe('ferramentas de teste (debug)', () => {
     expect(druida.likedDishes).toEqual([{ name: 'Bife Temperado', known: true, onMenu: false }]);
     const withMenu = {
       ...s,
-      menu: s.menu.map((e, i) => (i === 0 ? { recipeId: 'bife_temperado' as const, priceFactor: 1 } : e)),
+      menu: s.menu.map((e, i) => (i === 0 ? { recipeId: 'bife_temperado' as const, prices: {} } : e)),
     };
     const after = selectHeroes(withMenu, SIMULATION).classOdds.find((o) => o.className === 'Druída')!;
     expect(after.likedDishes[0]!.onMenu).toBe(true);

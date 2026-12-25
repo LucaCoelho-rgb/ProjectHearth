@@ -181,16 +181,18 @@ describe('cozinha e cardápio', () => {
   it('põe receita no cardápio, ajusta preço e esvazia o slot', () => {
     let s = withDishes();
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
-    expect(s.menu[0]).toEqual({ recipeId: 'bife_temperado', priceFactor: 1 });
-    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 1.23 }, SIMULATION).state;
-    expect(s.menu[0]?.priceFactor).toBe(1.2);
-    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 9 }, SIMULATION).state;
-    expect(s.menu[0]?.priceFactor).toBe(2);
-    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.1 }, SIMULATION).state;
-    expect(s.menu[0]?.priceFactor).toBe(0.5);
-    // Trocar a receita mantém o preço do slot.
+    expect(s.menu[0]).toEqual({ recipeId: 'bife_temperado', prices: {} });
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 7 }, SIMULATION).state;
+    expect(s.menu[0]?.prices).toEqual({ comum: 7 });
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 99 }, SIMULATION).state;
+    expect(s.menu[0]?.prices).toEqual({ comum: 12 });
+    s = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 0 }, SIMULATION).state;
+    expect(s.menu[0]?.prices).toEqual({ comum: 3 });
+    // Reescolher o mesmo prato mantém o preço; outro prato começa no recomendado.
+    s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' }, SIMULATION).state;
+    expect(s.menu[0]?.prices).toEqual({ comum: 3 });
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'salada_frutas' }, SIMULATION).state;
-    expect(s.menu[0]).toEqual({ recipeId: 'salada_frutas', priceFactor: 0.5 });
+    expect(s.menu[0]).toEqual({ recipeId: 'salada_frutas', prices: {} });
     s = applyAction(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: null }, SIMULATION).state;
     expect(s.menu).toEqual([null, null]);
   });
@@ -202,7 +204,12 @@ describe('cozinha e cardápio', () => {
     expect(dup.ok === false && dup.error).toBe('already-on-menu');
     const bad = applyAction(s, { type: 'setMenuSlot', slotIndex: 2, recipeId: 'salada_frutas' }, SIMULATION);
     expect(bad.ok === false && bad.error).toBe('invalid-menu-slot');
-    const price = applyAction(s, { type: 'setMenuPrice', slotIndex: 1, priceFactor: 1 }, SIMULATION);
+    const price = applyAction(s, { type: 'setMenuPrice', slotIndex: 1, rarity: 'comum', price: 6 }, SIMULATION);
     expect(price.ok === false && price.error).toBe('invalid-menu-slot');
+    // Bife só existe comum.
+    const rarity = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'raro', price: 6 }, SIMULATION);
+    expect(rarity.ok === false && rarity.error).toBe('invalid-price');
+    const nan = applyAction(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: NaN }, SIMULATION);
+    expect(nan.ok === false && nan.error).toBe('invalid-price');
   });
 });

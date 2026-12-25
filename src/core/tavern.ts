@@ -4,7 +4,7 @@
  * Durante o Dia passa 1 cliente a cada intervalo (encurtado pela reputação, ver service.ts).
  * Ele decide o pedido (prato, bebida ou os dois, pelo `order`), escolhe cada item entre os
  * do cardápio com estoque (sorteado com peso pelo `choice`) e entra com a chance do `chance`
- * para o fator de preço (média dos itens), limitada a [minChance, maxChance].
+ * para a conta total (soma cobrada ÷ soma recomendada), limitada a [minChance, maxChance].
  * Ao entrar, tira 1 unidade de cada item do estoque (a de raridade mais baixa), espera o
  * atendimento (`serviceSeconds` com um atendente livre), come por `eatingSeconds` e paga
  * tudo ao terminar.
@@ -20,8 +20,10 @@ export interface MenuConfig {
   slots: number;
   /** Slots de bebidas do cardápio. */
   drinkSlots: number;
-  /** Fator de preço sobre o recomendado: 1 = preço recomendado. */
-  priceFactor: { min: number; max: number; step: number; default: number };
+  /** Faixa do preço em ouro, em relação ao recomendado (0.5 = metade). */
+  priceFactor: { min: number; max: number };
+  /** Passo extra de `amount` ouro para pratos com preço recomendado de pelo menos `fromPrice`. */
+  bigStep: { amount: number; fromPrice: number };
 }
 
 export interface CustomerConfig {
@@ -42,10 +44,11 @@ export interface CustomerConfig {
   maxChance: number;
 }
 
-/** Prato no cardápio com o fator de preço escolhido pelo jogador. */
+/** Prato no cardápio com os preços escolhidos pelo jogador. */
 export interface MenuEntry {
   recipeId: RecipeId;
-  priceFactor: number;
+  /** Preço em ouro por raridade; sem valor = preço recomendado. */
+  prices: Partial<Record<RarityId, number>>;
 }
 
 export type Menu = (MenuEntry | null)[];
@@ -108,10 +111,16 @@ export function choiceWeight(recipe: RecipeDef, rarity: RarityId, config: Custom
   return Math.pow(Math.max(1, price), config.choice.exponent);
 }
 
-/** Preço cobrado por um prato numa raridade com um fator de preço (mínimo 1). */
-export function dishPrice(recipe: RecipeDef, rarity: RarityId, priceFactor: number): number {
-  const recommended = recipe.recommendedPrice[rarity] ?? 0;
-  return Math.max(1, Math.round(recommended * priceFactor));
+/** Preço cobrado por um prato do cardápio numa raridade: o escolhido ou, sem escolha, o recomendado. */
+export function dishPrice(recipe: RecipeDef, rarity: RarityId, entry: Pick<MenuEntry, 'prices'>): number {
+  return entry.prices[rarity] ?? recipe.recommendedPrice[rarity] ?? 1;
+}
+
+/** Limita o preço à faixa permitida, em ouro inteiro (ex.: Cerveja de 4g vai de 2g a 8g). */
+export function clampPrice(price: number, recommended: number, config: MenuConfig): number {
+  const { min, max } = config.priceFactor;
+  const lowest = Math.max(1, Math.round(recommended * min));
+  return Math.min(Math.round(recommended * max), Math.max(lowest, Math.round(price)));
 }
 
 /** Raridade mais baixa do prato com estoque, ou `null`. */
@@ -187,22 +196,26 @@ export function resolveArrival(
     ...(kind.dish ? [pickEntry(inventory, dishes, tables, rng)] : []),
     ...(kind.drink ? [pickEntry(inventory, drinks, tables, rng)] : []),
   ];
-  const chance = entries.reduce((n, e) => n + entryChance(e.priceFactor, tables.customers), 0) / entries.length;
-  if (rng() >= chance) return { outcome: 'declined', inventory, diner: null };
-
-  let next = inventory;
+  let recommended = 0;
   const items: OrderItem[] = entries.map((e) => {
     const recipe = tables.recipes[e.recipeId];
-    const rarity = lowestStockRarity(next, recipe, tables.rarities)!;
-    next = removeItem(next, recipe.dishId, rarity, 1)!;
-    return { itemId: recipe.dishId, rarity, price: dishPrice(recipe, rarity, e.priceFactor) };
+    const rarity = lowestStockRarity(inventory, recipe, tables.rarities)!;
+    recommended += recipe.recommendedPrice[rarity]!;
+    return { itemId: recipe.dishId, rarity, price: dishPrice(recipe, rarity, e) };
   });
+  const price = items.reduce((n, it) => n + it.price, 0);
+  if (rng() >= entryChance(price / recommended, tables.customers)) {
+    return { outcome: 'declined', inventory, diner: null };
+  }
+
+  let next = inventory;
+  for (const it of items) next = removeItem(next, it.itemId, it.rarity, 1)!;
   return {
     outcome: 'entered',
     inventory: next,
     diner: {
       items,
-      price: items.reduce((n, it) => n + it.price, 0),
+      price,
       status: 'ordered',
       remaining: tables.customers.serviceSeconds,
     },

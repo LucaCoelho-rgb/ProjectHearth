@@ -162,7 +162,7 @@ export function seatWaitingHeroes(
       status: 'ordered' as const,
       timeLeft: serviceSeconds,
       ticket: ticket++,
-      price: dishPrice(recipe, rarity, entry.priceFactor),
+      price: dishPrice(recipe, rarity, entry),
       dishId: recipe.dishId,
     };
   });

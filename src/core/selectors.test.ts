@@ -171,12 +171,18 @@ describe('cozinha, cardápio e salão', () => {
 
   it('selectMenu mostra preço por raridade, chance e estoque', () => {
     const state = allRecipes();
-    state.menu = [{ recipeId: 'salada_frutas', priceFactor: 2 }, null];
+    state.menu = [{ recipeId: 'salada_frutas', prices: { comum: 10 } }, null];
     state.inventory = addItem(state.inventory, 'salada_frutas', 'comum', 3, SIMULATION.inventory).inventory;
     const view = selectMenu(state, SIMULATION);
-    expect(view.slots[0]).toMatchObject({ name: 'Salada de Frutas', priceFactor: 2, inStock: 3 });
-    expect(view.slots[0]!.entryChance).toBeCloseTo(0.6 * Math.exp(-1));
-    expect(view.slots[0]!.prices.map((p) => p.price)).toEqual([10, 20]);
+    expect(view.slots[0]).toMatchObject({ name: 'Salada de Frutas', inStock: 3 });
+    expect(view.slots[0]!.prices[0]!.entryChance).toBeCloseTo(0.6 * Math.exp(-1));
+    expect(view.slots[0]!.prices.map((p) => p.price)).toEqual([10, 10]);
+    expect(view.slots[0]!.prices[0]).toMatchObject({ recommended: 5, min: 3, max: 10, steps: [-1, 1], received: 10 });
+    state.menu = [{ recipeId: 'file_especiarias', prices: {} }, null];
+    expect(selectMenu(state, SIMULATION).slots[0]!.prices.map((p) => p.steps)).toEqual([
+      [-5, -1, 1, 5],
+      [-5, -1, 1, 5],
+    ]);
     expect(view.slots[1]).toMatchObject({ recipeId: null, inStock: 0 });
     expect(view.choices).toHaveLength(4);
   });

@@ -339,7 +339,7 @@
     },
     {
       "id": "phase3-audit-fixes-v0321",
-      "title": "Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura (v0.3.21)",
+      "title": "Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura; preço dos pratos em ouro (±1g por raridade), chance pela conta total e ouro com fração, save v28 (v0.3.21)",
       "status": "in_review",
       "pr": 52
     }
@@ -653,12 +653,16 @@
     },
     {
       "number": 52,
-      "title": "v0.3.21: correções das auditorias",
+      "title": "v0.3.21: preço dos pratos em ouro e correções das auditorias",
       "state": "open",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52"
     }
   ],
   "decisions": [
+    {
+      "id": "menu-price-gold",
+      "decision": "Luca em 2026-12-25: preço do cardápio em ouro (±1g, um preço por raridade, de metade ao dobro do recomendado, ±5g a partir de 20g); chance de entrar pelo preço cobrado e, no pedido de prato + bebida, pela conta total (por enquanto, pode ser revista); ouro das vendas guarda a fração. Bolsa do Mercador e dano da taverna mudam só o ouro recebido, não a chance."
+    },
     {
       "id": "agent-skills",
       "decision": "Luca em 2026-12-24: tarefas e specs criadas pelas skills do Matt Pocock ficam nas GitHub Issues do repositório; status.json continua sendo a fonte de verdade do andamento. Configuração em docs/agents/."

@@ -7,12 +7,15 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
-## [0.3.21] - 2026-12-25 — Correções das auditorias
+## [0.3.21] - 2026-12-25 — Preço dos pratos em ouro e correções das auditorias
 Achados das auditorias da v0.3.20 (código e navegador), corrigidos a pedido do Luca.
 - **Debug:** o "+100" de ouro não conta mais como ouro ganho na partida (não infla pontuação nem PP).
 - **Amanhecer:** inimigo que ficou na fila bate na taverna com os talentos de stat da noite (ex.: Ossos Afiados +20% ATQ), como os que entraram.
 - **Garras (Druída Tigre):** golpe esquivado pelo Intangível do Espectro não deixa sangramento.
 - **Herói caído:** perde Definhar e corte de cura ao cair; se for revivido na mesma noite, volta sem eles.
+- **Preço dos pratos em ouro** (decisões do Luca em 2026-12-25): o ajuste em % virou −1g/+1g no preço cobrado, um preço por raridade, de metade ao dobro do recomendado, com −5g/+5g nos pratos de 20g ou mais. A chance de entrar usa o preço cobrado, então preços diferentes não rendem mais igual (antes, Cerveja a 90% e a 100% custava o mesmo).
+- **Pedido de prato + bebida:** a chance usa a conta total (soma cobrada ÷ soma recomendada), não a média dos itens.
+- **Ouro com fração:** Bolsa do Mercador e taverna danificada não arredondam mais cada venda; a tela mostra o total inteiro. Prato novo no slot começa no preço recomendado. Save v28: a % vira o preço em ouro que já era cobrado.
 - Registra o merge do #51 e a conclusão do Bloco 5.
 
 ## [0.3.20] - 2026-12-25 — Inimigos novos

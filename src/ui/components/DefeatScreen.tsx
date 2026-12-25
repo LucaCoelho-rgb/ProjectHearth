@@ -16,7 +16,7 @@ export function DefeatScreen({ summary, onRestart, onMenu }: Props) {
     ['Inimigos derrotados', summary.enemiesDefeated],
     ['Chefes derrotados', summary.bossesDefeated],
     ['Níveis da equipe (soma)', summary.teamLevels],
-    ['Ouro ganho na partida', summary.totalGold],
+    ['Ouro ganho na partida', Math.floor(summary.totalGold)],
     ['Clientes servidos', summary.customersServed],
     ['Heróis recrutados', summary.heroesRecruited],
   ];

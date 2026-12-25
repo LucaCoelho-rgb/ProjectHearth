@@ -111,8 +111,8 @@ describe('relíquias: efeitos de ritmo', () => {
     expect(dawn.defense.lastReport!.xp).toBe(11);
     expect(dawn.heroes.team[0]!.xp).toBe(11);
 
-    s.menu = [{ recipeId: 'bife_temperado', priceFactor: 1 }, null];
-    const price = (c: typeof config) => selectMenu(s, c).slots[0]!.prices[0]!.price;
+    s.menu = [{ recipeId: 'bife_temperado', prices: {} }, null];
+    const price = (c: typeof config) => selectMenu(s, c).slots[0]!.prices[0]!.received;
     expect(price(config)).toBe(penalizedPrice(price(SIMULATION), s.defense, config.tavern));
     expect(price(config)).toBeGreaterThan(price(SIMULATION));
   });
@@ -121,6 +121,11 @@ describe('relíquias: efeitos de ritmo', () => {
     const d = createInitialState().defense;
     expect(penalizedPrice(20, d, relicConfig(SIMULATION, { bolsa_mercador: 2 }).tavern)).toBe(22);
     expect(penalizedPrice(20, d, SIMULATION.tavern)).toBe(20);
+    // Com a fração: Cerveja a 3g e a 4g não rendem igual.
+    const bag3 = relicConfig(SIMULATION, { bolsa_mercador: 3 }).tavern;
+    expect([3, 4].map((p) => penalizedPrice(p, d, bag3))).toEqual([3.45, 4.6]);
+    const ruined = { ...d, tavernHp: 0 };
+    expect([3, 4].map((p) => penalizedPrice(p, ruined, SIMULATION.tavern))).toEqual([1.5, 2]);
   });
 });
 

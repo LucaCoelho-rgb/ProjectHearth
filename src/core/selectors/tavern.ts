@@ -5,20 +5,33 @@ import { countItem } from '../inventory';
 import { dishRarities } from '../kitchen';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
-import { dishPrice, entryChance } from '../tavern';
+import { clampPrice, dishPrice, entryChance } from '../tavern';
 import type { KitchenQueueId } from '../kitchen';
 import { penalizedPrice } from '../upgrades';
 import { attendants, capacity, occupancy, servingTickets, waiterCost } from '../service';
+
+export interface MenuPriceView {
+  rarity: RarityId;
+  rarityName: string;
+  /** Ouro cobrado do cliente. */
+  price: number;
+  recommended: number;
+  min: number;
+  max: number;
+  /** Ajustes oferecidos, em ouro (ex.: [-1, 1] ou [-5, -1, 1, 5]). */
+  steps: number[];
+  /** Ouro recebido, com relíquias e a perda por dano na taverna. */
+  received: number;
+  /** Chance de um cliente entrar só por este prato (0–1). */
+  entryChance: number;
+}
 
 export interface MenuSlotView {
   index: number;
   recipeId: RecipeId | null;
   name: string | null;
-  priceFactor: number;
-  /** Chance de um cliente entrar por este prato (0–1). */
-  entryChance: number;
-  /** Ouro recebido em cada raridade do prato, com relíquias e a perda por dano na taverna. */
-  prices: { rarity: RarityId; rarityName: string; price: number }[];
+  /** Preço de cada raridade do prato. */
+  prices: MenuPriceView[];
   /** Unidades prontas no estoque (todas as raridades). */
   inStock: number;
 }
@@ -30,7 +43,6 @@ export interface MenuView {
   /** Receitas conhecidas que podem entrar em cada slot (as que não estão em outro slot). */
   /** Receitas conhecidas com quantos pratos prontos há; só as com estoque podem entrar num slot novo. */
   choices: { recipeId: RecipeId; name: string; inStock: number }[];
-  priceFactor: { min: number; max: number; step: number };
 }
 
 export function selectMenu(state: GameSnapshot, config: SimulationConfig, section: KitchenQueueId = 'dish'): MenuView {
@@ -39,20 +51,29 @@ export function selectMenu(state: GameSnapshot, config: SimulationConfig, sectio
     section,
     slots: menu.map((entry, index) => {
       if (!entry) {
-        return { index, recipeId: null, name: null, priceFactor: 1, entryChance: 0, prices: [], inStock: 0 };
+        return { index, recipeId: null, name: null, prices: [], inStock: 0 };
       }
       const recipe = config.recipes[entry.recipeId];
       return {
         index,
         recipeId: entry.recipeId,
         name: recipe.name,
-        priceFactor: entry.priceFactor,
-        entryChance: entryChance(entry.priceFactor, config.customers),
-        prices: dishRarities(recipe).map((rarity) => ({
-          rarity,
-          rarityName: config.rarities[rarity].name,
-          price: penalizedPrice(dishPrice(recipe, rarity, entry.priceFactor), state.defense, config.tavern),
-        })),
+        prices: dishRarities(recipe).map((rarity) => {
+          const price = dishPrice(recipe, rarity, entry);
+          const recommended = recipe.recommendedPrice[rarity]!;
+          const { amount, fromPrice } = config.menu.bigStep;
+          return {
+            rarity,
+            rarityName: config.rarities[rarity].name,
+            price,
+            recommended,
+            min: clampPrice(0, recommended, config.menu),
+            max: clampPrice(Infinity, recommended, config.menu),
+            steps: recommended >= fromPrice ? [-amount, -1, 1, amount] : [-1, 1],
+            received: penalizedPrice(price, state.defense, config.tavern),
+            entryChance: entryChance(price / recommended, config.customers),
+          };
+        }),
         inStock: countItem(state.inventory, recipe.dishId),
       };
     }),
@@ -63,11 +84,6 @@ export function selectMenu(state: GameSnapshot, config: SimulationConfig, sectio
         name: config.recipes[recipeId].name,
         inStock: countItem(state.inventory, config.recipes[recipeId].dishId),
       })),
-    priceFactor: {
-      min: config.menu.priceFactor.min,
-      max: config.menu.priceFactor.max,
-      step: config.menu.priceFactor.step,
-    },
   };
 }
 
