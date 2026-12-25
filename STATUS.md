@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-25
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); v0.3.17 Potencial dos inimigos concluída (#48); v0.3.18 equipamentos dos inimigos concluída (#49); v0.3.19 talentos de vilão concluída (#50); v0.3.20 inimigos novos em revisão (#51); depois, ajuste de dificuldade com testes locais do bot e escolha do Luca. A v0.3.16 é dos ajustes da auditoria, concluída (#47). Bloco 4 (offline) fica para depois do rebalanceamento
-**Versão:** 0.3.20 (tag `v0.3.20` criada no merge do #51, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52, em revisão). Depois: conteúdo novo e rebalanceamento (Bloco 6), com decisões do Luca. Bloco 4 (offline) fica para depois do rebalanceamento
+**Versão:** 0.3.21 (tag `v0.3.21` criada no merge do #52, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -48,7 +48,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 5: Potencial dos inimigos com a curva dos heróis e teto por noite (positivo 0 → +45% até a noite 40; negativo −45% → 0 entre as noites 40 e 80), sorteado na entrada; nota só no modo debug; save v25 (v0.3.17) | Concluído | [#48](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/48) |
 | Bloco 5: equipamentos dos inimigos (1%/noite por slot a partir da noite 20, até 40%; nível pela fórmula nova; bônus multiplicado pela escala da noite; +15% de XP por item; ícone no combate) e nível dos drops = max(1, ⌊noite²/(100 + noite)⌋); save v26 (v0.3.18) | Concluído | [#49](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/49) |
 | Bloco 5: talentos de vilão do Esqueleto, Zumbi e Necromante nas noites 15/30/45 e do Lich por aparição a partir da 15; talentos de stat multiplicam o valor final; registro mostra os talentos que disparam; save v27 (v0.3.19) | Concluído | [#50](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/50) |
-| Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20) | Em revisão | [#51](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/51) |
+| Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20) | Concluído | [#51](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/51) |
+| Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura; preço dos pratos em ouro (±1g por raridade), chance pela conta total e ouro com fração, save v28 (v0.3.21) | Em revisão | [#52](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -87,6 +88,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Preço do cardápio (Luca, 2026-12-25):** em ouro (±1g, um preço por raridade, de metade ao dobro do recomendado, ±5g a partir de 20g); chance de entrar pelo preço cobrado e, no pedido de prato + bebida, pela conta total (por enquanto); ouro das vendas guarda a fração.
 - **Bloco 5, inimigos novos (2026-12-25):** Carniçal na noite 12 (sem talento até a 15), Espectro na 16 (raro na 25), Cavaleiro da Morte na 20, Abominação na 22, stats da proposta; XP = 10 × custo, ouro 3/5/10; Abominação dá o mesmo que o Lich; Intangível evita golpes e habilidades, não sangramento; um chefe por noite, alternando da 22 em diante (Abominação evolui nas 32/42/52); os dois chefes podem vir equipados. Escala dos inimigos 7%/noite (antes 10%), escolhida após testes do bot.
 - **Bloco 5, talentos de vilão (2026-12-25):** talentos de Esqueleto, Zumbi, Necromante e Lich com os números da proposta; o Lich conta aparições a partir da noite 15 (poderes nas 17, 27 e 37 quando alternar com a Abominação); invocados também têm os talentos; o registro mostra os talentos que disparam; a Legião conta os outros Esqueletos vivos, inclusive invocados.
 - **Bloco 5, equipamentos dos inimigos (2026-12-25):** bônus do item vestido multiplicado pela escala da noite (como o dos heróis pelos níveis); itens depois da noite 20 (+1%/noite por slot, até 40%, escolhido pelo Luca após testes do bot); o Lich também pode vir equipado.

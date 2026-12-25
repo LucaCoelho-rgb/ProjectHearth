@@ -21,7 +21,9 @@ export function TavernTab({ snapshot, dispatch }: TabProps) {
           key={section}
           menu={selectMenu(snapshot, config, section)}
           onSetSlot={(slotIndex, recipeId) => dispatch({ type: 'setMenuSlot', slotIndex, recipeId, section })}
-          onSetPrice={(slotIndex, priceFactor) => dispatch({ type: 'setMenuPrice', slotIndex, priceFactor, section })}
+          onSetPrice={(slotIndex, rarity, price) =>
+            dispatch({ type: 'setMenuPrice', slotIndex, rarity, price, section })
+          }
         />
       ))}
       <SalonPanel tavern={selectTavern(snapshot, config)} />

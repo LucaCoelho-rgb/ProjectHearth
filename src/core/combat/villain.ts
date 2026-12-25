@@ -1,5 +1,6 @@
 /** Talentos de vilão (Bloco 5): quais o inimigo tem na noite e os efeitos deles. */
 import type { EnemyId, VillainEffect } from '../../data/enemies';
+import type { StatModifier } from '../stats';
 import type { CombatTables, Combatant } from './types';
 import { bossAt } from './wave';
 
@@ -31,6 +32,18 @@ export function villainTalentsAt(
 export function villainEffects(u: VillainHolder, tables: Pick<CombatTables, 'enemies'>): VillainEffect[] {
   if (u.side !== 'enemy' || u.enemyId === null || u.talents.length === 0) return [];
   return tables.enemies[u.enemyId].talents.filter((t) => u.talents.includes(t.id)).map((t) => t.effect);
+}
+
+/** Talentos de stat da noite como multiplicadores do valor final (+20% de ATQ vale +20% em qualquer noite). */
+export function villainStatMods(
+  enemyId: EnemyId,
+  night: number,
+  tables: Pick<CombatTables, 'enemies' | 'combat'>,
+): StatModifier[] {
+  const talents = villainTalentsAt(enemyId, night, tables);
+  return villainEffects({ side: 'enemy', enemyId, talents }, tables).flatMap((e) =>
+    e.kind === 'stat' ? [{ source: 'talento', stat: e.stat, multiplier: 1 + e.percent }] : [],
+  );
 }
 
 /** Primeiro efeito do tipo pedido, com o nome do talento. */

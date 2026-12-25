@@ -86,6 +86,9 @@ export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack
     target.charge = 0;
     target.shield = 0;
     target.regen = null;
+    // Efeitos negativos acabam na queda: o herói revivido volta limpo.
+    target.weaken = null;
+    target.healCut = null;
     log(ctx, { kind: 'down', actor: target.name });
   }
 }

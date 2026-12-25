@@ -8,6 +8,7 @@ import { tavernDamageFactor } from '../upgrades';
 import { EPS } from '../guards';
 import type { CombatState, CombatTables, Combatant, NightReport } from './types';
 import { alive, druidForm, isDruid } from './units';
+import { villainStatMods } from './villain';
 import { enemyStats, rollWave, spawnInterval, waveCleared } from './wave';
 
 /** Monta o combate da noite com a equipe viva e a onda sorteada. */
@@ -142,7 +143,16 @@ export function dawnHits(
   if (!(fraction > 0) || survivors === 0) return { survivors, damage: 0 };
   let attack = 0;
   for (const e of living) attack += e.attack;
-  for (const p of c.pending) attack += enemyStats(p.enemyId, p.rarity, c.night, config).attack;
+  // Quem ficou na fila não sorteou Potencial nem itens, mas já tem os talentos da noite.
+  for (const p of c.pending)
+    attack += enemyStats(
+      p.enemyId,
+      p.rarity,
+      c.night,
+      config,
+      undefined,
+      villainStatMods(p.enemyId, c.night, config),
+    ).attack;
   const raw = attack * fraction * tavernDamageFactor(s.upgrades, config);
   return { survivors, damage: Math.min(s.defense.tavernHp, raw) };
 }

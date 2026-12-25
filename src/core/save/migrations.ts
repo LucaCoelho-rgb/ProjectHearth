@@ -15,6 +15,7 @@ import { SCHEMA_VERSION } from '../state';
 import { createMenu, createTavern } from '../tavern';
 import { createUpgrades } from '../upgrades';
 import { fitToBalance } from './fit';
+import { pricesInGold } from './menuPrices';
 import { saveFileSchema } from './schema';
 import type { LoadResult, SaveFile } from './types';
 
@@ -40,6 +41,7 @@ import type { LoadResult, SaveFile } from './types';
  * 24 → 25 (v0.3.17): combatentes de uma noite em andamento com `potential` null.
  * 25 → 26 (v0.3.18): combatentes de uma noite em andamento com `gear` 0.
  * 26 → 27 (v0.3.19): combatentes de uma noite em andamento com `healCut` null e `summons` 0.
+ * 27 → 28 (v0.3.21): preço em % do cardápio vira o preço em ouro que já era cobrado, por raridade.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -401,6 +403,7 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     // v0.3.19: combatentes de uma noite em andamento ganham `healCut` null e `summons` 0 (talentos de vilão).
     return patchCombatants(data, 27, { healCut: null, summons: 0 });
   },
+  27: pricesInGold,
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

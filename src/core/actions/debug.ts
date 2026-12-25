@@ -19,7 +19,6 @@ export const debugActions = {
       state: {
         ...state,
         resources: { ...state.resources, gold: state.resources.gold + amount },
-        stats: { ...state.stats, totalGold: state.stats.totalGold + amount },
       },
     };
   },

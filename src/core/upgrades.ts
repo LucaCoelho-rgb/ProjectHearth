@@ -63,13 +63,16 @@ export function damagePenalty(
   return 1 - config.maxPenalty * lost;
 }
 
-/** Ouro recebido por uma venda depois da penalidade (mínimo 1). */
+/** Arredonda para centésimos: guarda a fração do ouro sem acumular erro de ponto flutuante. */
+export const roundGold = (gold: number): number => Math.round(gold * 100) / 100;
+
+/** Ouro recebido por uma venda com relíquias e penalidade. Fica com a fração, senão preços vizinhos renderiam igual. */
 export function penalizedPrice(
   price: number,
   defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
   config: TavernUpgradeConfig,
 ): number {
-  return Math.max(1, Math.round(price * config.saleMultiplier * damagePenalty(defense, config)));
+  return roundGold(price * config.saleMultiplier * damagePenalty(defense, config));
 }
 
 /** Configuração com os efeitos de upgrades e da penalidade aplicados (usada no `step`). */

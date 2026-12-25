@@ -5,7 +5,7 @@ import type { Rng } from '../rng';
 import { talentBonuses, type TalentBonuses } from '../talents';
 import type { HeroClassId } from '../../data/heroes';
 import type { CombatTables, Combatant, DruidForm, WaveEntry } from './types';
-import { villainEffects, villainTalentsAt } from './villain';
+import { villainStatMods, villainTalentsAt } from './villain';
 import { enemyPotentialConfig, enemyStats } from './wave';
 
 export { EPS } from '../guards';
@@ -99,13 +99,9 @@ export function makeEnemy(
   const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
   const gear = summoned ? [] : rollEnemyGear(night, w.rarity, rng, tables);
   const talents = villainTalentsAt(w.enemyId, night, tables);
-  // Talentos de stat multiplicam o valor final: +20% de ATQ vale +20% em qualquer noite.
-  const talentMods = villainEffects({ side: 'enemy', enemyId: w.enemyId, talents }, tables).flatMap((e) =>
-    e.kind === 'stat' ? [{ source: 'talento', stat: e.stat, multiplier: 1 + e.percent }] : [],
-  );
   const st = enemyStats(w.enemyId, w.rarity, night, tables, potential, [
     ...equipmentModifiers(Object.fromEntries(gear.map((g) => [tables.gear[g.itemId].slot, g])), tables),
-    ...talentMods,
+    ...villainStatMods(w.enemyId, night, tables),
   ]);
   const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
   return {

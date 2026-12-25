@@ -3,6 +3,8 @@ import { SIMULATION } from '../data/simulation';
 import type { HeroClassId } from '../data/heroes';
 import { bossAt } from './combat/wave';
 import {
+  dawnHits,
+  enemyStats,
   makeEnemy,
   mitigate,
   resolveCombatEvent,
@@ -231,5 +233,40 @@ describe('inimigos novos', () => {
     expect(drop(['ninhada'])).toBe(5);
     const crowd = Array.from({ length: 5 }, (_, i) => enemy('esqueleto', { uid: 10 + i }));
     expect(drop(['ninhada'], crowd)).toBe(SIMULATION.combat.maxEnemies - 5);
+  });
+});
+
+describe('correções da auditoria v0.3.20', () => {
+  it('Garras esquivadas pelo Espectro não deixam sangramento', () => {
+    const spec = enemy('espectro');
+    const s0 = heroes(fight(['paladino', 'druida'], [spec]), (_, i) =>
+      i === 1 ? { bar: 1, charge: 99, form: 'tigre' } : { bar: 0 },
+    );
+    const dodged = resolveCombatEvent(s0, SIMULATION, fixedRng(0.1));
+    expect(dodged.defense.combat!.log.at(-1)!.kind).toBe('dodge');
+    expect(dodged.defense.combat!.enemies[0]!.bleed).toBeNull();
+  });
+
+  it('herói que cai perde Definhar e corte de cura (volta limpo se reviver)', () => {
+    const z = enemy('zumbi', { bar: 1, charge: 0, attack: 9999 });
+    const s0 = heroes(fight(['paladino'], [z]), () => ({
+      hp: 1,
+      weaken: { reduction: 0.15, left: 5 },
+      healCut: { reduction: 0.3, left: 5 },
+    }));
+    const pal = resolveCombatEvent(s0, SIMULATION, fixedRng(0.5)).defense.combat!.heroes[0]!;
+    expect(pal.hp).toBe(0);
+    expect(pal.weaken).toBeNull();
+    expect(pal.healCut).toBeNull();
+  });
+
+  it('no amanhecer, inimigo da fila bate com os talentos de stat da noite', () => {
+    const s0 = fight(['paladino'], []);
+    const c = { ...s0.defense.combat!, pending: [{ enemyId: 'esqueleto' as const, rarity: 'comum' as const, in: 5 }] };
+    const base = enemyStats('esqueleto', 'comum', 50, SIMULATION).attack;
+    // Ossos Afiados (+20% ATQ), com o arredondamento dos stats.
+    const ratio = dawnHits(c, s0, SIMULATION).damage / (base * SIMULATION.combat.dawnSurvivorHit);
+    expect(ratio).toBeGreaterThan(1.15);
+    expect(ratio).toBeLessThan(1.25);
   });
 });

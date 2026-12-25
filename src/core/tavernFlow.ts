@@ -8,7 +8,7 @@ import type { Rng } from './rng';
 import { attendants, capacity, customerInterval, occupancy, servingTickets } from './service';
 import type { GameState } from './state';
 import { resolveArrival, type Diner, type TavernState } from './tavern';
-import { penalizedPrice } from './upgrades';
+import { penalizedPrice, roundGold } from './upgrades';
 
 /** Senhas sendo atendidas agora (clientes e heróis). */
 export function servingNow(s: GameState, config: SimulationConfig): Set<number> {
@@ -55,15 +55,15 @@ export function resolveDinerEvent(s: GameState, index: number, config: Simulatio
   const paid = penalizedPrice(diner.price, s.defense, config.tavern);
   return {
     ...s,
-    resources: { ...s.resources, gold: s.resources.gold + paid },
+    resources: { ...s.resources, gold: roundGold(s.resources.gold + paid) },
     tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== index) },
     // Cada item vendido (prato ou bebida) conta 1 de reputação.
     reputation: recordSales(s.reputation, diner.items.length),
     stats: {
       ...s.stats,
       customersServed: s.stats.customersServed + 1,
-      goldEarned: s.stats.goldEarned + paid,
-      totalGold: s.stats.totalGold + paid,
+      goldEarned: roundGold(s.stats.goldEarned + paid),
+      totalGold: roundGold(s.stats.totalGold + paid),
     },
   };
 }

@@ -113,15 +113,14 @@ describe('quem aparece', () => {
   it('cardápio com tags puxa as classes que gostam delas', () => {
     let inv = createInventory(SIMULATION.inventory);
     inv = addItem(inv, 'carne_cozida_fina', 'incomum', 1, SIMULATION.inventory).inventory;
-    const tags = menuTags(inv, [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }, null], SIMULATION);
+    const tags = menuTags(inv, [{ recipeId: 'carne_cozida_fina', prices: {} }, null], SIMULATION);
     expect([...tags]).toEqual(['picante']);
     const w = Object.fromEntries(classWeights(tags, SIMULATION).map((x) => [x.value, x.weight]));
     const bonus = 1 + SIMULATION.heroes.tagWeightBonus;
     expect(w).toEqual({ barbaro: bonus, druida: 1, sacerdote: 1, paladino: bonus });
     // Sem estoque, a tag não conta.
     expect(
-      menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', priceFactor: 1 }], SIMULATION)
-        .size,
+      menuTags(createInventory(SIMULATION.inventory), [{ recipeId: 'carne_cozida_fina', prices: {} }], SIMULATION).size,
     ).toBe(0);
   });
 
@@ -160,8 +159,8 @@ describe('visita', () => {
       ],
     };
     const menu = [
-      { recipeId: 'salada_frutas' as const, priceFactor: 1 },
-      { recipeId: 'bife_temperado' as const, priceFactor: 1.5 },
+      { recipeId: 'salada_frutas' as const, prices: {} },
+      { recipeId: 'bife_temperado' as const, prices: { comum: 9 } },
     ];
     const r = seatWaitingHeroes(heroes, inv, menu, SIMULATION, 7, 3);
     // Pegou o prato: entra na fila de atendimento com a próxima senha.
@@ -181,7 +180,7 @@ describe('visita', () => {
     let s: GameState = { ...createInitialState(4), isPaused: false };
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 1, SIMULATION.inventory).inventory;
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
-    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 2 }); // cliente quase nunca entra
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 12 }); // cliente quase nunca entra
     s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
     s = step(s, 15, SIMULATION);
     expect(s.heroes.visitors[0]).toMatchObject({ status: 'ordered', hero: { classId: 'druida' } });

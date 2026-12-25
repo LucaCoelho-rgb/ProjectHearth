@@ -194,15 +194,15 @@ describe('save', () => {
       { ...st, inventory: slot({ itemId: 'pao', rarity: 'comum', quantity: 1 }) },
       { ...st, stats: { itemsCollected: 0 } },
       { ...st, knownRecipes: ['pudim'] },
-      { ...st, menu: [{ recipeId: 'bife_temperado', priceFactor: -3 }, null] },
+      { ...st, menu: [{ recipeId: 'bife_temperado', prices: { comum: -3 } }, null] },
       {
         ...st,
         menu: [
-          { recipeId: 'bife_temperado', priceFactor: 1 },
-          { recipeId: 'bife_temperado', priceFactor: 1 },
+          { recipeId: 'bife_temperado', prices: {} },
+          { recipeId: 'bife_temperado', prices: {} },
         ],
       },
-      { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', priceFactor: 1 }, null] },
+      { ...st, knownRecipes: [], menu: [{ recipeId: 'bife_temperado', prices: {} }, null] },
       { ...st, tavern: { nextCustomerIn: -1, diners: [] } },
       { ...st, kitchen: { queue: [], timeMultiplier: 0 } },
       {
@@ -462,7 +462,7 @@ describe('save antigo depois de um rebalanceamento', () => {
 
   it('cardápio, preço, upgrades e relíquias ficam dentro dos limites atuais', () => {
     const s = createInitialState();
-    const entry = { recipeId: 'bife_temperado', priceFactor: 99 } as const;
+    const entry = { recipeId: 'bife_temperado', prices: { comum: 99 } } as const;
     const loaded = load({
       ...s,
       menu: [null, null, entry],
@@ -470,9 +470,36 @@ describe('save antigo depois de um rebalanceamento', () => {
       upgrades: { ...s.upgrades, muralhas: 99 },
       meta: { ...s.meta, relics: { tomo_veterano: 99 } },
     });
-    expect(loaded.menu).toEqual([null, { ...entry, priceFactor: SIMULATION.menu.priceFactor.max }]);
+    expect(loaded.menu).toEqual([null, { ...entry, prices: { comum: 12 } }]);
     expect(loaded.drinkMenu).toEqual(s.drinkMenu);
     expect(loaded.upgrades.muralhas).toBe(SIMULATION.upgrades.muralhas.maxLevel);
     expect(loaded.meta.relics).toEqual({ tomo_veterano: SIMULATION.relics.tomo_veterano.maxLevel });
+  });
+});
+
+describe('save v28', () => {
+  it('preço em % do cardápio vira o preço em ouro que já era cobrado', () => {
+    const s = createInitialState();
+    const old = {
+      schemaVersion: 27,
+      savedAt: 0,
+      state: {
+        ...s,
+        schemaVersion: 27,
+        knownRecipes: ['bife_temperado', 'file_especiarias', 'cerveja'],
+        menu: [
+          { recipeId: 'bife_temperado', priceFactor: 1 },
+          { recipeId: 'file_especiarias', priceFactor: 0.5 },
+        ],
+        drinkMenu: [{ recipeId: 'cerveja', priceFactor: 0.9 }],
+      },
+    };
+    const r = migrate(old);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.menu).toEqual([
+      { recipeId: 'bife_temperado', prices: {} },
+      { recipeId: 'file_especiarias', prices: { raro: 13, epico: 20 } },
+    ]);
+    expect(r.save.state.drinkMenu).toEqual([{ recipeId: 'cerveja', prices: {} }]); // 3,6g já era cobrado como 4g
   });
 });

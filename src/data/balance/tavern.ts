@@ -8,8 +8,10 @@ export const MENU: MenuConfig = {
   slots: 2,
   // Seção de bebidas do cardápio (v0.2.12).
   drinkSlots: 1,
-  // Preço = recomendado × fator; o jogador ajusta de 50% a 200% em passos de 10%.
-  priceFactor: { min: 0.5, max: 2, step: 0.1, default: 1 },
+  // O jogador ajusta o preço em ouro (±1g), de metade ao dobro do recomendado.
+  priceFactor: { min: 0.5, max: 2 },
+  // Pratos caros ganham também botões de ±5g.
+  bigStep: { amount: 5, fromPrice: 20 },
 };
 
 export const CUSTOMERS: CustomerConfig = {

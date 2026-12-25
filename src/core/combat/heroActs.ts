@@ -82,7 +82,8 @@ function regenerate(ctx: Ctx, u: Combatant, special: SpecialOf<'forma'>): boolea
 function claws(ctx: Ctx, u: Combatant, target: Combatant, special: SpecialOf<'forma'>): boolean {
   const { name, bleed, seconds } = special.tiger;
   const dmg = hitEnemy(ctx, u, target, effectiveStats(u, ctx.tables).attack, name);
-  if (alive(target)) {
+  // Golpe esquivado (Intangível) não deixa sangramento.
+  if (dmg > 0 && alive(target)) {
     const rest = target.bleed ? target.bleed.perSecond * target.bleed.left : 0;
     target.bleed = { perSecond: (rest + dmg * bleed) / seconds, left: seconds };
   }

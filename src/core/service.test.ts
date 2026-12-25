@@ -28,7 +28,7 @@ const open = (bifes = 10): GameState => {
   let s: GameState = { ...createInitialState(1), isPaused: false };
   s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', bifes, SIMULATION.inventory).inventory;
   s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
-  s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 });
+  s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 3 });
   s.heroes = { ...s.heroes, nextHeroIn: 1000 };
   return s;
 };
@@ -141,8 +141,8 @@ describe('cardápio de bebidas', () => {
     );
     expect(wrong2.ok === false && wrong2.error).toBe('wrong-section');
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'cerveja', section: 'drink' });
-    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 1.5, section: 'drink' });
-    expect(s.drinkMenu).toEqual([{ recipeId: 'cerveja', priceFactor: 1.5 }]);
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 6, section: 'drink' });
+    expect(s.drinkMenu).toEqual([{ recipeId: 'cerveja', prices: { comum: 6 } }]);
     expect(s.menu).toEqual([null, null]);
   });
 });

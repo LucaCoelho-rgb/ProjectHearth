@@ -3,7 +3,7 @@ import { CUSTOMERS } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
 import { RECIPES } from '../data/recipes';
 import { addItem, countItem, createInventory } from './inventory';
-import { dishPrice, entryChance, resolveArrival, type Menu } from './tavern';
+import { clampPrice, dishPrice, entryChance, resolveArrival, type Menu } from './tavern';
 import { fixedRng } from './test-utils';
 
 const withDishes = () => {
@@ -29,17 +29,24 @@ describe('chance de entrar', () => {
     for (const f of [0.5, 0.8, 0.9, 1.1, 1.2, 1.5, 2]) expect(value(f)).toBeLessThan(value(1));
   });
 
-  it('preço cobrado = recomendado × fator, arredondado, mínimo 1', () => {
-    expect(dishPrice(RECIPES.bife_temperado, 'comum', 1)).toBe(6);
-    expect(dishPrice(RECIPES.bife_temperado, 'comum', 1.5)).toBe(9);
-    expect(dishPrice(RECIPES.file_especiarias, 'epico', 0.5)).toBe(20);
+  it('preço cobrado = o escolhido para a raridade; sem escolha, o recomendado', () => {
+    expect(dishPrice(RECIPES.bife_temperado, 'comum', { prices: {} })).toBe(6);
+    expect(dishPrice(RECIPES.file_especiarias, 'epico', { prices: { epico: 45 } })).toBe(45);
+    expect(dishPrice(RECIPES.file_especiarias, 'raro', { prices: { epico: 45 } })).toBe(25);
+  });
+
+  it('preço fica entre metade e o dobro do recomendado, em ouro inteiro', () => {
+    const clamp = (p: number, rec: number) => clampPrice(p, rec, SIMULATION.menu);
+    expect([clamp(0, 4), clamp(5, 4), clamp(99, 4)]).toEqual([2, 5, 8]);
+    expect([clamp(0, 25), clamp(99, 25)]).toEqual([13, 50]);
+    expect(clamp(0, 1)).toBe(1);
   });
 });
 
 describe('cliente na porta', () => {
   const menu: Menu = [
-    { recipeId: 'bife_temperado', priceFactor: 1 },
-    { recipeId: 'salada_frutas', priceFactor: 2 },
+    { recipeId: 'bife_temperado', prices: {} },
+    { recipeId: 'salada_frutas', prices: { comum: 10, incomum: 20 } },
   ];
   const noDrinks: Menu = [null];
   const order = (itemId: string, rarity: string, price: number) => ({
@@ -82,8 +89,8 @@ describe('cliente na porta', () => {
     inv = addItem(inv, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
     inv = addItem(inv, 'file_especiarias', 'raro', 2, SIMULATION.inventory).inventory;
     const two: Menu = [
-      { recipeId: 'bife_temperado', priceFactor: 1 },
-      { recipeId: 'file_especiarias', priceFactor: 1 },
+      { recipeId: 'bife_temperado', prices: {} },
+      { recipeId: 'file_especiarias', prices: {} },
     ];
     // Pesos 6 e 25 (total 31): 0,19 × 31 = 5,9 → Bife; 0,2 × 31 = 6,2 → Filé.
     expect(resolveArrival(inv, two, noDrinks, SIMULATION, fixedRng(0.19, 0)).diner?.items[0]?.itemId).toBe(
@@ -109,8 +116,8 @@ describe('cliente na porta', () => {
 });
 
 describe('bebidas no pedido', () => {
-  const dishes: Menu = [{ recipeId: 'bife_temperado', priceFactor: 1 }, null];
-  const drinks: Menu = [{ recipeId: 'cerveja', priceFactor: 1 }];
+  const dishes: Menu = [{ recipeId: 'bife_temperado', prices: {} }, null];
+  const drinks: Menu = [{ recipeId: 'cerveja', prices: {} }];
   const stock = () => {
     let i = createInventory(SIMULATION.inventory);
     i = addItem(i, 'bife_temperado', 'comum', 2, SIMULATION.inventory).inventory;
@@ -138,14 +145,14 @@ describe('bebidas no pedido', () => {
     expect(items(resolveArrival(i, dishes, drinks, SIMULATION, fixedRng(0, 0)))).toEqual(['cerveja']);
   });
 
-  it('pedido duplo: chance de entrar = média das chances dos itens', () => {
-    const cheapBeer: Menu = [{ recipeId: 'cerveja', priceFactor: 2 }];
-    // Bife a 100% (60%) + Cerveja a 200% (≈22,1%): média ≈ 41%.
-    const mean = (0.6 + 0.6 * Math.exp(-1)) / 2;
-    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, mean - 0.01)).outcome).toBe(
+  it('pedido duplo: chance de entrar = pela conta total', () => {
+    const cheapBeer: Menu = [{ recipeId: 'cerveja', prices: { comum: 2 } }];
+    // Bife 6g + Cerveja a 2g (recomendado 4g): conta de 8g sobre 10g.
+    const chance = 0.6 * Math.exp(-(8 / 10 - 1));
+    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, chance - 0.01)).outcome).toBe(
       'entered',
     );
-    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, mean + 0.01)).outcome).toBe(
+    expect(resolveArrival(stock(), dishes, cheapBeer, SIMULATION, fixedRng(0.9, 0, 0, chance + 0.01)).outcome).toBe(
       'declined',
     );
   });

@@ -54,8 +54,14 @@ export type GameAction =
   | { type: 'repairTavern'; fraction: number }
   /** Põe uma receita conhecida num slot do cardápio (ou esvazia com `null`). */
   | { type: 'setMenuSlot'; slotIndex: number; recipeId: RecipeId | null; section?: KitchenQueueId | undefined }
-  /** Ajusta o fator de preço do slot (1 = preço recomendado). */
-  | { type: 'setMenuPrice'; slotIndex: number; priceFactor: number; section?: KitchenQueueId | undefined }
+  /** Muda o preço em ouro do prato do slot numa raridade (limitado à faixa do cardápio). */
+  | {
+      type: 'setMenuPrice';
+      slotIndex: number;
+      rarity: RarityId;
+      price: number;
+      section?: KitchenQueueId | undefined;
+    }
   /** Nova partida: a run recomeça do zero e o meta (prestígio, relíquias, recordes) fica. */
   /** `seed` fixa a semente da nova run (painel de debug); sem ela, deriva da atual. */
   | { type: 'newRun'; seed?: number | undefined }
@@ -115,6 +121,7 @@ export type ActionErrorCode =
   | 'nothing-to-repair'
   | 'defeated'
   | 'invalid-menu-slot'
+  | 'invalid-price'
   | 'already-on-menu'
   | 'wrong-section'
   | 'talent-unavailable'

@@ -3,11 +3,13 @@
  * de preço), para um rebalanceamento não invalidar os saves existentes.
  */
 import { INVENTORY, MENU } from '../../data/balance';
+import type { RarityId } from '../../data/rarities';
+import { RECIPES } from '../../data/recipes';
 import { RELICS, type RelicId } from '../../data/relics';
 import { UPGRADES, UPGRADE_IDS } from '../../data/upgrades';
 import { relicBonus } from '../relics';
 import type { GameState } from '../state';
-import type { Menu } from '../tavern';
+import { clampPrice, type Menu, type MenuEntry } from '../tavern';
 
 /** Completa com slots vazios, ou tira os vazios do fim. O que está ocupado fica, mesmo se passar de `count`. */
 function fitSlots<T>(slots: readonly (T | null)[], count: number): (T | null)[] {
@@ -22,10 +24,17 @@ function fitSlots<T>(slots: readonly (T | null)[], count: number): (T | null)[] 
 }
 
 function fitMenu(menu: Menu, count: number): Menu {
-  const { min, max } = MENU.priceFactor;
   return fitSlots(menu, count)
     .slice(0, count)
-    .map((e) => e && { ...e, priceFactor: Math.min(max, Math.max(min, e.priceFactor)) });
+    .map((e) => {
+      if (!e) return e;
+      const prices: MenuEntry['prices'] = {};
+      for (const [r, recommended] of Object.entries(RECIPES[e.recipeId].recommendedPrice) as [RarityId, number][]) {
+        const price = e.prices[r];
+        if (price !== undefined) prices[r] = clampPrice(price, recommended, MENU);
+      }
+      return { ...e, prices };
+    });
 }
 
 export function fitToBalance(state: GameState): GameState {

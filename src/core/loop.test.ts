@@ -44,7 +44,7 @@ describe('step', () => {
     let s = running(0);
     s.heroes.guaranteedDone = true;
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 10, SIMULATION.inventory).inventory;
-    s.menu = [{ recipeId: 'bife_temperado', priceFactor: 0.5 }, null];
+    s.menu = [{ recipeId: 'bife_temperado', prices: { comum: 3 } }, null];
     const noHeroes = { ...SIMULATION, heroes: { ...SIMULATION.heroes, arrivalChance: 0 } };
     s = step(s, 59, noHeroes);
     expect(s.stats.customersServed).toBeGreaterThan(0);
@@ -359,7 +359,7 @@ describe('clientes', () => {
     expect(countItem(s.inventory, 'bife_temperado')).toBe(1);
     expect(s.stats.dishesCooked).toBe(1);
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
-    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 }); // 95% de chance
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 3 }); // 95% de chance
     // O 1º cliente também chega aos 15s e levaria o único Bife: aqui ele atrasa.
     s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
     // O herói garantido (Druída, gosta de terroso) chega aos 15s e come o Bife.
@@ -378,7 +378,7 @@ describe('clientes', () => {
     s.isPaused = false;
     s.inventory = addItem(s.inventory, 'bife_temperado', 'comum', 5, SIMULATION.inventory).inventory;
     s = act(s, { type: 'setMenuSlot', slotIndex: 0, recipeId: 'bife_temperado' });
-    s = act(s, { type: 'setMenuPrice', slotIndex: 0, priceFactor: 0.5 });
+    s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 3 });
     s.heroes.nextHeroIn = 1000; // sem herói ocupando o taverneiro
     s = step(s, 14.9, SIMULATION);
     expect(s.stats.customersPassed).toBe(0);

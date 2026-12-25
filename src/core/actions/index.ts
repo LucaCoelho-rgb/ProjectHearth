@@ -17,7 +17,6 @@ import { tavernActions } from './tavern';
 import type { ActionHandler, ActionHandlers, ActionResult, GameAction } from './types';
 
 export * from './types';
-export { clampPriceFactor } from './menu';
 
 /** O TypeScript confere que toda ação tem exatamente uma função. */
 const HANDLERS: ActionHandlers = {

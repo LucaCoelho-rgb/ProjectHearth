@@ -6,7 +6,7 @@ import type { HeroVisitor, HeroesState } from './types';
 import type { SimulationConfig } from '../loop';
 import type { Rng } from '../rng';
 import type { GameState } from '../state';
-import { penalizedPrice } from '../upgrades';
+import { penalizedPrice, roundGold } from '../upgrades';
 import { recordSale } from '../reputation';
 import { capacity, occupancy } from '../service';
 
@@ -86,9 +86,13 @@ function payMeal(s: GameState, v: HeroVisitor, config: SimulationConfig): GameSt
   const paid = penalizedPrice(v.price, s.defense, config.tavern);
   return {
     ...s,
-    resources: { ...s.resources, gold: s.resources.gold + paid },
+    resources: { ...s.resources, gold: roundGold(s.resources.gold + paid) },
     reputation: recordSale(s.reputation),
-    stats: { ...s.stats, goldEarned: s.stats.goldEarned + paid, totalGold: s.stats.totalGold + paid },
+    stats: {
+      ...s.stats,
+      goldEarned: roundGold(s.stats.goldEarned + paid),
+      totalGold: roundGold(s.stats.totalGold + paid),
+    },
   };
 }
 

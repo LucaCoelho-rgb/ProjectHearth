@@ -55,7 +55,7 @@ const kitchen = z.object({
 
 const menuEntry = z.object({
   recipeId,
-  priceFactor: z.number().positive(),
+  prices: z.partialRecord(rarity, z.int().min(1)),
 });
 
 const tavern = z.object({
@@ -220,9 +220,9 @@ const stats = z.object({
   customersPassed: nonNegativeInt,
   customersServed: nonNegativeInt,
   customersTurnedAway: nonNegativeInt,
-  goldEarned: nonNegativeInt,
+  goldEarned: nonNegative,
   dishesCooked: nonNegativeInt,
-  totalGold: nonNegativeInt,
+  totalGold: nonNegative,
   enemiesDefeated: nonNegativeInt,
   bossesDefeated: nonNegativeInt,
   heroesRecruited: nonNegativeInt,
