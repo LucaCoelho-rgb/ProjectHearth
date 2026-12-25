@@ -51,8 +51,10 @@ export interface TalentTreeView {
   pointsFree: number;
   /** Nível em que vem o próximo ponto. */
   nextPointLevel: number;
+  /** Níveis para ganhar cada ponto. */
+  levelsPerPoint: number;
   paths: TalentPathView[];
-  respec: { cost: number; canRespec: boolean; blocker: 'night' | 'gold' | 'none-learned' | null };
+  respec: { cost: number; costPerPoint: number; canRespec: boolean; blocker: 'night' | 'gold' | 'none-learned' | null };
 }
 
 /** Árvore de talentos de um herói da equipe (null se ele não está na equipe). */
@@ -75,6 +77,7 @@ export function selectTalentTree(state: GameSnapshot, config: SimulationConfig, 
     pointsEarned: earned,
     pointsFree: talentPointsFree(hero, catalog),
     nextPointLevel: (earned + 1) * catalog.rules.levelsPerPoint,
+    levelsPerPoint: catalog.rules.levelsPerPoint,
     paths: classPaths(hero.classId, catalog).map((path) => {
       const spent = pointsInPath(hero, path.id, catalog);
       const defs = Object.values(catalog.list).filter((t) => t.path === path.id);
@@ -109,6 +112,11 @@ export function selectTalentTree(state: GameSnapshot, config: SimulationConfig, 
         }),
       };
     }),
-    respec: { cost, canRespec: respecBlocker === null, blocker: respecBlocker },
+    respec: {
+      cost,
+      costPerPoint: catalog.rules.respecGoldPerPoint,
+      canRespec: respecBlocker === null,
+      blocker: respecBlocker,
+    },
   };
 }

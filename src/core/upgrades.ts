@@ -118,13 +118,26 @@ export function repairAmount(defense: Pick<DefenseState, 'tavernHp' | 'tavernMax
   return Math.min(lost, Math.ceil(defense.tavernMaxHp * fraction - 1e-9));
 }
 
-/** Custo do reparo de `amount` HP. */
+/**
+ * Custo do reparo de `amount` HP, cobrado no menor passo de reparo: cada passo fica mais barato
+ * porque a taverna já está mais inteira. Assim "Reparar tudo" custa o mesmo que repetir o passo menor.
+ */
 export function repairCost(
   defense: Pick<DefenseState, 'tavernHp' | 'tavernMaxHp'>,
   amount: number,
   config: TavernUpgradeConfig,
 ): number {
-  if (!(amount > 0)) return 0;
-  const lostFraction = defense.tavernMaxHp > 0 ? 1 - defense.tavernHp / defense.tavernMaxHp : 0;
-  return Math.ceil(amount * config.repair.costPerHp * config.repairMultiplier * (1 + lostFraction) - 1e-9);
+  const { tavernMaxHp } = defense;
+  const smallest = Math.min(...config.repair.steps);
+  let hp = defense.tavernHp;
+  let left = amount;
+  let cost = 0;
+  while (left > 1e-9) {
+    const part = Math.min(left, repairAmount({ tavernHp: hp, tavernMaxHp }, smallest));
+    if (!(part > 0)) break;
+    cost += Math.ceil(part * config.repair.costPerHp * config.repairMultiplier * (2 - hp / tavernMaxHp) - 1e-9);
+    hp += part;
+    left -= part;
+  }
+  return cost;
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { HeroesView } from '../../core';
 import { HeroCard } from './HeroCard';
 import { Icon } from '../Icon';
-import { formatNumber } from '../format';
+import { formatNumber, formatPercent } from '../format';
 
 interface Props {
   heroes: HeroesView;
@@ -34,7 +34,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
         <p className="mb-2 text-xs opacity-70">
           Na virada para a noite: {heroes.upkeep.dishes} prato(s) com a tag de cada herói de pé
           {heroes.upkeep.gold > 0 ? ` e ${formatNumber(heroes.upkeep.gold)} de ouro` : ''}. Sem isso, o herói luta com
-          fome (−50% de ataque).
+          fome ({formatPercent(heroes.hungryAttackPercent)} de ataque).
         </p>
       )}
       {heroes.team.length > 1 && (
@@ -89,7 +89,9 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                       {h.dead ? (
                         <b className="text-red-700">Caído em combate: não luta até ser revivido</b>
                       ) : h.hungry ? (
-                        <b className="text-red-700">Com fome esta noite (−50% de ataque)</b>
+                        <b className="text-red-700">
+                          Com fome esta noite ({formatPercent(heroes.hungryAttackPercent)} de ataque)
+                        </b>
                       ) : h.mealCredit ? (
                         'Comeu na visita: a 1ª noite já está paga'
                       ) : (

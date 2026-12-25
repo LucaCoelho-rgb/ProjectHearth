@@ -1,6 +1,6 @@
 /** Seletores da defesa: HP e reparo da taverna, próxima onda, combate ao vivo e relatório. */
 import type { RarityId } from '../../data/rarities';
-import { damageRange, effectiveStats, type Combatant } from '../combat';
+import { damageRange, effectiveStats, waveCleared, type Combatant } from '../combat';
 import type { Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
@@ -207,7 +207,7 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
           incoming: c.pending.length,
           kills: c.kills,
           gold: c.gold,
-          won: c.enemies.length === 0 && c.pending.length === 0,
+          won: waveCleared(c),
           log: c.log.map(formatCombatLog),
         }
       : null,

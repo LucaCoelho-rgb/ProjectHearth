@@ -8,7 +8,7 @@ import { tavernDamageFactor } from '../upgrades';
 import { EPS } from '../guards';
 import type { CombatState, CombatTables, Combatant, NightReport } from './types';
 import { alive, druidForm, isDruid } from './units';
-import { enemyStats, rollWave, spawnInterval } from './wave';
+import { enemyStats, rollWave, spawnInterval, waveCleared } from './wave';
 
 /** Monta o combate da noite com a equipe viva e a onda sorteada. */
 export function startCombat(s: GameState, config: SimulationConfig): GameState {
@@ -74,7 +74,7 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
   const nextWave = rollWave(nextNight, config, rng);
   if (!c) return { ...s, defense: { ...s.defense, nextWave } };
 
-  const won = c.enemies.length === 0 && c.pending.length === 0;
+  const won = waveCleared(c);
   const dawn = dawnHits(c, s, config);
   const tavernHp = Math.max(0, s.defense.tavernHp - dawn.damage);
   const bonus = won ? config.combat.victoryGold.base + config.combat.victoryGold.perNight * c.night : 0;

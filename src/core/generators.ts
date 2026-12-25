@@ -234,33 +234,3 @@ export function completeCollection(
     itemsLost: current.itemsLost + added.lost,
   };
 }
-
-/**
- * Avança a coleta por `dtSeconds` dentro de uma única fase, com as entregas em ordem
- * cronológica entre todas as unidades (o resultado não depende do tamanho do passo).
- * O `step` do loop faz o mesmo intercalando também os eventos da taverna.
- */
-export function applyCollection(
-  current: CollectionState,
-  phase: PhaseId,
-  dtSeconds: number,
-  config: CollectionConfig,
-  rng: Rng,
-): CollectionState {
-  if (!(dtSeconds > 0)) return current;
-  let state = current;
-  let left = dtSeconds;
-  for (;;) {
-    const next = nextCollection(state.generators, phase, config.generators);
-    if (next === null || next.t > left + 1e-9) break;
-    const elapsed = Math.max(0, next.t);
-    state = { ...state, generators: elapseCollection(state.generators, phase, elapsed, config.generators) };
-    left -= elapsed;
-    state = completeCollection(state, next.id, next.index, config, rng);
-  }
-  if (state === current) {
-    const generators = elapseCollection(current.generators, phase, left, config.generators);
-    return generators === current.generators ? current : { ...current, generators };
-  }
-  return { ...state, generators: elapseCollection(state.generators, phase, left, config.generators) };
-}

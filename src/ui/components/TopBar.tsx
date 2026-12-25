@@ -21,7 +21,6 @@ export function TopBar({ clock, gold, progress, onTogglePause, onSkipToNight, on
   } disabled:cursor-not-allowed disabled:opacity-40`;
   return (
     <section
-      aria-live="polite"
       data-phase={clock.phase}
       className={`sticky top-0 z-10 rounded-b border-2 border-t-0 px-4 py-2 shadow ${
         isDay ? 'border-amber-500 bg-amber-100 text-amber-950' : 'border-indigo-400 bg-slate-800 text-slate-100'
@@ -29,8 +28,11 @@ export function TopBar({ clock, gold, progress, onTogglePause, onSkipToNight, on
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
-          <Icon name={isDay ? 'basicos/dia' : 'basicos/noite'} size={20} /> {PHASE_LABELS[clock.phase]}{' '}
-          {clock.dayNumber}
+          <Icon name={isDay ? 'basicos/dia' : 'basicos/noite'} size={20} />{' '}
+          {/* Só a troca de fase é anunciada pelo leitor de tela; o cronômetro muda a cada segundo. */}
+          <span aria-live="polite">
+            {PHASE_LABELS[clock.phase]} {clock.dayNumber}
+          </span>
           <span className="ml-2 text-base font-normal tabular-nums">
             {clock.isPaused && <span className="mr-1 text-xs font-bold">PAUSADO</span>}
             <Icon name="basicos/tempo" size={14} /> {clock.secondsRemaining}s

@@ -79,6 +79,8 @@ export interface LikedDishView {
 export interface HeroesView {
   team: TeamHeroView[];
   teamLimit: number;
+  /** Quanto a fome tira do ataque final (−0,5 = metade). */
+  hungryAttackPercent: number;
   visitors: VisitorView[];
   /** Segundos até a próxima chance de herói; null à noite. */
   nextHeroIn: number | null;
@@ -149,6 +151,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
       };
     }),
     teamLimit: config.heroes.teamLimit,
+    hungryAttackPercent: config.heroes.hungryAttackPercent,
     visitors: visitors.map((v) => {
       const fee = recruitFee(v.hero, config);
       const blocker = full ? 'team-full' : state.resources.gold < fee ? 'gold' : null;

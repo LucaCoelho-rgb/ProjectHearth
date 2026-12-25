@@ -11,6 +11,12 @@ export function formatAmount(value: number): string {
 /** Número para exibição: no máximo 1 casa decimal (mesmo formatador do registro de combate). */
 export { formatNumber } from '../core/selectors/number';
 
+/** Percentual inteiro com sinal: 0,25 → "+25%"; −0,5 → "−50%". */
+export function formatPercent(p: number): string {
+  const r = Math.round(p * 100);
+  return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`;
+}
+
 export const RESOURCE_LABELS = {
   gold: 'Ouro',
 } as const;

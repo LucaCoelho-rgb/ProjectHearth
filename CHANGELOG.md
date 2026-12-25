@@ -7,7 +7,7 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 
 ## [0.3.16] - 2026-12-25 — Proteção dos saves e correções da auditoria
-Ajustes da auditoria de código de 2026-12-24 (achados 1 a 11, pedidos por Luca). Status: registra o merge do #45.
+Ajustes da auditoria de código de 2026-12-24 (achados 1 a 20, pedidos por Luca). Status: registra o merge do #45.
 - **Save que não abre não é mais apagado:** antes de começar uma partida nova, o jogo guarda o save antigo em `hearth.save.backup`. O menu inicial avisa e tem o botão "Tentar abrir o save guardado". O hard reset apaga também essa cópia.
 - **Rebalanceamento não invalida saves:** ao carregar, `fitToBalance` (`src/core/save/fit.ts`) ajusta estoque, cardápio, preços, upgrades e relíquias aos números atuais. Itens nunca são descartados. Upgrade ou relíquia acima do nível máximo atual desce para o máximo.
 - Teste fixo com um save da v0.3.14 (`src/core/fixtures/`): se uma mudança impedir esse save de abrir, o CI falha.
@@ -18,6 +18,12 @@ Ajustes da auditoria de código de 2026-12-24 (achados 1 a 11, pedidos por Luca)
 - **Cozinha:** um prato pronto sem espaço não segura mais os outros que cabem; "tudo pronto em" considera as linhas de produção corretamente.
 - **Números na tela:** a carga da habilidade no combate usa os talentos; o XP do relatório e os preços do cardápio e do salão incluem relíquias e a perda por dano na taverna.
 - **Dispensar herói:** é recusado se o estoque não tem espaço para os itens equipados (antes, os itens se perdiam).
+- **"Reparar tudo"** custa o mesmo que repetir o reparo de 25%: do zero, 99 de ouro em vez de 120.
+- **Herói na porta:** o tempo de espera e o pernoite usam quanto falta do Dia no momento da chegada, então o resultado não depende mais do tamanho do passo da simulação.
+- **Textos com números** (fórmula da pontuação e do prestígio, fome, pontos de talento, custo de refazer) vêm do balanceamento.
+- **Leitor de tela:** a barra do topo anuncia só a troca de fase, não cada segundo.
+- Código: janela única (`Modal`) para ficha, talentos e equipamentos; uma só função para "a onda acabou" (`waveCleared`); código sem uso removido (regras antigas de cliente, `applyCollection`, `selectCustomerInterval`, "em breve" da ficha).
+- Testes para os talentos de combate que não tinham nenhum; o CI também roda `npm run build`.
 - O formato do save não mudou.
 
 ## [0.3.15] - 2026-12-24 — Regras de base dos vilões

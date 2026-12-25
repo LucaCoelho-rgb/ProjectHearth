@@ -92,11 +92,25 @@ describe('reparo e penalidade', () => {
 
     const wrecked = rich(1000);
     wrecked.defense.tavernHp = 100;
-    // 25% = 100 HP a 0,15 × 1,75; tudo = 300 HP no mesmo preço por HP.
+    // 25% = 100 HP a 0,15 × 1,75; tudo = a soma dos três passos de 25% (27 + 23 + 19).
     expect(selectDefense(wrecked, SIMULATION).repair.map((o) => [o.amount, o.cost])).toEqual([
       [100, 27],
-      [300, 79],
+      [300, 69],
     ]);
+    // "Reparar tudo" custa o mesmo que repetir o passo de 25%, também do zero e com HP máximo quebrado.
+    for (const [tavernHp, tavernMaxHp] of [
+      [0, 400],
+      [37, 450],
+    ] as const) {
+      const start = rich(1000);
+      start.defense = { ...start.defense, tavernHp, tavernMaxHp };
+      const all = act(start, { type: 'repairTavern', fraction: 1 }).state;
+      let parts = start;
+      while (parts.defense.tavernHp < tavernMaxHp) parts = act(parts, { type: 'repairTavern', fraction: 0.25 }).state;
+      expect(all.defense.tavernHp).toBe(tavernMaxHp);
+      expect(all.resources.gold).toBe(parts.resources.gold);
+    }
+    expect(repairCost({ tavernHp: 0, tavernMaxHp: 400 }, 400, SIMULATION.tavern)).toBe(99);
     const night = act(
       { ...wrecked, clock: { ...wrecked.clock, phase: 'night' } },
       { type: 'repairTavern', fraction: 1 },
@@ -170,6 +184,8 @@ describe('partida', () => {
       // ⌊√(302 ÷ 50)⌋ = 2
       prestigeGained: 2,
       prestigeBalance: 0,
+      scoreRules: SIMULATION.score,
+      prestigeRules: SIMULATION.prestige,
     });
   });
 

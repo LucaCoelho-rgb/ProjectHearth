@@ -8,7 +8,7 @@ import type { GameSnapshot } from '../state';
 import { dishPrice, entryChance } from '../tavern';
 import type { KitchenQueueId } from '../kitchen';
 import { penalizedPrice } from '../upgrades';
-import { attendants, capacity, customerInterval, occupancy, servingTickets, waiterCost } from '../service';
+import { attendants, capacity, occupancy, servingTickets, waiterCost } from '../service';
 
 export interface MenuSlotView {
   index: number;
@@ -146,9 +146,4 @@ export function selectService(state: GameSnapshot, config: SimulationConfig): Se
       state.tavern.diners.filter((d) => d.status === 'ordered').length +
       state.heroes.visitors.filter((v) => v.status === 'ordered').length,
   };
-}
-
-/** Intervalo atual entre clientes (encurtado pela reputação). */
-export function selectCustomerInterval(state: GameSnapshot, config: SimulationConfig): number {
-  return customerInterval(state.reputation.sales, config.customers);
 }

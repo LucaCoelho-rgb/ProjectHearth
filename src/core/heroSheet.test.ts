@@ -58,9 +58,7 @@ describe('ficha de stats do herói', () => {
     expect(by.nivel!.amount).toBe(0);
   });
 
-  it('todas as fontes existem; itens equipados entram como fixos', () => {
-    const lines = row(sheetFor({}), 'hp').lines;
-    expect(lines.filter((l) => !l.available)).toEqual([]);
+  it('itens equipados entram como fixos', () => {
     const equipped = sheetFor({
       potential: { hp: 0, attack: 0, defense: 0 },
       equipment: { arma: null, armadura: null, acessorio: { itemId: 'amuleto', rarity: 'comum', level: 1 } },

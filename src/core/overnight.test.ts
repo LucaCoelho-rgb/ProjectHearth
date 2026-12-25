@@ -57,6 +57,23 @@ describe('herói que chega tarde pernoita', () => {
     expect(at(25).overnight).toBe(false);
   });
 
+  it('a espera e o pernoite não dependem do tamanho do passo', () => {
+    const run = (dt: number) => {
+      let s: GameState = { ...createInitialState(4), isPaused: false };
+      s.heroes = { ...s.heroes, guaranteedDone: true, nextHeroIn: 55 };
+      s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
+      const config = { ...SIMULATION, heroes: { ...SIMULATION.heroes, arrivalChance: 1 } };
+      for (let i = 0; i < Math.round(58 / dt); i++) s = step(s, dt, config);
+      return s;
+    };
+    const small = run(0.1).heroes.visitors[0]!;
+    const big = run(58).heroes.visitors[0]!;
+    // Chegou aos 55s: faltam 5s para a noite, então pernoita.
+    expect(small.overnight).toBe(true);
+    expect(big.overnight).toBe(true);
+    expect(big.timeLeft).toBeCloseTo(small.timeLeft, 3);
+  });
+
   it('come de noite e paga, mas só pode ser recrutado de Dia', () => {
     let s = lateDay();
     s.heroes = { ...s.heroes, visitors: [guest()] };
