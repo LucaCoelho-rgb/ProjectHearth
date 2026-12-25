@@ -9,6 +9,7 @@ import { tavernDamageFactor } from '../upgrades';
 import { log, roll, type Ctx } from './context';
 import type { Combatant } from './types';
 import { alive, bonusesOf, effectiveStats, mitigate } from './units';
+import { villainEffect } from './villain';
 
 export function hitTavern(ctx: Ctx, raw: number) {
   // Reforço (upgrade) reduz o que chega à taverna.
@@ -30,11 +31,12 @@ function tavernGuardFactor(ctx: Ctx): number {
   return factor;
 }
 
-/** Cura um herói de pé, sem passar do HP máximo; devolve quanto curou. */
+/** Cura um herói de pé, sem passar do HP máximo (menos com Mordida Infecta); devolve quanto curou. */
 export function healHero(target: Combatant, amount: number): number {
   if (!alive(target) || !(amount > 0)) return 0;
   const before = target.hp;
-  target.hp = Math.min(target.maxHp, target.hp + amount);
+  const cut = target.healCut ? 1 - target.healCut.reduction : 1;
+  target.hp = Math.min(target.maxHp, target.hp + amount * cut);
   return target.hp - before;
 }
 
@@ -58,6 +60,9 @@ export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack
   target.hp = Math.max(0, target.hp - (dmg - absorbed));
   log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
   hitTavern(ctx, ((dmg * armor) / (armor + def)) * tavernGuardFactor(ctx));
+  // Mordida Infecta (talento de vilão): o herói atingido recebe menos cura por um tempo.
+  const bite = villainEffect(attacker, 'healCut', ctx.tables);
+  if (bite) target.healCut = { reduction: bite.effect.reduction, left: bite.effect.seconds };
   if (!alive(target) && b.undyingSeconds > 0 && !target.undyingUsed) {
     target.hp = 1;
     target.undyingUsed = true;
@@ -127,6 +132,15 @@ export function mostHurt(ctx: Ctx, below = 1): Combatant | null {
 /** Inimigo derrotado (golpe, sangramento ou espinhos): sai do combate, dá ouro, XP e talvez um equipamento. */
 export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-down') {
   if (!ctx.c.enemies.includes(target)) return;
+  // Remontar / Filactéria (talentos de vilão): uma vez por noite, chance de voltar com parte do HP.
+  const rise = target.undyingUsed ? null : villainEffect(target, 'rise', ctx.tables);
+  if (rise && ctx.rng() < rise.effect.chance) {
+    target.undyingUsed = true;
+    target.hp = Math.max(1, Math.round(target.maxHp * rise.effect.hp));
+    target.bleed = null;
+    log(ctx, { kind: 'rise', actor: target.name, amount: target.hp, ability: rise.name });
+    return;
+  }
   ctx.c.enemies = ctx.c.enemies.filter((e) => e !== target);
   ctx.c.kills += 1;
   ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, enemiesDefeated: ctx.s.stats.enemiesDefeated + 1 } };

@@ -3,7 +3,7 @@
  * Stats finais = base × (1 + Potencial sorteado na entrada) × bônus da raridade (mesma tabela dos
  * heróis) × escala da noite. Ver src/core/combat/wave.ts.
  */
-import type { HeroStats } from './heroes';
+import type { HeroStatId, HeroStats } from './heroes';
 import type { RarityId } from './rarities';
 
 export const ENEMY_IDS = ['esqueleto', 'zumbi', 'necromante', 'lich'] as const;
@@ -20,6 +20,33 @@ export type EnemySpecial =
    * inimigo) e recebe `reduction` a menos de dano dos golpes por `seconds` (renova, não acumula).
    */
   | { id: 'provocar'; name: string; every: number; reduction: number; seconds: number };
+
+/** Efeito de um talento de vilão (Bloco 5). */
+export type VillainEffect =
+  /** Multiplica o stat final (depois da escala da noite). */
+  | { kind: 'stat'; stat: HeroStatId; percent: number }
+  /** Ao cair, `chance` de voltar com `hp` × HP máx., uma vez por noite. */
+  | { kind: 'rise'; chance: number; hp: number }
+  /** +`perAlly` de ATQ por outro inimigo do mesmo tipo vivo em campo, até `max`. */
+  | { kind: 'legion'; perAlly: number; max: number }
+  /** O herói atingido recebe `reduction` a menos de cura por `seconds`. */
+  | { kind: 'healCut'; reduction: number; seconds: number }
+  /** A habilidade especial também cura `fraction` do HP máx. */
+  | { kind: 'specialHeal'; fraction: number }
+  /** A habilidade especial sai a cada `every` ações. */
+  | { kind: 'specialEvery'; every: number }
+  /** Uma invocação em cada `nth` é `summon`. */
+  | { kind: 'summonAlt'; nth: number; summon: EnemyId }
+  /** Os invocados (e a escolta) entram com +`percent` de HP e ATQ. */
+  | { kind: 'summonBoost'; percent: number }
+  /** A habilidade especial deixa os heróis atingidos com −`reduction` de ATQ por `seconds`. */
+  | { kind: 'specialWeaken'; reduction: number; seconds: number };
+
+export interface VillainTalent {
+  id: string;
+  name: string;
+  effect: VillainEffect;
+}
 
 export interface EnemyDef {
   id: EnemyId;
@@ -41,6 +68,11 @@ export interface EnemyDef {
   special: EnemySpecial | null;
   /** Se entrar sem nenhum outro inimigo vivo em campo, chega com este inimigo invocado na frente. */
   escortWhenAlone?: EnemyId;
+  /**
+   * Talentos de vilão, em ordem: liberados nas noites de `COMBAT.villainTalents.nights` e
+   * acumulando. Chefes liberam por aparição (ver `villainTalentsAt`).
+   */
+  talents: readonly VillainTalent[];
 }
 
 export const ENEMIES: Record<EnemyId, EnemyDef> = {
@@ -55,6 +87,11 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     gold: 1,
     xp: 10,
     special: null,
+    talents: [
+      { id: 'ossos_afiados', name: 'Ossos Afiados', effect: { kind: 'stat', stat: 'attack', percent: 0.2 } },
+      { id: 'remontar', name: 'Remontar', effect: { kind: 'rise', chance: 0.25, hp: 0.3 } },
+      { id: 'legiao', name: 'Legião', effect: { kind: 'legion', perAlly: 0.05, max: 0.25 } },
+    ],
   },
   zumbi: {
     id: 'zumbi',
@@ -67,6 +104,11 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     gold: 3,
     xp: 20,
     special: { id: 'provocar', name: 'Provocar', every: 3, reduction: 0.15, seconds: 6 },
+    talents: [
+      { id: 'carne_podre', name: 'Carne Podre', effect: { kind: 'stat', stat: 'hp', percent: 0.25 } },
+      { id: 'mordida_infecta', name: 'Mordida Infecta', effect: { kind: 'healCut', reduction: 0.3, seconds: 5 } },
+      { id: 'horda', name: 'Horda', effect: { kind: 'specialHeal', fraction: 0.1 } },
+    ],
   },
   necromante: {
     id: 'necromante',
@@ -81,6 +123,11 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     xp: 30,
     special: { id: 'invocar', name: 'Erguer os Mortos', every: 3, summon: 'esqueleto' },
     escortWhenAlone: 'esqueleto',
+    talents: [
+      { id: 'ritual_rapido', name: 'Ritual Rápido', effect: { kind: 'specialEvery', every: 2 } },
+      { id: 'erguer_zumbi', name: 'Erguer Zumbi', effect: { kind: 'summonAlt', nth: 3, summon: 'zumbi' } },
+      { id: 'elo_sombrio', name: 'Elo Sombrio', effect: { kind: 'summonBoost', percent: 0.3 } },
+    ],
   },
   lich: {
     id: 'lich',
@@ -94,5 +141,13 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     gold: 20,
     xp: 100,
     special: { id: 'nova', name: 'Nova Sombria', every: 4, power: 0.6 },
+    talents: [
+      { id: 'filacteria', name: 'Filactéria', effect: { kind: 'rise', chance: 1, hp: 0.4 } },
+      { id: 'nova_veloz', name: 'Nova Sombria a cada 3 ações', effect: { kind: 'specialEvery', every: 3 } },
+      { id: 'definhar', name: 'Definhar', effect: { kind: 'specialWeaken', reduction: 0.2, seconds: 6 } },
+    ],
   },
 };
+
+/** Ids de todos os talentos de vilão (validação do save). */
+export const VILLAIN_TALENT_IDS = ENEMY_IDS.flatMap((id) => ENEMIES[id].talents.map((t) => t.id));

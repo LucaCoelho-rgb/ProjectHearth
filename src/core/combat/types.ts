@@ -46,6 +46,11 @@ export interface CombatConfig {
   };
   /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
   scalingPerNight: number;
+  /**
+   * Talentos de vilão (Bloco 5): o inimigo tem o 1º, 2º e 3º talento a partir das noites de
+   * `nights`. Chefes liberam um por aparição em noites ≥ `bossFromNight`.
+   */
+  villainTalents: { nights: readonly number[]; bossFromNight: number };
   /** Primeira noite de chefe; depois, a cada `bossEvery` noites. */
   firstBossNight: number;
   bossEvery: number;
@@ -104,7 +109,7 @@ export interface Combatant {
   bleed: TimedEffect | null;
   /** Provocação do Zumbi: fração de dano reduzida e segundos restantes. */
   taunt: TauntEffect | null;
-  /** Talentos do herói (vazio para inimigos). */
+  /** Talentos do herói, ou os talentos de vilão liberados do inimigo. */
   talents: string[];
   /** Já usou o Imortal nesta noite. */
   undyingUsed: boolean;
@@ -114,6 +119,10 @@ export interface Combatant {
   weaken: TauntEffect | null;
   /** Nota do Potencial do inimigo, de 0 a 1 (0,5 = neutro); null nos heróis. */
   potential: number | null;
+  /** Mordida Infecta: cura recebida reduzida por um tempo. */
+  healCut: TauntEffect | null;
+  /** Invocações feitas nesta noite (Erguer Zumbi). */
+  summons: number;
   /** Itens que o inimigo veste (0 a 3; sempre 0 nos heróis, cujos itens já entram nos stats). */
   gear: number;
 }
@@ -149,6 +158,8 @@ export const COMBAT_LOG_KINDS = [
   'taunt',
   'escort',
   'undying',
+  'rise',
+  'curse',
 ] as const;
 
 export type CombatLogKind = (typeof COMBAT_LOG_KINDS)[number];

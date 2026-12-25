@@ -52,7 +52,8 @@ export function elapseCombat(c: CombatState | null, t: number, tables: CombatTab
     let u = u0;
     if (u.regen) {
       const r = tickEffect(u.regen, t);
-      u = { ...u, hp: Math.min(u.maxHp, u.hp + r.amount), regen: r.next };
+      const cut = u.healCut ? 1 - u.healCut.reduction : 1;
+      u = { ...u, hp: Math.min(u.maxHp, u.hp + r.amount * cut), regen: r.next };
     }
     if (u.bleed) {
       const b = tickEffect(u.bleed, t);
@@ -65,6 +66,10 @@ export function elapseCombat(c: CombatState | null, t: number, tables: CombatTab
     if (u.weaken) {
       const left = u.weaken.left - t;
       u = { ...u, weaken: left > EPS ? { ...u.weaken, left } : null };
+    }
+    if (u.healCut) {
+      const left = u.healCut.left - t;
+      u = { ...u, healCut: left > EPS ? { ...u.healCut, left } : null };
     }
     if (u.invulnerable > 0) u = { ...u, invulnerable: Math.max(0, u.invulnerable - t) };
     if (u.side === 'hero' && c.enemies.length === 0) return u;
