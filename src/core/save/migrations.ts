@@ -38,6 +38,7 @@ import type { LoadResult, SaveFile } from './types';
  * 16 → 17: visitantes ganham `overnight` (falso): ninguém está pernoitando.
  * 23 → 24 (v0.3.15): relatório da noite com `dawnSurvivors`/`dawnDamage` em 0.
  * 24 → 25 (v0.3.17): combatentes de uma noite em andamento com `potential` null.
+ * 25 → 26 (v0.3.18): combatentes de uma noite em andamento com `gear` 0.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   2: (data) => {
@@ -398,6 +399,18 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
       : state.defense;
     return { ...data, schemaVersion: 25, state: { ...state, schemaVersion: 25, defense: nextDefense } };
+  },
+  25: (data) => {
+    // v0.3.18: combatentes de uma noite em andamento ganham `gear` 0 (ninguém vestia item).
+    const state = isRecord(data.state) ? data.state : {};
+    const defense = isRecord(state.defense) ? state.defense : null;
+    const combat = defense && isRecord(defense.combat) ? defense.combat : null;
+    const unit = (list: unknown) =>
+      Array.isArray(list) ? list.map((u) => (isRecord(u) ? { ...u, gear: 0 } : u)) : list;
+    const nextDefense = combat
+      ? { ...defense, combat: { ...combat, heroes: unit(combat.heroes), enemies: unit(combat.enemies) } }
+      : state.defense;
+    return { ...data, schemaVersion: 26, state: { ...state, schemaVersion: 26, defense: nextDefense } };
   },
 };
 

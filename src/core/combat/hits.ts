@@ -135,13 +135,14 @@ export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-dow
   const { gold, xp, boss } = ctx.tables.enemies[target.enemyId];
   if (boss) ctx.s = { ...ctx.s, stats: { ...ctx.s.stats, bossesDefeated: ctx.s.stats.bossesDefeated + 1 } };
   ctx.c.gold += gold;
-  ctx.c.xp += xp;
+  // Inimigo equipado dá mais XP: +xpPerItem por item vestido.
+  ctx.c.xp += Math.round(xp * (1 + target.gear * ctx.tables.gearRules.enemyGear.xpPerItem));
   ctx.s = {
     ...ctx.s,
     resources: { ...ctx.s.resources, gold: ctx.s.resources.gold + gold },
     stats: { ...ctx.s.stats, totalGold: ctx.s.stats.totalGold + gold },
   };
-  // Drop de equipamento (Bloco 2, Fase 3): nível = noite; raridade = a do inimigo. Combate não dropa mais ingrediente.
+  // Drop de equipamento (Bloco 2, Fase 3): nível pela curva da noite; raridade = a do inimigo. Combate não dropa mais ingrediente.
   const def = ctx.tables.enemies[target.enemyId];
   const drop = rollGearDrop(def, target.rarity, ctx.c.night, ctx.rng, ctx.tables);
   if (drop) {

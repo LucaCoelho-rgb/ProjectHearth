@@ -3,7 +3,7 @@
  * - 3 slots por herói: Arma, Armadura e Acessório. Por enquanto a Arma dá ATQ, a Armadura DEF e HP
  *   e o Acessório HP, mas não há regra de "1 atributo por slot": no futuro um item pode dar
  *   atributos de outras classes (ex.: armadura com Intelecto para o Sacerdote).
- * - Nível do item = noite em que caiu. Bônus = base × raridade × (1 + porNível × (nível − 1)).
+ * - Nível do item = max(1, ⌊noite² / (100 + noite)⌋) da noite em que caiu (Luca, 2026-12-22). Bônus = base × raridade × (1 + porNível × (nível − 1)).
  * - Drop: chance = porCusto × custo do inimigo; chefe (Lich) sempre dropa. Raridade = a do inimigo.
  * - Qualquer classe usa qualquer item por enquanto (itens de classe ficam para o futuro).
  * Números iniciais; os finais saem no rebalanceamento (Bloco 6).
@@ -49,6 +49,14 @@ export interface GearRules {
   bossAlwaysDrops: boolean;
   /** Chance de drop × isto (1 sem relíquias; definido pelo Pé de Coelho). */
   dropMultiplier: number;
+  /** Nível do item que cai (ou que o inimigo veste) na noite x = max(1, ⌊x² / (levelCurve + x)⌋). */
+  levelCurve: number;
+  /**
+   * Inimigos equipados (Bloco 5): cada slot tem chance própria, 0 até `fromNight` e depois
+   * +`chancePerNight` por noite, até `maxChance`. Cada item vestido dá +`xpPerItem` do XP do inimigo.
+   * Invocados não vestem nada. O drop continua sorteado como antes (não vem do item vestido).
+   */
+  enemyGear: { fromNight: number; chancePerNight: number; maxChance: number; xpPerItem: number };
 }
 
 export const GEAR_RULES: GearRules = {
@@ -57,4 +65,8 @@ export const GEAR_RULES: GearRules = {
   dropChancePerCost: 0.02,
   bossAlwaysDrops: true,
   dropMultiplier: 1,
+  // Luca, 2026-12-22 (antes: nível = noite). Noite 20 → 3, 50 → 16, 100 → 50.
+  levelCurve: 100,
+  // Bloco 5 (Luca, 2026-12-24/25): 2%/noite por slot a partir da noite 8, até 60%; +15% de XP por item.
+  enemyGear: { fromNight: 8, chancePerNight: 0.02, maxChance: 0.6, xpPerItem: 0.15 },
 };

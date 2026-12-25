@@ -7,6 +7,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.18] - 2026-12-25 — Equipamentos dos inimigos
+Fase 3, Bloco 5, etapa 3 (decisões do Luca em 2026-12-22, 2026-12-24 e 2026-12-25).
+- **Inimigos equipados:** cada slot (Espada, Armadura, Amuleto) tem chance própria de vir com item: 0 até a noite 8, depois +2% por noite, até 60% (noite 38). O item tem a raridade do inimigo e o nível pela fórmula nova. O bônus entra como fixo e é multiplicado pela raridade e pela escala da noite. O Lich também pode vir equipado; invocados nunca vêm. Config em `gearRules.enemyGear`.
+- **XP:** cada item vestido dá +15% do XP do inimigo (até +45%).
+- **Drop:** a chance não mudou e o item continua sorteado (não vem do que o inimigo veste).
+- **Nível dos itens:** max(1, ⌊noite² / (100 + noite)⌋) para drops e itens dos inimigos (antes, nível = noite). Noite 20 → 3, 50 → 16, 100 → 50. Campo `gearRules.levelCurve`.
+- **Combate:** ícone de equipado no inimigo.
+- Save v26: combatentes ganham `gear` (0 nas noites em andamento de saves antigos).
+- Status: registra o merge do #48.
+
 ## [0.3.17] - 2026-12-25 — Potencial dos inimigos
 Fase 3, Bloco 5, etapa 2 (rework dos vilões; decisões do Luca em 2026-12-24 e 2026-12-25).
 - **Potencial dos inimigos:** cada inimigo sorteia Potencial em HP, ATQ e DEF ao entrar em campo (invocados também), com a mesma curva dos heróis e tetos pela noite. O lado positivo vai de 0 na noite 1 até +45% na noite 40. O negativo fica em −45% até a noite 40 e some na noite 80. Config própria em `combat.enemyPotential`, então o Sangue Nobre não afeta os inimigos.

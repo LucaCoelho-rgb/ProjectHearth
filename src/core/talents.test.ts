@@ -176,6 +176,7 @@ describe('gatilhos no combate', () => {
     invulnerable: 0,
     weaken: null,
     potential: 0.5,
+    gear: 0,
     ...over,
   });
   function arena(

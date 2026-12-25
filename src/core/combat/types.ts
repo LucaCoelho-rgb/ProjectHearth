@@ -114,6 +114,8 @@ export interface Combatant {
   weaken: TauntEffect | null;
   /** Nota do Potencial do inimigo, de 0 a 1 (0,5 = neutro); null nos heróis. */
   potential: number | null;
+  /** Itens que o inimigo veste (0 a 3; sempre 0 nos heróis, cujos itens já entram nos stats). */
+  gear: number;
 }
 
 export interface TauntEffect {
@@ -224,4 +226,6 @@ export type CombatTables = Pick<
   | 'statRules'
   | 'leveling'
   | 'talents'
+  | 'gear'
+  | 'gearRules'
 >;

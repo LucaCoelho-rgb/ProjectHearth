@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { GEAR_IDS } from '../data/equipment';
 import { SIMULATION } from '../data/simulation';
 import { applyAction } from './actions';
-import { gearBonus, gearDropChance, isGear, rollGearDrop } from './equipment';
+import {
+  enemyGearChance,
+  gearBonus,
+  gearDropChance,
+  gearLevel,
+  isGear,
+  rollEnemyGear,
+  rollGearDrop,
+} from './equipment';
 import { heroStats, makeHero } from './heroes';
 import { addGear, addItem, countUsedSlots, createInventory } from './inventory';
 import { step } from './loop';
@@ -31,13 +39,36 @@ describe('equipamentos: dados e bônus', () => {
     expect(gearDropChance(SIMULATION.enemies.lich, SIMULATION.gearRules)).toBe(1);
   });
 
-  it('o drop tem a raridade do inimigo e o nível da noite', () => {
+  it('o drop tem a raridade do inimigo e o nível da curva da noite', () => {
     expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'comum', 4, fixedRng(0.5), SIMULATION)).toBeNull();
-    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'raro', 4, fixedRng(0.01, 0), SIMULATION)).toEqual({
+    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'raro', 50, fixedRng(0.01, 0), SIMULATION)).toEqual({
       itemId: 'espada',
       rarity: 'raro',
-      level: 4,
+      level: 16,
     });
+  });
+
+  it('nível do item = max(1, ⌊x²/(100 + x)⌋)', () => {
+    const R = SIMULATION.gearRules;
+    expect([1, 10, 11, 20, 30, 50, 70, 100, 150, 200].map((n) => gearLevel(n, R))).toEqual([
+      1, 1, 1, 3, 6, 16, 28, 50, 90, 133,
+    ]);
+  });
+
+  it('inimigos: chance por slot 0 até a noite 8, +2%/noite, teto de 60%', () => {
+    const R = SIMULATION.gearRules;
+    expect(enemyGearChance(8, R)).toBe(0);
+    expect(enemyGearChance(9, R)).toBeCloseTo(0.02);
+    expect(enemyGearChance(23, R)).toBeCloseTo(0.3);
+    expect(enemyGearChance(38, R)).toBeCloseTo(0.6);
+    expect(enemyGearChance(90, R)).toBeCloseTo(0.6);
+    // Antes da noite 9 não gasta sorteio.
+    expect(rollEnemyGear(5, 'comum', () => 0, SIMULATION)).toEqual([]);
+    // Cada slot sorteia separado: 0,1 < 60% veste, 0,9 não.
+    expect(rollEnemyGear(50, 'raro', fixedRng(0.1, 0.9, 0.1), SIMULATION)).toEqual([
+      { itemId: 'espada', rarity: 'raro', level: 16 },
+      { itemId: 'amuleto', rarity: 'raro', level: 16 },
+    ]);
   });
 });
 
