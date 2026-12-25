@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DebugView } from '../../core';
 import type { GearId } from '../../data/equipment';
-import type { HeroClassId } from '../../data/heroes';
+import type { HeroClassId, HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
 import { Icon } from '../Icon';
 
@@ -14,7 +14,7 @@ interface Props {
   onJumpToNight: (night: number) => void;
   onNewRunWithSeed: (seed: number) => void;
   onAddPrestige: (amount: number) => void;
-  onAddHero: (classId: HeroClassId, rarity: RarityId, potential: number) => void;
+  onAddHero: (classId: HeroClassId, rarity: RarityId, potential: Partial<Record<HeroStatId, number>>) => void;
   onLevelTeam: (levels: number) => void;
   onReviveTeam: () => void;
   onSetTavernHp: (fraction: number) => void;
@@ -42,7 +42,7 @@ export function DebugPanel({
   const [night, setNight] = useState(view.dayNumber + 1);
   const [heroClass, setHeroClass] = useState<HeroClassId>(view.classes[0]!.id);
   const [heroRarity, setHeroRarity] = useState<RarityId>('comum');
-  const [heroPotential, setHeroPotential] = useState(50);
+  const [heroPotential, setHeroPotential] = useState({ hp: 50, attack: 50, defense: 50 });
   const [gearId, setGearId] = useState<GearId>(view.gear[0]!.id);
   const [gearRarity, setGearRarity] = useState<RarityId>('comum');
   const [gearLevel, setGearLevel] = useState(Math.max(1, view.dayNumber));
@@ -125,23 +125,43 @@ export function DebugPanel({
         <select value={heroRarity} onChange={(e) => setHeroRarity(e.target.value as RarityId)} className={select}>
           {rarityOptions}
         </select>
-        <label className="flex items-center gap-1">
-          Potencial
-          <input
-            type="number"
-            min={0}
-            max={100}
-            value={heroPotential}
-            onChange={(e) => setHeroPotential(Math.min(100, Math.max(0, Math.round(Number(e.target.value)))))}
-            className="w-14 rounded border border-neutral-400 px-1"
-          />
-          %
-        </label>
+        Potencial
+        {(
+          [
+            ['hp', 'HP'],
+            ['attack', 'ATQ'],
+            ['defense', 'DEF'],
+          ] as const
+        ).map(([stat, label]) => (
+          <label key={stat} className="flex items-center gap-1">
+            {label}
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={heroPotential[stat]}
+              onChange={(e) =>
+                setHeroPotential((p) => ({
+                  ...p,
+                  [stat]: Math.min(100, Math.max(0, Math.round(Number(e.target.value)))),
+                }))
+              }
+              className="w-14 rounded border border-neutral-400 px-1"
+            />
+            %
+          </label>
+        ))}
         <button
           type="button"
           className={button}
           disabled={view.teamSize >= view.teamLimit}
-          onClick={() => onAddHero(heroClass, heroRarity, heroPotential / 100)}
+          onClick={() =>
+            onAddHero(heroClass, heroRarity, {
+              hp: heroPotential.hp / 100,
+              attack: heroPotential.attack / 100,
+              defense: heroPotential.defense / 100,
+            })
+          }
         >
           Pôr na equipe
         </button>

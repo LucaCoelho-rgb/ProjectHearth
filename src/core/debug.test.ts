@@ -29,26 +29,32 @@ describe('ferramentas de teste (debug)', () => {
 
   it('herói de debug entra na equipe com raridade e Potencial escolhidos; equipe cheia recusa', () => {
     let s = createInitialState();
-    const r = applyAction(s, { type: 'debugAddHero', classId: 'paladino', rarity: 'epico', potential: 1 }, SIMULATION);
+    const r = applyAction(
+      s,
+      { type: 'debugAddHero', classId: 'paladino', rarity: 'epico', potential: { hp: 1, attack: 0, defense: 0.75 } },
+      SIMULATION,
+    );
     const h = r.state.heroes.team.at(-1)!;
     expect(h).toMatchObject({ classId: 'paladino', rarity: 'epico', mealCredit: true });
-    expect(h.potential).toEqual({ hp: 0.45, attack: 0.45, defense: 0.45 });
+    expect(h.potential.hp).toBeCloseTo(0.45);
+    expect(h.potential.attack).toBeCloseTo(-0.45);
+    expect(h.potential.defense).toBeCloseTo(0.225);
     expect(r.state.heroes.nextId).toBe(s.heroes.nextId + 1);
     s = r.state;
     while (s.heroes.team.length < SIMULATION.heroes.teamLimit)
-      s = applyAction(
-        s,
-        { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: 0.5 },
-        SIMULATION,
-      ).state;
-    const full = applyAction(s, { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: 0 }, SIMULATION);
+      s = applyAction(s, { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: {} }, SIMULATION).state;
+    const full = applyAction(
+      s,
+      { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: {} },
+      SIMULATION,
+    );
     expect(full).toMatchObject({ ok: false, error: 'team-full' });
   });
 
   it('níveis, reviver, HP da taverna e equipamento no estoque', () => {
     let s = applyAction(
       createInitialState(),
-      { type: 'debugAddHero', classId: 'barbaro', rarity: 'comum', potential: 0.5 },
+      { type: 'debugAddHero', classId: 'barbaro', rarity: 'comum', potential: {} },
       SIMULATION,
     ).state;
     s = { ...s, heroes: { ...s.heroes, team: s.heroes.team.map((h) => ({ ...h, dead: true, xp: 7 })) } };

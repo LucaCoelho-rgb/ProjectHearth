@@ -62,14 +62,13 @@ export const debugActions = {
       state: { ...state, meta: { ...state.meta, prestigePoints: state.meta.prestigePoints + amount } },
     };
   },
-  /** Herói direto na equipe, já alimentado para a 1ª noite. Nota 0 = −faixa em tudo, 0,5 = neutro, 1 = +faixa. */
+  /** Herói direto na equipe, já alimentado para a 1ª noite. Nota por stat: 0 = −faixa, 0,5 = neutro, 1 = +faixa. */
   debugAddHero: (state, action, config) => {
     if (state.heroes.team.length >= config.heroes.teamLimit) return { ok: false, error: 'team-full', state };
     const rng = createSeededRng(state.rngSeed);
-    const score = Math.min(1, Math.max(0, action.potential));
-    const value = config.potential.range * (2 * score - 1);
+    const toPotential = (score = 0.5) => config.potential.range * (2 * Math.min(1, Math.max(0, score)) - 1);
     const potential = Object.fromEntries(
-      HERO_STAT_IDS.filter((st) => config.statRules[st].potential).map((st) => [st, value]),
+      HERO_STAT_IDS.filter((st) => config.statRules[st].potential).map((st) => [st, toPotential(action.potential[st])]),
     );
     const hero = {
       ...makeHero(state.heroes.nextId, action.classId, action.rarity, rng.next, config),

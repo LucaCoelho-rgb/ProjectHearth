@@ -4,7 +4,7 @@
  */
 import type { AreaId } from '../../data/areas';
 import type { GearId, GearSlotId } from '../../data/equipment';
-import type { HeroClassId } from '../../data/heroes';
+import type { HeroClassId, HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
 import type { RecipeId } from '../../data/recipes';
 import type { RelicId } from '../../data/relics';
@@ -71,8 +71,8 @@ export type GameAction =
   | { type: 'debugJumpToNight'; night: number }
   /** Debug: soma Pontos de Prestígio ao saldo do meta. */
   | { type: 'debugAddPrestige'; amount: number }
-  /** Debug: põe na equipe um herói com classe, raridade e nota de Potencial (0–1, igual em todos os stats). */
-  | { type: 'debugAddHero'; classId: HeroClassId; rarity: RarityId; potential: number }
+  /** Debug: põe na equipe um herói com classe, raridade e nota de Potencial por stat (0–1; 0,5 = neutro). */
+  | { type: 'debugAddHero'; classId: HeroClassId; rarity: RarityId; potential: Partial<Record<HeroStatId, number>> }
   /** Debug: sobe `levels` níveis em toda a equipe (XP do nível zerado). */
   | { type: 'debugLevelTeam'; levels: number }
   /** Debug: revive os heróis caídos, de graça. */
