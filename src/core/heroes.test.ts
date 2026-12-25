@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HEROES } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
 import { HERO_CLASSES, HERO_STAT_RULES } from '../data/heroes';
-import { computeStats, statBreakdown } from './stats';
+import { computeStatsStaged, statBreakdown } from './stats';
 import { applyAction } from './actions';
 import {
   applyUpkeep,
@@ -48,16 +48,18 @@ const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
 describe('stats com modificadores', () => {
   it('final = (base + flat) × (1 + percent) × multiplicadores', () => {
     const base = { hp: 100, attack: 10, defense: 8, speed: 1 };
-    expect(computeStats(base, [], HERO_STAT_RULES)).toEqual(base);
+    expect(computeStatsStaged({ base }, HERO_STAT_RULES)).toEqual(base);
     expect(
-      computeStats(
-        base,
-        [
-          { source: 'raça:orc', stat: 'attack', flat: 2 },
-          { source: 'raridade', stat: 'attack', percent: 0.5 },
-          { source: 'equip', stat: 'defense', percent: -0.25 },
-          { source: 'fome', stat: 'hp', multiplier: 0.5 },
-        ],
+      computeStatsStaged(
+        {
+          base,
+          modifiers: [
+            { source: 'raça:orc', stat: 'attack', flat: 2 },
+            { source: 'raridade', stat: 'attack', percent: 0.5 },
+            { source: 'equip', stat: 'defense', percent: -0.25 },
+            { source: 'fome', stat: 'hp', multiplier: 0.5 },
+          ],
+        },
         HERO_STAT_RULES,
       ),
     ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1 });

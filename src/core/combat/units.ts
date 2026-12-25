@@ -1,8 +1,10 @@
 /** Regras de cada unidade: vida, formas do Druída, provocação, stats efetivos e mitigação. */
+import { potentialScore, rollPotential } from '../heroes';
+import type { Rng } from '../rng';
 import { talentBonuses, type TalentBonuses } from '../talents';
 import type { HeroClassId } from '../../data/heroes';
 import type { CombatTables, Combatant, DruidForm, WaveEntry } from './types';
-import { enemyStats } from './wave';
+import { enemyPotentialConfig, enemyStats } from './wave';
 
 export { EPS } from '../guards';
 
@@ -89,8 +91,12 @@ export function makeEnemy(
   night: number,
   summoned: boolean,
   tables: CombatTables,
+  rng: Rng,
 ): Combatant {
-  const st = enemyStats(w.enemyId, w.rarity, night, tables);
+  // Potencial sorteado na entrada, com o teto daquela noite; a nota usa a faixa cheia, como nos heróis.
+  const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
+  const st = enemyStats(w.enemyId, w.rarity, night, tables, potential);
+  const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
   return {
     uid,
     side: 'enemy',
@@ -116,5 +122,6 @@ export function makeEnemy(
     undyingUsed: false,
     invulnerable: 0,
     weaken: null,
+    potential: score,
   };
 }

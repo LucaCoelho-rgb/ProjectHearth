@@ -1,7 +1,7 @@
 /**
  * Inimigos da noite. Apenas dados: nenhuma lógica aqui.
- * Stats finais = base × bônus da raridade (mesma tabela dos heróis) × escala da noite.
- * Ver src/core/combat.ts.
+ * Stats finais = base × (1 + Potencial sorteado na entrada) × bônus da raridade (mesma tabela dos
+ * heróis) × escala da noite. Ver src/core/combat/wave.ts.
  */
 import type { HeroStats } from './heroes';
 import type { RarityId } from './rarities';

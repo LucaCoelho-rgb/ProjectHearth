@@ -21,6 +21,59 @@ describe('ferramentas de teste (debug)', () => {
     expect(r.state.stats.totalGold).toBe(s.stats.totalGold + 100);
   });
 
+  it('+PP soma ao saldo do meta', () => {
+    const r = applyAction(createInitialState(), { type: 'debugAddPrestige', amount: 10 }, SIMULATION);
+    expect(r.state.meta.prestigePoints).toBe(10);
+    expect(selectDebug(r.state, SIMULATION).prestigePoints).toBe(10);
+  });
+
+  it('herói de debug entra na equipe com raridade e Potencial escolhidos; equipe cheia recusa', () => {
+    let s = createInitialState();
+    const r = applyAction(
+      s,
+      { type: 'debugAddHero', classId: 'paladino', rarity: 'epico', potential: { hp: 1, attack: 0, defense: 0.75 } },
+      SIMULATION,
+    );
+    const h = r.state.heroes.team.at(-1)!;
+    expect(h).toMatchObject({ classId: 'paladino', rarity: 'epico', mealCredit: true });
+    expect(h.potential.hp).toBeCloseTo(0.45);
+    expect(h.potential.attack).toBeCloseTo(-0.45);
+    expect(h.potential.defense).toBeCloseTo(0.225);
+    expect(r.state.heroes.nextId).toBe(s.heroes.nextId + 1);
+    s = r.state;
+    while (s.heroes.team.length < SIMULATION.heroes.teamLimit)
+      s = applyAction(s, { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: {} }, SIMULATION).state;
+    const full = applyAction(
+      s,
+      { type: 'debugAddHero', classId: 'druida', rarity: 'comum', potential: {} },
+      SIMULATION,
+    );
+    expect(full).toMatchObject({ ok: false, error: 'team-full' });
+  });
+
+  it('níveis, reviver, HP da taverna e equipamento no estoque', () => {
+    let s = applyAction(
+      createInitialState(),
+      { type: 'debugAddHero', classId: 'barbaro', rarity: 'comum', potential: {} },
+      SIMULATION,
+    ).state;
+    s = { ...s, heroes: { ...s.heroes, team: s.heroes.team.map((h) => ({ ...h, dead: true, xp: 7 })) } };
+    s = applyAction(s, { type: 'debugLevelTeam', levels: 5 }, SIMULATION).state;
+    expect(s.heroes.team[0]).toMatchObject({ level: 6, xp: 0 });
+    s = applyAction(s, { type: 'debugReviveTeam' }, SIMULATION).state;
+    expect(s.heroes.team.every((h) => !h.dead)).toBe(true);
+    s = applyAction(s, { type: 'debugSetTavernHp', fraction: 0.1 }, SIMULATION).state;
+    expect(selectDebug(s, SIMULATION).tavernHpPercent).toBe(10);
+    s = applyAction(s, { type: 'debugAddGear', gearId: 'espada', rarity: 'raro', level: 12 }, SIMULATION).state;
+    expect(s.inventory).toContainEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 12 });
+    s = applyAction(
+      s,
+      { type: 'debugAddGear', gearId: 'amuleto', rarity: 'comum', level: Number.NaN },
+      SIMULATION,
+    ).state;
+    expect(s.inventory).toContainEqual({ itemId: 'amuleto', rarity: 'comum', quantity: 1, level: 1 });
+  });
+
   it('liberar receitas aprende todas', () => {
     const r = applyAction(createInitialState(), { type: 'debugUnlockRecipes' }, SIMULATION);
     expect(new Set(r.state.knownRecipes)).toEqual(new Set(Object.keys(RECIPES)));

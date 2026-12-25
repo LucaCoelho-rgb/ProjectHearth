@@ -30,6 +30,7 @@ function enemyAct(ctx: Ctx, u: Combatant) {
         ctx.c.night,
         true,
         ctx.tables,
+        ctx.rng,
       );
       ctx.c.enemies = [...ctx.c.enemies, e];
       log(ctx, { kind: 'summon', actor: u.name, target: e.name, ability: special.name });
@@ -106,7 +107,7 @@ export function resolveCombatEvent(state: GameState, config: SimulationConfig, r
 
   if (spawn && (best === null || spawn.in <= best.t + EPS)) {
     c.pending.splice(spawnIdx, 1);
-    const entering = makeEnemy(c.nextUid++, spawn, c.night, false, config);
+    const entering = makeEnemy(c.nextUid++, spawn, c.night, false, config, ctx.rng);
     const escortId = config.enemies[spawn.enemyId].escortWhenAlone;
     if (escortId && c.enemies.length === 0) {
       // Entrou sozinho: chega com uma escolta invocada na frente (sem ouro nem drop).
@@ -117,6 +118,7 @@ export function resolveCombatEvent(state: GameState, config: SimulationConfig, r
         c.night,
         true,
         config,
+        ctx.rng,
       );
       c.enemies = [e, entering];
       log(ctx, { kind: 'escort', actor: entering.name, target: e.name });

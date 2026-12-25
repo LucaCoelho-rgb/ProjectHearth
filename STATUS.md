@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-25
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); depois v0.3.17 Potencial dos inimigos, v0.3.18 equipamentos dos inimigos, v0.3.19 talentos de vilão, v0.3.20 inimigos novos. A v0.3.16 é dos ajustes da auditoria, concluída (#47). Bloco 4 (offline) fica para depois do rebalanceamento
-**Versão:** 0.3.16 (tag `v0.3.16` criada no merge do #47, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões, aprovado por Luca em 2026-12-24) em andamento: v0.3.15 regras de base concluída (#45); v0.3.17 Potencial dos inimigos em revisão (#48); depois v0.3.18 equipamentos dos inimigos, v0.3.19 talentos de vilão, v0.3.20 inimigos novos. A v0.3.16 é dos ajustes da auditoria, concluída (#47). Bloco 4 (offline) fica para depois do rebalanceamento
+**Versão:** 0.3.17 (tag `v0.3.17` criada no merge do #48, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -45,6 +45,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 3: relíquias de mecânica: Pé de Coelho (chance de drop), Sangue Nobre (piso do Potencial), Martelo do Mestre de Obras (custo do reparo) (v0.3.14) | Concluído | [#44](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/44) |
 | Bloco 5: regras de base do combate: dano mínimo de 10% do ataque bruto, intervalo de entrada 2 s → 0,75 s (noites 10–35), inimigos que sobram batem na taverna no amanhecer, escala dos inimigos 10%/noite, save v24 (v0.3.15) | Concluído | [#45](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/45) |
 | Ajustes da auditoria de código, achados 1 a 20: proteção dos saves (cópia do que não abre, ajuste ao balanceamento, falha ao gravar, duas abas), tank, pernoite, cozinha, números na tela, dispensa de herói, preço do reparo, testes de talentos e limpeza de código (v0.3.16) | Concluído | [#47](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/47) |
+| Bloco 5: Potencial dos inimigos com a curva dos heróis e teto por noite (positivo 0 → +45% até a noite 40; negativo −45% → 0 entre as noites 40 e 80), sorteado na entrada; nota só no modo debug; save v25 (v0.3.17) | Em revisão | [#48](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/48) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -83,6 +84,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Bloco 5, entrevista (2026-12-25, vale sobre a proposta onde diferir):** sem relíquias, quem joga bem cai entre as noites 40 e 60; conteúdo base (até a noite 22) visível para qualquer jogador em ~5 runs; dificuldade nova a partir da 15, nada novo depois da 45. Item vestido pelo inimigo usa a fórmula nova de nível e dá +15% de XP por item (até +45%), sem aumentar o drop. Sem avisos de talentos/mecânicas antes do tutorial; registro da noite só com ícone de equipado; nota de Potencial só no modo debug. Lich e Abominação alternam da 22 em diante e evoluem por aparição. Talentos dos inimigos novos definidos (ver `status.json`). Variações de balanceamento só em testes locais, valores no PR só com decisão do Luca.
 - **Bloco 5: rework dos vilões (2026-12-24):** dano mínimo = 10% do ataque bruto; intervalo de entrada dos inimigos 2 s até a noite 10, −0,05 s/noite até 0,75 s; cada inimigo que sobra no amanhecer bate na taverna com o ATQ (reduzido pelo Reforço); escala dos inimigos 10%/noite (antes 8%); Potencial dos inimigos com teto por noite (positivo cheio na 40, negativo some na 80); equipamentos dos inimigos 2%/noite por slot a partir da 8, até 60%, sem drop vindo do item vestido; talentos de vilão nas noites 15/30/45 (Lich por aparição); inimigos novos Carniçal, Espectro, Cavaleiro da Morte e Abominação. Nível do item dropado = max(1, ⌊noite²/(100 + noite)⌋) (2026-12-22). 5 PRs, v0.3.15 a v0.3.19.
 - **Auditoria de código (2026-12-25):** herói que já recebeu o prato quando anoitece pernoita e paga; dispensar um herói é recusado se o estoque não tem espaço para os itens equipados (antes, o que não coubesse se perdia); "Reparar tudo" custa a soma dos reparos de 25% (do zero, 99 de ouro em vez de 120).
 - **Bloco 3: runs, pontuação, prestígio e relíquias (2026-12-19):** runs sem limite de noites, acabam só com o HP da taverna em 0. Pontuação = noites × 100 + inimigos × 10 + ouro total ÷ 10 + chefes × 150 + níveis somados da equipe no fim × 10. Pontos de Prestígio = ⌊√(pontuação ÷ 50)⌋. Relíquias com custo do nível N = base × N, máximo 5 níveis (Sangue Nobre 4): Tomo do Veterano +10% XP (base 3), Estandarte Antigo +5% HP/ATQ/DEF (5), Bolsa do Mercador +5% ouro das vendas (3), Baú sem Fundo +2 slots de estoque (2), Cofre Herdado +10 ouro inicial (2), Pé de Coelho +20% na chance de drop de equipamento (4), Sangue Nobre: lado negativo do Potencial encolhe 9 pontos por nível (6), Martelo do Mestre de Obras −10% no custo do reparo (2). Compra só entre runs (tela de derrota ou menu), valendo na run seguinte; "Nova partida" no meio da run converte a pontuação como a derrota. Relíquias de offline no Bloco 4. 4 PRs: v0.3.11 pontuação + indicador, v0.3.12 conversão, v0.3.13 relíquias numéricas + tela de Prestígio, v0.3.14 relíquias de mecânica.
@@ -169,7 +171,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#22](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/22) Nomes dos heróis (PR do Luca): mergeado
 - [#26](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/26) Status: Fase 2 concluída: mergeado
 - [#27](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/27) Status: sincronização diária (2026-12-12): mergeado
-- [#46](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46) Configuração das skills do Matt Pocock: aberto
+- [#46](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46) Configuração das skills do Matt Pocock: mergeado
 
 ## Sincronização do status
 A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).

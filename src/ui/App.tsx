@@ -15,6 +15,7 @@ import {
 import { LOOP } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
 import { DebugPanel } from './components/DebugPanel';
+import { DEBUG } from './debug';
 import { DefeatScreen } from './components/DefeatScreen';
 import { RelicsPanel } from './components/RelicsPanel';
 import { OtherTabScreen } from './components/OtherTabScreen';
@@ -52,9 +53,6 @@ const TAB_CONTENT: Record<TabId, ComponentType<TabProps>> = {
 };
 
 const TRANSITION_MS = LOOP.transitionSeconds * 1000;
-
-/** Painel de debug: só com `?debug=1` no endereço (ferramenta de teste). */
-const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
 
 export function App({ engine }: { engine: GameEngine }) {
   const { snapshot, saveStatus, dispatch, command, setHold, setSpeed } = useGame(engine);
@@ -181,6 +179,14 @@ export function App({ engine }: { engine: GameEngine }) {
                 onUnlockRecipes={() => dispatch({ type: 'debugUnlockRecipes' })}
                 onJumpToNight={(n) => dispatch({ type: 'debugJumpToNight', night: n })}
                 onNewRunWithSeed={(seed) => dispatch({ type: 'newRun', seed })}
+                onAddPrestige={(amount) => dispatch({ type: 'debugAddPrestige', amount })}
+                onAddHero={(classId, rarity, potential) =>
+                  dispatch({ type: 'debugAddHero', classId, rarity, potential })
+                }
+                onLevelTeam={(levels) => dispatch({ type: 'debugLevelTeam', levels })}
+                onReviveTeam={() => dispatch({ type: 'debugReviveTeam' })}
+                onSetTavernHp={(fraction) => dispatch({ type: 'debugSetTavernHp', fraction })}
+                onAddGear={(gearId, rarity, level) => dispatch({ type: 'debugAddGear', gearId, rarity, level })}
               />
             )}
             <SavePanel command={command} onHardReset={() => dispatch({ type: 'hardReset' })} getReport={getReport} />
