@@ -112,11 +112,11 @@ export function bossAt(night: number, tables: Pick<CombatTables, 'enemies' | 'co
     .filter((d) => d.boss && d.unlockNight <= night)
     .sort((a, b) => b.unlockNight - a.unlockNight);
   const newest = bosses[0];
-  if (!newest) return null;
-  let first = Math.max(newest.unlockNight, tables.combat.firstBossNight);
-  while (!isBossNight(first, tables.combat)) first++;
-  const turn = tables.combat.bossEvery > 0 ? Math.round((night - first) / tables.combat.bossEvery) : 0;
-  return bosses[turn % bosses.length]!;
+  const { firstBossNight, bossEvery } = tables.combat;
+  if (!newest || bossEvery <= 0) return newest ?? null;
+  // Primeira noite de chefe em que o mais novo já está liberado.
+  const first = firstBossNight + Math.max(0, Math.ceil((newest.unlockNight - firstBossNight) / bossEvery)) * bossEvery;
+  return bosses[Math.round((night - first) / bossEvery) % bosses.length]!;
 }
 
 /** A onda acabou: há combate e não sobrou inimigo de pé nem por entrar. */
