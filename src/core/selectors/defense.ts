@@ -32,6 +32,8 @@ export interface CombatantView {
   special: { id: string; name: string; charge: number; every: number } | null;
   /** Classe do herói ou id do inimigo (para ícones). */
   typeId: string;
+  /** Nota do Potencial do inimigo em % (0–100); null nos heróis. Só aparece no modo debug. */
+  potential: number | null;
   /** Forma do Druída por id ("urso"/"tigre"). */
   formId: 'urso' | 'tigre' | null;
   /** Segundos restantes de Regeneração (null sem efeito). */
@@ -151,6 +153,7 @@ function combatantView(u: Combatant, config: SimulationConfig, team: readonly He
     defense: Math.round(eff.defense),
     special,
     typeId: u.classId ?? u.enemyId ?? '',
+    potential: u.potential === null ? null : Math.round(u.potential * 100),
     formId: u.form === 'urso' || u.form === 'tigre' ? u.form : null,
     regenSeconds: u.regen && u.regen.left > 0 ? Math.ceil(u.regen.left - 1e-9) : null,
     bleedSeconds: u.bleed && u.bleed.left > 0 ? Math.ceil(u.bleed.left - 1e-9) : null,

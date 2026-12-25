@@ -8,6 +8,8 @@ import {
   dawnHits,
   effectiveStats,
   elapseCombat,
+  enemyPotentialConfig,
+  makeEnemy,
   endCombat,
   enemyStats,
   mitigate,
@@ -80,6 +82,7 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   undyingUsed: false,
   invulnerable: 0,
   weaken: null,
+  potential: 0.5,
   ...over,
 });
 
@@ -184,6 +187,43 @@ describe('dano', () => {
       actor: 'Esqueleto',
       amount: Math.round(lost),
     });
+  });
+});
+
+describe('Potencial dos inimigos', () => {
+  it('o teto positivo cresce até a noite 40 e o negativo some entre as noites 40 e 80', () => {
+    const at = (n: number) => enemyPotentialConfig(n, C);
+    expect(at(1)).toMatchObject({ range: 0, negativeRange: 0.45 });
+    expect(at(10).range).toBeCloseTo(0.45 * (9 / 39));
+    expect(at(40)).toMatchObject({ range: 0.45, negativeRange: 0.45 });
+    expect(at(60).negativeRange).toBeCloseTo(0.225);
+    expect(at(80)).toMatchObject({ range: 0.45, negativeRange: 0 });
+    expect(at(120)).toMatchObject({ range: 0.45, negativeRange: 0 });
+  });
+
+  it('o inimigo entra com o Potencial sorteado nos stats e a nota na faixa cheia', () => {
+    const w: WaveEntry = { enemyId: 'zumbi', rarity: 'incomum' };
+    // 0,9 → lado positivo; 0,999… ≈ topo da curva (0,45 × 1³ na noite 40).
+    const top = makeEnemy(1, w, 40, false, SIMULATION, fixedRng(0.9, 0.999999));
+    const neutral = enemyStats('zumbi', 'incomum', 40, SIMULATION);
+    expect(top.maxHp).toBeGreaterThan(neutral.hp * 1.4);
+    expect(top.potential).toBeCloseTo(1, 2);
+    // Noite 1: lado positivo travado em 0, então o melhor sorteio é neutro.
+    const early = makeEnemy(1, w, 1, false, SIMULATION, fixedRng(0.9, 0.999999));
+    expect(early.maxHp).toBe(enemyStats('zumbi', 'incomum', 1, SIMULATION).hp);
+    expect(early.potential).toBeCloseTo(0.5);
+    // Lado negativo no máximo: −45% em tudo, nota 0.
+    const low = makeEnemy(1, w, 40, false, SIMULATION, fixedRng(0.1, 0.999999));
+    expect(low.potential).toBeCloseTo(0, 2);
+    expect(low.speed).toBe(neutral.speed);
+  });
+
+  it('as relíquias dos heróis (Sangue Nobre) não mexem no Potencial dos inimigos', () => {
+    const relic = { ...SIMULATION, potential: { ...SIMULATION.potential, negativeRange: 0 } };
+    const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
+    const a = makeEnemy(1, w, 50, false, SIMULATION, fixedRng(0.1, 0.5));
+    const b = makeEnemy(1, w, 50, false, relic, fixedRng(0.1, 0.5));
+    expect(b).toEqual(a);
   });
 });
 

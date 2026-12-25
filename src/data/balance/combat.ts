@@ -21,6 +21,15 @@ export const COMBAT: CombatConfig = {
   minDamageFraction: 0.1,
   // Bloco 5 (Luca, 2026-12-24): sobreviventes do amanhecer batem na taverna com o ATQ inteiro.
   dawnSurvivorHit: 1,
+  // Bloco 5 (Luca, 2026-12-24): positivo cheio na noite 40; negativo some entre as noites 40 e 80.
+  enemyPotential: {
+    range: 0.45,
+    negativeChance: 0.5,
+    positiveExponent: 3,
+    positiveFullNight: 40,
+    negativeFadeStart: 40,
+    negativeFadeEnd: 80,
+  },
   // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24), fórmula própria fica para depois.
   scalingPerNight: 0.1,
   // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.

@@ -5,6 +5,7 @@ import { step } from './loop';
 import { createSaveFile, decodeExport, deserialize, encodeExport, migrate, serialize } from './save';
 import { createInitialState, SCHEMA_VERSION, type GameState } from './state';
 import { heroStats, makeHero } from './heroes';
+import type { Combatant } from './combat';
 import { fixedRng } from './test-utils';
 import SAVE_V0_3_14 from './fixtures/save-v0.3.14.txt?raw';
 
@@ -403,6 +404,19 @@ describe('save', () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.save.state.defense.lastReport).toMatchObject({ dawnSurvivors: 0, dawnDamage: 0, tavernDamage: 4 });
     expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
+  it('migra do schema 24: combatentes de uma noite em andamento ganham potential null', () => {
+    let st = createInitialState(5);
+    st = applyAction({ ...st, isPaused: false }, { type: 'skipToNight' }, SIMULATION).state;
+    const c = st.defense.combat!;
+    const strip = ({ potential: _p, ...rest }: Combatant) => rest;
+    const combat = { ...c, heroes: c.heroes.map(strip), enemies: c.enemies.map(strip) };
+    const state = { ...st, schemaVersion: 24, defense: { ...st.defense, combat } };
+    const r = migrate({ schemaVersion: 24, savedAt: 1, state });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.schemaVersion).toBe(SCHEMA_VERSION);
+    for (const u of r.save.state.defense.combat!.heroes) expect(u.potential).toBeNull();
   });
 
   it('o meta sobrevive a salvar e carregar', () => {

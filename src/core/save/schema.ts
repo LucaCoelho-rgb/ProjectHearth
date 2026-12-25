@@ -151,6 +151,7 @@ const combatant = z
     undyingUsed: z.boolean(),
     invulnerable: nonNegative,
     weaken: taunt,
+    potential: z.number().min(0).max(1).nullable(),
   })
   .refine(
     (u) => (u.side === 'hero' ? u.classId !== null && u.heroId !== null : u.enemyId !== null),

@@ -30,6 +30,20 @@ export interface CombatConfig {
    * `fraction` × ATQ (reduzido pelo Reforço). 0 desliga.
    */
   dawnSurvivorHit: number;
+  /**
+   * Potencial dos inimigos (Bloco 5): mesma curva dos heróis, com teto pela noite. O lado positivo
+   * cresce de 0 (noite 1) até `range` (noite `positiveFullNight`); o negativo fica em −`range` até
+   * `negativeFadeStart` e some em `negativeFadeEnd`. Separado do Potencial dos heróis para as
+   * relíquias (Sangue Nobre) não mexerem nos inimigos.
+   */
+  enemyPotential: {
+    range: number;
+    negativeChance: number;
+    positiveExponent: number;
+    positiveFullNight: number;
+    negativeFadeStart: number;
+    negativeFadeEnd: number;
+  };
   /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.1 = +10%/noite). */
   scalingPerNight: number;
   /** Primeira noite de chefe; depois, a cada `bossEvery` noites. */
@@ -98,6 +112,8 @@ export interface Combatant {
   invulnerable: number;
   /** Definhar: ATQ do inimigo reduzido por um tempo. */
   weaken: TauntEffect | null;
+  /** Nota do Potencial do inimigo, de 0 a 1 (0,5 = neutro); null nos heróis. */
+  potential: number | null;
 }
 
 export interface TauntEffect {

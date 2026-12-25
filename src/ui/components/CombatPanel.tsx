@@ -3,6 +3,7 @@ import { RARITY_TEXT, formatNumber } from '../format';
 import { Icon } from '../Icon';
 import { icon } from '../icons';
 import { CombatLog } from './CombatLog';
+import { DEBUG } from '../debug';
 
 function Unit({ u }: { u: CombatantView }) {
   const hpPct = u.maxHp > 0 ? u.hp / u.maxHp : 0;
@@ -18,6 +19,12 @@ function Unit({ u }: { u: CombatantView }) {
           {u.side === 'hero' && <span className="opacity-70"> · {u.kind}</span>}
           {u.form && <span className="text-amber-700"> ({u.form})</span>}{' '}
           <span className={RARITY_TEXT[u.rarity]}>{u.rarityName}</span>
+          {DEBUG && u.potential !== null && (
+            <span className="opacity-70" data-potential title="Potencial (modo debug)">
+              {' '}
+              · Pot. {u.potential}%
+            </span>
+          )}
         </span>
         <span className="tabular-nums">
           {u.alive ? `${u.hp}/${u.maxHp}` : 'caído'}

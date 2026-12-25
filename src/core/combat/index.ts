@@ -13,8 +13,17 @@
  *   e vencer a noite (todos os inimigos derrotados) dá ouro extra. Receitas novas por marco.
  */
 export * from './types';
-export { createDefense, enemyRarity, enemyStats, isBossNight, rollWave, spawnInterval, waveCleared } from './wave';
-export { canTank, effectiveStats, mainTank, mitigate } from './units';
+export {
+  createDefense,
+  enemyPotentialConfig,
+  enemyRarity,
+  enemyStats,
+  isBossNight,
+  rollWave,
+  spawnInterval,
+  waveCleared,
+} from './wave';
+export { canTank, effectiveStats, mainTank, makeEnemy, mitigate } from './units';
 export { elapseCombat, nextCombatEvent } from './timeline';
 export { damageRange, resolveCombatEvent } from './resolve';
 export { dawnHits, endCombat, reviveCost, startCombat } from './lifecycle';

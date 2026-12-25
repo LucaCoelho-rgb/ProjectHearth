@@ -2,8 +2,8 @@
 import { ENEMY_IDS, type EnemyDef, type EnemyId } from '../../data/enemies';
 import type { HeroStats } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
-import { rarityModifiers } from '../heroes';
-import { computeStats, type StatModifier } from '../stats';
+import { rarityModifiers, type PotentialConfig } from '../heroes';
+import { computeStatsStaged, type StatModifier, type StatPotential } from '../stats';
 import { LOOP_GUARDS, guardExceeded } from '../guards';
 import { pickUniform, type Rng } from '../rng';
 import type { CombatConfig, CombatTables, DefenseState, WaveEntry } from './types';
@@ -25,19 +25,36 @@ export function enemyRarity(def: EnemyDef, night: number): RarityId {
   return def.upgrade && night >= def.upgrade.night ? def.upgrade.rarity : def.rarity;
 }
 
-/** Stats do inimigo: base + raridade (mesma tabela dos heróis) + escala da noite. */
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Faixa do sorteio de Potencial dos inimigos naquela noite (os tetos crescem com as noites). */
+export function enemyPotentialConfig(night: number, combat: Pick<CombatConfig, 'enemyPotential'>): PotentialConfig {
+  const p = combat.enemyPotential;
+  const positive = p.positiveFullNight > 1 ? clamp01((night - 1) / (p.positiveFullNight - 1)) : 1;
+  const fade = p.negativeFadeEnd - p.negativeFadeStart;
+  const negative = fade > 0 ? 1 - clamp01((night - p.negativeFadeStart) / fade) : night >= p.negativeFadeEnd ? 0 : 1;
+  return {
+    range: p.range * positive,
+    negativeChance: p.negativeChance,
+    positiveExponent: p.positiveExponent,
+    negativeRange: p.range * negative,
+  };
+}
+
+/** Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + escala da noite. */
 export function enemyStats(
   enemyId: EnemyId,
   rarity: RarityId,
   night: number,
   tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat' | 'statRules'>,
+  potential?: StatPotential,
 ): HeroStats {
   const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
   const mods: StatModifier[] = [...rarityModifiers(rarity, tables)];
   if (scale > 0) {
     mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
   }
-  return computeStats(tables.enemies[enemyId].base, mods, tables.statRules);
+  return computeStatsStaged({ base: tables.enemies[enemyId].base, potential, modifiers: mods }, tables.statRules);
 }
 
 /** Segundos entre a entrada de um inimigo e a do próximo naquela noite (encolhe com as noites). */
