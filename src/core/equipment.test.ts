@@ -266,3 +266,35 @@ describe('equipar heróis', () => {
     expect(r.save.state.heroes.team[0]!.equipment).toEqual({ arma: null, armadura: null, acessorio: null });
   });
 });
+
+describe('propriedades do item (B4)', () => {
+  it('somam ao bônus do tipo e seguem o item ao equipar, trocar, tirar e salvar', () => {
+    const props = [{ stat: 'speed' as const, flat: 0.2 }];
+    expect(gearBonus('espada', 'comum', 1, SIMULATION, props)).toEqual({
+      ...gearBonus('espada', 'comum', 1, SIMULATION),
+      speed: 0.2,
+    });
+    const s = createInitialState(1);
+    s.heroes.team = [makeHero(1, 'barbaro', 'comum', fixedRng(0.1), SIMULATION)];
+    s.inventory = addGear(s.inventory, 'espada', 'raro', 3, props).inventory;
+    s.inventory = addGear(s.inventory, 'espada', 'comum', 1).inventory;
+    const on = applyAction(s, { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
+    if (!on.ok) throw new Error(on.error);
+    expect(on.state.heroes.team[0]!.equipment.arma).toEqual({ itemId: 'espada', rarity: 'raro', level: 3, props });
+    const swap = applyAction(on.state, { type: 'equipItem', heroId: 1, slotIndex: 1 }, SIMULATION);
+    if (!swap.ok) throw new Error(swap.error);
+    expect(swap.state.inventory[1]).toEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 3, props });
+    const loaded = deserialize(serialize(on.state, 1));
+    if (!loaded.ok) throw new Error(loaded.error);
+    expect(loaded.save.state.heroes.team[0]!.equipment.arma!.props).toEqual(props);
+    const off = applyAction(on.state, { type: 'unequipItem', heroId: 1, slot: 'arma' }, SIMULATION);
+    if (!off.ok) throw new Error(off.error);
+    expect(off.state.inventory[0]).toEqual({ itemId: 'espada', rarity: 'raro', quantity: 1, level: 3, props });
+  });
+
+  it('item que não é equipamento não aceita propriedades no save', () => {
+    const s = createInitialState(1);
+    s.inventory[0] = { itemId: 'carne', rarity: 'comum', quantity: 1, props: [{ stat: 'hp', flat: 1 }] };
+    expect(deserialize(serialize(s, 1)).ok).toBe(false);
+  });
+});

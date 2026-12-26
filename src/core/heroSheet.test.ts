@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/simulation';
-import { heroStats, makeHero } from './heroes';
+import { heroStats, makeHero, tickEffects } from './heroes';
 import { relicConfig } from './relics';
 import { selectHeroSheet, type HeroSheetView } from './selectors';
 import { createInitialState } from './state';
@@ -93,5 +93,20 @@ describe('ficha de stats do herói', () => {
     ];
     expect(selectHeroSheet(s, SIMULATION, 9)?.name).toBeTruthy();
     expect(selectHeroSheet(s, SIMULATION, 3)).toBeNull();
+  });
+});
+
+describe('efeitos com prazo (B1)', () => {
+  it('somam nos stats, aparecem em "Fome e efeitos" e caem no amanhecer em que o prazo acaba', () => {
+    const base = makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION);
+    const hero = { ...base, effects: [{ source: 'evento:teste', stat: 'attack' as const, percent: 0.5, nights: 2 }] };
+    expect(heroStats(hero, SIMULATION).attack).toBeGreaterThan(heroStats(base, SIMULATION).attack);
+    const s = createInitialState(1);
+    s.heroes.team = [hero];
+    const line = row(selectHeroSheet(s, SIMULATION, 1)!, 'attack').lines.find((l) => l.source === 'efeitos')!;
+    expect(line.percent).toBeCloseTo(0.5);
+    const once = tickEffects(hero);
+    expect(once.effects).toEqual([{ ...hero.effects[0], nights: 1 }]);
+    expect('effects' in tickEffects(once)).toBe(false);
   });
 });

@@ -48,7 +48,10 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
               slotName: GEAR_SLOT_NAMES[config.gear[slot.itemId].slot],
               level: slot.level ?? 1,
               bonuses: (
-                Object.entries(gearBonus(slot.itemId, slot.rarity, slot.level ?? 1, config)) as [HeroStatId, number][]
+                Object.entries(gearBonus(slot.itemId, slot.rarity, slot.level ?? 1, config, slot.props)) as [
+                  HeroStatId,
+                  number,
+                ][]
               ).map(([stat, value]) => ({ stat, name: HERO_STAT_NAMES[stat], value })),
             }
           : null,
