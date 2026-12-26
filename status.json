@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.24",
-    "tag": "v0.3.24",
+    "current": "0.3.25",
+    "tag": "v0.3.25",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-26",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block6",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47). Bloco 6 (rebalanceamento) iniciado em 2026-12-26 após entrevista com o Luca, em 7 PRs: relíquias (v0.3.23, #54); estrutura B1/B4/B5 (v0.3.24, #55); crescimento do herói (B6); curva da noite (B2); reputação, demanda e preço calculado (B3); nível de itens e melhorias (B7); conferência final com o bot. Conteúdo novo só depois desses PRs.",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47). Bloco 6 (rebalanceamento) iniciado em 2026-12-26 após entrevista com o Luca, em 7 PRs: relíquias (v0.3.23, #54); estrutura B1/B4/B5 (v0.3.24, #55); crescimento do herói (B6, v0.3.25, #56); curva da noite (B2); reputação, demanda e preço calculado (B3); nível de itens e melhorias (B7); conferência final com o bot. Conteúdo novo só depois desses PRs.",
     "blocks": [
       {
         "id": 1,
@@ -358,8 +358,14 @@
     {
       "id": "phase3-block6-structure",
       "title": "Fase 3, Bloco 6: estrutura sem mudar números: efeitos com prazo nos heróis (B1, na ficha em \"Fome e efeitos\", caem no amanhecer), propriedades no item (B4, somam ao bônus; drops seguem sem nenhuma até a B7) e etiquetas em inimigos e classes (B5, sem regra) (v0.3.24)",
-      "status": "in_review",
+      "status": "done",
       "pr": 55
+    },
+    {
+      "id": "phase3-block6-hero-growth",
+      "title": "Fase 3, Bloco 6: crescimento do herói: Agilidade (Bárbaro 6, Druida 4, Sacerdote 2, Paladino 2; cresce com Potencial, raridade, nível e Estandarte), crítico 5% + 0,5%/Agi e dano 150% + 1%/Agi em ataques e habilidades de dano (inimigos ainda sem), nível +8% até o 20 e +4% depois, velocidade no Potencial (±15%), ficha com Agilidade e crítico, registro marca o crítico; save v29 (v0.3.25)",
+      "status": "in_review",
+      "pr": 56
     }
   ],
   "pullRequests": [
@@ -690,8 +696,14 @@
     {
       "number": 55,
       "title": "v0.3.24: estrutura de efeitos, propriedades de item e etiquetas",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/55"
+    },
+    {
+      "number": 56,
+      "title": "v0.3.25: Agilidade, crítico e nível com rendimento menor",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/56"
     }
   ],
   "decisions": [
@@ -1082,6 +1094,10 @@
     {
       "id": "block6-structure",
       "decision": "Luca em 2026-12-26: propriedades do item são stats extras sorteados por cima do bônus do tipo (efeitos como roubo de vida ficam para itens únicos e encantamentos, no bloco de mecânicas); os drops seguem sem propriedades até o PR da B7 definir quanto cada uma vale. Efeitos com prazo começam só nos heróis; taverna, clientes e onda entram quando o primeiro evento precisar."
+    },
+    {
+      "id": "block6-hero-growth",
+      "decision": "Luca em 2026-12-26 (entrevista do PR 3): Agilidade base Bárbaro 6, Druida 4, Sacerdote 2, Paladino 2, crescendo com Potencial, raridade, nível, Estandarte e itens; crítico só em ataques e habilidades de dano (não cura, sangramento nem dano na taverna); inimigos ainda sem Agilidade nem crítico, mas devem ganhar depois para heróis e inimigos serem tratados igual; ficha mostra Agilidade (ícone novo) com chance e dano de crítico e o registro marca o golpe crítico; a propriedade \"crítico\" de arma vira +Agilidade. Direção dos atributos: com o tempo, nível, Potencial e raridade deixam de mexer direto em ATQ/DEF/HP e sobem atributos (Força: dano; Constituição: HP e um pouco de DEF; Agilidade: crítico, depois velocidade de ataque, dano à distância e esquiva); ATQ direto só por itens. Intelecto, Espírito e Carisma só quando houver conteúdo para eles."
     }
   ],
   "outOfScopePhase1": [

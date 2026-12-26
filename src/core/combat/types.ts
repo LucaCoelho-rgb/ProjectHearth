@@ -25,6 +25,8 @@ export interface CombatConfig {
   spawnIntervalDecay: { fromNight: number; perNight: number; minSeconds: number };
   /** Todo golpe causa pelo menos esta fração do ataque bruto (defesa alta não dá imunidade). */
   minDamageFraction: number;
+  /** Crítico pela Agilidade: chance = base + porAgilidade × Agi; dano = base + porAgilidade × Agi (×). */
+  crit: { baseChance: number; chancePerAgility: number; baseDamage: number; damagePerAgility: number };
   /**
    * Ao amanhecer, cada inimigo que sobrou (em campo ou na fila) bate na taverna com
    * `fraction` × ATQ (reduzido pelo Reforço). 0 desliga.
@@ -125,6 +127,9 @@ export interface Combatant {
   summons: number;
   /** Itens que o inimigo veste (0 a 3; sempre 0 nos heróis, cujos itens já entram nos stats). */
   gear: number;
+  /** Chance de crítico nos golpes (0 a 1) e multiplicador do dano crítico, da Agilidade. */
+  critChance: number;
+  critDamage: number;
 }
 
 export interface TauntEffect {
@@ -173,6 +178,8 @@ export interface CombatLogEntry {
   ability?: string | undefined;
   /** Duração do efeito, em segundos (Regeneração). */
   seconds?: number | undefined;
+  /** Golpe crítico. */
+  crit?: boolean | undefined;
 }
 
 export interface CombatState {

@@ -27,4 +27,4 @@ export { canTank, effectiveStats, mainTank, makeEnemy, mitigate } from './units'
 export { elapseCombat, nextCombatEvent } from './timeline';
 export { specialEvery, villainTalentsAt } from './villain';
 export { damageRange, resolveCombatEvent } from './resolve';
-export { dawnHits, endCombat, reviveCost, startCombat } from './lifecycle';
+export { critStats, dawnHits, endCombat, reviveCost, startCombat } from './lifecycle';

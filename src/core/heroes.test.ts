@@ -47,7 +47,7 @@ const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
 
 describe('stats com modificadores', () => {
   it('final = (base + flat) × (1 + percent) × multiplicadores', () => {
-    const base = { hp: 100, attack: 10, defense: 8, speed: 1 };
+    const base = { hp: 100, attack: 10, defense: 8, speed: 1, agility: 0 };
     expect(computeStatsStaged({ base }, HERO_STAT_RULES)).toEqual(base);
     expect(
       computeStatsStaged(
@@ -62,14 +62,14 @@ describe('stats com modificadores', () => {
         },
         HERO_STAT_RULES,
       ),
-    ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1 });
+    ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1, agility: 0 });
   });
 
   it('etapas: Potencial → raridade → fontes → multiplicadores, com detalhamento por fonte', () => {
     const b = statBreakdown(
       'attack',
       {
-        base: { hp: 100, attack: 10, defense: 8, speed: 1 },
+        base: { hp: 100, attack: 10, defense: 8, speed: 1, agility: 0 },
         potential: { attack: 0.2 },
         rarityBonus: 0.5,
         modifiers: [
@@ -89,20 +89,20 @@ describe('stats com modificadores', () => {
     expect(b.final).toBe(11);
   });
 
-  it('velocidade fica fora do Potencial e da raridade', () => {
+  it('velocidade recebe o Potencial, mas fica fora da raridade', () => {
     const b = statBreakdown(
       'speed',
-      { base: { hp: 1, attack: 1, defense: 1, speed: 1.1 }, potential: { speed: 0.5 }, rarityBonus: 0.5 },
+      { base: { hp: 1, attack: 1, defense: 1, speed: 1.1, agility: 0 }, potential: { speed: 0.1 }, rarityBonus: 0.5 },
       HERO_STAT_RULES,
     );
-    expect(b.final).toBe(1.1);
+    expect(b.final).toBe(1.21);
   });
 
   it('herói novo é neutro (Potencial 0, nível 1); raridade vem dos dados e fome tira 50% do ataque final', () => {
     const h = makeHero(1, 'paladino', 'incomum', fixedRng(0, 0), SIMULATION);
-    expect(h.potential).toEqual({ hp: 0, attack: 0, defense: 0 });
+    expect(h.potential).toEqual({ hp: 0, attack: 0, defense: 0, speed: 0, agility: 0 });
     expect([h.level, h.xp]).toEqual([1, 0]);
-    expect(heroStats(h, SIMULATION)).toEqual({ hp: 150, attack: 9, defense: 14, speed: 0.9 });
+    expect(heroStats(h, SIMULATION)).toEqual({ hp: 150, attack: 9, defense: 14, speed: 0.9, agility: 2 });
     expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 8 × 1,15 × 0,5 = 4,6
     const epico = makeHero(2, 'barbaro', 'epico', fixedRng(0, 0), SIMULATION);
     expect(heroStats({ ...epico, hungry: true }, SIMULATION).attack).toBe(11); // 14 × 1,5 × 0,5 = 10,5

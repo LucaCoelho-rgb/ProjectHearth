@@ -14,6 +14,11 @@ export interface Ctx {
   logCopied: boolean;
 }
 
+/** Multiplicador de crítico de um golpe (1 = sem crítico). Sem chance, não consome sorteio. */
+export function critFactor(ctx: Ctx, attacker: { critChance: number; critDamage: number }): number {
+  return attacker.critChance > 0 && ctx.rng() < attacker.critChance ? attacker.critDamage : 1;
+}
+
 /** Fator sorteado de um golpe, cura ou escudo (ex.: 0,85 a 1,15). */
 export function roll(ctx: Ctx): number {
   return 1 + (ctx.rng() * 2 - 1) * ctx.tables.combat.variance;

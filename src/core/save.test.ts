@@ -353,7 +353,7 @@ describe('save', () => {
     expect(hero).not.toHaveProperty('modifiers');
     expect(hero).toMatchObject({ potential: { hp: 0, attack: 0, defense: 0 }, level: 1, xp: 0 });
     // Stats iguais aos de antes: raridade +30% em HP, ATQ e DEF, agora vinda dos dados.
-    expect(heroStats(hero, SIMULATION)).toEqual({ hp: 169, attack: 10, defense: 16, speed: 0.9 });
+    expect(heroStats(hero, SIMULATION)).toEqual({ hp: 169, attack: 10, defense: 16, speed: 0.9, agility: 3 });
   });
 
   it('migra do schema 14: meta vazio (prestígio 0, sem relíquias, recordes zerados)', () => {

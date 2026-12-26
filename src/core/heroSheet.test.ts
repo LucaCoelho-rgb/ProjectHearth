@@ -50,11 +50,11 @@ describe('ficha de stats do herói', () => {
     expect(atk.final).toBe(5);
   });
 
-  it('velocidade: Potencial e raridade não se aplicam', () => {
-    const speed = row(sheetFor({ level: 5 }), 'speed');
+  it('velocidade: Potencial vale, raridade e nível não', () => {
+    const speed = row(sheetFor({ level: 5, potential: { speed: 0.1 } }), 'speed');
     expect(speed.decimals).toBe(2);
     const by = Object.fromEntries(speed.lines.map((l) => [l.source, l]));
-    expect(by.potencial!.amount).toBeNull();
+    expect(by.potencial!.amount).toBeCloseTo(0.09);
     expect(by.raridade!.amount).toBeNull();
     expect(by.nivel!.amount).toBe(0);
   });

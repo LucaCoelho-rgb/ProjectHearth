@@ -7,6 +7,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.25] - 2026-12-26 — Agilidade, crítico e nível com rendimento menor
+Fase 3, Bloco 6, PR 3 do rebalanceamento (entrevista com o Luca em 2026-12-26).
+- **Agilidade:** stat novo. Bárbaro começa com 6, Druida com 4, Sacerdote e Paladino com 2. Cresce com Potencial, raridade, nível e Estandarte Antigo, como HP, ATQ e DEF.
+- **Crítico:** chance de 5% + 0,5% por ponto de Agilidade e dano de 150% + 1% por ponto, no ataque normal e nas habilidades que causam dano (não na cura, no sangramento nem na taverna). O registro da noite marca o golpe crítico. Os inimigos ainda não têm crítico.
+- **Nível:** +8% por nível até o nível 20 e +4% por nível depois (antes, +8% sem fim). Agora vale também para a Agilidade.
+- **Velocidade no Potencial:** sorteada em ±15% (os outros stats seguem em ±45%), sem raridade. Vale para heróis e inimigos.
+- **Ficha:** linha de Agilidade com ícone novo e a chance e o dano de crítico.
+- Save v29: combatentes de uma noite em andamento entram sem crítico até a próxima noite.
+- Registra o merge do #55.
+
 ## [0.3.24] - 2026-12-26 — Estrutura de efeitos, propriedades de item e etiquetas
 Fase 3, Bloco 6, PR 2 do rebalanceamento. Só estrutura: nenhum número do jogo muda.
 - **Efeitos com prazo (B1):** o herói pode ter efeitos que mudam um stat por algumas noites. Eles aparecem na ficha em "Fome e efeitos" e caem no amanhecer em que o prazo acaba. Por enquanto nada cria efeitos; os eventos vão usar.

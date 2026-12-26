@@ -9,8 +9,11 @@ import type { Hero } from './types';
 export interface LevelingConfig {
   /** XP para ir do nível L ao L+1 = `xpPerLevel` × L. */
   xpPerLevel: number;
-  /** Bônus por nível acima do 1, somado no Σ% dos stats de `stats` (0.08 = +8%). */
+  /** Bônus por nível acima do 1, até `fullBonusUntil`, somado no Σ% dos stats de `stats` (0.08 = +8%). */
   statPercentPerLevel: number;
+  /** Último nível que ainda dá o bônus cheio; daí em diante cada nível dá `statPercentAfter`. */
+  fullBonusUntil: number;
+  statPercentAfter: number;
   /** Stats que recebem o bônus de nível. */
   stats: readonly HeroStatId[];
   /** XP ganho × isto (1 sem relíquias; definido pelo Tomo do Veterano em src/core/relics). */
@@ -44,7 +47,9 @@ export function gainXp(hero: Hero, amount: number, config: LevelingConfig): Hero
 
 /** Bônus de stats do nível do herói, como modificadores % (fonte "nível"). */
 export function levelModifiers(hero: Hero, config: LevelingConfig): StatModifier[] {
-  const percent = config.statPercentPerLevel * (hero.level - 1);
+  const full = Math.min(hero.level, config.fullBonusUntil) - 1;
+  const after = Math.max(0, hero.level - config.fullBonusUntil);
+  const percent = config.statPercentPerLevel * full + config.statPercentAfter * after;
   if (percent === 0) return [];
   return config.stats.map((stat) => ({ source: LEVEL_SOURCE, stat, percent }));
 }
