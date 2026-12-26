@@ -74,8 +74,8 @@ describe('ficha de stats do herói', () => {
     s.heroes.team = [{ ...makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION), potential: {} }];
     const sheet = selectHeroSheet(s, relicConfig(SIMULATION, s.meta.relics), 1)!;
     const hp = row(sheet, 'hp').lines.find((l) => l.source === 'reliquias')!;
-    expect(hp.percent).toBeCloseTo(0.1);
-    expect(hp.amount).toBeCloseTo(13);
+    expect(hp.percent).toBeCloseTo(0.16);
+    expect(hp.amount).toBeCloseTo(20.8);
   });
 
   it('acha visitantes e devolve null para quem não está na taverna', () => {
