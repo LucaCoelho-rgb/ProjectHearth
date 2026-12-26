@@ -65,9 +65,14 @@ export const debugActions = {
   debugAddHero: (state, action, config) => {
     if (state.heroes.team.length >= config.heroes.teamLimit) return { ok: false, error: 'team-full', state };
     const rng = createSeededRng(state.rngSeed);
-    const toPotential = (score = 0.5) => config.potential.range * (2 * Math.min(1, Math.max(0, score)) - 1);
+    // Cada stat na própria faixa (velocidade ±15%).
+    const toPotential = (score = 0.5, scale = 1) =>
+      config.potential.range * scale * (2 * Math.min(1, Math.max(0, score)) - 1);
     const potential = Object.fromEntries(
-      HERO_STAT_IDS.filter((st) => config.statRules[st].potential).map((st) => [st, toPotential(action.potential[st])]),
+      HERO_STAT_IDS.filter((st) => config.statRules[st].potential).map((st) => [
+        st,
+        toPotential(action.potential[st], config.statRules[st].potentialScale),
+      ]),
     );
     const hero = {
       ...makeHero(state.heroes.nextId, action.classId, action.rarity, rng.next, config),

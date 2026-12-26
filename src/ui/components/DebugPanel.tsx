@@ -42,7 +42,7 @@ export function DebugPanel({
   const [night, setNight] = useState(view.dayNumber + 1);
   const [heroClass, setHeroClass] = useState<HeroClassId>(view.classes[0]!.id);
   const [heroRarity, setHeroRarity] = useState<RarityId>('comum');
-  const [heroPotential, setHeroPotential] = useState({ hp: 50, attack: 50, defense: 50 });
+  const [heroPotential, setHeroPotential] = useState({ hp: 50, attack: 50, defense: 50, speed: 50, agility: 50 });
   const [gearId, setGearId] = useState<GearId>(view.gear[0]!.id);
   const [gearRarity, setGearRarity] = useState<RarityId>('comum');
   const [gearLevel, setGearLevel] = useState(String(Math.max(1, view.dayNumber)));
@@ -133,6 +133,8 @@ export function DebugPanel({
             ['hp', 'HP'],
             ['attack', 'ATQ'],
             ['defense', 'DEF'],
+            ['speed', 'VEL'],
+            ['agility', 'AGI'],
           ] as const
         ).map(([stat, label]) => (
           <label key={stat} className="flex items-center gap-1">
@@ -162,6 +164,8 @@ export function DebugPanel({
               hp: heroPotential.hp / 100,
               attack: heroPotential.attack / 100,
               defense: heroPotential.defense / 100,
+              speed: heroPotential.speed / 100,
+              agility: heroPotential.agility / 100,
             })
           }
         >
