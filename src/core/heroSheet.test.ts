@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIMULATION } from '../data/simulation';
 import { heroStats, makeHero, tickEffects } from './heroes';
+import { onPhaseStart } from './phases';
 import { relicConfig } from './relics';
 import { selectHeroSheet, type HeroSheetView } from './selectors';
 import { createInitialState } from './state';
@@ -108,5 +109,17 @@ describe('efeitos com prazo (B1)', () => {
     const once = tickEffects(hero);
     expect(once.effects).toEqual([{ ...hero.effects[0], nights: 1 }]);
     expect('effects' in tickEffects(once)).toBe(false);
+  });
+  it('a virada para o Dia tira uma noite de cada efeito', () => {
+    const hero = {
+      ...makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION),
+      effects: [{ source: 'evento:teste', stat: 'hp' as const, flat: 5, nights: 1 }],
+    };
+    const s = createInitialState(1);
+    s.heroes.team = [hero];
+    const night = onPhaseStart(s, 'night', SIMULATION, fixedRng(0.5));
+    expect(night.heroes.team[0]!.effects).toEqual(hero.effects);
+    const day = onPhaseStart(night, 'day', SIMULATION, fixedRng(0.5));
+    expect('effects' in day.heroes.team[0]!).toBe(false);
   });
 });
