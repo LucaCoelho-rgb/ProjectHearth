@@ -345,7 +345,7 @@
     },
     {
       "id": "phase3-audit-fixes-v0322",
-      "title": "Correções da auditoria semanal da v0.3.21 (achados 1 e 2): \"Importar\" pede confirmação antes de substituir a partida; \"Prestígio e relíquias\" no menu fecha a partida perdida, então os PP entram no saldo e a loja abre depois de recarregar na derrota (v0.3.22)",
+      "title": "Correções da auditoria semanal da v0.3.21 (achados 1 e 2): \"Importar\" pede confirmação antes de substituir a partida, também no menu inicial; \"Prestígio e relíquias\" no menu fecha a partida perdida, então os PP entram no saldo e a loja abre depois de recarregar na derrota; primeiros testes automáticos de tela (v0.3.22)",
       "status": "in_review",
       "pr": 53
     }

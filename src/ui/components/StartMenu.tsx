@@ -19,6 +19,7 @@ interface Props {
 export function StartMenu({ view, hasBackup, command, onContinue, onNewGame, onPrestige }: Props) {
   const [confirmNew, setConfirmNew] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [confirmImport, setConfirmImport] = useState(false);
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
@@ -32,6 +33,11 @@ export function StartMenu({ view, hasBackup, command, onContinue, onNewGame, onP
   };
 
   const importSave = () => {
+    if (!confirmImport) {
+      setConfirmImport(true);
+      return;
+    }
+    setConfirmImport(false);
     const result = command({ type: 'importSave', payload: text });
     if (result.type !== 'imported') return;
     if (result.result.ok) onContinue();
@@ -114,8 +120,13 @@ export function StartMenu({ view, hasBackup, command, onContinue, onNewGame, onP
             rows={3}
             className="w-full rounded border border-neutral-400 p-2 text-xs break-all"
           />
-          <button type="button" className={secondary} onClick={importSave}>
-            Importar e jogar
+          <button
+            type="button"
+            className={confirmImport ? `${button} border-red-700 bg-red-600 text-white` : secondary}
+            onClick={importSave}
+            onBlur={() => setConfirmImport(false)}
+          >
+            {confirmImport ? 'Substituir a partida atual?' : 'Importar e jogar'}
           </button>
           {message && (
             <p className="text-sm text-red-700" role="status">

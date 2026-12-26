@@ -10,8 +10,9 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   test: {
-    // O core é TypeScript puro: os testes rodam em Node, sem DOM.
+    // O core é TypeScript puro: os testes rodam em Node, sem DOM. Os de tela (.test.tsx) pedem
+    // o happy-dom no topo do arquivo.
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });
