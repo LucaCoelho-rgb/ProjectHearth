@@ -6,6 +6,7 @@ import { STARTING_AREA } from '../../data/areas';
 import { COMBAT, CUSTOMERS, HEROES, MENU, STARTING_RECIPES } from '../../data/balance';
 import { ENEMIES } from '../../data/enemies';
 import { createDefense, rollWave } from '../combat';
+import { potentialToAttributes } from './attributePotential';
 import { createHeroes, neutralPotential } from '../heroes';
 import { HERO_STAT_RULES } from '../../data/heroes';
 import { createKitchen } from '../kitchen';
@@ -391,21 +392,16 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
       : state.defense;
     return { ...data, schemaVersion: 24, state: { ...state, schemaVersion: 24, defense: nextDefense } };
   },
-  24: (data) => {
-    // v0.3.17: combatentes de uma noite em andamento ganham a nota de Potencial (null: sem sorteio).
-    return patchCombatants(data, 25, { potential: null });
-  },
-  25: (data) => {
-    // v0.3.18: combatentes de uma noite em andamento ganham `gear` 0 (ninguém vestia item).
-    return patchCombatants(data, 26, { gear: 0 });
-  },
-  26: (data) => {
-    // v0.3.19: combatentes de uma noite em andamento ganham `healCut` null e `summons` 0 (talentos de vilão).
-    return patchCombatants(data, 27, { healCut: null, summons: 0 });
-  },
+  // v0.3.17: combatentes de uma noite em andamento ganham a nota de Potencial (null: sem sorteio).
+  24: (data) => patchCombatants(data, 25, { potential: null }),
+  // v0.3.18: combatentes de uma noite em andamento ganham `gear` 0 (ninguém vestia item).
+  25: (data) => patchCombatants(data, 26, { gear: 0 }),
+  // v0.3.19: combatentes de uma noite em andamento ganham `healCut` null e `summons` 0 (talentos de vilão).
+  26: (data) => patchCombatants(data, 27, { healCut: null, summons: 0 }),
   27: pricesInGold,
   // v0.3.25: combatentes de uma noite em andamento ganham o crítico (sem chance até a próxima noite).
   28: (data) => patchCombatants(data, 29, { critChance: 0, critDamage: 1.5 }),
+  29: potentialToAttributes, // v0.3.26: Potencial de HP/ATQ/DEF vira Força e Constituição.
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

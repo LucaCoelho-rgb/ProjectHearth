@@ -35,18 +35,18 @@ describe('ferramentas de teste (debug)', () => {
         type: 'debugAddHero',
         classId: 'paladino',
         rarity: 'epico',
-        potential: { hp: 1, attack: 0, defense: 0.75, speed: 1, agility: 0 },
+        potential: { strength: 1, constitution: 0, agility: 0.75, speed: 1 },
       },
       SIMULATION,
     );
     const h = r.state.heroes.team.at(-1)!;
     expect(h).toMatchObject({ classId: 'paladino', rarity: 'epico', mealCredit: true });
-    expect(h.potential.hp).toBeCloseTo(0.45);
-    expect(h.potential.attack).toBeCloseTo(-0.45);
-    expect(h.potential.defense).toBeCloseTo(0.225);
+    expect(h.potential.strength).toBeCloseTo(0.45);
+    expect(h.potential.constitution).toBeCloseTo(-0.45);
+    expect(h.potential.agility).toBeCloseTo(0.225);
     // Velocidade na própria faixa (±15%).
     expect(h.potential.speed).toBeCloseTo(0.15);
-    expect(h.potential.agility).toBeCloseTo(-0.45);
+    expect(h.potential).not.toHaveProperty('hp');
     expect(r.state.heroes.nextId).toBe(s.heroes.nextId + 1);
     s = r.state;
     while (s.heroes.team.length < SIMULATION.heroes.teamLimit)

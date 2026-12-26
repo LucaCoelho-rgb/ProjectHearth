@@ -96,14 +96,14 @@ export function makeEnemy(
   rng: Rng,
 ): Combatant {
   // Potencial sorteado na entrada, com o teto daquela noite; a nota usa a faixa cheia, como nos heróis.
-  const potential = rollPotential(rng, tables.statRules, enemyPotentialConfig(night, tables.combat));
+  const potential = rollPotential(rng, tables.enemyStatRules, enemyPotentialConfig(night, tables.combat));
   const gear = summoned ? [] : rollEnemyGear(night, w.rarity, rng, tables);
   const talents = villainTalentsAt(w.enemyId, night, tables);
   const st = enemyStats(w.enemyId, w.rarity, night, tables, potential, [
     ...equipmentModifiers(Object.fromEntries(gear.map((g) => [tables.gear[g.itemId].slot, g])), tables),
     ...villainStatMods(w.enemyId, night, tables),
   ]);
-  const score = potentialScore(potential, tables.statRules, tables.combat.enemyPotential);
+  const score = potentialScore(potential, tables.enemyStatRules, tables.combat.enemyPotential);
   return {
     uid,
     side: 'enemy',

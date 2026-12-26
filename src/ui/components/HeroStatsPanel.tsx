@@ -14,6 +14,8 @@ const STAT_ICONS: Record<string, string> = {
   attack: 'status/ataque',
   defense: 'status/defesa',
   speed: 'status/acao',
+  strength: 'status/forca',
+  constitution: 'status/constituicao',
   agility: 'status/agilidade',
 };
 
@@ -102,8 +104,8 @@ export function HeroStatsPanel({ sheet, onClose }: Props) {
       data-hero-sheet={sheet.id}
     >
       <p className="mb-2 text-xs opacity-70">
-        Ordem do cálculo: base da classe → Potencial → raridade → nível, talentos, itens, relíquias e efeitos → fome no
-        fim.
+        Atributos: base da classe → Potencial → raridade → nível, itens e relíquias. HP, ATQ e DEF: base da classe e
+        itens → talentos e efeitos → × atributos → fome no fim.
         {sheet.hungry && ` Com fome esta noite: ${formatPercent(sheet.hungryAttackPercent)} do ataque final.`}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">

@@ -30,7 +30,8 @@ describe('equipamentos: dados e bônus', () => {
     expect(gearBonus('espada', 'comum', 1, SIMULATION)).toEqual({ attack: 2 });
     expect(gearBonus('espada', 'epico', 1, SIMULATION)).toEqual({ attack: 6 });
     expect(gearBonus('espada', 'comum', 11, SIMULATION)).toEqual({ attack: 4 });
-    expect(gearBonus('armadura', 'incomum', 3, SIMULATION)).toEqual({ defense: 3.6, hp: 18 });
+    expect(gearBonus('armadura', 'incomum', 3, SIMULATION)).toEqual({ constitution: 18 });
+    expect(gearBonus('amuleto', 'comum', 1, SIMULATION)).toEqual({ agility: 10, constitution: 5 });
   });
 
   it('chance de drop = 2% × custo; chefe sempre', () => {
@@ -95,10 +96,7 @@ describe('equipamentos no estoque', () => {
     expect(slot.gear).toEqual({
       slotName: 'Armadura',
       level: 3,
-      bonuses: [
-        { stat: 'defense', name: 'Defesa', value: 3.6 },
-        { stat: 'hp', name: 'HP', value: 18 },
-      ],
+      bonuses: [{ stat: 'constitution', name: 'Constituição', value: 18 }],
     });
     const r = applyAction(s, { type: 'discardSlot', slotIndex: 0 }, SIMULATION);
     expect(r.ok && r.state.inventory[0]).toBeNull();

@@ -322,7 +322,16 @@ describe('heróis', () => {
       hungry: true,
       goldUpkeep: 5,
     });
-    expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 4, defense: 5, speed: 1, agility: 3 }); // raridade em tudo; fome ×0,5 no ataque
+    // Raridade nos atributos (Força 5,2, Constituição 7,8, Agilidade 2,6); fome ×0,5 no ataque.
+    expect(v.team[0]!.stats).toEqual({
+      hp: 91,
+      attack: 4,
+      defense: 5,
+      speed: 1,
+      strength: 52,
+      constitution: 78,
+      agility: 26,
+    });
     expect(v.visitors[0]).toMatchObject({
       className: 'Bárbaro',
       status: 'ready',

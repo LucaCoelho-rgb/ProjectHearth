@@ -6,6 +6,7 @@ import { HERO_STAT_IDS, type HeroStatId, type HeroStats } from '../../data/heroe
 import type { RarityId } from '../../data/rarities';
 import {
   computeStatsStaged,
+  statBreakdown,
   statBreakdowns,
   type StatBreakdown,
   type StatInput,
@@ -48,18 +49,42 @@ export function situationalModifiers(hero: Hero, config: HeroConfig): StatModifi
 /** Nome da fonte das relíquias no detalhamento de stats. */
 export const RELIC_SOURCE = 'relíquias';
 
-/** Estandarte Antigo: +% em HP, ATQ, DEF e Agilidade (fonte "relíquias"). */
+/** Estandarte Antigo: +% em Força, Constituição e Agilidade (fonte "relíquias"). */
 export function relicModifiers(config: HeroConfig): StatModifier[] {
   const percent = config.relicStatPercent;
   if (!(percent > 0)) return [];
-  return (['hp', 'attack', 'defense', 'agility'] as const).map((stat) => ({ source: RELIC_SOURCE, stat, percent }));
+  return (['strength', 'constitution', 'agility'] as const).map((stat) => ({ source: RELIC_SOURCE, stat, percent }));
 }
 
-/** Entrada do cálculo de um herói (nível, itens e relíquias entram aqui como fontes). */
-export function heroStatInput(
-  hero: Hero,
-  tables: Pick<HeroTables, 'classes' | 'heroes' | 'heroRarities' | 'leveling' | 'talents' | 'gear' | 'gearRules'>,
-): StatInput {
+/** Nome da fonte dos atributos no detalhamento de HP, ATQ e DEF. */
+export const ATTRIBUTE_SOURCE = 'atributos';
+
+/** Força e Constituição viram multiplicadores de ATQ, HP e DEF (atributo na referência = ×1). */
+export function attributeModifiers(strength: number, constitution: number, config: HeroConfig): StatModifier[] {
+  const { reference, defenseShare } = config.attributes;
+  const con = constitution / reference;
+  return [
+    { source: ATTRIBUTE_SOURCE, stat: 'attack', multiplier: strength / reference },
+    { source: ATTRIBUTE_SOURCE, stat: 'hp', multiplier: con },
+    { source: ATTRIBUTE_SOURCE, stat: 'defense', multiplier: 1 + defenseShare * (con - 1) },
+  ];
+}
+
+/** Entrada do cálculo de um herói (nível, itens, relíquias e atributos entram aqui como fontes). */
+export function heroStatInput(hero: Hero, tables: HeroStatTables): StatInput {
+  const input = sourcesInput(hero, tables);
+  const attr = (s: 'strength' | 'constitution') => statBreakdown(s, input, tables.statRules).final;
+  // Atributos antes das outras fontes: entre os multiplicadores, a fome continua no fim.
+  return {
+    ...input,
+    modifiers: [
+      ...attributeModifiers(attr('strength'), attr('constitution'), tables.heroes),
+      ...(input.modifiers ?? []),
+    ],
+  };
+}
+
+function sourcesInput(hero: Hero, tables: HeroStatTables): StatInput {
   return {
     base: tables.classes[hero.classId].base,
     potential: hero.potential,

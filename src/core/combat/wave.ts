@@ -2,8 +2,8 @@
 import { ENEMY_IDS, type EnemyDef, type EnemyId } from '../../data/enemies';
 import type { HeroStats } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
-import { rarityModifiers, type PotentialConfig } from '../heroes';
-import { computeStatsStaged, type StatModifier, type StatPotential } from '../stats';
+import { attributeModifiers, rarityModifiers, type PotentialConfig } from '../heroes';
+import { computeStatsStaged, statBreakdown, type StatInput, type StatModifier, type StatPotential } from '../stats';
 import { LOOP_GUARDS, guardExceeded } from '../guards';
 import { pickUniform, type Rng } from '../rng';
 import type { CombatConfig, CombatTables, DefenseState, WaveEntry } from './types';
@@ -41,21 +41,30 @@ export function enemyPotentialConfig(night: number, combat: Pick<CombatConfig, '
   };
 }
 
-/** Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + itens vestidos + escala da noite. */
+/**
+ * Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + itens vestidos + escala da noite.
+ * Força e Constituição dos inimigos ficam em 100 (×1); só os itens vestidos as mudam, com a mesma conta dos heróis.
+ */
 export function enemyStats(
   enemyId: EnemyId,
   rarity: RarityId,
   night: number,
-  tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'combat' | 'statRules'>,
+  tables: Pick<CombatTables, 'enemies' | 'heroRarities' | 'heroes' | 'combat' | 'enemyStatRules'>,
   potential?: StatPotential,
   gearMods: readonly StatModifier[] = [],
 ): HeroStats {
   const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
-  const mods: StatModifier[] = [...rarityModifiers(rarity, tables), ...gearMods];
+  const mods: StatModifier[] = [
+    ...rarityModifiers(rarity, { heroRarities: tables.heroRarities, statRules: tables.enemyStatRules }),
+    ...gearMods,
+  ];
   if (scale > 0) {
     mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
   }
-  return computeStatsStaged({ base: tables.enemies[enemyId].base, potential, modifiers: mods }, tables.statRules);
+  const input: StatInput = { base: tables.enemies[enemyId].base, potential, modifiers: mods };
+  const attr = (s: 'strength' | 'constitution') => statBreakdown(s, input, tables.enemyStatRules).final;
+  const attrMods = attributeModifiers(attr('strength'), attr('constitution'), tables.heroes);
+  return computeStatsStaged({ ...input, modifiers: [...attrMods, ...mods] }, tables.enemyStatRules);
 }
 
 /** Segundos entre a entrada de um inimigo e a do próximo naquela noite (encolhe com as noites). */

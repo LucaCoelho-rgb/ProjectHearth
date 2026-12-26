@@ -10,7 +10,7 @@ import type { RarityId } from './rarities';
 export const HERO_CLASS_IDS = ['barbaro', 'druida', 'sacerdote', 'paladino'] as const;
 export type HeroClassId = (typeof HERO_CLASS_IDS)[number];
 
-export const HERO_STAT_IDS = ['hp', 'attack', 'defense', 'speed', 'agility'] as const;
+export const HERO_STAT_IDS = ['hp', 'attack', 'defense', 'speed', 'strength', 'constitution', 'agility'] as const;
 export type HeroStatId = (typeof HERO_STAT_IDS)[number];
 export type HeroStats = Record<HeroStatId, number>;
 
@@ -20,6 +20,8 @@ export const HERO_STAT_NAMES: Record<HeroStatId, string> = {
   attack: 'Ataque',
   defense: 'Defesa',
   speed: 'Velocidade',
+  strength: 'Força',
+  constitution: 'Constituição',
   agility: 'Agilidade',
 };
 
@@ -38,14 +40,33 @@ export interface HeroStatRule {
   potentialScale?: number;
 }
 
+/**
+ * Regras dos heróis. Desde a v0.3.26 (Luca, 2026-12-26), Potencial, raridade, nível e Estandarte
+ * sobem só os atributos (Força, Constituição, Agilidade); HP, ATQ e DEF saem deles (ver
+ * `HeroConfig.attributes`). Velocidade: Potencial de ±15%, sem raridade.
+ */
 export const HERO_STAT_RULES: Record<HeroStatId, HeroStatRule> = {
+  hp: { potential: false, rarity: false, decimals: 0 },
+  attack: { potential: false, rarity: false, decimals: 0 },
+  defense: { potential: false, rarity: false, decimals: 0 },
+  speed: { potential: true, rarity: false, decimals: 2, potentialScale: 1 / 3 },
+  strength: { potential: true, rarity: true, decimals: 0 },
+  constitution: { potential: true, rarity: true, decimals: 0 },
+  agility: { potential: true, rarity: true, decimals: 0 },
+};
+
+/**
+ * Regras dos inimigos: ainda sem atributos (Luca, 2026-12-26), com Potencial e raridade direto
+ * em HP, ATQ e DEF, como os heróis tinham até a v0.3.25.
+ */
+export const ENEMY_STAT_RULES: Record<HeroStatId, HeroStatRule> = {
   hp: { potential: true, rarity: true, decimals: 0 },
   attack: { potential: true, rarity: true, decimals: 0 },
   defense: { potential: true, rarity: true, decimals: 0 },
-  // Velocidade da barra de ação: fora da raridade (Luca, 2026-12-12); Potencial de ±15% (Luca, 2026-12-26).
   speed: { potential: true, rarity: false, decimals: 2, potentialScale: 1 / 3 },
-  // Agilidade: chance e dano de crítico (Bloco 6, Luca em 2026-12-26).
-  agility: { potential: true, rarity: true, decimals: 0 },
+  strength: { potential: false, rarity: false, decimals: 0 },
+  constitution: { potential: false, rarity: false, decimals: 0 },
+  agility: { potential: false, rarity: false, decimals: 0 },
 };
 
 export type Gender = 'm' | 'f';
@@ -60,7 +81,10 @@ export interface HeroClassDef {
   roleText: string;
   /** Tags de prato que a classe gosta: atraem a classe e pagam o upkeep. */
   likes: readonly TagId[];
-  /** Stats base. `speed` = velocidade da barra de ação (1 = normal). */
+  /**
+   * Stats base. `speed` = velocidade da barra de ação (1 = normal). HP, ATQ e DEF são os de
+   * atributo 100: com os atributos da classe, o herói nível 1 neutro fica igual à v0.3.25.
+   */
   base: HeroStats;
   /** Inimigos miram primeiro em quem provoca (tanque). */
   taunt: boolean;
@@ -98,7 +122,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     names: { m: 'Bárbaro', f: 'Bárbara' },
     roleText: 'Dano',
     likes: ['picante'],
-    base: { hp: 90, attack: 14, defense: 4, speed: 1.1, agility: 6 },
+    base: { hp: 150, attack: 14, defense: 5.43, speed: 1.1, strength: 100, constitution: 60, agility: 60 },
     taunt: false,
     special: { id: 'golpe', name: 'Golpe Brutal', every: 4, power: 2.5 },
   },
@@ -108,7 +132,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     names: { m: 'Druída', f: 'Druída' },
     roleText: 'Urso (tanque) / Tigre (dano)',
     likes: ['terroso'],
-    base: { hp: 100, attack: 10, defense: 8, speed: 1, agility: 4 },
+    base: { hp: 125, attack: 14.29, defense: 9.22, speed: 1, strength: 70, constitution: 80, agility: 40 },
     taunt: false,
     special: {
       id: 'forma',
@@ -124,7 +148,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     names: { m: 'Sacerdote', f: 'Sacerdotisa' },
     roleText: 'Cura',
     likes: ['doce'],
-    base: { hp: 70, attack: 6, defense: 4, speed: 1, agility: 2 },
+    base: { hp: 116.67, attack: 15, defense: 5.43, speed: 1, strength: 40, constitution: 60, agility: 20 },
     taunt: false,
     special: { id: 'cura', name: 'Luz Restauradora', every: 3, power: 0.3, revive: 0.35, below: 0.7 },
   },
@@ -134,7 +158,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
     names: { m: 'Paladino', f: 'Paladina' },
     roleText: 'Tanque',
     likes: ['picante', 'salgado'],
-    base: { hp: 130, attack: 8, defense: 12, speed: 0.9, agility: 2 },
+    base: { hp: 130, attack: 13.33, defense: 12, speed: 0.9, strength: 60, constitution: 100, agility: 20 },
     taunt: true,
     special: { id: 'escudo', name: 'Escudo Sagrado', every: 4, power: 0.2 },
   },

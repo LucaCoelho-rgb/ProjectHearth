@@ -255,15 +255,16 @@ describe('equipamento dos inimigos', () => {
     const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
     // Sem talentos de vilão, para isolar o item.
     const cfg = { ...SIMULATION, combat: { ...SIMULATION.combat, villainTalents: { nights: [], bossFromNight: 999 } } };
-    // Potencial neutro nos 5 stats: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
-    const neutral = [0.9, 0, 0.9, 0, 0.9, 0, 0.9, 0, 0.9, 0];
+    // Potencial neutro nos 4 stats do inimigo: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
+    const neutral = [0.9, 0, 0.9, 0, 0.9, 0, 0.9, 0];
     const rng = fixedRng(...neutral, 0, 0, 0);
     const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
     // Espada +5 (nível 16) × a escala da noite 50.
     expect(e.attack).toBe(Math.round((5 + 5) * (1 + C.scalingPerNight * 49)));
-    expect(e.maxHp).toBeGreaterThan(plain.hp * 2);
+    // Armadura +25 e Amuleto +12,5 de Constituição (nível 16): 100 → 138 (arredonda), HP × 1,38.
+    expect(e.maxHp / plain.hp).toBeCloseTo(1.38, 1);
     const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(...neutral, 0, 0, 0));
     expect(summon.gear).toBe(0);
     expect(summon.attack).toBe(plain.attack);
@@ -397,7 +398,10 @@ describe('noite completa', () => {
   });
 
   it('chefe derrotado conta em bossesDefeated (e em enemiesDefeated); inimigo comum não', () => {
-    const weakLich = { ...SIMULATION.enemies.lich, base: { hp: 1, attack: 0, defense: 0, speed: 1, agility: 0 } };
+    const weakLich = {
+      ...SIMULATION.enemies.lich,
+      base: { hp: 1, attack: 0, defense: 0, speed: 1, strength: 10, constitution: 10, agility: 0 },
+    };
     const config = { ...SIMULATION, enemies: { ...SIMULATION.enemies, lich: weakLich } };
     const wave: WaveEntry[] = [...skeletons(1), { enemyId: 'lich', rarity: 'comum' }];
     let s = applyAction(setup([['barbaro', 'epico']], wave), { type: 'skipToNight' }, config).state;

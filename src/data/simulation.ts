@@ -24,7 +24,7 @@ import {
 } from './balance';
 import { ENEMIES } from './enemies';
 import { RELICS } from './relics';
-import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES, HERO_STAT_RULES } from './heroes';
+import { HERO_CLASSES, HERO_NAMES, HERO_RARITIES, ENEMY_STAT_RULES, HERO_STAT_RULES } from './heroes';
 import { ITEMS, TAGS } from './items';
 import { RARITIES } from './rarities';
 import { RECIPES } from './recipes';
@@ -49,6 +49,7 @@ export const SIMULATION: SimulationConfig = {
   classes: HERO_CLASSES,
   heroRarities: HERO_RARITIES,
   statRules: HERO_STAT_RULES,
+  enemyStatRules: ENEMY_STAT_RULES,
   heroNames: HERO_NAMES,
   heroes: HEROES,
   leveling: LEVELING,

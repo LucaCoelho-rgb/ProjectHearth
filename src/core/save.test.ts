@@ -351,9 +351,24 @@ describe('save', () => {
     if (!r.ok) throw new Error(r.error);
     const hero = r.save.state.heroes.team[0]!;
     expect(hero).not.toHaveProperty('modifiers');
-    expect(hero).toMatchObject({ potential: { hp: 0, attack: 0, defense: 0 }, level: 1, xp: 0 });
-    // Stats iguais aos de antes: raridade +30% em HP, ATQ e DEF, agora vinda dos dados.
-    expect(heroStats(hero, SIMULATION)).toEqual({ hp: 169, attack: 10, defense: 16, speed: 0.9, agility: 3 });
+    expect(hero).toMatchObject({ potential: { strength: 0, constitution: 0 }, level: 1, xp: 0 });
+    // Raridade +30% vinda dos dados (desde a v0.3.26, nos atributos).
+    expect(heroStats(hero, SIMULATION)).toMatchObject({ hp: 169, attack: 10, strength: 78, constitution: 130 });
+  });
+
+  it('migra do schema 29: Potencial de ATQ vira Força; o de HP e DEF, Constituição (média)', () => {
+    const st = createInitialState(5);
+    const old = { hp: 0.3, attack: -0.2, defense: 0.1, speed: 0.05, agility: 0.4 };
+    const h = { ...makeHero(1, 'paladino', 'comum', fixedRng(0), SIMULATION), potential: old };
+    st.heroes.team = [h];
+    st.heroes.visitors = [
+      { hero: { ...h, id: 2 }, status: 'waiting', timeLeft: 5, price: 0, dishId: null, ticket: 0, overnight: false },
+    ];
+    const r = migrate({ schemaVersion: 29, savedAt: 1, state: { ...st, schemaVersion: 29 } });
+    if (!r.ok) throw new Error(r.error);
+    const expected = { strength: -0.2, constitution: expect.closeTo(0.2), speed: 0.05, agility: 0.4 };
+    expect(r.save.state.heroes.team[0]!.potential).toEqual(expected);
+    expect(r.save.state.heroes.visitors[0]!.hero.potential).toEqual(expected);
   });
 
   it('migra do schema 14: meta vazio (prestígio 0, sem relíquias, recordes zerados)', () => {

@@ -90,7 +90,7 @@ describe('relíquias: efeitos de ritmo', () => {
     expect(gainXp(hero, 10, config.leveling).xp).toBe(12);
   });
 
-  it('Estandarte Antigo: +8% de HP, ATQ e DEF por nível (fonte relíquias)', () => {
+  it('Estandarte Antigo: +8% de Força, Constituição e Agilidade por nível (fonte relíquias)', () => {
     const hero = makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION);
     const base = heroStats(hero, SIMULATION);
     const boosted = heroStats(hero, relicConfig(SIMULATION, { estandarte_antigo: 2 }));

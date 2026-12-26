@@ -42,7 +42,7 @@ export function DebugPanel({
   const [night, setNight] = useState(view.dayNumber + 1);
   const [heroClass, setHeroClass] = useState<HeroClassId>(view.classes[0]!.id);
   const [heroRarity, setHeroRarity] = useState<RarityId>('comum');
-  const [heroPotential, setHeroPotential] = useState({ hp: 50, attack: 50, defense: 50, speed: 50, agility: 50 });
+  const [heroPotential, setHeroPotential] = useState({ strength: 50, constitution: 50, agility: 50, speed: 50 });
   const [gearId, setGearId] = useState<GearId>(view.gear[0]!.id);
   const [gearRarity, setGearRarity] = useState<RarityId>('comum');
   const [gearLevel, setGearLevel] = useState(String(Math.max(1, view.dayNumber)));
@@ -130,11 +130,10 @@ export function DebugPanel({
         Potencial
         {(
           [
-            ['hp', 'HP'],
-            ['attack', 'ATQ'],
-            ['defense', 'DEF'],
-            ['speed', 'VEL'],
+            ['strength', 'FOR'],
+            ['constitution', 'CON'],
             ['agility', 'AGI'],
+            ['speed', 'VEL'],
           ] as const
         ).map(([stat, label]) => (
           <label key={stat} className="flex items-center gap-1">
@@ -161,11 +160,10 @@ export function DebugPanel({
           disabled={view.teamSize >= view.teamLimit}
           onClick={() =>
             onAddHero(heroClass, heroRarity, {
-              hp: heroPotential.hp / 100,
-              attack: heroPotential.attack / 100,
-              defense: heroPotential.defense / 100,
-              speed: heroPotential.speed / 100,
+              strength: heroPotential.strength / 100,
+              constitution: heroPotential.constitution / 100,
               agility: heroPotential.agility / 100,
+              speed: heroPotential.speed / 100,
             })
           }
         >
