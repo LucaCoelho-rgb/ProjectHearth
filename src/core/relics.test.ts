@@ -33,13 +33,13 @@ describe('relíquias: custo e compra', () => {
     expect(r.ok).toBe(true);
     expect(r.state.meta.prestigePoints).toBe(8);
     expect(r.state.meta.relics).toEqual({ cofre_herdado: 1 });
-    expect(r.state.resources.gold).toBe(s.resources.gold + 10);
+    expect(r.state.resources.gold).toBe(s.resources.gold + 25);
     // Mesma semente: o começo da run não muda.
     expect(r.state.runSeed).toBe(s.runSeed);
     expect(r.state.defense.nextWave).toEqual(s.defense.nextWave);
     const bau = applyAction(r.state, { type: 'buyRelic', relicId: 'bau_sem_fundo' }, SIMULATION).state;
-    expect(bau.inventory).toHaveLength(s.inventory.length + 2);
-    expect(bau.resources.gold).toBe(s.resources.gold + 10);
+    expect(bau.inventory).toHaveLength(s.inventory.length + 4);
+    expect(bau.resources.gold).toBe(s.resources.gold + 25);
   });
 
   it('recusa sem PP, no máximo, com a run em andamento ou depois da derrota', () => {
@@ -63,8 +63,8 @@ describe('relíquias: custo e compra', () => {
     s.elapsedSeconds = 30;
     const next = applyAction(s, { type: 'newRun' }, SIMULATION).state;
     expect(next.meta.relics).toEqual({ cofre_herdado: 2, bau_sem_fundo: 1 });
-    expect(next.resources.gold).toBe(createInitialState().resources.gold + 20);
-    expect(next.inventory).toHaveLength(createInitialState().inventory.length + 2);
+    expect(next.resources.gold).toBe(createInitialState().resources.gold + 50);
+    expect(next.inventory).toHaveLength(createInitialState().inventory.length + 4);
   });
 });
 
@@ -80,7 +80,7 @@ describe('relíquias: efeitos de ritmo', () => {
     expect(none.heroes.relicStatPercent).toBe(0);
     expect(none.tavern.saleMultiplier).toBe(1);
     const once = relicConfig(SIMULATION, { bolsa_mercador: 2 });
-    expect(relicConfig(once, { bolsa_mercador: 2 }).tavern.saleMultiplier).toBeCloseTo(1.1);
+    expect(relicConfig(once, { bolsa_mercador: 2 }).tavern.saleMultiplier).toBeCloseTo(1.2);
     expect(relicConfig(SIMULATION, { bolsa_mercador: 2 })).toBe(once);
   });
 
@@ -90,11 +90,11 @@ describe('relíquias: efeitos de ritmo', () => {
     expect(gainXp(hero, 10, config.leveling).xp).toBe(12);
   });
 
-  it('Estandarte Antigo: +5% de HP, ATQ e DEF por nível (fonte relíquias)', () => {
+  it('Estandarte Antigo: +8% de HP, ATQ e DEF por nível (fonte relíquias)', () => {
     const hero = makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION);
     const base = heroStats(hero, SIMULATION);
     const boosted = heroStats(hero, relicConfig(SIMULATION, { estandarte_antigo: 2 }));
-    expect(boosted.hp).toBeCloseTo(base.hp * 1.1);
+    expect(boosted.hp).toBe(Math.round(base.hp * 1.16));
     // DEF é arredondada no cálculo: só confere que subiu.
     expect(boosted.defense).toBeGreaterThan(base.defense);
     expect(boosted.speed).toBe(base.speed);
@@ -117,13 +117,13 @@ describe('relíquias: efeitos de ritmo', () => {
     expect(price(config)).toBeGreaterThan(price(SIMULATION));
   });
 
-  it('Bolsa do Mercador: +5% no ouro das vendas por nível', () => {
+  it('Bolsa do Mercador: +10% no ouro das vendas por nível', () => {
     const d = createInitialState().defense;
-    expect(penalizedPrice(20, d, relicConfig(SIMULATION, { bolsa_mercador: 2 }).tavern)).toBe(22);
+    expect(penalizedPrice(20, d, relicConfig(SIMULATION, { bolsa_mercador: 2 }).tavern)).toBe(24);
     expect(penalizedPrice(20, d, SIMULATION.tavern)).toBe(20);
     // Com a fração: Cerveja a 3g e a 4g não rendem igual.
     const bag3 = relicConfig(SIMULATION, { bolsa_mercador: 3 }).tavern;
-    expect([3, 4].map((p) => penalizedPrice(p, d, bag3))).toEqual([3.45, 4.6]);
+    expect([3, 4].map((p) => penalizedPrice(p, d, bag3))).toEqual([3.9, 5.2]);
     const ruined = { ...d, tavernHp: 0 };
     expect([3, 4].map((p) => penalizedPrice(p, ruined, SIMULATION.tavern))).toEqual([1.5, 2]);
   });
@@ -161,11 +161,11 @@ describe('relíquias de mecânica', () => {
     ).toBeCloseTo(-0.09, 4);
   });
 
-  it('Martelo do Mestre de Obras: −10% no custo do reparo por nível', () => {
+  it('Martelo do Mestre de Obras: −15% no custo do reparo por nível', () => {
     const d = { tavernHp: 0, tavernMaxHp: 400 };
     const base = repairCost(d, 100, SIMULATION.tavern);
     expect(repairCost(d, 100, relicConfig(SIMULATION, { martelo_mestre: 3 }).tavern)).toBe(
-      Math.ceil(base * 0.7 - 1e-9),
+      Math.ceil(base * 0.55 - 1e-9),
     );
   });
 });

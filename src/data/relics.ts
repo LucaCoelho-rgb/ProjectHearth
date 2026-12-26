@@ -1,7 +1,7 @@
 /**
  * Relíquias: meta-progressão comprada com Pontos de Prestígio entre as runs (Fase 3, Bloco 3,
  * aprovado por Luca em 2026-12-19). Apenas dados: os efeitos ficam em src/core/relics/.
- * Custo do nível N = baseCost × N. Os números finais ficam para o Bloco 6.
+ * Custo do nível N = baseCost × N. Números revistos no Bloco 6 (Luca, 2026-12-26).
  */
 
 export const RELIC_IDS = [
@@ -60,36 +60,36 @@ export const RELICS: Record<RelicId, RelicDef> = {
   estandarte_antigo: {
     id: 'estandarte_antigo',
     name: 'Estandarte Antigo',
-    text: '+5% de HP, ATQ e DEF dos heróis',
+    text: '+8% de HP, ATQ e DEF dos heróis',
     effect: 'heroStats',
-    perLevel: 0.05,
+    perLevel: 0.08,
     maxLevel: 5,
     baseCost: 5,
   },
   bolsa_mercador: {
     id: 'bolsa_mercador',
     name: 'Bolsa do Mercador',
-    text: '+5% no ouro das vendas',
+    text: '+10% no ouro das vendas',
     effect: 'saleGold',
-    perLevel: 0.05,
+    perLevel: 0.1,
     maxLevel: 5,
     baseCost: 3,
   },
   bau_sem_fundo: {
     id: 'bau_sem_fundo',
     name: 'Baú sem Fundo',
-    text: '+2 slots no estoque',
+    text: '+4 slots no estoque',
     effect: 'inventorySlots',
-    perLevel: 2,
+    perLevel: 4,
     maxLevel: 5,
     baseCost: 2,
   },
   cofre_herdado: {
     id: 'cofre_herdado',
     name: 'Cofre Herdado',
-    text: '+10 de ouro no começo da run',
+    text: '+25 de ouro no começo da run',
     effect: 'startingGold',
-    perLevel: 10,
+    perLevel: 25,
     maxLevel: 5,
     baseCost: 2,
   },
@@ -114,9 +114,9 @@ export const RELICS: Record<RelicId, RelicDef> = {
   martelo_mestre: {
     id: 'martelo_mestre',
     name: 'Martelo do Mestre de Obras',
-    text: '−10% no custo do reparo da taverna',
+    text: '−15% no custo do reparo da taverna',
     effect: 'repairCost',
-    perLevel: 0.1,
+    perLevel: 0.15,
     maxLevel: 5,
     baseCost: 2,
   },

@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.22",
-    "tag": "v0.3.22",
+    "current": "0.3.23",
+    "tag": "v0.3.23",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-26",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block6",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47).",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47). Bloco 6 (rebalanceamento) iniciado em 2026-12-26 após entrevista com o Luca, em 7 PRs: relíquias (v0.3.23, #54); estrutura B1/B4/B5; crescimento do herói (B6); curva da noite (B2); reputação, demanda e preço calculado (B3); nível de itens e melhorias (B7); conferência final com o bot. Conteúdo novo só depois desses PRs.",
     "blocks": [
       {
         "id": 1,
@@ -47,7 +47,7 @@
       {
         "id": 6,
         "name": "Rebalanceamento geral (fechamento do MVP)",
-        "status": "todo"
+        "status": "in_progress"
       }
     ]
   },
@@ -346,8 +346,14 @@
     {
       "id": "phase3-audit-fixes-v0322",
       "title": "Correções da auditoria semanal da v0.3.21 (achados 1 e 2): \"Importar\" pede confirmação antes de substituir a partida, também no menu inicial; \"Prestígio e relíquias\" no menu fecha a partida perdida, então os PP entram no saldo e a loja abre depois de recarregar na derrota; primeiros testes automáticos de tela (v0.3.22)",
-      "status": "in_review",
+      "status": "done",
       "pr": 53
+    },
+    {
+      "id": "phase3-block6-relics",
+      "title": "Fase 3, Bloco 6: números das relíquias (Estandarte +8%, Bolsa +10%, Baú +4 slots, Cofre +25 de ouro, Martelo −15% por nível; custos iguais) (v0.3.23)",
+      "status": "in_review",
+      "pr": 54
     }
   ],
   "pullRequests": [
@@ -666,8 +672,14 @@
     {
       "number": 53,
       "title": "v0.3.22: confirmação ao importar e PP depois da derrota",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/53"
+    },
+    {
+      "number": 54,
+      "title": "v0.3.23: números novos das relíquias",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/54"
     }
   ],
   "decisions": [
@@ -1050,6 +1062,10 @@
     {
       "id": "block5-enemy-gear",
       "decision": "Luca em 2026-12-25 (entrevista do PR de equipamentos): o bônus do item vestido pelo inimigo é multiplicado pela escala da noite, como o dos heróis é pelos níveis; o Lich também pode vir equipado, com a mesma chance. Após testes locais do bot (mediana do melhor jogador ~30 com 2%/noite desde a 8 e teto 60%), Luca escolheu: começa depois da noite 20, +1% por noite em cada slot, teto 40% (mediana ~53 com 1 prato e ~41 com 2 pratos, um pouco acima do alvo para sobrar espaço para talentos e inimigos novos)."
+    },
+    {
+      "id": "block6-rebalance-interview",
+      "decision": "Luca em 2026-12-26 (entrevista do rebalanceamento, 19 perguntas, todas aceitas): entram as bases B1–B9 do doc de ideias. Relíquias: Estandarte +8%, Bolsa +10%, Baú +4 slots, Cofre +25 de ouro, Martelo −15% por nível, custos iguais; ~20 runs para quem joga bem comprar tudo. Noite 100 vem da curva (B2): item do inimigo fora da multiplicação da noite, noite seguinte ao chefe com onda 25% menor, HP e ATQ +7%/noite até a 45 e +12% depois (meta: ~1 em 3 runs de quem joga bem com tudo no máximo; sem relíquias, entre 40 e 60). Reputação em níveis (+3% de chance de entrada e +2% no preço por nível, teto 10; sobe vendendo, cai com cliente que sai sem comer e taverna atingida), demanda ×0,97 por venda no dia, preço recomendado calculado pelos ingredientes × margem da raridade (pendência: redefinir como o cliente escolhe entrar). Itens com propriedades por slot (arma ATQ/crítico/velocidade, armadura DEF/HP, acessório qualquer; fora disso só em conjuntos), 0/1/2/3 por raridade. Herói: +8% por nível até o 20 e +4% depois; Agilidade dá crítico 5% + 0,5%/ponto e dano crítico 150% + 1%/ponto; velocidade no Potencial (±15%). Itens e melhorias com nível sem teto (custo ×1,5, +10% por nível). Etiquetas: inimigos morto-vivo (Espectro espírito; Carniçal e Abominação carne), Paladino/Sacerdote sagrado, Druida/Bárbaro selvagem. B8 entra com os eventos e B9 com o conteúdo. Validar na B3 que o prato único continua jogável, só não a melhor estratégia. Runs mais longas no topo aceitas por ora (encurtar depois pelo tempo do dia)."
     }
   ],
   "outOfScopePhase1": [

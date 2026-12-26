@@ -421,7 +421,7 @@ describe('save', () => {
     bad.meta = { ...bad.meta, relics: { nao_existe: 1 } };
     expect(deserialize(serialize(bad, 1)).ok).toBe(false);
     const bau = createInitialState(1, { ...createInitialState().meta, relics: { bau_sem_fundo: 2 } });
-    expect(bau.inventory).toHaveLength(24);
+    expect(bau.inventory).toHaveLength(28);
     expect(deserialize(serialize(bau, 1)).ok).toBe(true);
   });
 });

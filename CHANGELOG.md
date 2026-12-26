@@ -7,6 +7,12 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.23] - 2026-12-26 — Números novos das relíquias
+Fase 3, Bloco 6, PR 1 do rebalanceamento (entrevista com o Luca em 2026-12-26, depois de testes locais do bot).
+- **Relíquias:** Estandarte Antigo +8% de HP/ATQ/DEF por nível (era 5%), Bolsa do Mercador +10% no ouro das vendas (era 5%), Baú sem Fundo +4 slots (era 2), Cofre Herdado +25 de ouro inicial (era 10), Martelo do Mestre de Obras −15% no reparo (era 10%). Tomo, Pé de Coelho, Sangue Nobre e todos os custos ficam iguais: quem joga bem continua comprando tudo em cerca de 20 runs.
+- Saves com o Baú sem Fundo ganham os slots novos ao carregar.
+- Registra o merge do #53.
+
 ## [0.3.22] - 2026-12-26 — Importar com confirmação e PP depois da derrota
 Achados 1 e 2 da auditoria semanal da v0.3.21, corrigidos a pedido do Luca. Os achados 3 a 9 ficam para depois do rebalanceamento.
 - **Importar:** o botão da partida pede um segundo clique ("Substituir a partida atual?"), como o "Hard reset". Antes, um clique trocava a partida pelo save da caixa de texto. "Importar e jogar", no menu inicial, pede a mesma confirmação.
