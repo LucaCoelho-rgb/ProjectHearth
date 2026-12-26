@@ -14,6 +14,7 @@ export function SavePanel({ command, onHardReset, getReport }: Props) {
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmImport, setConfirmImport] = useState(false);
 
   const saveNow = () => {
     const result = command({ type: 'saveNow' });
@@ -49,6 +50,11 @@ export function SavePanel({ command, onHardReset, getReport }: Props) {
   };
 
   const importSave = () => {
+    if (!confirmImport) {
+      setConfirmImport(true);
+      return;
+    }
+    setConfirmImport(false);
     const result = command({ type: 'importSave', payload: text });
     if (result.type !== 'imported') return;
     setMessage(result.result.ok ? 'Save importado.' : LOAD_ERRORS[result.result.error]);
@@ -79,8 +85,13 @@ export function SavePanel({ command, onHardReset, getReport }: Props) {
         <button type="button" className={button} onClick={exportSave}>
           Exportar
         </button>
-        <button type="button" className={button} onClick={importSave}>
-          Importar
+        <button
+          type="button"
+          className={confirmImport ? 'rounded border border-red-700 bg-red-600 px-3 py-1 text-white' : button}
+          onClick={importSave}
+          onBlur={() => setConfirmImport(false)}
+        >
+          {confirmImport ? 'Substituir a partida atual?' : 'Importar'}
         </button>
         <button type="button" className={button} onClick={copyReport} data-copy-report>
           <Icon name="basicos/relatorio" /> Copiar relatório

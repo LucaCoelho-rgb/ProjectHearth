@@ -6,18 +6,18 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.21",
-    "tag": "v0.3.21",
+    "current": "0.3.22",
+    "tag": "v0.3.22",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block6",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) (a v0.3.16 é dos ajustes da auditoria, #47).",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47).",
     "blocks": [
       {
         "id": 1,
@@ -340,8 +340,14 @@
     {
       "id": "phase3-audit-fixes-v0321",
       "title": "Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura; preço dos pratos em ouro (±1g por raridade), chance pela conta total e ouro com fração, save v28 (v0.3.21)",
-      "status": "in_review",
+      "status": "done",
       "pr": 52
+    },
+    {
+      "id": "phase3-audit-fixes-v0322",
+      "title": "Correções da auditoria semanal da v0.3.21 (achados 1 e 2): \"Importar\" pede confirmação antes de substituir a partida, também no menu inicial; \"Prestígio e relíquias\" no menu fecha a partida perdida, então os PP entram no saldo e a loja abre depois de recarregar na derrota; primeiros testes automáticos de tela (v0.3.22)",
+      "status": "in_review",
+      "pr": 53
     }
   ],
   "pullRequests": [
@@ -654,8 +660,14 @@
     {
       "number": 52,
       "title": "v0.3.21: preço dos pratos em ouro e correções das auditorias",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52"
+    },
+    {
+      "number": 53,
+      "title": "v0.3.22: confirmação ao importar e PP depois da derrota",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/53"
     }
   ],
   "decisions": [
@@ -1049,8 +1061,8 @@
   ],
   "site": "https://lucacoelho-rgb.github.io/ProjectHearth/",
   "statusSync": {
-    "dailyTask": "Atualizar status do Hearth",
-    "schedule": "todo dia 7:33 America/Sao_Paulo",
+    "dailyTask": "Revisão diária da planilha de status",
+    "schedule": "todo dia 16:00 America/Sao_Paulo",
     "sheet": "https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit"
   }
 }

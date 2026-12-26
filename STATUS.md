@@ -3,10 +3,10 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-25
+**Atualizado em:** 2026-12-26
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52, em revisão). Depois: conteúdo novo e rebalanceamento (Bloco 6), com decisões do Luca. Bloco 4 (offline) fica para depois do rebalanceamento
-**Versão:** 0.3.21 (tag `v0.3.21` criada no merge do #52, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52). A v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53, em revisão); os achados 3 a 9 ficam para depois do rebalanceamento. Depois: conteúdo novo e rebalanceamento (Bloco 6), com decisões do Luca. Bloco 4 (offline) fica para depois do rebalanceamento
+**Versão:** 0.3.22 (tag `v0.3.22` criada no merge do #53, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -18,7 +18,7 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | 2 | Drops de combate, equipamentos e estoque | Concluído |
 | 3 | Runs, pontuação, prestígio e relíquias | Concluído |
 | 4 | Progresso offline e automações temporárias | A fazer |
-| 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | Em andamento |
+| 5 | Rework dos vilões: talentos de vilão pelo nº de noites, Potencial e equipamentos para inimigos com teto que cresce com as noites | Concluído |
 | 6 | Rebalanceamento geral (fechamento do MVP) | A fazer |
 
 ## Passos da Fase 3 (em andamento)
@@ -49,7 +49,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 5: equipamentos dos inimigos (1%/noite por slot a partir da noite 20, até 40%; nível pela fórmula nova; bônus multiplicado pela escala da noite; +15% de XP por item; ícone no combate) e nível dos drops = max(1, ⌊noite²/(100 + noite)⌋); save v26 (v0.3.18) | Concluído | [#49](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/49) |
 | Bloco 5: talentos de vilão do Esqueleto, Zumbi e Necromante nas noites 15/30/45 e do Lich por aparição a partir da 15; talentos de stat multiplicam o valor final; registro mostra os talentos que disparam; save v27 (v0.3.19) | Concluído | [#50](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/50) |
 | Bloco 5: inimigos novos Carniçal (noite 12), Espectro (16), Cavaleiro da Morte (20) e Abominação (chefe, 22, alternando com o Lich), com habilidades, talentos e ícones; escala dos inimigos 7%/noite (v0.3.20) | Concluído | [#51](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/51) |
-| Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura; preço dos pratos em ouro (±1g por raridade), chance pela conta total e ouro com fração, save v28 (v0.3.21) | Em revisão | [#52](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52) |
+| Correções das auditorias da v0.3.20: ouro do debug fora da pontuação, ATQ da fila no amanhecer com talentos, Garras esquivadas sem sangramento, herói caído perde Definhar e corte de cura; preço dos pratos em ouro (±1g por raridade), chance pela conta total e ouro com fração, save v28 (v0.3.21) | Concluído | [#52](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/52) |
+| Correções da auditoria semanal da v0.3.21 (achados 1 e 2): "Importar" pede confirmação antes de substituir a partida, também no menu inicial; "Prestígio e relíquias" no menu fecha a partida perdida, então os PP entram no saldo e a loja abre depois de recarregar na derrota; primeiros testes automáticos de tela (v0.3.22) | Em revisão | [#53](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/53) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -182,7 +183,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 - [#46](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/46) Configuração das skills do Matt Pocock: mergeado
 
 ## Sincronização do status
-A tarefa diária "Atualizar status do Hearth" roda todo dia às 7:33 (Brasília): confere este status contra os PRs, abre PR de correção se houver diferença e atualiza a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).
+A tarefa diária "Revisão diária da planilha de status" roda todo dia às 16:00 (Brasília): confere os PRs e este status e atualiza só a [planilha Google Sheets](https://docs.google.com/spreadsheets/d/1yd85WjlAyLOb2KxBTv82orJkiADRiDVKJgoGYBrQ3XU/edit).
 
 ## Fora do escopo da Fase 1
 Combate, receitas/sinergias, heróis, cartas/relíquias, prestígio, offline multi-hora, loja e bibliotecas externas de estado.
