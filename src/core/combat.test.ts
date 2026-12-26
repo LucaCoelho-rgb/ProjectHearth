@@ -84,6 +84,8 @@ const unit = (over: Partial<Combatant>): Combatant => ({
   weaken: null,
   potential: 0.5,
   gear: 0,
+  critChance: 0,
+  critDamage: 1.5,
   healCut: null,
   summons: 0,
   ...over,
@@ -158,6 +160,22 @@ describe('dano', () => {
     expect(s.defense.tavernHp).toBeCloseTo(C.tavernMaxHp - (dmg * 30) / (30 + pal.defense));
   });
 
+  it('crítico: chance e dano pela Agilidade nos heróis; o golpe crítico multiplica o dano e aparece no registro', () => {
+    let s = startCombat(
+      { ...setup([['barbaro', 'comum']], []), clock: { phase: 'night', phaseRemaining: 30, dayNumber: 1 } },
+      SIMULATION,
+    );
+    // Bárbaro comum: Agilidade 6 → 5% + 3% de chance, 150% + 6% de dano.
+    expect(s.defense.combat!.heroes[0]).toMatchObject({ critChance: 0.08, critDamage: expect.closeTo(1.56) });
+    const c = s.defense.combat!;
+    const crit = unit({ uid: 9, attack: 20, bar: 1, critChance: 1, critDamage: 2 });
+    s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [crit] } } };
+    const hero = s.defense.combat!.heroes[0]!;
+    s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
+    expect(s.defense.combat!.heroes[0]!.hp).toBe(hero.hp - mitigate(40, hero.defense, 30));
+    expect(s.defense.combat!.log.find((e) => e.kind === 'hit')).toMatchObject({ crit: true });
+  });
+
   it('cada golpe varia ±15% antes da defesa; a faixa exibida é arredondada', () => {
     const base = () => {
       let s = startCombat(
@@ -179,7 +197,8 @@ describe('dano', () => {
 
   it('sem heróis de pé, o golpe acerta a taverna em cheio', () => {
     let s = night(setup([], skeletons(1)));
-    s = run(s, C.firstSpawnSeconds + C.actionSeconds + 0.05);
+    // Até −15% de velocidade pelo Potencial: o primeiro golpe pode demorar um pouco mais.
+    s = run(s, C.firstSpawnSeconds + C.actionSeconds / 0.85 + 0.05);
     // Golpe inteiro na taverna, com a variação de ±15%.
     const atk = SIMULATION.enemies.esqueleto.base.attack;
     const lost = C.tavernMaxHp - s.defense.tavernHp;
@@ -218,7 +237,8 @@ describe('Potencial dos inimigos', () => {
     // Lado negativo no máximo: −45% em tudo, nota 0.
     const low = makeEnemy(1, w, 40, false, SIMULATION, fixedRng(0.1, 0.999999));
     expect(low.potential).toBeCloseTo(0, 2);
-    expect(low.speed).toBe(neutral.speed);
+    // Velocidade: um terço da faixa (−15%).
+    expect(low.speed).toBe(Math.round(neutral.speed * 0.85 * 100) / 100);
   });
 
   it('as relíquias dos heróis (Sangue Nobre) não mexem no Potencial dos inimigos', () => {
@@ -235,15 +255,16 @@ describe('equipamento dos inimigos', () => {
     const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
     // Sem talentos de vilão, para isolar o item.
     const cfg = { ...SIMULATION, combat: { ...SIMULATION.combat, villainTalents: { nights: [], bossFromNight: 999 } } };
-    // Potencial neutro: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
-    const rng = fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0);
+    // Potencial neutro nos 5 stats: 0,9 (positivo) e 0 (×0); depois os 3 slots com 0 (todos vestem).
+    const neutral = [0.9, 0, 0.9, 0, 0.9, 0, 0.9, 0, 0.9, 0];
+    const rng = fixedRng(...neutral, 0, 0, 0);
     const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
     // Espada +5 (nível 16) × a escala da noite 50.
     expect(e.attack).toBe(Math.round((5 + 5) * (1 + C.scalingPerNight * 49)));
     expect(e.maxHp).toBeGreaterThan(plain.hp * 2);
-    const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0));
+    const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(...neutral, 0, 0, 0));
     expect(summon.gear).toBe(0);
     expect(summon.attack).toBe(plain.attack);
   });
@@ -376,7 +397,7 @@ describe('noite completa', () => {
   });
 
   it('chefe derrotado conta em bossesDefeated (e em enemiesDefeated); inimigo comum não', () => {
-    const weakLich = { ...SIMULATION.enemies.lich, base: { hp: 1, attack: 0, defense: 0, speed: 1 } };
+    const weakLich = { ...SIMULATION.enemies.lich, base: { hp: 1, attack: 0, defense: 0, speed: 1, agility: 0 } };
     const config = { ...SIMULATION, enemies: { ...SIMULATION.enemies, lich: weakLich } };
     const wave: WaveEntry[] = [...skeletons(1), { enemyId: 'lich', rarity: 'comum' }];
     let s = applyAction(setup([['barbaro', 'epico']], wave), { type: 'skipToNight' }, config).state;

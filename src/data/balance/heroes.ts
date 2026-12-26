@@ -24,12 +24,15 @@ export const HEROES: HeroConfig = {
 /**
  * Nível dos heróis na run (Fase 3, Bloco 1, aprovado pelo Luca em 2026-12-13; números finais
  * no rebalanceamento do Bloco 6 da Fase 3). XP por inimigo fica em src/data/enemies.ts.
- * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% de HP, ATQ e DEF.
+ * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% de HP, ATQ, DEF e Agilidade
+ * até o nível 20 e +4% depois (rendimento decrescente, Bloco 6, Luca em 2026-12-26).
  */
 export const LEVELING: LevelingConfig = {
   xpPerLevel: 20,
   statPercentPerLevel: 0.08,
-  stats: ['hp', 'attack', 'defense'],
+  fullBonusUntil: 20,
+  statPercentAfter: 0.04,
+  stats: ['hp', 'attack', 'defense', 'agility'],
   xpMultiplier: 1,
 };
 

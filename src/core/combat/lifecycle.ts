@@ -6,10 +6,18 @@ import type { Rng } from '../rng';
 import type { GameState } from '../state';
 import { tavernDamageFactor } from '../upgrades';
 import { EPS } from '../guards';
-import type { CombatState, CombatTables, Combatant, NightReport } from './types';
+import type { CombatConfig, CombatState, CombatTables, Combatant, NightReport } from './types';
 import { alive, druidForm, isDruid } from './units';
 import { villainStatMods } from './villain';
 import { enemyStats, rollWave, spawnInterval, waveCleared } from './wave';
+
+/** Chance e dano de crítico pela Agilidade. */
+export function critStats(agility: number, crit: CombatConfig['crit']): { critChance: number; critDamage: number } {
+  return {
+    critChance: Math.min(1, crit.baseChance + crit.chancePerAgility * agility),
+    critDamage: crit.baseDamage + crit.damagePerAgility * agility,
+  };
+}
 
 /** Monta o combate da noite com a equipe viva e a onda sorteada. */
 export function startCombat(s: GameState, config: SimulationConfig): GameState {
@@ -48,6 +56,7 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         summons: 0,
         potential: null,
         gear: 0,
+        ...critStats(st.agility, config.combat.crit),
       };
     });
   for (const h of heroes) {

@@ -23,9 +23,9 @@ function describe(e: CombatLogEntry): string {
   const n = formatNumber(e.amount ?? 0);
   switch (e.kind) {
     case 'hit':
-      return `${e.actor} acerta ${e.target} (${n})`;
+      return `${e.actor} acerta ${e.target} (${n})${e.crit ? ', crítico!' : ''}`;
     case 'special':
-      return `${e.actor} usa ${e.ability} em ${e.target} (${n})`;
+      return `${e.actor} usa ${e.ability} em ${e.target} (${n})${e.crit ? ', crítico!' : ''}`;
     case 'down':
       return `${e.actor} caiu`;
     case 'heal':

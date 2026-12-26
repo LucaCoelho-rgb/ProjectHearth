@@ -48,11 +48,11 @@ export function situationalModifiers(hero: Hero, config: HeroConfig): StatModifi
 /** Nome da fonte das relíquias no detalhamento de stats. */
 export const RELIC_SOURCE = 'relíquias';
 
-/** Estandarte Antigo: +% em HP, ATQ e DEF (fonte "relíquias"). */
+/** Estandarte Antigo: +% em HP, ATQ, DEF e Agilidade (fonte "relíquias"). */
 export function relicModifiers(config: HeroConfig): StatModifier[] {
   const percent = config.relicStatPercent;
   if (!(percent > 0)) return [];
-  return (['hp', 'attack', 'defense'] as const).map((stat) => ({ source: RELIC_SOURCE, stat, percent }));
+  return (['hp', 'attack', 'defense', 'agility'] as const).map((stat) => ({ source: RELIC_SOURCE, stat, percent }));
 }
 
 /** Entrada do cálculo de um herói (nível, itens e relíquias entram aqui como fontes). */

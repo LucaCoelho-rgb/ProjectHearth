@@ -39,10 +39,12 @@ describe('sorteio do Potencial', () => {
     expect(share(0.4)).toBeLessThan(0.03);
   });
 
-  it('só os stats que aceitam Potencial sorteiam (velocidade não)', () => {
+  it('todos os stats sorteiam; a velocidade fica em ±15%', () => {
     const hero = makeRecruitableHero(1, 'paladino', 'comum', createSeededRng(1).next, SIMULATION);
-    expect(Object.keys(hero.potential).sort()).toEqual(['attack', 'defense', 'hp']);
-    expect(heroStats(hero, SIMULATION).speed).toBe(SIMULATION.classes.paladino.base.speed);
+    expect(Object.keys(hero.potential).sort()).toEqual(['agility', 'attack', 'defense', 'hp', 'speed']);
+    const top = makeRecruitableHero(1, 'paladino', 'comum', fixedRng(0.9, 0.999999), SIMULATION);
+    expect(top.potential.speed).toBeCloseTo(0.15, 3);
+    expect(top.potential.hp).toBeCloseTo(0.45, 3);
   });
 
   it('heróis criados sem sorteio (testes, saves antigos) ficam neutros', () => {
@@ -50,6 +52,8 @@ describe('sorteio do Potencial', () => {
       hp: 0,
       attack: 0,
       defense: 0,
+      speed: 0,
+      agility: 0,
     });
   });
 
@@ -61,10 +65,11 @@ describe('sorteio do Potencial', () => {
 });
 
 describe('nota do Potencial', () => {
-  it('50% = neutro, 0% = −45% em tudo, 100% = +45% em tudo', () => {
-    expect(potentialScore({ hp: 0, attack: 0, defense: 0 }, R, P)).toBe(0.5);
-    expect(potentialScore({ hp: -0.45, attack: -0.45, defense: -0.45 }, R, P)).toBe(0);
-    expect(potentialScore({ hp: 0.45, attack: 0.45, defense: 0.45 }, R, P)).toBe(1);
+  it('50% = neutro, 0% = o pior em tudo, 100% = o melhor em tudo (velocidade pesa pela faixa de ±15%)', () => {
+    const all = (v: number) => ({ hp: v, attack: v, defense: v, agility: v, speed: v / 3 });
+    expect(potentialScore(all(0), R, P)).toBe(0.5);
+    expect(potentialScore(all(-0.45), R, P)).toBeCloseTo(0);
+    expect(potentialScore(all(0.45), R, P)).toBeCloseTo(1);
     expect(potentialScore({ hp: 0.45, attack: 0, defense: -0.45 }, R, P)).toBe(0.5);
     expect(potentialScore({}, R, P)).toBe(0.5);
   });

@@ -32,16 +32,21 @@ describe('curva de XP', () => {
 });
 
 describe('bônus de nível', () => {
-  it('nível 1 não tem bônus; cada nível acima dá +8% em HP, ATQ e DEF (velocidade não)', () => {
+  it('nível 1 não tem bônus; cada nível acima dá +8% em HP, ATQ, DEF e Agilidade (velocidade não)', () => {
     expect(levelModifiers(hero(), L)).toEqual([]);
     const mods = levelModifiers(hero(4), L);
-    expect(mods.map((m) => m.stat)).toEqual(['hp', 'attack', 'defense']);
+    expect(mods.map((m) => m.stat)).toEqual(['hp', 'attack', 'defense', 'agility']);
     for (const m of mods) expect(m).toMatchObject({ source: 'nível', percent: expect.closeTo(0.24) });
+  });
+
+  it('depois do nível 20, cada nível dá +4%', () => {
+    expect(levelModifiers(hero(20), L)[0]!.percent).toBeCloseTo(1.52);
+    expect(levelModifiers(hero(25), L)[0]!.percent).toBeCloseTo(1.52 + 5 * 0.04);
   });
 
   it('entra no Σ% dos stats e aparece no detalhamento', () => {
     // Paladino comum: HP 130, ATQ 8, DEF 12, velocidade 0,9. Nível 6 = +40%.
-    expect(heroStats(hero(6), SIMULATION)).toEqual({ hp: 182, attack: 11, defense: 17, speed: 0.9 });
+    expect(heroStats(hero(6), SIMULATION)).toEqual({ hp: 182, attack: 11, defense: 17, speed: 0.9, agility: 3 });
     const b = heroStatBreakdown(hero(6), SIMULATION);
     expect(b.hp.percent).toEqual([{ source: 'nível', value: expect.closeTo(0.4) }]);
     expect(b.speed.percent).toEqual([]);

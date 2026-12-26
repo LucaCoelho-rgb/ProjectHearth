@@ -404,6 +404,8 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     return patchCombatants(data, 27, { healCut: null, summons: 0 });
   },
   27: pricesInGold,
+  // v0.3.25: combatentes de uma noite em andamento ganham o crítico (sem chance até a próxima noite).
+  28: (data) => patchCombatants(data, 29, { critChance: 0, critDamage: 1.5 }),
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

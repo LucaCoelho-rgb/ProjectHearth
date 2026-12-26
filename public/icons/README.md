@@ -27,7 +27,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `upgrades/` | muralhas, reforco, cardapio_extra, fogao, linhas, salao, despensa |
 | `habilidades/` | golpe_brutal, escudo_sagrado, luz_restauradora, erguer_mortos, nova_sombria, regeneracao, garras, provocar |
 | `geradores/` | cacador, coletor, garcom |
-| `status/` | vida, ataque, defesa, acao (barra de ação), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
+| `status/` | vida, ataque, defesa, acao (barra de ação), agilidade (crítico), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
 | `talentos/` | os 40 talentos da árvore (mesmo id de `src/data/talents.ts`) |
 | `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), equipamento (equipar herói), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao, prestigio (Pontos de Prestígio) |
 | `areas/` | floresta, colinas |

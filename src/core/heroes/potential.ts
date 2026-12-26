@@ -29,7 +29,10 @@ export function rollStatPotential(rng: Rng, config: PotentialConfig): number {
 /** Sorteia o Potencial de todos os stats cuja regra aceita Potencial. */
 export function rollPotential(rng: Rng, rules: StatRules, config: PotentialConfig): StatPotential {
   return Object.fromEntries(
-    HERO_STAT_IDS.filter((s) => rules[s].potential).map((s) => [s, rollStatPotential(rng, config)]),
+    HERO_STAT_IDS.filter((s) => rules[s].potential).map((s) => [
+      s,
+      rollStatPotential(rng, config) * (rules[s].potentialScale ?? 1),
+    ]),
   );
 }
 
@@ -44,6 +47,7 @@ export function potentialScore(
 ): number {
   const stats = HERO_STAT_IDS.filter((s) => rules[s].potential);
   if (stats.length === 0 || config.range <= 0) return 0.5;
-  const mean = stats.reduce((n, s) => n + (potential[s] ?? 0), 0) / stats.length;
+  // Cada stat pesa pela própria faixa (a velocidade vai a ±15%, não ±45%).
+  const mean = stats.reduce((n, s) => n + (potential[s] ?? 0) / (rules[s].potentialScale ?? 1), 0) / stats.length;
   return Math.min(1, Math.max(0, (mean + config.range) / (2 * config.range)));
 }

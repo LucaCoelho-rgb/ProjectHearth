@@ -3,6 +3,7 @@
  * As linhas seguem a ordem do cálculo (src/core/stats/compute.ts): base → Potencial →
  * raridade → nível, talentos, itens, relíquias e efeitos (Σ fixos e Σ%) → multiplicadores finais (fome).
  */
+import { critStats } from '../combat';
 import { HERO_STAT_IDS, HERO_STAT_NAMES, type HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
 import { heroStatBreakdown, LEVEL_SOURCE, potentialScore, type Hero } from '../heroes';
@@ -65,6 +66,8 @@ export interface HeroSheetView {
   hungry: boolean;
   /** Quanto a fome tira do ataque final (−0,5 = metade). */
   hungryAttackPercent: number;
+  /** Chance (0 a 1) e multiplicador do dano de crítico, pela Agilidade final. */
+  crit: { chance: number; damage: number };
   rows: StatSheetRow[];
 }
 
@@ -128,6 +131,9 @@ function sheet(hero: Hero, config: SimulationConfig): HeroSheetView {
     potentialScore: Math.round(potentialScore(hero.potential, config.statRules, config.potential) * 100),
     hungry: hero.hungry,
     hungryAttackPercent: config.heroes.hungryAttackPercent,
+    crit: (({ critChance, critDamage }) => ({ chance: critChance, damage: critDamage }))(
+      critStats(breakdown.agility.final, config.combat.crit),
+    ),
     rows: HERO_STAT_IDS.map((stat) => ({
       stat,
       name: HERO_STAT_NAMES[stat],

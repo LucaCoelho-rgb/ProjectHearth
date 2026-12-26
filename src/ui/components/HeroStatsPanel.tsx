@@ -14,6 +14,7 @@ const STAT_ICONS: Record<string, string> = {
   attack: 'status/ataque',
   defense: 'status/defesa',
   speed: 'status/acao',
+  agility: 'status/agilidade',
 };
 
 const fmt = (v: number, decimals: number) =>
@@ -52,7 +53,7 @@ function Line({ line, decimals }: { line: StatSheetLine; decimals: number }) {
   );
 }
 
-function StatBlock({ row }: { row: StatSheetRow }) {
+function StatBlock({ row, crit }: { row: StatSheetRow; crit: HeroSheetView['crit'] }) {
   return (
     <div className="rounded border border-neutral-300 bg-white p-2" data-stat={row.stat}>
       <div className="mb-1 flex items-baseline justify-between font-bold">
@@ -70,6 +71,11 @@ function StatBlock({ row }: { row: StatSheetRow }) {
           ))}
         </tbody>
       </table>
+      {row.stat === 'agility' && (
+        <p className="mt-1 text-xs" data-crit>
+          Crítico: {Math.round(crit.chance * 100)}% de chance, {Math.round(crit.damage * 100)}% de dano
+        </p>
+      )}
     </div>
   );
 }
@@ -102,7 +108,7 @@ export function HeroStatsPanel({ sheet, onClose }: Props) {
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         {sheet.rows.map((row) => (
-          <StatBlock key={row.stat} row={row} />
+          <StatBlock key={row.stat} row={row} crit={sheet.crit} />
         ))}
       </div>
     </Modal>

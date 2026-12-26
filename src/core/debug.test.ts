@@ -31,7 +31,12 @@ describe('ferramentas de teste (debug)', () => {
     let s = createInitialState();
     const r = applyAction(
       s,
-      { type: 'debugAddHero', classId: 'paladino', rarity: 'epico', potential: { hp: 1, attack: 0, defense: 0.75 } },
+      {
+        type: 'debugAddHero',
+        classId: 'paladino',
+        rarity: 'epico',
+        potential: { hp: 1, attack: 0, defense: 0.75, speed: 1, agility: 0 },
+      },
       SIMULATION,
     );
     const h = r.state.heroes.team.at(-1)!;
@@ -39,6 +44,9 @@ describe('ferramentas de teste (debug)', () => {
     expect(h.potential.hp).toBeCloseTo(0.45);
     expect(h.potential.attack).toBeCloseTo(-0.45);
     expect(h.potential.defense).toBeCloseTo(0.225);
+    // Velocidade na própria faixa (±15%).
+    expect(h.potential.speed).toBeCloseTo(0.15);
+    expect(h.potential.agility).toBeCloseTo(-0.45);
     expect(r.state.heroes.nextId).toBe(s.heroes.nextId + 1);
     s = r.state;
     while (s.heroes.team.length < SIMULATION.heroes.teamLimit)

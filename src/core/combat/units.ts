@@ -133,5 +133,8 @@ export function makeEnemy(
     summons: 0,
     potential: score,
     gear: gear.length,
+    // shortcut: inimigos ainda sem Agilidade nem crítico; ganham depois, para os dois lados serem iguais (Luca, 2026-12-26).
+    critChance: 0,
+    critDamage: tables.combat.crit.baseDamage,
   };
 }

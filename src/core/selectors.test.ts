@@ -322,7 +322,7 @@ describe('heróis', () => {
       hungry: true,
       goldUpkeep: 5,
     });
-    expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 4, defense: 5, speed: 1 }); // raridade em tudo; fome ×0,5 no ataque
+    expect(v.team[0]!.stats).toEqual({ hp: 91, attack: 4, defense: 5, speed: 1, agility: 3 }); // raridade em tudo; fome ×0,5 no ataque
     expect(v.visitors[0]).toMatchObject({
       className: 'Bárbaro',
       status: 'ready',
@@ -363,6 +363,9 @@ describe('defesa', () => {
   it('formata o registro de combate', () => {
     expect(formatCombatLog({ kind: 'hit', actor: 'Esqueleto', target: 'Hilda', amount: 4 })).toBe(
       'Esqueleto acerta Hilda (4)',
+    );
+    expect(formatCombatLog({ kind: 'hit', actor: 'Hilda', target: 'Esqueleto', amount: 8, crit: true })).toBe(
+      'Hilda acerta Esqueleto (8), crítico!',
     );
     expect(formatCombatLog({ kind: 'tavern', actor: 'Lich', amount: 14, ability: 'Nova Sombria' })).toBe(
       'Lich usa Nova Sombria na taverna (14)',

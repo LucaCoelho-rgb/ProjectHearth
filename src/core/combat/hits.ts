@@ -6,7 +6,7 @@ import { EPS } from '../guards';
 import { rollGearDrop } from '../equipment';
 import { addGear } from '../inventory';
 import { tavernDamageFactor } from '../upgrades';
-import { log, roll, type Ctx } from './context';
+import { critFactor, log, roll, type Ctx } from './context';
 import type { Combatant } from './types';
 import type { EnemyId } from '../../data/enemies';
 import { alive, bonusesOf, effectiveStats, makeEnemy, mitigate } from './units';
@@ -55,13 +55,21 @@ export function hitHero(ctx: Ctx, attacker: Combatant, target: Combatant, attack
   }
   let reduction = b.damageReduction;
   for (const g of b.lowHpGuard) if (target.hp < target.maxHp * g.below) reduction += g.reduction;
-  const raw = mitigate(attack * roll(ctx), def, armor, ctx.tables.combat.minDamageFraction);
+  const crit = critFactor(ctx, attacker);
+  const raw = mitigate(attack * crit * roll(ctx), def, armor, ctx.tables.combat.minDamageFraction);
   const dmg = reduction > 0 ? Math.max(1, Math.round(raw * Math.max(0, 1 - reduction))) : raw;
   const shielded = target.shield > 0;
   const absorbed = Math.min(target.shield, dmg);
   target.shield -= absorbed;
   target.hp = Math.max(0, target.hp - (dmg - absorbed));
-  log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
+  log(ctx, {
+    kind: ability ? 'special' : 'hit',
+    actor: attacker.name,
+    target: target.name,
+    amount: dmg,
+    ability,
+    ...(crit > 1 ? { crit: true } : {}),
+  });
   hitTavern(ctx, ((dmg * armor) / (armor + def)) * tavernGuardFactor(ctx));
   // Mordida Infecta (talento de vilão): o herói atingido recebe menos cura por um tempo.
   const bite = villainEffect(attacker, 'healCut', ctx.tables);
@@ -117,16 +125,24 @@ export function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attac
   const boosted = b ? attack * (1 + heroDamageBonus(ctx, attacker, target)) : attack;
   // Provocação do Zumbi reduz o dano dos golpes (o sangramento que já corre não muda).
   const reduction = target.taunt ? target.taunt.reduction : 0;
+  const crit = critFactor(ctx, attacker);
   const dmg =
     mitigate(
-      boosted * roll(ctx),
+      boosted * crit * roll(ctx),
       target.defense * (1 + auraBonus(target, ctx.c.enemies, ctx.tables)),
       ctx.tables.combat.armor,
       ctx.tables.combat.minDamageFraction,
     ) *
     (1 - reduction);
   target.hp = Math.max(0, target.hp - dmg);
-  log(ctx, { kind: ability ? 'special' : 'hit', actor: attacker.name, target: target.name, amount: dmg, ability });
+  log(ctx, {
+    kind: ability ? 'special' : 'hit',
+    actor: attacker.name,
+    target: target.name,
+    amount: dmg,
+    ability,
+    ...(crit > 1 ? { crit: true } : {}),
+  });
   if (b) {
     if (b.lifesteal > 0) healHero(attacker, dmg * b.lifesteal);
     if (b.drain > 0) {
