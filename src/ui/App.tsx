@@ -96,7 +96,8 @@ export function App({ engine }: { engine: GameEngine }) {
     setMenuOpen(true);
     window.scrollTo(0, 0);
   };
-  // Da derrota para o menu: a run perdida fecha (vira PP) e a tela de Prestígio já abre.
+  // Da derrota (ou do menu, com a run perdida ainda aberta) para as relíquias: a run fecha (vira PP)
+  // e a tela de Prestígio já abre.
   const leaveDefeat = () => {
     dispatch({ type: 'newRun' });
     setPrestigeOpen(true);
@@ -131,7 +132,7 @@ export function App({ engine }: { engine: GameEngine }) {
               setMenuOpen(false);
             }}
             onNewGame={newGame}
-            onPrestige={() => setPrestigeOpen((v) => !v)}
+            onPrestige={() => (snapshot.defense.defeated ? leaveDefeat() : setPrestigeOpen((v) => !v))}
           />
           {prestigeOpen && (
             <RelicsPanel
