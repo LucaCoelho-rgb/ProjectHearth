@@ -3,6 +3,7 @@
  * Stats finais = base da classe → Potencial → raridade → fontes (nível, itens, relíquias)
  * → fome. Ver src/core/stats/compute.ts.
  */
+import type { CreatureTagId } from './creatureTags';
 import type { TagId } from './items';
 import type { RarityId } from './rarities';
 
@@ -46,6 +47,8 @@ export type Gender = 'm' | 'f';
 
 export interface HeroClassDef {
   id: HeroClassId;
+  /** Etiquetas (B5). */
+  tags: readonly CreatureTagId[];
   /** Nome da classe por gênero (ex.: Bárbaro / Bárbara). */
   names: Record<Gender, string>;
   /** Descrição curta da função (a habilidade em si entra no Bloco 4). */
@@ -86,6 +89,7 @@ export type HeroSpecial =
 export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   barbaro: {
     id: 'barbaro',
+    tags: ['selvagem'],
     names: { m: 'Bárbaro', f: 'Bárbara' },
     roleText: 'Dano',
     likes: ['picante'],
@@ -95,6 +99,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   },
   druida: {
     id: 'druida',
+    tags: ['selvagem'],
     names: { m: 'Druída', f: 'Druída' },
     roleText: 'Urso (tanque) / Tigre (dano)',
     likes: ['terroso'],
@@ -110,6 +115,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   },
   sacerdote: {
     id: 'sacerdote',
+    tags: ['sagrado'],
     names: { m: 'Sacerdote', f: 'Sacerdotisa' },
     roleText: 'Cura',
     likes: ['doce'],
@@ -119,6 +125,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   },
   paladino: {
     id: 'paladino',
+    tags: ['sagrado'],
     names: { m: 'Paladino', f: 'Paladina' },
     roleText: 'Tanque',
     likes: ['picante', 'salgado'],

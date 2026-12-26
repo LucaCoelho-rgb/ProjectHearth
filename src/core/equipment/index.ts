@@ -26,18 +26,31 @@ export function isGear(itemId: ItemId): itemId is GearId {
   return (GEAR_IDS as readonly ItemId[]).includes(itemId);
 }
 
-/** Bônus fixos de um item: base × raridade × (1 + porNível × (nível − 1)), com 1 casa decimal. */
+/** Propriedade sorteada de um item (B4): um stat a mais, somado ao bônus do tipo. */
+export interface GearProperty {
+  stat: HeroStatId;
+  flat: number;
+}
+
+/**
+ * Bônus de um item: base × raridade × (1 + porNível × (nível − 1)) mais as propriedades,
+ * com 1 casa decimal.
+ */
 export function gearBonus(
   itemId: GearId,
   rarity: RarityId,
   level: number,
   tables: GearTables,
+  props: readonly GearProperty[] = [],
 ): Partial<Record<HeroStatId, number>> {
   const factor = tables.gearRules.rarityMultiplier[rarity] * (1 + tables.gearRules.perLevel * (Math.max(1, level) - 1));
-  const bonus: Partial<Record<HeroStatId, number>> = {};
+  const raw: Partial<Record<HeroStatId, number>> = {};
   for (const [stat, value] of Object.entries(tables.gear[itemId].bonus) as [HeroStatId, number][]) {
-    bonus[stat] = Math.round(value * factor * 10) / 10;
+    raw[stat] = value * factor;
   }
+  for (const p of props) raw[p.stat] = (raw[p.stat] ?? 0) + p.flat;
+  const bonus: Partial<Record<HeroStatId, number>> = {};
+  for (const [stat, value] of Object.entries(raw) as [HeroStatId, number][]) bonus[stat] = Math.round(value * 10) / 10;
   return bonus;
 }
 
@@ -90,6 +103,7 @@ export interface EquippedItem {
   itemId: GearId;
   rarity: RarityId;
   level: number;
+  props?: GearProperty[] | undefined;
 }
 
 /** Herói sem nada equipado. */
@@ -105,7 +119,7 @@ export function equipmentModifiers(
   const mods: StatModifier[] = [];
   for (const item of Object.values(equipment ?? {})) {
     if (!item) continue;
-    for (const [stat, value] of Object.entries(gearBonus(item.itemId, item.rarity, item.level, tables)) as [
+    for (const [stat, value] of Object.entries(gearBonus(item.itemId, item.rarity, item.level, tables, item.props)) as [
       HeroStatId,
       number,
     ][]) {

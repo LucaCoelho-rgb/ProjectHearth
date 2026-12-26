@@ -39,7 +39,7 @@ export const heroActions = {
     for (const slot of GEAR_SLOT_IDS) {
       const item = hero.equipment[slot];
       if (!item) continue;
-      const r = addGear(inventory, item.itemId, item.rarity, item.level);
+      const r = addGear(inventory, item.itemId, item.rarity, item.level, item.props);
       if (r.lost > 0) return { ok: false, error: 'inventory-full', state };
       inventory = r.inventory;
     }
@@ -112,13 +112,9 @@ export const heroActions = {
     const previous = hero.equipment[gearSlot];
     // Troca: o item que estava no herói ocupa o mesmo slot do estoque.
     const inventory = state.inventory.slice();
-    inventory[action.slotIndex] = previous
-      ? { itemId: previous.itemId, rarity: previous.rarity, quantity: 1, level: previous.level }
-      : null;
-    const equipment = {
-      ...hero.equipment,
-      [gearSlot]: { itemId: stack.itemId, rarity: stack.rarity, level: stack.level },
-    };
+    inventory[action.slotIndex] = previous ? { ...previous, quantity: 1 } : null;
+    const { quantity: _quantity, ...item } = stack;
+    const equipment = { ...hero.equipment, [gearSlot]: { ...item, itemId: stack.itemId, level: stack.level } };
     return { ok: true, state: updateHero({ ...state, inventory }, { ...hero, equipment }) };
   },
   unequipItem: (state, action) => {
@@ -127,7 +123,7 @@ export const heroActions = {
     if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
     const item = hero.equipment[action.slot];
     if (!item) return { ok: false, error: 'empty-gear-slot', state };
-    const r = addGear(state.inventory, item.itemId, item.rarity, item.level);
+    const r = addGear(state.inventory, item.itemId, item.rarity, item.level, item.props);
     if (r.added === 0) return { ok: false, error: 'inventory-full', state };
     const equipment = { ...hero.equipment, [action.slot]: null };
     return { ok: true, state: updateHero({ ...state, inventory: r.inventory }, { ...hero, equipment }) };

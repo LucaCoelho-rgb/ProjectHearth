@@ -69,6 +69,7 @@ export function heroStatInput(
       ...talentModifiers(hero.talents, tables.talents),
       ...equipmentModifiers(hero.equipment, tables),
       ...relicModifiers(tables.heroes),
+      ...(hero.effects ?? []).map(({ nights: _nights, ...mod }) => mod),
       ...situationalModifiers(hero, tables.heroes),
     ],
   };
@@ -86,4 +87,13 @@ export function heroStats(hero: Hero, tables: HeroStatTables): HeroStats {
 /** Como cada stat do herói foi calculado, fonte por fonte (para a tela de stats). */
 export function heroStatBreakdown(hero: Hero, tables: HeroStatTables): Record<HeroStatId, StatBreakdown> {
   return statBreakdowns(heroStatInput(hero, tables), tables.statRules);
+}
+
+/** Amanhecer: cada efeito com prazo perde uma noite; os que chegam a 0 caem. */
+export function tickEffects(hero: Hero): Hero {
+  if (!hero.effects) return hero;
+  const effects = hero.effects.map((e) => ({ ...e, nights: e.nights - 1 })).filter((e) => e.nights > 0);
+  if (effects.length > 0) return { ...hero, effects };
+  const { effects: _gone, ...rest } = hero;
+  return rest;
 }

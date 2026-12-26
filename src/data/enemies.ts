@@ -3,6 +3,7 @@
  * Stats finais = base × (1 + Potencial sorteado na entrada) × bônus da raridade (mesma tabela dos
  * heróis) × escala da noite. Ver src/core/combat/wave.ts.
  */
+import type { CreatureTagId } from './creatureTags';
 import type { HeroStatId, HeroStats } from './heroes';
 import type { RarityId } from './rarities';
 
@@ -74,6 +75,8 @@ export interface VillainTalent {
 
 export interface EnemyDef {
   id: EnemyId;
+  /** Etiquetas (B5). */
+  tags: readonly CreatureTagId[];
   name: string;
   rarity: RarityId;
   /** A partir desta noite o inimigo vem com outra raridade (ex.: Necromante vira raro). */
@@ -112,6 +115,7 @@ export interface EnemyDef {
 export const ENEMIES: Record<EnemyId, EnemyDef> = {
   esqueleto: {
     id: 'esqueleto',
+    tags: ['morto_vivo'],
     name: 'Esqueleto',
     rarity: 'comum',
     base: { hp: 24, attack: 5, defense: 2, speed: 1 },
@@ -129,6 +133,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   zumbi: {
     id: 'zumbi',
+    tags: ['morto_vivo'],
     name: 'Zumbi',
     rarity: 'incomum',
     base: { hp: 50, attack: 6, defense: 4, speed: 0.7 },
@@ -146,6 +151,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   necromante: {
     id: 'necromante',
+    tags: ['morto_vivo'],
     name: 'Necromante',
     rarity: 'incomum',
     upgrade: { night: 6, rarity: 'raro' },
@@ -165,6 +171,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   lich: {
     id: 'lich',
+    tags: ['morto_vivo'],
     name: 'Lich',
     rarity: 'epico',
     base: { hp: 140, attack: 9, defense: 10, speed: 0.8 },
@@ -183,6 +190,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   carnical: {
     id: 'carnical',
+    tags: ['morto_vivo', 'carne'],
     name: 'Carniçal',
     rarity: 'incomum',
     base: { hp: 30, attack: 7, defense: 1, speed: 1.3 },
@@ -201,6 +209,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   espectro: {
     id: 'espectro',
+    tags: ['morto_vivo', 'espirito'],
     name: 'Espectro',
     rarity: 'incomum',
     upgrade: { night: 25, rarity: 'raro' },
@@ -220,6 +229,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   cavaleiro: {
     id: 'cavaleiro',
+    tags: ['morto_vivo'],
     name: 'Cavaleiro da Morte',
     rarity: 'raro',
     base: { hp: 90, attack: 10, defense: 12, speed: 0.7 },
@@ -243,6 +253,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
   },
   abominacao: {
     id: 'abominacao',
+    tags: ['morto_vivo', 'carne'],
     name: 'Abominação',
     rarity: 'epico',
     base: { hp: 260, attack: 12, defense: 6, speed: 0.6 },

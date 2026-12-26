@@ -31,12 +31,19 @@ function recordOf<const K extends readonly [string, ...string[]], T extends z.Zo
 
 // --- Estoque, cozinha, cardápio e salão ---
 
+const statId = z.enum(HERO_STAT_IDS);
+/** Propriedades sorteadas de um equipamento (B4). */
+const gearProps = z.array(z.object({ stat: statId, flat: z.number() })).optional();
+
 const itemStack = z
-  .object({ itemId, rarity, quantity: z.int().min(1), level: z.int().min(1).optional() })
+  .object({ itemId, rarity, quantity: z.int().min(1), level: z.int().min(1).optional(), props: gearProps })
   .refine((s) => ITEMS[s.itemId].rarities.includes(s.rarity), 'raridade que o item não tem')
   // Equipamento: sempre com nível e sozinho no slot; os outros itens nunca têm nível.
   .refine(
-    (s) => (ITEMS[s.itemId].kind === 'gear' ? s.level !== undefined && s.quantity === 1 : s.level === undefined),
+    (s) =>
+      ITEMS[s.itemId].kind === 'gear'
+        ? s.level !== undefined && s.quantity === 1
+        : s.level === undefined && s.props === undefined,
     'equipamento sem nível ou empilhado',
   );
 
@@ -95,7 +102,22 @@ const hero = z.object({
   level: z.int().min(1),
   xp: nonNegative,
   talents: z.array(talentId),
-  equipment: recordOf(GEAR_SLOT_IDS, z.object({ itemId: z.enum(GEAR_IDS), rarity, level: z.int().min(1) }).nullable()),
+  equipment: recordOf(
+    GEAR_SLOT_IDS,
+    z.object({ itemId: z.enum(GEAR_IDS), rarity, level: z.int().min(1), props: gearProps }).nullable(),
+  ),
+  /** Efeitos com prazo (B1). */
+  effects: z
+    .array(
+      z.object({
+        source: z.string(),
+        stat: statId,
+        flat: z.number().optional(),
+        percent: z.number().optional(),
+        nights: z.int().min(1),
+      }),
+    )
+    .optional(),
   hungry: z.boolean(),
   dead: z.boolean(),
   mealCredit: z.boolean(),

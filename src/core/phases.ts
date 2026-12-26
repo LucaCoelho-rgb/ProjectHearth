@@ -6,7 +6,7 @@
  *   passa, quem pernoitou volta a esperar um prato e o relógio de heróis recomeça.
  */
 import { endCombat, startCombat } from './combat';
-import { applyUpkeep, keepOvernightGuests, wakeOvernightGuests } from './heroes';
+import { applyUpkeep, keepOvernightGuests, tickEffects, wakeOvernightGuests } from './heroes';
 import type { SimulationConfig } from './loop';
 import type { Rng } from './rng';
 import type { GameState, PhaseId } from './state';
@@ -29,7 +29,7 @@ export function onPhaseStart(s: GameState, phase: PhaseId, config: SimulationCon
     ...ended,
     heroes: {
       ...ended.heroes,
-      team: ended.heroes.team.map((h) => (h.hungry ? { ...h, hungry: false } : h)),
+      team: ended.heroes.team.map((h) => tickEffects(h.hungry ? { ...h, hungry: false } : h)),
       nextHeroIn: config.heroes.firstArrivalSeconds,
     },
   };

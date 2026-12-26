@@ -35,6 +35,22 @@ export interface Hero {
   dead: boolean;
   /** Recém-recrutado: a refeição da visita paga o upkeep (prato e ouro) da 1ª noite. */
   mealCredit: boolean;
+  /** Efeitos com prazo (B1); sem a chave = nenhum. */
+  effects?: NightEffect[] | undefined;
+}
+
+/**
+ * Efeito com prazo (B1): um modificador de stat que vale por algumas noites e aparece na
+ * ficha com a fonte. A fonte não pode começar com "equip" nem "relíquia" (cairia em outro grupo).
+ * shortcut: só heróis por enquanto; taverna, clientes e onda entram quando o primeiro evento precisar.
+ */
+export interface NightEffect {
+  source: string;
+  stat: HeroStatId;
+  flat?: number | undefined;
+  percent?: number | undefined;
+  /** Noites que ainda vale, contando a próxima; cai no amanhecer em que chega a 0. */
+  nights: number;
 }
 
 /** Herói visitando a taverna. */

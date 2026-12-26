@@ -7,6 +7,14 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.24] - 2026-12-26 — Estrutura de efeitos, propriedades de item e etiquetas
+Fase 3, Bloco 6, PR 2 do rebalanceamento. Só estrutura: nenhum número do jogo muda.
+- **Efeitos com prazo (B1):** o herói pode ter efeitos que mudam um stat por algumas noites. Eles aparecem na ficha em "Fome e efeitos" e caem no amanhecer em que o prazo acaba. Por enquanto nada cria efeitos; os eventos vão usar.
+- **Propriedades no item (B4):** o equipamento pode guardar stats extras sorteados, somados ao bônus do tipo e mostrados no item. Os drops continuam saindo sem propriedades até o PR da B7 definir quanto cada uma vale.
+- **Etiquetas (B5):** inimigos e classes ganham etiquetas (morto-vivo, espírito, carne, sagrado, selvagem). Nenhuma regra usa ainda.
+- Saves antigos carregam sem mudança (os campos novos são opcionais).
+- Registra o merge do #54.
+
 ## [0.3.23] - 2026-12-26 — Números novos das relíquias
 Fase 3, Bloco 6, PR 1 do rebalanceamento (entrevista com o Luca em 2026-12-26, depois de testes locais do bot).
 - **Relíquias:** Estandarte Antigo +8% de HP/ATQ/DEF por nível (era 5%), Bolsa do Mercador +10% no ouro das vendas (era 5%), Baú sem Fundo +4 slots (era 2), Cofre Herdado +25 de ouro inicial (era 10), Martelo do Mestre de Obras −15% no reparo (era 10%). Tomo, Pé de Coelho, Sangue Nobre e todos os custos ficam iguais: quem joga bem continua comprando tudo em cerca de 20 runs.
