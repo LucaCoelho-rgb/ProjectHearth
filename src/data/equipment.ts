@@ -43,6 +43,8 @@ export interface GearRules {
   rarityMultiplier: Record<RarityId, number>;
   /** Crescimento do bônus por nível acima do 1 (0,1 = +10% por nível). */
   perLevel: number;
+  /** Casas decimais do bônus final do item (4 guarda crítico e velocidade pequenos das propriedades). */
+  bonusDecimals: number;
   /** Chance de drop por ponto de custo do inimigo (0,02 = 2% por ponto). */
   dropChancePerCost: number;
   /** Chefes sempre dropam. */
@@ -98,6 +100,7 @@ export const GEAR_PROPERTIES: GearPropertyRules = {
 export const GEAR_RULES: GearRules = {
   rarityMultiplier: { comum: 1, incomum: 1.5, raro: 2, epico: 3 },
   perLevel: 0.1,
+  bonusDecimals: 4,
   dropChancePerCost: 0.02,
   bossAlwaysDrops: true,
   dropMultiplier: 1,

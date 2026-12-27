@@ -39,6 +39,9 @@ describe('propriedades sorteadas (B7)', () => {
     const props = [{ stat: 'hp' as const, flat: 8 }];
     // Raro (×2) nível 3 (×1,2): 8 × 2,4 = 19,2.
     expect(gearBonus('espada', 'raro', 3, SIMULATION, props).hp).toBeCloseTo(19.2);
+    // Crítico pequeno não some no arredondamento: Incomum nível 1 = 0,25% × 1,5.
+    const crit = [{ stat: 'critChance' as const, flat: SIMULATION.gearProperties.values.critChance! }];
+    expect(gearBonus('espada', 'incomum', 1, SIMULATION, crit).critChance).toBe(0.0038);
   });
 
   it('crítico das propriedades soma na luta e na ficha', () => {

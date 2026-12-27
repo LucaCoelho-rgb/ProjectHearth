@@ -44,8 +44,8 @@ export interface GearExtras {
 }
 
 /**
- * Bônus de um item: (base + propriedades) × raridade × (1 + porNível × (nível − 1)), com 2 casas
- * (velocidade e crítico das propriedades são pequenos).
+ * Bônus de um item: (base + propriedades) × raridade × (1 + porNível × (nível − 1)), arredondado em
+ * `gearRules.bonusDecimals` casas.
  */
 export function gearBonus(
   itemId: GearId,
@@ -57,9 +57,10 @@ export function gearBonus(
   const factor = tables.gearRules.rarityMultiplier[rarity] * (1 + tables.gearRules.perLevel * (Math.max(1, level) - 1));
   const raw: Partial<Record<GearPropStat, number>> = { ...tables.gear[itemId].bonus };
   for (const p of props) raw[p.stat] = (raw[p.stat] ?? 0) + p.flat;
+  const scale = 10 ** tables.gearRules.bonusDecimals;
   const bonus: Partial<Record<GearPropStat, number>> = {};
   for (const [stat, value] of Object.entries(raw) as [GearPropStat, number][]) {
-    bonus[stat] = Math.round(value * factor * 100) / 100;
+    bonus[stat] = Math.round(value * factor * scale) / scale;
   }
   return bonus;
 }

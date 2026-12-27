@@ -100,7 +100,7 @@ export function gearBonusLines(
   return (Object.entries(gearBonus(itemId, rarity, level, config, props)) as [GearPropStat, number][]).map(
     ([stat, value]) =>
       stat === 'critChance' || stat === 'critDamage'
-        ? { stat, name: GEAR_PROP_NAMES[stat], value: Math.round(value * 1000) / 10 }
+        ? { stat, name: GEAR_PROP_NAMES[stat], value: Math.round(value * 10000) / 100 }
         : { stat, name: HERO_STAT_NAMES[stat], value },
   );
 }
