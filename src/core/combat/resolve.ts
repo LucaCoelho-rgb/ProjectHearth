@@ -7,7 +7,7 @@ import type { CombatState, Combatant } from './types';
 import { EPS } from '../guards';
 import { log, roll, type Ctx } from './context';
 import { heroAct } from './heroActs';
-import { hitHero, hitTavern, killEnemy, mostHurt, summonFor } from './hits';
+import { directTavernHit, hitHero, killEnemy, mostHurt, summonFor } from './hits';
 import { alive, effectiveStats, isTaunting, makeEnemy } from './units';
 import { legionBonus, specialEvery, villainEffect } from './villain';
 
@@ -83,7 +83,7 @@ function enemyAct(ctx: Ctx, u: Combatant) {
       if (living.length === 0) {
         const raw = enemyAttack(ctx, u) * roll(ctx);
         log(ctx, { kind: 'tavern', actor: u.name, amount: Math.round(raw), ability: special.name });
-        hitTavern(ctx, raw);
+        directTavernHit(ctx, raw);
         return;
       }
       const attack = enemyAttack(ctx, u) * special.power;
@@ -100,7 +100,7 @@ function enemyAct(ctx: Ctx, u: Combatant) {
   if (!target) {
     const raw = attack * roll(ctx);
     log(ctx, { kind: 'tavern', actor: u.name, amount: Math.round(raw) });
-    hitTavern(ctx, raw);
+    directTavernHit(ctx, raw);
     return;
   }
   hitHero(ctx, u, target, attack);

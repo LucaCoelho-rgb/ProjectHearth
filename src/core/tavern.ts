@@ -9,6 +9,14 @@
  * atendimento (`serviceSeconds` com um atendente livre), come por `eatingSeconds` e paga
  * tudo ao terminar.
  */
+import {
+  createReputation,
+  demandFor,
+  levelPrice,
+  reputationLevel,
+  type ReputationConfig,
+  type ReputationState,
+} from './reputation';
 import type { ItemId } from '../data/items';
 import type { RarityDef, RarityId } from '../data/rarities';
 import type { RecipeDef, RecipeId } from '../data/recipes';
@@ -84,6 +92,7 @@ export interface TavernTables {
   recipes: Record<RecipeId, RecipeDef>;
   rarities: Record<RarityId, RarityDef>;
   customers: CustomerConfig;
+  reputation: ReputationConfig;
 }
 
 export function createTavern(config: CustomerConfig): TavernState {
@@ -98,10 +107,13 @@ export function createDrinkMenu(config: MenuConfig): Menu {
   return Array.from({ length: config.drinkSlots }, () => null);
 }
 
-/** Chance de um cliente entrar dado o fator de preço (preço escolhido / recomendado). */
-export function entryChance(priceFactor: number, config: CustomerConfig): number {
+/**
+ * Chance de um cliente entrar dado o fator de preço (preço escolhido / recomendado). `bonus` soma
+ * na chance base (nível de reputação) e `demand` multiplica no fim (demanda do dia).
+ */
+export function entryChance(priceFactor: number, config: CustomerConfig, bonus = 0, demand = 1): number {
   const { base, k } = config.chance;
-  const raw = base * Math.exp(-k * (priceFactor - 1));
+  const raw = (base + bonus) * Math.exp(-k * (priceFactor - 1)) * demand;
   return Math.min(config.maxChance, Math.max(config.minChance, raw));
 }
 
@@ -111,9 +123,14 @@ export function choiceWeight(recipe: RecipeDef, rarity: RarityId, config: Custom
   return Math.pow(Math.max(1, price), config.choice.exponent);
 }
 
+/** Preço recomendado do prato numa raridade, com o bônus do nível de reputação. */
+export function recommendedPrice(recipe: RecipeDef, rarity: RarityId, level: number, config: ReputationConfig): number {
+  return levelPrice(recipe.recommendedPrice[rarity] ?? 1, level, config);
+}
+
 /** Preço cobrado por um prato do cardápio numa raridade: o escolhido ou, sem escolha, o recomendado. */
-export function dishPrice(recipe: RecipeDef, rarity: RarityId, entry: Pick<MenuEntry, 'prices'>): number {
-  return entry.prices[rarity] ?? recipe.recommendedPrice[rarity] ?? 1;
+export function dishPrice(rarity: RarityId, entry: Pick<MenuEntry, 'prices'>, recommended: number): number {
+  return entry.prices[rarity] ?? recommended;
 }
 
 /** Limita o preço à faixa permitida, em ouro inteiro (ex.: Cerveja de 4g vai de 2g a 8g). */
@@ -186,7 +203,9 @@ export function resolveArrival(
   drinkMenu: readonly (MenuEntry | null)[],
   tables: TavernTables,
   rng: Rng,
+  reputation: ReputationState = createReputation(),
 ): ArrivalResult {
+  const level = reputationLevel(reputation.points, tables.reputation);
   const dishes = stocked(inventory, menu, tables);
   const drinks = stocked(inventory, drinkMenu, tables);
   if (dishes.length === 0 && drinks.length === 0) return { outcome: 'no-stock', inventory, diner: null };
@@ -197,14 +216,18 @@ export function resolveArrival(
     ...(kind.drink ? [pickEntry(inventory, drinks, tables, rng)] : []),
   ];
   let recommended = 0;
+  let demand = 1;
   const items: OrderItem[] = entries.map((e) => {
     const recipe = tables.recipes[e.recipeId];
     const rarity = lowestStockRarity(inventory, recipe, tables.rarities)!;
-    recommended += recipe.recommendedPrice[rarity]!;
-    return { itemId: recipe.dishId, rarity, price: dishPrice(recipe, rarity, e) };
+    const itemRecommended = recommendedPrice(recipe, rarity, level, tables.reputation);
+    recommended += itemRecommended;
+    demand *= demandFor(reputation, recipe.dishId, tables.reputation);
+    return { itemId: recipe.dishId, rarity, price: dishPrice(rarity, e, itemRecommended) };
   });
   const price = items.reduce((n, it) => n + it.price, 0);
-  if (rng() >= entryChance(price / recommended, tables.customers)) {
+  const bonus = level * tables.reputation.entryChancePerLevel;
+  if (rng() >= entryChance(price / recommended, tables.customers, bonus, demand)) {
     return { outcome: 'declined', inventory, diner: null };
   }
 

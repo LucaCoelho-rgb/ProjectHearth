@@ -209,8 +209,10 @@ describe('dano', () => {
     expect(damageRange(14, 0.15)).toEqual({ min: 12, max: 16 });
   });
 
-  it('sem heróis de pé, o golpe acerta a taverna em cheio', () => {
-    let s = night(setup([], skeletons(1)));
+  it('sem heróis de pé, o golpe acerta a taverna em cheio (e tira 2 de reputação)', () => {
+    const start = setup([], skeletons(1));
+    start.reputation = { ...start.reputation, points: 10 };
+    let s = night(start);
     // Até −15% de velocidade pelo Potencial: o primeiro golpe pode demorar um pouco mais.
     s = run(s, C.firstSpawnSeconds + C.actionSeconds / 0.85 + 0.05);
     // Golpe inteiro na taverna, com a variação de ±15%.
@@ -223,6 +225,7 @@ describe('dano', () => {
       actor: 'Esqueleto',
       amount: Math.round(lost),
     });
+    expect(s.reputation.points).toBe(8);
   });
 });
 

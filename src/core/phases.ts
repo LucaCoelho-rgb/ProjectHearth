@@ -5,6 +5,7 @@
  * - Dia: o combate termina (relatório, heróis caídos, recompensas, nova onda), a fome
  *   passa, quem pernoitou volta a esperar um prato e o relógio de heróis recomeça.
  */
+import { newDayDemand } from './reputation';
 import { endCombat, startCombat } from './combat';
 import { applyUpkeep, keepOvernightGuests, tickEffects, wakeOvernightGuests } from './heroes';
 import type { SimulationConfig } from './loop';
@@ -27,6 +28,7 @@ export function onPhaseStart(s: GameState, phase: PhaseId, config: SimulationCon
   const ended = wakeOvernightGuests(endCombat(s, config, rng), config);
   return {
     ...ended,
+    reputation: newDayDemand(ended.reputation),
     heroes: {
       ...ended.heroes,
       team: ended.heroes.team.map((h) => tickEffects(h.hungry ? { ...h, hungry: false } : h)),

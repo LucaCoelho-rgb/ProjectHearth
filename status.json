@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.27",
-    "tag": "v0.3.27",
+    "current": "0.3.28",
+    "tag": "v0.3.28",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-27",
@@ -376,8 +376,14 @@
     {
       "id": "phase3-block6-night-curve",
       "title": "Fase 3, Bloco 6: curva da noite (B2): escala dos inimigos 7% por noite até a 45 e 12% depois, noite depois do chefe com 25% a menos de orçamento, HP/ATQ/DEF fixos dos itens dos inimigos (Espada) fora da escala da noite; itens de atributo dos inimigos como estão (v0.3.27)",
-      "status": "in_review",
+      "status": "done",
       "pr": 58
+    },
+    {
+      "id": "phase3-block6-reputation",
+      "title": "Fase 3, Bloco 6: reputação em níveis (venda +1, golpe direto na taverna −2, nível L → L+1 = 5 × (L + 1) pontos, teto 10, zera por run), +3 p.p. na chance de entrar e +2% no preço recomendado por nível, demanda ×0,97 por venda do prato no dia (volta no amanhecer), preço recomendado calculado pelos ingredientes × margem da raridade (Salada 6/12g), painel de Reputação com nível e ícone novo, demanda no cardápio; save v31 (v0.3.28)",
+      "status": "in_review",
+      "pr": 59
     }
   ],
   "pullRequests": [
@@ -726,8 +732,14 @@
     {
       "number": 58,
       "title": "v0.3.27: curva da noite",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/58"
+    },
+    {
+      "number": 59,
+      "title": "v0.3.28: reputação, demanda e preço calculado",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/59"
     }
   ],
   "decisions": [
@@ -1130,6 +1142,10 @@
     {
       "id": "block6-night-curve",
       "decision": "Luca em 2026-12-27: curva combinada da B2 (7%/noite até a 45, 12% depois, −25% de orçamento na noite depois do chefe, fixo do item do inimigo fora da escala) com os itens de atributo dos inimigos como estão na v0.3.26; testes locais: sem relíquias otimizados 57/39 de mediana, com tudo no máximo 15% e 42% chegam à noite 100 (alternativa itens ×2: 0% e 12%)."
+    },
+    {
+      "id": "block6-reputation",
+      "decision": "Luca em 2026-12-27 (entrevista do PR 6, R1–R8): reputação sobe 1 por venda e cai 2 por golpe direto na taverna (sem herói de pé ou no amanhecer); cliente que vai embora não tira, por enquanto; L → L+1 = 5 × (L + 1) pontos, nível cai junto, teto 10 com pontos até 325 (50 de folga, pedido do Luca no PR), zera por run; cada nível +3 p.p. na chance de entrar e +2% no preço recomendado; demanda ×0,97 por venda do prato no dia, volta no amanhecer; recomendado = ingredientes (2/4/8/13) × margem (1,5/1,5/1,6/1,55; bebida 1); novo modelo de entrada do cliente fica para um PR próprio depois do rebalanceamento; painel de Reputação e demanda no cardápio."
     }
   ],
   "outOfScopePhase1": [

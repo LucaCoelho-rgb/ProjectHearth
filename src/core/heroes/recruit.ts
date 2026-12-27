@@ -4,7 +4,7 @@ import { HERO_CLASS_IDS, type Gender, type HeroClassId } from '../../data/heroes
 import { RARITY_IDS, type RarityId } from '../../data/rarities';
 import { countItem, removeItem, type Inventory } from '../inventory';
 import { pickUniform, pickWeighted, type Rng } from '../rng';
-import { dishPrice, lowestStockRarity, type MenuEntry } from '../tavern';
+import { dishPrice, recommendedPrice, lowestStockRarity, type MenuEntry } from '../tavern';
 import { emptyEquipment } from '../equipment';
 import { rollPotential } from './potential';
 import { neutralPotential } from './stats';
@@ -144,6 +144,7 @@ export function seatWaitingHeroes(
   tables: HeroTables,
   firstTicket: number,
   serviceSeconds: number,
+  reputationLevel = 0,
 ): { heroes: HeroesState; inventory: Inventory; nextTicket: number } {
   let inv = inventory;
   let changed = false;
@@ -162,7 +163,7 @@ export function seatWaitingHeroes(
       status: 'ordered' as const,
       timeLeft: serviceSeconds,
       ticket: ticket++,
-      price: dishPrice(recipe, rarity, entry),
+      price: dishPrice(rarity, entry, recommendedPrice(recipe, rarity, reputationLevel, tables.reputation)),
       dishId: recipe.dishId,
     };
   });

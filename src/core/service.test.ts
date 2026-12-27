@@ -43,7 +43,7 @@ describe('reputação e fluxo de clientes', () => {
 
   it('o próximo cliente usa o intervalo da reputação atual', () => {
     let s = open();
-    s.reputation = { sales: 50 };
+    s.reputation = { sales: 50, points: 50, salesToday: {} };
     s.tavern = { ...s.tavern, nextCustomerIn: 0.1 };
     s = step(s, 0.2, SIMULATION);
     expect(s.tavern.nextCustomerIn).toBeCloseTo(7.4);

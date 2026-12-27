@@ -29,7 +29,7 @@ Conjunto simples de ícones SVG para representar e separar os conceitos do jogo.
 | `geradores/` | cacador, coletor, garcom |
 | `status/` | vida, ataque, defesa, acao (barra de ação), forca (Força), constituicao (Constituição), agilidade (crítico), escudo (absorve dano), sangramento, nivel (nível do herói), experiencia (XP), potencial (Potencial do herói) |
 | `talentos/` | os 40 talentos da árvore (mesmo id de `src/data/talents.ts`) |
-| `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), equipamento (equipar herói), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao, prestigio (Pontos de Prestígio) |
+| `basicos/` | ficha (ficha de stats do herói), talentos (árvore de talentos), debug (painel de debug), relatorio (copiar relatório), velocidade (velocidade do jogo), equipamento (equipar herói), ouro, dia, noite, taverna, cozinha, estoque, cardapio, cliente, tempo, raridade, reviver, derrota, reparar, pontuacao, balcao, melhorias, pausar, continuar, pular_noite, pular_dia, salvar, coleta, menu, nova_partida, importar, bebidas, lotacao, prestigio (Pontos de Prestígio), reputacao (nível de reputação da taverna) |
 | `areas/` | floresta, colinas |
 | `equipamentos/` | espada, armadura, amuleto |
 | `reliquias/` | tomo_veterano, estandarte_antigo, bolsa_mercador, bau_sem_fundo, cofre_herdado, pe_de_coelho, sangue_nobre, martelo_mestre |

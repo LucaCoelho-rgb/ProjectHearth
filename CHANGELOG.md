@@ -7,6 +7,16 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.28] - 2026-12-27 — Reputação, demanda e preço calculado
+Fase 3, Bloco 6, PR 6 do rebalanceamento (B3; entrevista com o Luca em 2026-12-27).
+- **Reputação em níveis:** cada prato ou bebida vendido dá 1 ponto; cada golpe direto na taverna (inimigo sem herói de pé, ou sobrevivente no amanhecer) tira 2. Do nível L para o L+1 custa 5 × (L + 1) pontos, até o nível 10 (275 pontos); os pontos vão até 325, com 50 de folga no nível 10, e o nível cai se eles caírem abaixo do necessário. Zera a cada run.
+- **Efeitos do nível:** +3 pontos percentuais na chance de o cliente entrar e +2% no preço recomendado por nível. Prato sem preço escolhido passa a cobrar o recomendado novo.
+- **Demanda:** cada venda de um prato no dia tira 3% da chance de entrar de quem quer aquele prato (×0,97 por venda); volta a 100% no amanhecer.
+- **Preço recomendado calculado:** valor dos ingredientes (comum 2, incomum 4, raro 8, épico 13) × margem da raridade do prato (1,5/1,5/1,6/1,55; bebidas 1). Bife, Carne Cozida Fina, Filé e Cerveja ficam iguais; a Salada de Frutas passa de 5/10g para 6/12g (e as Frutas saem um pouco menos na coleta, que usa o preço dos pratos).
+- **Tela:** painel de Reputação com nível, pontos até o próximo, efeitos e ícone novo (`basicos/reputacao`); o cardápio mostra a demanda de hoje de cada prato.
+- Save v31: os pontos de reputação começam nas vendas já feitas (até 325) e a demanda começa cheia.
+- Registra o merge do #58.
+
 ## [0.3.27] - 2026-12-27 — Curva da noite
 Fase 3, Bloco 6, PR 5 do rebalanceamento (B2; Luca escolheu depois de testes locais do bot em 2026-12-27).
 - **Escala dos inimigos:** +7% de HP e ATQ por noite até a noite 45 e +12% por noite depois (antes, +7% sem mudança).

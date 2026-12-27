@@ -2,6 +2,7 @@
  * Golpes e curas: dano em heróis (com escudo, vazamento para a taverna e talentos de defesa),
  * dano em inimigos (com talentos de ataque) e a queda de inimigos (ouro, XP e drop).
  */
+import { recordTavernHits } from '../reputation';
 import { EPS } from '../guards';
 import { rollGearDrop } from '../equipment';
 import { addGear } from '../inventory';
@@ -20,6 +21,15 @@ export function hitTavern(ctx: Ctx, raw: number) {
   const hp = Math.max(0, ctx.s.defense.tavernHp - amount);
   ctx.c.tavernDamage += ctx.s.defense.tavernHp - hp;
   ctx.s = { ...ctx.s, defense: { ...ctx.s.defense, tavernHp: hp, defeated: hp <= EPS } };
+}
+
+/** Golpe direto na taverna (sem herói de pé): além do dano, tira reputação. */
+export function directTavernHit(ctx: Ctx, raw: number) {
+  const before = ctx.s.defense.tavernHp;
+  hitTavern(ctx, raw);
+  if (ctx.s.defense.tavernHp < before) {
+    ctx.s = { ...ctx.s, reputation: recordTavernHits(ctx.s.reputation, 1, ctx.tables.reputation) };
+  }
 }
 
 /** Muralha Viva (talento): cada herói de pé com o talento corta parte do que vaza. */
