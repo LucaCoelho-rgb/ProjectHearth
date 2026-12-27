@@ -5,8 +5,8 @@
 
 **Atualizado em:** 2026-12-26
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52). A v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53); os achados 3 a 9 ficam para depois do rebalanceamento. Bloco 6 (rebalanceamento) iniciado em 2026-12-26 em 7 PRs: relíquias (v0.3.23, #54), estrutura B1/B4/B5 (v0.3.24, #55), crescimento do herói (v0.3.25, #56), Força e Constituição (v0.3.26, #57, em revisão), curva da noite, reputação/demanda/preço, nível de itens e melhorias, conferência final. Depois: eventos, conteúdo novo e Bloco 4 (offline)
-**Versão:** 0.3.26 (tag `v0.3.26` criada no merge do #57, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52). A v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53); os achados 3 a 9 ficam para depois do rebalanceamento. Bloco 6 (rebalanceamento) iniciado em 2026-12-26 em 7 PRs: relíquias (v0.3.23, #54), estrutura B1/B4/B5 (v0.3.24, #55), crescimento do herói (v0.3.25, #56), Força e Constituição (v0.3.26, #57), curva da noite (v0.3.27, #58, em revisão), reputação/demanda/preço, nível de itens e melhorias, conferência final. Depois: eventos, conteúdo novo e Bloco 4 (offline)
+**Versão:** 0.3.27 (tag `v0.3.27` criada no merge do #58, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -54,7 +54,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 6: números das relíquias (Estandarte +8%, Bolsa +10%, Baú +4 slots, Cofre +25 de ouro, Martelo −15% por nível; custos iguais) (v0.3.23) | Concluído | [#54](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/54) |
 | Bloco 6: estrutura sem mudar números: efeitos com prazo nos heróis (B1), propriedades no item (B4, drops ainda sem nenhuma) e etiquetas em inimigos e classes (B5) (v0.3.24) | Concluído | [#55](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/55) |
 | Bloco 6: crescimento do herói: Agilidade e crítico (5% + 0,5%/Agi, dano 150% + 1%/Agi; inimigos ainda sem), nível +8% até o 20 e +4% depois, velocidade no Potencial (±15%), ficha e registro; save v29 (v0.3.25) | Concluído | [#56](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/56) |
-| Bloco 6: Força e Constituição (inteiros, ×10) mediando HP, ATQ e DEF (66% na DEF); Potencial, raridade, nível e Estandarte só nos atributos; Armadura e Amuleto dão atributos; inimigos com regras próprias; ficha e debug; save v30 (v0.3.26) | Em revisão | [#57](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/57) |
+| Bloco 6: Força e Constituição (inteiros, ×10) mediando HP, ATQ e DEF (66% na DEF); Potencial, raridade, nível e Estandarte só nos atributos; Armadura e Amuleto dão atributos; inimigos com regras próprias; ficha e debug; save v30 (v0.3.26) | Concluído | [#57](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/57) |
+| Bloco 6: curva da noite (B2): 7%/noite até a 45 e 12% depois, noite depois do chefe com −25% de orçamento, fixo do item do inimigo fora da escala (v0.3.27) | Em revisão | [#58](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/58) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -93,6 +94,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Bloco 6, curva da noite (Luca, 2026-12-27):** 7%/noite até a 45 e 12% depois, −25% de orçamento depois do chefe, fixo do item do inimigo fora da escala; itens de atributo dos inimigos ficam como estão (com tudo no máximo, ~1 em 3 runs chega à noite 100 nos testes).
 - **Bloco 6, Força e Constituição (Luca, 2026-12-26):** Força ×ATQ, Constituição ×HP e 66% do ganho na DEF (atributo 100 = ×1, valores ×10 para serem inteiros); nível, Potencial, raridade e Estandarte só sobem atributos; itens dão atributos, exceto o dano da Espada; inimigos ainda sem atributos próprios.
 - **Bloco 6, crescimento do herói (Luca, 2026-12-26):** Agilidade 6/4/2/2 (Bárbaro/Druida/Sacerdote/Paladino) dá o crítico; inimigos ganham Agilidade depois, para os dois lados serem iguais. Direção: atributos (Força, Constituição, Agilidade; depois Intelecto, Espírito, Carisma) passam a mediar ATQ/DEF/HP, e o ATQ direto fica só para itens.
 - **Bloco 6, estrutura (Luca, 2026-12-26):** propriedades do item são stats extras sorteados por cima do bônus do tipo; drops sem propriedades até a B7. Efeitos com prazo começam só nos heróis.

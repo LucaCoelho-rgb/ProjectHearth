@@ -13,8 +13,8 @@ export interface CombatConfig {
   /** Variação de cada golpe/cura/escudo: fator sorteado entre 1−variance e 1+variance. */
   variance: number;
   tavernMaxHp: number;
-  /** Orçamento da onda = base + porNoite × noite. */
-  waveBudget: { base: number; perNight: number };
+  /** Orçamento da onda = base + porNoite × noite; na noite depois de um chefe, tira `afterBossCut` (0,25 = −25%). */
+  waveBudget: { base: number; perNight: number; afterBossCut: number };
   /** Primeiro inimigo entra aos X s da noite; os outros, a cada Y s. */
   firstSpawnSeconds: number;
   spawnIntervalSeconds: number;
@@ -48,6 +48,8 @@ export interface CombatConfig {
   };
   /** Escala de HP e ataque dos inimigos por noite depois da primeira (0.07 = +7%/noite). */
   scalingPerNight: number;
+  /** Da noite `fromNight` em diante, cada noite soma `perNight` no lugar de `scalingPerNight`. */
+  lateScaling: { fromNight: number; perNight: number };
   /**
    * Talentos de vilão (Bloco 5): o inimigo tem o 1º, 2º e 3º talento a partir das noites de
    * `nights`. Chefes liberam um por aparição em noites ≥ `bossFromNight`.

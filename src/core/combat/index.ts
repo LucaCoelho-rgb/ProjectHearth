@@ -19,6 +19,7 @@ export {
   enemyRarity,
   enemyStats,
   isBossNight,
+  nightScale,
   rollWave,
   spawnInterval,
   waveCleared,

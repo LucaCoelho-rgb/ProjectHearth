@@ -12,7 +12,8 @@ export const COMBAT: CombatConfig = {
   // Cada golpe, cura, escudo e Regeneração varia ±15% (média igual ao valor base).
   variance: 0.15,
   tavernMaxHp: 400,
-  waveBudget: { base: 1, perNight: 1 },
+  // Noite leve depois do chefe: −25% de orçamento (B2, Luca em 2026-12-26).
+  waveBudget: { base: 1, perNight: 1, afterBossCut: 0.25 },
   firstSpawnSeconds: 1,
   spawnIntervalSeconds: 2,
   // Bloco 5 (Luca, 2026-12-24): 2 s até a noite 10, depois −0,05 s por noite até 0,75 s (noite 35).
@@ -32,8 +33,9 @@ export const COMBAT: CombatConfig = {
     negativeFadeStart: 40,
     negativeFadeEnd: 80,
   },
-  // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24), fórmula própria fica para depois.
+  // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24); 7% até a noite 45 e 12% depois (B2, Luca em 2026-12-26).
   scalingPerNight: 0.07,
+  lateScaling: { fromNight: 45, perNight: 0.12 },
   // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.
   // Talentos de vilão: 1º, 2º e 3º talento nessas noites; chefes contam aparições desde bossFromNight.
   villainTalents: { nights: [15, 30, 45], bossFromNight: 15 },
