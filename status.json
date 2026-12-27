@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.28",
-    "tag": "v0.3.28",
+    "current": "0.3.29",
+    "tag": "v0.3.29",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-27",
@@ -382,8 +382,14 @@
     {
       "id": "phase3-block6-reputation",
       "title": "Fase 3, Bloco 6: reputação em níveis (venda +1, golpe direto na taverna −2, nível L → L+1 = 5 × (L + 1) pontos, teto 10, zera por run), +3 p.p. na chance de entrar e +2% no preço recomendado por nível, demanda ×0,97 por venda do prato no dia (volta no amanhecer), preço recomendado calculado pelos ingredientes × margem da raridade (Salada 6/12g), painel de Reputação com nível e ícone novo, demanda no cardápio; save v31 (v0.3.28)",
-      "status": "in_review",
+      "status": "done",
       "pr": 59
+    },
+    {
+      "id": "phase3-block6-item-levels",
+      "title": "Fase 3, Bloco 6: nível de itens e melhorias (B7): \"Melhorar\" de Dia sobe 1 nível do equipamento (estoque ou vestido) por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1); propriedades sorteadas por slot (arma ATQ/crítico/dano crítico/velocidade, armadura DEF/HP, acessório qualquer; 0/1/2/3 por raridade, sem repetir) que escalam com raridade e +10% por nível; espaço para encantamentos do slot nos épicos; inimigos sem propriedades; Muralhas, Reforço (×0,9/nível), Fogão (×0,85/nível) e Despensa sem teto; custo das melhorias ×1,5 por nível; ícone novo (v0.3.29)",
+      "status": "in_review",
+      "pr": 60
     }
   ],
   "pullRequests": [
@@ -738,8 +744,14 @@
     {
       "number": 59,
       "title": "v0.3.28: reputação, demanda e preço calculado",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/59"
+    },
+    {
+      "number": 60,
+      "title": "v0.3.29: nível de itens e melhorias",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/60"
     }
   ],
   "decisions": [
@@ -1146,6 +1158,10 @@
     {
       "id": "block6-reputation",
       "decision": "Luca em 2026-12-27 (entrevista do PR 6, R1–R8): reputação sobe 1 por venda e cai 2 por golpe direto na taverna (sem herói de pé ou no amanhecer); cliente que vai embora não tira, por enquanto; L → L+1 = 5 × (L + 1) pontos, nível cai junto, teto 10 com pontos até 325 (50 de folga, pedido do Luca no PR), zera por run; cada nível +3 p.p. na chance de entrar e +2% no preço recomendado; demanda ×0,97 por venda do prato no dia, volta no amanhecer; recomendado = ingredientes (2/4/8/13) × margem (1,5/1,5/1,6/1,55; bebida 1); novo modelo de entrada do cliente fica para um PR próprio depois do rebalanceamento; painel de Reputação e demanda no cardápio."
+    },
+    {
+      "id": "block6-item-levels",
+      "decision": "Luca em 2026-12-27 (entrevista do PR 7, I1–I7): botão Melhorar de Dia, +1 nível por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1), no estoque ou no item vestido; propriedades por slot (arma ATQ/chance de crítico/dano de crítico/velocidade; armadura DEF/HP; acessório qualquer), sem repetir, com espaço para encantamentos padrão por slot em itens épicos (fogo, queimadura, congelamento; lista vazia por ora); valores no nível 1 ATQ +0,25, DEF +0,25, HP +2, crítico +0,25%, dano crítico +0,75%, velocidade +0,005 (um quarto da proposta, escolhido depois do bot), × raridade e +10% por nível do item; inimigos sem propriedades; Muralhas, Reforço, Fogão e Despensa sem teto (Reforço ×0,9 e Fogão ×0,85 por nível); Cardápio, Linhas e Salão com teto; custo das melhorias ×1,5 por nível (era 1,6)."
     }
   ],
   "outOfScopePhase1": [

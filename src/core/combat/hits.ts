@@ -245,7 +245,7 @@ export function killEnemy(ctx: Ctx, target: Combatant, kind: 'down' | 'bleed-dow
   const def = ctx.tables.enemies[target.enemyId];
   const drop = rollGearDrop(def, target.rarity, ctx.c.night, ctx.rng, ctx.tables);
   if (drop) {
-    const r = addGear(ctx.s.inventory, drop.itemId, drop.rarity, drop.level);
+    const r = addGear(ctx.s.inventory, drop.itemId, drop.rarity, drop.level, drop);
     ctx.c.drops += r.added;
     ctx.s = {
       ...ctx.s,

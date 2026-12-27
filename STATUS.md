@@ -3,10 +3,10 @@
 > Versão legível de [`status.json`](status.json), que é a fonte de verdade para ferramentas e LLMs.
 > Atualize os dois arquivos juntos sempre que um PR for mergeado ou uma decisão mudar.
 
-**Atualizado em:** 2026-12-26
+**Atualizado em:** 2026-12-27
 **Fase atual:** 3, Roguelike, Meta-Progressão e Offline (em andamento; Fase 2 concluída em 2026-12-12 com aceite de Luca na v0.2.12; Fase 1 concluída em 2026-12-10)
-**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52). A v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53); os achados 3 a 9 ficam para depois do rebalanceamento. Bloco 6 (rebalanceamento) iniciado em 2026-12-26 em 7 PRs: relíquias (v0.3.23, #54), estrutura B1/B4/B5 (v0.3.24, #55), crescimento do herói (v0.3.25, #56), Força e Constituição (v0.3.26, #57), curva da noite (v0.3.27, #58), reputação/demanda/preço, nível de itens e melhorias, conferência final. Depois: eventos, conteúdo novo e Bloco 4 (offline)
-**Versão:** 0.3.28 (tag `v0.3.28` criada no merge do #59, histórico em [`CHANGELOG.md`](CHANGELOG.md))
+**Próximo passo:** Bloco 5 da Fase 3 (rework dos vilões) concluído em 2026-12-25 (v0.3.15 a v0.3.20, #45 e #48–#51). A v0.3.21 corrige achados das auditorias da v0.3.20 e troca o preço dos pratos de % para ouro (#52). A v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53); os achados 3 a 9 ficam para depois do rebalanceamento. Bloco 6 (rebalanceamento) iniciado em 2026-12-26 em 7 PRs: relíquias (v0.3.23, #54), estrutura B1/B4/B5 (v0.3.24, #55), crescimento do herói (v0.3.25, #56), Força e Constituição (v0.3.26, #57), curva da noite (v0.3.27, #58), reputação/demanda/preço (v0.3.28, #59), nível de itens e melhorias (v0.3.29, #60), conferência final. Depois: eventos, conteúdo novo e Bloco 4 (offline)
+**Versão:** 0.3.29 (tag `v0.3.29` criada no merge do #60, histórico em [`CHANGELOG.md`](CHANGELOG.md))
 **Jogar no navegador:** https://lucacoelho-rgb.github.io/ProjectHearth/ (atualizado a cada merge na `main`)
 
 ## Objetivo da Fase 3
@@ -56,7 +56,8 @@ Especificação em `PHASE_3_SPEC.md` (arquivos do projeto). Começou por uma pre
 | Bloco 6: crescimento do herói: Agilidade e crítico (5% + 0,5%/Agi, dano 150% + 1%/Agi; inimigos ainda sem), nível +8% até o 20 e +4% depois, velocidade no Potencial (±15%), ficha e registro; save v29 (v0.3.25) | Concluído | [#56](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/56) |
 | Bloco 6: Força e Constituição (inteiros, ×10) mediando HP, ATQ e DEF (66% na DEF); Potencial, raridade, nível e Estandarte só nos atributos; Armadura e Amuleto dão atributos; inimigos com regras próprias; ficha e debug; save v30 (v0.3.26) | Concluído | [#57](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/57) |
 | Bloco 6: curva da noite (B2): 7%/noite até a 45 e 12% depois, noite depois do chefe com −25% de orçamento, fixo do item do inimigo fora da escala (v0.3.27) | Concluído | [#58](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/58) |
-| Bloco 6: reputação em níveis (venda +1, golpe direto −2, teto 10), +3 p.p. de entrada e +2% no recomendado por nível, demanda ×0,97 por venda no dia, preço recomendado calculado pelos ingredientes; painel e demanda no cardápio; save v31 (v0.3.28) | Em revisão | [#59](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/59) |
+| Bloco 6: reputação em níveis (venda +1, golpe direto −2, teto 10), +3 p.p. de entrada e +2% no recomendado por nível, demanda ×0,97 por venda no dia, preço recomendado calculado pelos ingredientes; painel e demanda no cardápio; save v31 (v0.3.28) | Concluído | [#59](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/59) |
+| Bloco 6: nível de itens e melhorias (B7): botão Melhorar de Dia (10g × raridade × 1,5^(nível − 1)), propriedades sorteadas por slot e raridade que escalam com o nível, espaço para encantamentos nos épicos, Muralhas/Reforço/Fogão/Despensa sem teto, custo das melhorias ×1,5 (v0.3.29) | Em revisão | [#60](https://github.com/LucaCoelho-rgb/ProjectHearth/pull/60) |
 
 ## Objetivo da Fase 2
 Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, heróis) e defesa noturna (auto-battler, HP/dano/reparo da taverna, derrota). Especificação em `PHASE_2_SPEC.md` (arquivos do projeto). Um PR por bloco; com o passo extra da v0.2.2, versões 0.2.0 a 0.2.5, mais as melhorias da 0.2.6, a correção do upkeep da 0.2.7, a qualidade de código da 0.2.8, os ajustes de QoL e Longevidade da 0.2.9 e o menu da 0.2.10.
@@ -95,6 +96,7 @@ Gestão diurna (coleta por raridade, estoque, receitas, cardápio, clientes, her
 | Validar critério de aceite da Fase 1 no navegador (site ao vivo, v0.1.1) | Concluído | |
 
 ## Decisões
+- **Bloco 6, nível de itens e melhorias (Luca, 2026-12-27):** Melhorar de Dia, +1 nível por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1), no estoque ou vestido; propriedades por slot (arma ATQ/crítico/dano crítico/velocidade, armadura DEF/HP, acessório qualquer), sem repetir, valores no nível 1 de um quarto da proposta (ATQ +0,25, HP +2, crítico +0,25%...) × raridade e +10% por nível (escolhido depois do bot); épicos prontos para encantamentos do slot (fogo, queimadura, congelamento; lista vazia por ora); inimigos sem propriedades; Muralhas, Reforço (×0,9/nível), Fogão (×0,85/nível) e Despensa sem teto; custo das melhorias ×1,5.
 - **Bloco 6, reputação, demanda e preço (Luca, 2026-12-27):** venda +1, golpe direto na taverna −2 (cliente que vai embora não tira, por enquanto); 5 × (L + 1) pontos por nível, teto 10; +3 p.p. de entrada e +2% no recomendado por nível; demanda ×0,97 por venda no dia; recomendado = ingredientes × margem; novo modelo de entrada do cliente num PR próprio depois.
 - **Bloco 6, curva da noite (Luca, 2026-12-27):** 7%/noite até a 45 e 12% depois, −25% de orçamento depois do chefe, fixo do item do inimigo fora da escala; itens de atributo dos inimigos ficam como estão (com tudo no máximo, ~1 em 3 runs chega à noite 100 nos testes).
 - **Bloco 6, Força e Constituição (Luca, 2026-12-26):** Força ×ATQ, Constituição ×HP e 66% do ganho na DEF (atributo 100 = ×1, valores ×10 para serem inteiros); nível, Potencial, raridade e Estandarte só sobem atributos; itens dão atributos, exceto o dano da Espada; inimigos ainda sem atributos próprios.

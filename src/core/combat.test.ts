@@ -338,7 +338,7 @@ describe('ritmo e amanhecer', () => {
     const c = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c, enemies: [unit({ uid: 9, attack: 100 })] } } };
     const reforco = { ...s, upgrades: { ...s.upgrades, reforco: 1 } };
-    const factor = 1 - SIMULATION.upgrades.reforco.perLevel;
+    const factor = SIMULATION.upgrades.reforco.perLevel;
     expect(dawnHits(reforco.defense.combat!, reforco, SIMULATION).damage).toBeCloseTo(100 * factor);
     const weak = { ...s, defense: { ...s.defense, tavernHp: 50 } };
     const after = endCombat(

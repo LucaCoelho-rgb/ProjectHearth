@@ -2,8 +2,8 @@
 import type { ItemId } from '../../data/items';
 import type { RarityId } from '../../data/rarities';
 import { GEAR_SLOT_NAMES } from '../../data/equipment';
-import { HERO_STAT_NAMES, type HeroStatId } from '../../data/heroes';
-import { gearBonus, isGear } from '../equipment';
+import { gearBonusLines, gearUpgrade, type GearBonusLine } from './equipment';
+import { isGear } from '../equipment';
 import { countUsedSlots } from '../inventory';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
@@ -18,7 +18,7 @@ export interface SlotView {
   /** Nomes de exibição das tags (ex.: "Terroso"). */
   tags: string[];
   /** Só equipamentos: slot, nível e bônus que dá (ex.: "+2,4 Ataque"). `null` nos outros itens. */
-  gear: { slotName: string; level: number; bonuses: { stat: HeroStatId; name: string; value: number }[] } | null;
+  gear: { slotName: string; level: number; bonuses: GearBonusLine[]; upgradeCost: number; canUpgrade: boolean } | null;
 }
 
 export interface InventoryView {
@@ -47,12 +47,8 @@ export function selectInventory(state: GameSnapshot, config: SimulationConfig): 
           ? {
               slotName: GEAR_SLOT_NAMES[config.gear[slot.itemId].slot],
               level: slot.level ?? 1,
-              bonuses: (
-                Object.entries(gearBonus(slot.itemId, slot.rarity, slot.level ?? 1, config, slot.props)) as [
-                  HeroStatId,
-                  number,
-                ][]
-              ).map(([stat, value]) => ({ stat, name: HERO_STAT_NAMES[stat], value })),
+              bonuses: gearBonusLines(slot.itemId, slot.rarity, slot.level ?? 1, config, slot.props),
+              ...gearUpgrade(slot.rarity, slot.level ?? 1, state, config),
             }
           : null,
       };

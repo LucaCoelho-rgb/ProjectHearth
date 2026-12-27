@@ -43,6 +43,8 @@ export interface GearRules {
   rarityMultiplier: Record<RarityId, number>;
   /** Crescimento do bônus por nível acima do 1 (0,1 = +10% por nível). */
   perLevel: number;
+  /** Casas decimais do bônus final do item (4 guarda crítico e velocidade pequenos das propriedades). */
+  bonusDecimals: number;
   /** Chance de drop por ponto de custo do inimigo (0,02 = 2% por ponto). */
   dropChancePerCost: number;
   /** Chefes sempre dropam. */
@@ -57,11 +59,48 @@ export interface GearRules {
    * Invocados não vestem nada. O drop continua sorteado como antes (não vem do item vestido).
    */
   enemyGear: { fromNight: number; chancePerNight: number; maxChance: number; xpPerItem: number };
+  /** "Melhorar" de Dia (B7): +1 nível por base × raridade × growth^(nível − 1) de ouro, sem teto. */
+  upgrade: { baseCost: number; rarityCost: Record<RarityId, number>; growth: number };
 }
+
+/** Stats que uma propriedade de item pode dar: os do herói e o crítico direto (B7). */
+export type GearPropStat = HeroStatId | 'critChance' | 'critDamage';
+
+export const GEAR_PROP_NAMES: Record<'critChance' | 'critDamage', string> = {
+  critChance: 'Chance de crítico (%)',
+  critDamage: 'Dano de crítico (%)',
+};
+
+export interface GearPropertyRules {
+  /** Valor no nível 1, raridade Comum; multiplica pela raridade e sobe com o nível, como o bônus do tipo. */
+  values: Partial<Record<GearPropStat, number>>;
+  /** Stats que cada slot pode sortear (sem repetir no mesmo item). */
+  pools: Record<GearSlotId, readonly GearPropStat[]>;
+  /** Quantas propriedades o item sorteia por raridade (limitado ao tamanho do pool). */
+  countByRarity: Record<RarityId, number>;
+  /**
+   * Encantamentos padrão de cada slot, sorteados só em itens épicos (Luca, 2026-12-27: dano de
+   * fogo, queimadura, congelamento...). Vazio até o bloco de mecânicas definir os efeitos.
+   */
+  enchantments: Record<GearSlotId, readonly string[]>;
+}
+
+/** B7 (Luca, 2026-12-27): valores baixos para testar; 0/1/2/3 propriedades por raridade. */
+export const GEAR_PROPERTIES: GearPropertyRules = {
+  values: { attack: 0.25, defense: 0.25, hp: 2, critChance: 0.0025, critDamage: 0.0075, speed: 0.005 },
+  pools: {
+    arma: ['attack', 'critChance', 'critDamage', 'speed'],
+    armadura: ['defense', 'hp'],
+    acessorio: ['attack', 'defense', 'hp', 'critChance', 'critDamage', 'speed'],
+  },
+  countByRarity: { comum: 0, incomum: 1, raro: 2, epico: 3 },
+  enchantments: { arma: [], armadura: [], acessorio: [] },
+};
 
 export const GEAR_RULES: GearRules = {
   rarityMultiplier: { comum: 1, incomum: 1.5, raro: 2, epico: 3 },
   perLevel: 0.1,
+  bonusDecimals: 4,
   dropChancePerCost: 0.02,
   bossAlwaysDrops: true,
   dropMultiplier: 1,
@@ -69,4 +108,6 @@ export const GEAR_RULES: GearRules = {
   levelCurve: 100,
   // Bloco 5 (Luca, 2026-12-24/25): 2%/noite por slot a partir da noite 8, até 60%; +15% de XP por item.
   enemyGear: { fromNight: 20, chancePerNight: 0.01, maxChance: 0.4, xpPerItem: 0.15 },
+  // B7 (Luca, 2026-12-27): 10g × raridade × 1,5^(nível − 1).
+  upgrade: { baseCost: 10, rarityCost: { comum: 1, incomum: 1.5, raro: 2, epico: 3 }, growth: 1.5 },
 };

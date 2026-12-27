@@ -48,6 +48,8 @@ export type GameAction =
   | { type: 'equipItem'; heroId: number; slotIndex: number }
   /** Tira o item do slot do herói e guarda no estoque (só de Dia; precisa de espaço). */
   | { type: 'unequipItem'; heroId: number; slot: GearSlotId }
+  /** Sobe 1 nível de um equipamento (de Dia, pago em ouro): no estoque ou vestido num herói. */
+  | { type: 'upgradeGear'; target: { slotIndex: number } | { heroId: number; slot: GearSlotId } }
   /** Compra o próximo nível de um upgrade da taverna (só de Dia). */
   | { type: 'buyUpgrade'; upgradeId: UpgradeId }
   /** Repara a taverna em `fraction` do HP máximo (1 = tudo), só de Dia. */

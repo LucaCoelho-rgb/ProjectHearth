@@ -48,6 +48,7 @@ export function CounterTab({ snapshot, dispatch }: TabProps) {
           equipment={gear}
           onEquip={(slotIndex) => dispatch({ type: 'equipItem', heroId: gear.heroId, slotIndex })}
           onUnequip={(slot) => dispatch({ type: 'unequipItem', heroId: gear.heroId, slot })}
+          onUpgrade={(slot) => dispatch({ type: 'upgradeGear', target: { heroId: gear.heroId, slot } })}
           onClose={() => setGearOf(null)}
         />
       )}

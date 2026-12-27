@@ -24,7 +24,7 @@ export function UpgradesPanel({ upgrades, onBuy }: Props) {
             <span>
               <Icon name={icon.upgrade(u.id)} size={18} /> <b>{u.name}</b>{' '}
               <span className="tabular-nums opacity-70">
-                {u.level}/{u.maxLevel}
+                {Number.isFinite(u.maxLevel) ? `${u.level}/${u.maxLevel}` : `nível ${u.level}`}
               </span>
               <span className="block text-xs opacity-70">{u.text}</span>
             </span>

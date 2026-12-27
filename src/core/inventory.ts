@@ -2,7 +2,7 @@
  * Estoque unificado da taverna: N slots fixos, pilhas de até `maxStack` unidades
  * do mesmo item com a mesma raridade. Funções puras.
  */
-import type { GearProperty } from './equipment';
+import type { GearExtras, GearProperty } from './equipment';
 import type { ItemId } from '../data/items';
 import type { RarityId } from '../data/rarities';
 
@@ -22,6 +22,8 @@ export interface ItemStack {
   level?: number | undefined;
   /** Só equipamentos: propriedades sorteadas (B4); sem a chave = nenhuma. */
   props?: GearProperty[] | undefined;
+  /** Encantamento do equipamento (itens épicos). */
+  enchant?: string | undefined;
 }
 
 /** Slot vazio = `null`. O array tem sempre `slotCount` posições. */
@@ -89,7 +91,7 @@ export function addGear(
   itemId: ItemId,
   rarity: RarityId,
   level: number,
-  props?: GearProperty[],
+  extras: GearExtras = {},
 ): AddResult {
   const index = inventory.indexOf(null);
   if (index < 0) return { inventory, added: 0, lost: 1 };
@@ -99,7 +101,8 @@ export function addGear(
     rarity,
     quantity: 1,
     level: Math.max(1, Math.floor(level)),
-    ...(props?.length ? { props } : {}),
+    ...(extras.props?.length ? { props: extras.props } : {}),
+    ...(extras.enchant ? { enchant: extras.enchant } : {}),
   };
   return { inventory: next, added: 1, lost: 0 };
 }

@@ -1,4 +1,5 @@
 /** Começo e fim da noite: monta o combate, fecha o relatório e calcula custos de reviver. */
+import { equipmentCrit } from '../equipment';
 import { recordTavernHits } from '../reputation';
 import type { RarityId } from '../../data/rarities';
 import { gainXp, heroStats, xpGained, type Hero } from '../heroes';
@@ -12,11 +13,15 @@ import { alive, druidForm, isDruid } from './units';
 import { villainStatMods } from './villain';
 import { enemyStats, rollWave, spawnInterval, waveCleared } from './wave';
 
-/** Chance e dano de crítico pela Agilidade. */
-export function critStats(agility: number, crit: CombatConfig['crit']): { critChance: number; critDamage: number } {
+/** Chance e dano de crítico pela Agilidade, mais o que os itens somam direto (`bonus`). */
+export function critStats(
+  agility: number,
+  crit: CombatConfig['crit'],
+  bonus: { chance: number; damage: number } = { chance: 0, damage: 0 },
+): { critChance: number; critDamage: number } {
   return {
-    critChance: Math.min(1, crit.baseChance + crit.chancePerAgility * agility),
-    critDamage: crit.baseDamage + crit.damagePerAgility * agility,
+    critChance: Math.min(1, crit.baseChance + crit.chancePerAgility * agility + bonus.chance),
+    critDamage: crit.baseDamage + crit.damagePerAgility * agility + bonus.damage,
   };
 }
 
@@ -57,7 +62,7 @@ export function startCombat(s: GameState, config: SimulationConfig): GameState {
         summons: 0,
         potential: null,
         gear: 0,
-        ...critStats(st.agility, config.combat.crit),
+        ...critStats(st.agility, config.combat.crit, equipmentCrit(h.equipment, config)),
       };
     });
   for (const h of heroes) {

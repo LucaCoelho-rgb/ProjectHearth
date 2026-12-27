@@ -1,4 +1,5 @@
 /** Tipos dos heróis: herói, visitante, estado da equipe, configuração e tabelas. */
+import type { GearPropertyRules } from '../../data/equipment';
 import type { ReputationConfig } from '../reputation';
 import type { GearSlotId } from '../../data/equipment';
 import type { ItemDef, ItemId } from '../../data/items';
@@ -131,6 +132,7 @@ export interface HeroTables {
   items: Record<ItemId, ItemDef>;
   gear: GearTables['gear'];
   gearRules: GearTables['gearRules'];
+  gearProperties: GearPropertyRules;
   reputation: ReputationConfig;
 }
 

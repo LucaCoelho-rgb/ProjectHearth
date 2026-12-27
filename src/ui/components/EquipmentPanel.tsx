@@ -10,6 +10,8 @@ interface Props {
   /** Equipa o item do slot `slotIndex` do estoque. */
   onEquip: (slotIndex: number) => void;
   onUnequip: (slot: GearSlotId) => void;
+  /** Sobe 1 nível do item vestido no slot. */
+  onUpgrade: (slot: GearSlotId) => void;
   onClose: () => void;
 }
 
@@ -29,7 +31,7 @@ function ItemLine({ item }: { item: GearItemView }) {
 }
 
 /** Equipamentos de um herói: os 3 slots, o que está equipado e os itens do estoque que servem. */
-export function EquipmentPanel({ equipment, onEquip, onUnequip, onClose }: Props) {
+export function EquipmentPanel({ equipment, onEquip, onUnequip, onUpgrade, onClose }: Props) {
   return (
     <Modal
       label={`Equipamentos de ${equipment.name}`}
@@ -62,15 +64,27 @@ export function EquipmentPanel({ equipment, onEquip, onUnequip, onClose }: Props
             <div className="mb-1 flex items-center justify-between gap-2">
               <b>{s.slotName}</b>
               {s.item && (
-                <button
-                  type="button"
-                  disabled={!s.canUnequip}
-                  onClick={() => onUnequip(s.slot)}
-                  title={!equipment.canChange ? 'só de Dia' : equipment.inventoryFull ? 'estoque cheio' : undefined}
-                  className="rounded border border-neutral-600 bg-white px-2 py-0.5 text-xs hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Tirar
-                </button>
+                <span className="flex gap-1">
+                  <button
+                    type="button"
+                    disabled={!s.item.canUpgrade}
+                    onClick={() => onUpgrade(s.slot)}
+                    title={!equipment.canChange ? 'só de Dia' : 'sobe 1 nível do item'}
+                    className="rounded border border-neutral-600 bg-white px-2 py-0.5 text-xs hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+                    data-upgrade-gear={s.slot}
+                  >
+                    <Icon name="basicos/melhorar_item" size={12} /> Melhorar ({formatNumber(s.item.upgradeCost)}g)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!s.canUnequip}
+                    onClick={() => onUnequip(s.slot)}
+                    title={!equipment.canChange ? 'só de Dia' : equipment.inventoryFull ? 'estoque cheio' : undefined}
+                    className="rounded border border-neutral-600 bg-white px-2 py-0.5 text-xs hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Tirar
+                  </button>
+                </span>
               )}
             </div>
             {s.item ? <ItemLine item={s.item} /> : <span className="text-xs opacity-60">Vazio</span>}

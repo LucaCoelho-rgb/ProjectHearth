@@ -1,7 +1,7 @@
 /** Ações da equipe de heróis: recrutar, dispensar, ordenar, reviver, talentos e equipamentos. */
 import { GEAR_SLOT_IDS } from '../../data/equipment';
 import { reviveCost } from '../combat';
-import { isGear } from '../equipment';
+import { gearUpgradeCost, isGear } from '../equipment';
 import { addGear } from '../inventory';
 import { recruitFee, type Hero } from '../heroes';
 import { learnBlocker, respecCost } from '../talents';
@@ -39,7 +39,7 @@ export const heroActions = {
     for (const slot of GEAR_SLOT_IDS) {
       const item = hero.equipment[slot];
       if (!item) continue;
-      const r = addGear(inventory, item.itemId, item.rarity, item.level, item.props);
+      const r = addGear(inventory, item.itemId, item.rarity, item.level, item);
       if (r.lost > 0) return { ok: false, error: 'inventory-full', state };
       inventory = r.inventory;
     }
@@ -123,10 +123,29 @@ export const heroActions = {
     if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
     const item = hero.equipment[action.slot];
     if (!item) return { ok: false, error: 'empty-gear-slot', state };
-    const r = addGear(state.inventory, item.itemId, item.rarity, item.level, item.props);
+    const r = addGear(state.inventory, item.itemId, item.rarity, item.level, item);
     if (r.added === 0) return { ok: false, error: 'inventory-full', state };
     const equipment = { ...hero.equipment, [action.slot]: null };
     return { ok: true, state: updateHero({ ...state, inventory: r.inventory }, { ...hero, equipment }) };
+  },
+  upgradeGear: (state, action, config) => {
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
+    const t = action.target;
+    const hero = 'heroId' in t ? state.heroes.team.find((h) => h.id === t.heroId) : undefined;
+    if ('heroId' in t && !hero) return { ok: false, error: 'unknown-hero', state };
+    const item = 'slot' in t ? hero?.equipment[t.slot] : state.inventory[t.slotIndex];
+    if (!item) return { ok: false, error: 'empty-slot', state };
+    if (!isGear(item.itemId) || item.level === undefined) return { ok: false, error: 'not-gear', state };
+    const cost = gearUpgradeCost(item.rarity, item.level, config.gearRules);
+    if (state.resources.gold < cost) return { ok: false, error: 'insufficient-resources', state };
+    const paid = { ...state, resources: { ...state.resources, gold: state.resources.gold - cost } };
+    if ('slot' in t) {
+      const equipment = { ...hero!.equipment, [t.slot]: { ...item, itemId: item.itemId, level: item.level + 1 } };
+      return { ok: true, state: updateHero(paid, { ...hero!, equipment }) };
+    }
+    const inventory = state.inventory.slice();
+    inventory[t.slotIndex] = { ...state.inventory[t.slotIndex]!, level: item.level + 1 };
+    return { ok: true, state: { ...paid, inventory } };
   },
 } satisfies Partial<ActionHandlers>;
 
