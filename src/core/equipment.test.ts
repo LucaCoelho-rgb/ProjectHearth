@@ -47,8 +47,8 @@ describe('equipamentos: dados e bônus', () => {
       rarity: 'raro',
       level: 16,
       props: [
-        { stat: 'attack', flat: 1 },
-        { stat: 'critChance', flat: 0.01 },
+        { stat: 'attack', flat: 0.25 },
+        { stat: 'critChance', flat: 0.0025 },
       ],
     });
   });

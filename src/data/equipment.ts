@@ -85,7 +85,7 @@ export interface GearPropertyRules {
 
 /** B7 (Luca, 2026-12-27): valores baixos para testar; 0/1/2/3 propriedades por raridade. */
 export const GEAR_PROPERTIES: GearPropertyRules = {
-  values: { attack: 1, defense: 1, hp: 8, critChance: 0.01, critDamage: 0.03, speed: 0.02 },
+  values: { attack: 0.25, defense: 0.25, hp: 2, critChance: 0.0025, critDamage: 0.0075, speed: 0.005 },
   pools: {
     arma: ['attack', 'critChance', 'critDamage', 'speed'],
     armadura: ['defense', 'hp'],

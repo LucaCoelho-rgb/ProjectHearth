@@ -1161,7 +1161,7 @@
     },
     {
       "id": "block6-item-levels",
-      "decision": "Luca em 2026-12-27 (entrevista do PR 7, I1–I7): botão Melhorar de Dia, +1 nível por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1), no estoque ou no item vestido; propriedades por slot (arma ATQ/chance de crítico/dano de crítico/velocidade; armadura DEF/HP; acessório qualquer), sem repetir, com espaço para encantamentos padrão por slot em itens épicos (fogo, queimadura, congelamento; lista vazia por ora); valores no nível 1 ATQ +1, DEF +1, HP +8, crítico +1%, dano crítico +3%, velocidade +0,02, × raridade e +10% por nível do item; inimigos sem propriedades; Muralhas, Reforço, Fogão e Despensa sem teto (Reforço ×0,9 e Fogão ×0,85 por nível); Cardápio, Linhas e Salão com teto; custo das melhorias ×1,5 por nível (era 1,6)."
+      "decision": "Luca em 2026-12-27 (entrevista do PR 7, I1–I7): botão Melhorar de Dia, +1 nível por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1), no estoque ou no item vestido; propriedades por slot (arma ATQ/chance de crítico/dano de crítico/velocidade; armadura DEF/HP; acessório qualquer), sem repetir, com espaço para encantamentos padrão por slot em itens épicos (fogo, queimadura, congelamento; lista vazia por ora); valores no nível 1 ATQ +0,25, DEF +0,25, HP +2, crítico +0,25%, dano crítico +0,75%, velocidade +0,005 (um quarto da proposta, escolhido depois do bot), × raridade e +10% por nível do item; inimigos sem propriedades; Muralhas, Reforço, Fogão e Despensa sem teto (Reforço ×0,9 e Fogão ×0,85 por nível); Cardápio, Linhas e Salão com teto; custo das melhorias ×1,5 por nível (era 1,6)."
     }
   ],
   "outOfScopePhase1": [
