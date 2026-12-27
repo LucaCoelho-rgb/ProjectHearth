@@ -30,8 +30,10 @@ describe('reputação em níveis', () => {
     expect(rep).toEqual({ sales: 3, points: 3, salesToday: { bife_temperado: 2, cerveja: 1 } });
     expect(recordTavernHits(rep, 1, R).points).toBe(1);
     expect(recordTavernHits(rep, 5, R).points).toBe(0);
-    rep = { ...rep, points: 274 };
-    expect(recordSales(rep, ['cerveja', 'cerveja'], R).points).toBe(275);
+    // Teto: 275 do nível 10 + 50 de folga.
+    rep = { ...rep, points: 324 };
+    expect(recordSales(rep, ['cerveja', 'cerveja'], R).points).toBe(325);
+    expect(reputationLevel(recordTavernHits({ ...rep, points: 325 }, 1, R).points, R)).toBe(10);
   });
 
   it('demanda ×0,97 por venda do prato no dia; volta a 100% no amanhecer', () => {

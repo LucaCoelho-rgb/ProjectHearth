@@ -5,7 +5,7 @@
  * Força herda o do ATQ; Constituição, a média do de HP e DEF (ela sobe os dois).
  */
 import { REPUTATION } from '../../data/balance';
-import { pointsForLevel } from '../reputation';
+import { maxPoints } from '../reputation';
 
 type Potential = Partial<Record<string, number>>;
 type Holder = { potential?: Potential };
@@ -41,7 +41,7 @@ function convertHero(hero: unknown): unknown {
 export function reputationLevels(data: Record<string, unknown>): Record<string, unknown> {
   const state = data.state as { reputation?: { sales?: unknown } } | undefined;
   const sales = typeof state?.reputation?.sales === 'number' ? state.reputation.sales : 0;
-  const points = Math.min(sales * REPUTATION.pointsPerSale, pointsForLevel(REPUTATION.maxLevel, REPUTATION));
+  const points = Math.min(sales * REPUTATION.pointsPerSale, maxPoints(REPUTATION));
   const reputation = { ...state?.reputation, points, salesToday: {} };
   return { ...data, schemaVersion: 31, state: { ...state, schemaVersion: 31, reputation } };
 }

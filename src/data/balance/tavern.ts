@@ -75,7 +75,7 @@ export const STAFF: StaffConfig = {
 
 /**
  * Reputação em níveis (B3, Luca em 2026-12-27): venda +1, golpe direto na taverna −2 (cliente que
- * vai embora não tira, por enquanto); L → L+1 = 5 × (L + 1) pontos, até o nível 10 (275 pontos);
+ * vai embora não tira, por enquanto); L → L+1 = 5 × (L + 1) pontos, até o nível 10 (275 pontos, com teto de 325);
  * cada nível dá +3 p.p. na chance de entrar e +2% no preço recomendado. Demanda ×0,97 por venda
  * do prato no dia.
  */
@@ -84,6 +84,8 @@ export const REPUTATION: ReputationConfig = {
   pointsPerTavernHit: 2,
   levelCost: 5,
   maxLevel: 10,
+  // Luca, 2026-12-27: até 325 pontos (50 de folga no nível 10), para um golpe não derrubar o nível na hora.
+  pointsAboveMax: 50,
   entryChancePerLevel: 0.03,
   pricePerLevel: 0.02,
   demandPerSale: 0.97,

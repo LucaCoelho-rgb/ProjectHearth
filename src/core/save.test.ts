@@ -382,7 +382,7 @@ describe('save', () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.save.state.reputation).toEqual({ sales: 40, points: 40, salesToday: {} });
     const big = migrate(old(900));
-    expect(big.ok && big.save.state.reputation.points).toBe(275);
+    expect(big.ok && big.save.state.reputation.points).toBe(325);
   });
 
   it('migra do schema 14: meta vazio (prestígio 0, sem relíquias, recordes zerados)', () => {

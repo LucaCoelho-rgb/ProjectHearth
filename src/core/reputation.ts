@@ -7,7 +7,7 @@
 export interface ReputationState {
   /** Pratos vendidos na partida. */
   sales: number;
-  /** Pontos de reputação (0 até o necessário para o nível máximo). */
+  /** Pontos de reputação (0 até o teto, ver `maxPoints`). */
   points: number;
   /** Vendas de cada prato (por id do item) no dia atual; zera no amanhecer. */
   salesToday: Partial<Record<string, number>>;
@@ -20,6 +20,8 @@ export interface ReputationConfig {
   /** Do nível L para o L+1 custa `levelCost` × (L + 1) pontos. */
   levelCost: number;
   maxLevel: number;
+  /** Pontos que podem passar do necessário para o nível máximo (folga antes de cair de nível). */
+  pointsAboveMax: number;
   /** Pontos percentuais somados à chance base de entrar, por nível. */
   entryChancePerLevel: number;
   /** Fração somada ao preço recomendado, por nível. */
@@ -37,6 +39,11 @@ export function pointsForLevel(level: number, config: ReputationConfig): number 
   return (config.levelCost * level * (level + 1)) / 2;
 }
 
+/** Teto dos pontos: o nível máximo mais a folga. */
+export function maxPoints(config: ReputationConfig): number {
+  return pointsForLevel(config.maxLevel, config) + config.pointsAboveMax;
+}
+
 export function reputationLevel(points: number, config: ReputationConfig): number {
   let level = 0;
   while (level < config.maxLevel && points >= pointsForLevel(level + 1, config)) level++;
@@ -44,8 +51,7 @@ export function reputationLevel(points: number, config: ReputationConfig): numbe
 }
 
 function withPoints(reputation: ReputationState, delta: number, config: ReputationConfig): ReputationState {
-  const max = pointsForLevel(config.maxLevel, config);
-  return { ...reputation, points: Math.min(max, Math.max(0, reputation.points + delta)) };
+  return { ...reputation, points: Math.min(maxPoints(config), Math.max(0, reputation.points + delta)) };
 }
 
 /** Registra itens vendidos (um cliente pode pagar prato e bebida). */
