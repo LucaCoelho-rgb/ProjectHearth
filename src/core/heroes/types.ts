@@ -105,14 +105,21 @@ export interface HeroConfig {
   hungryAttackPercent: number;
   /** Herói garantido do Dia 1 (gosta do prato inicial). */
   guaranteed: { classId: HeroClassId; rarity: RarityId };
-  /** Σ% extra em HP, ATQ e DEF (0 sem relíquias; definido pelo Estandarte Antigo). */
+  /** Σ% extra nos atributos (0 sem relíquias; definido pelo Estandarte Antigo). */
   relicStatPercent: number;
+  /**
+   * Atributos → stats: ATQ × Força ÷ referência, HP × Constituição ÷ referência e DEF com
+   * `defenseShare` do ganho da Constituição.
+   */
+  attributes: { reference: number; defenseShare: number };
 }
 
 export interface HeroTables {
   classes: Record<HeroClassId, HeroClassDef>;
   heroRarities: Record<RarityId, HeroRarityDef>;
   statRules: Record<HeroStatId, HeroStatRule>;
+  /** Regras dos inimigos (ainda sem atributos). */
+  enemyStatRules: Record<HeroStatId, HeroStatRule>;
   heroNames: Record<Gender, readonly string[]>;
   heroes: HeroConfig;
   leveling: LevelingConfig;

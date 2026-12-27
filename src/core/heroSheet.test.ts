@@ -18,16 +18,22 @@ const amounts = (sheet: HeroSheetView, stat: string) =>
 
 describe('ficha de stats do herói', () => {
   it('mostra cada fonte na ordem do cálculo, somando até o valor final', () => {
-    // Paladino raro (+30%), Potencial de HP +20%, nível 3 (+16%), com fome.
-    const sheet = sheetFor({ potential: { hp: 0.2, attack: -0.1, defense: 0 }, level: 3, hungry: true });
+    // Paladino raro (+30%), Potencial de Constituição +20%, nível 3 (+16%), com fome.
+    const sheet = sheetFor({ potential: { constitution: 0.2, strength: -0.1 }, level: 3, hungry: true });
+    const con = amounts(sheet, 'constitution');
+    // 100 → ×1,2 = 120 → ×1,3 = 156 → ×1,16 = 180,96 → 181.
+    expect(con.base).toBe(100);
+    expect(con.potencial).toBeCloseTo(20);
+    expect(con.raridade).toBeCloseTo(36);
+    expect(con.nivel).toBeCloseTo(24.96);
+    expect(row(sheet, 'constitution').final).toBe(181);
+    // HP: 130 × 181 ÷ 100 = 235,3. Potencial, raridade e nível só chegam pelos atributos.
     const hp = amounts(sheet, 'hp');
-    // 130 → ×1,2 = 156 → ×1,3 = 202,8 → ×1,16 = 235,248.
     expect(hp.base).toBe(130);
-    expect(hp.potencial).toBeCloseTo(26);
-    expect(hp.raridade).toBeCloseTo(46.8);
-    expect(hp.nivel).toBeCloseTo(32.448);
-    expect(hp.itens).toBe(0);
-    expect(hp.reliquias).toBe(0);
+    expect(hp.potencial).toBeNull();
+    expect(hp.raridade).toBeNull();
+    expect(hp.nivel).toBe(0);
+    expect(hp.atributos).toBeCloseTo(105.3);
     expect(hp.efeitos).toBe(0);
     expect(row(sheet, 'hp').final).toBe(235);
 
@@ -45,7 +51,7 @@ describe('ficha de stats do herói', () => {
     const atk = row(sheet, 'attack');
     const efeitos = atk.lines.find((l) => l.source === 'efeitos')!;
     expect(efeitos.percent).toBeCloseTo(-0.5);
-    // 8 × 1,3 = 10,4 → metade = 5,2; a fome tira 5,2.
+    // Força 60 × 1,3 = 78 → ATQ 13,33 × 0,78 = 10,4 → metade = 5,2; a fome tira 5,2.
     expect(efeitos.amount).toBeCloseTo(-5.2);
     expect(atk.final).toBe(5);
   });
@@ -61,12 +67,12 @@ describe('ficha de stats do herói', () => {
 
   it('itens equipados entram como fixos', () => {
     const equipped = sheetFor({
-      potential: { hp: 0, attack: 0, defense: 0 },
       equipment: { arma: null, armadura: null, acessorio: { itemId: 'amuleto', rarity: 'comum', level: 1 } },
     });
-    // Paladino raro: raridade multiplica a base, o item soma depois: 130 × 1,3 + 15 = 184.
-    expect(amounts(equipped, 'hp').itens).toBe(15);
-    expect(row(equipped, 'hp').final).toBe(184);
+    // Paladino raro: raridade multiplica a base, o item soma depois: Constituição 100 × 1,3 + 5 = 135.
+    expect(amounts(equipped, 'constitution').itens).toBe(5);
+    expect(amounts(equipped, 'agility').itens).toBe(10);
+    expect(row(equipped, 'hp').final).toBe(176); // 130 × 1,35 = 175,5
   });
 
   it('Estandarte Antigo aparece na linha Relíquias', () => {
@@ -74,9 +80,10 @@ describe('ficha de stats do herói', () => {
     s.meta = { ...s.meta, relics: { estandarte_antigo: 2 } };
     s.heroes.team = [{ ...makeHero(1, 'paladino', 'comum', fixedRng(0.1), SIMULATION), potential: {} }];
     const sheet = selectHeroSheet(s, relicConfig(SIMULATION, s.meta.relics), 1)!;
-    const hp = row(sheet, 'hp').lines.find((l) => l.source === 'reliquias')!;
-    expect(hp.percent).toBeCloseTo(0.16);
-    expect(hp.amount).toBeCloseTo(20.8);
+    const con = row(sheet, 'constitution').lines.find((l) => l.source === 'reliquias')!;
+    expect(con.percent).toBeCloseTo(0.16);
+    expect(con.amount).toBeCloseTo(16);
+    expect(row(sheet, 'hp').final).toBe(151); // 130 × 1,16
   });
 
   it('acha visitantes e devolve null para quem não está na taverna', () => {

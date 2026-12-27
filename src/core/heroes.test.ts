@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HEROES } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
-import { HERO_CLASSES, HERO_STAT_RULES } from '../data/heroes';
+import { ENEMY_STAT_RULES, HERO_CLASSES, HERO_STAT_RULES } from '../data/heroes';
 import { computeStatsStaged, statBreakdown } from './stats';
 import { applyAction } from './actions';
 import {
@@ -47,7 +47,7 @@ const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => {
 
 describe('stats com modificadores', () => {
   it('final = (base + flat) × (1 + percent) × multiplicadores', () => {
-    const base = { hp: 100, attack: 10, defense: 8, speed: 1, agility: 0 };
+    const base = { hp: 100, attack: 10, defense: 8, speed: 1, strength: 0, constitution: 0, agility: 0 };
     expect(computeStatsStaged({ base }, HERO_STAT_RULES)).toEqual(base);
     expect(
       computeStatsStaged(
@@ -62,14 +62,14 @@ describe('stats com modificadores', () => {
         },
         HERO_STAT_RULES,
       ),
-    ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1, agility: 0 });
+    ).toEqual({ hp: 50, attack: 18, defense: 6, speed: 1, strength: 0, constitution: 0, agility: 0 });
   });
 
   it('etapas: Potencial → raridade → fontes → multiplicadores, com detalhamento por fonte', () => {
     const b = statBreakdown(
       'attack',
       {
-        base: { hp: 100, attack: 10, defense: 8, speed: 1, agility: 0 },
+        base: { hp: 100, attack: 10, defense: 8, speed: 1, strength: 0, constitution: 0, agility: 0 },
         potential: { attack: 0.2 },
         rarityBonus: 0.5,
         modifiers: [
@@ -78,7 +78,7 @@ describe('stats com modificadores', () => {
           { source: 'fome', stat: 'attack', multiplier: 0.5 },
         ],
       },
-      HERO_STAT_RULES,
+      ENEMY_STAT_RULES, // o motor é o mesmo; aqui o ATQ ainda recebe Potencial e raridade
     );
     // ((10 × 1,2 × 1,5) + 2) × 1,1 × 0,5 = 11
     expect(b.afterPotential).toBeCloseTo(12);
@@ -92,7 +92,11 @@ describe('stats com modificadores', () => {
   it('velocidade recebe o Potencial, mas fica fora da raridade', () => {
     const b = statBreakdown(
       'speed',
-      { base: { hp: 1, attack: 1, defense: 1, speed: 1.1, agility: 0 }, potential: { speed: 0.1 }, rarityBonus: 0.5 },
+      {
+        base: { hp: 1, attack: 1, defense: 1, speed: 1.1, strength: 0, constitution: 0, agility: 0 },
+        potential: { speed: 0.1 },
+        rarityBonus: 0.5,
+      },
       HERO_STAT_RULES,
     );
     expect(b.final).toBe(1.21);
@@ -100,10 +104,20 @@ describe('stats com modificadores', () => {
 
   it('herói novo é neutro (Potencial 0, nível 1); raridade vem dos dados e fome tira 50% do ataque final', () => {
     const h = makeHero(1, 'paladino', 'incomum', fixedRng(0, 0), SIMULATION);
-    expect(h.potential).toEqual({ hp: 0, attack: 0, defense: 0, speed: 0, agility: 0 });
+    expect(h.potential).toEqual({ speed: 0, strength: 0, constitution: 0, agility: 0 });
     expect([h.level, h.xp]).toEqual([1, 0]);
-    expect(heroStats(h, SIMULATION)).toEqual({ hp: 150, attack: 9, defense: 14, speed: 0.9, agility: 2 });
-    expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 8 × 1,15 × 0,5 = 4,6
+    // A raridade sobe os atributos: Força 69, Constituição 115 → HP 130 × 1,15, ATQ 13,33 × 0,69,
+    // DEF 12 × (1 + 0,66 × 0,15).
+    expect(heroStats(h, SIMULATION)).toEqual({
+      hp: 150,
+      attack: 9,
+      defense: 13,
+      speed: 0.9,
+      strength: 69,
+      constitution: 115,
+      agility: 23,
+    });
+    expect(heroStats({ ...h, hungry: true }, SIMULATION).attack).toBe(5); // 9,2 × 0,5 = 4,6
     const epico = makeHero(2, 'barbaro', 'epico', fixedRng(0, 0), SIMULATION);
     expect(heroStats({ ...epico, hungry: true }, SIMULATION).attack).toBe(11); // 14 × 1,5 × 0,5 = 10,5
   });
@@ -219,6 +233,8 @@ describe('visita', () => {
         { hero: hero(), status: 'ready', timeLeft: 0, price: 0, dishId: 'bife_temperado', ticket: 0, overnight: false },
       ],
     };
+    // Próxima chance de herói cai já de noite (60 s): não pode chegar ninguém.
+    s.heroes.nextHeroIn = 70;
     s = step(s, 61, SIMULATION);
     expect(s.clock.phase).toBe('night');
     expect(s.heroes.visitors).toEqual([]);

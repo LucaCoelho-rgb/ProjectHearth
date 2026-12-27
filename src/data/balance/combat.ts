@@ -19,8 +19,8 @@ export const COMBAT: CombatConfig = {
   spawnIntervalDecay: { fromNight: 10, perNight: 0.05, minSeconds: 0.75 },
   // Bloco 5 (Luca, 2026-12-24): antes o mínimo era 1 de dano por golpe.
   minDamageFraction: 0.1,
-  // Bloco 6 (Luca, 2026-12-26): crítico 5% + 0,5% por Agilidade, dano 150% + 1% por Agilidade.
-  crit: { baseChance: 0.05, chancePerAgility: 0.005, baseDamage: 1.5, damagePerAgility: 0.01 },
+  // Bloco 6 (Luca, 2026-12-26): crítico 5% + 0,5% a cada 10 de Agilidade, dano 150% + 1% a cada 10 (atributos ×10).
+  crit: { baseChance: 0.05, chancePerAgility: 0.0005, baseDamage: 1.5, damagePerAgility: 0.001 },
   // Bloco 5 (Luca, 2026-12-24): sobreviventes do amanhecer batem na taverna com o ATQ inteiro.
   dawnSurvivorHit: 1,
   // Bloco 5 (Luca, 2026-12-24): positivo cheio na noite 40; negativo some entre as noites 40 e 80.

@@ -34,8 +34,8 @@ export interface GearDef {
 
 export const GEAR: Record<GearId, GearDef> = {
   espada: { id: 'espada', slot: 'arma', bonus: { attack: 2 } },
-  armadura: { id: 'armadura', slot: 'armadura', bonus: { defense: 2, hp: 10 } },
-  amuleto: { id: 'amuleto', slot: 'acessorio', bonus: { hp: 15 } },
+  armadura: { id: 'armadura', slot: 'armadura', bonus: { constitution: 10 } },
+  amuleto: { id: 'amuleto', slot: 'acessorio', bonus: { agility: 10, constitution: 5 } },
 };
 
 export interface GearRules {

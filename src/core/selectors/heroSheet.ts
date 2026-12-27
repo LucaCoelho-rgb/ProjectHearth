@@ -1,12 +1,13 @@
 /**
  * Ficha de stats do herói: de onde vem cada ponto de cada stat, fonte por fonte.
  * As linhas seguem a ordem do cálculo (src/core/stats/compute.ts): base → Potencial →
- * raridade → nível, talentos, itens, relíquias e efeitos (Σ fixos e Σ%) → multiplicadores finais (fome).
+ * raridade → nível, talentos, itens, relíquias e efeitos (Σ fixos e Σ%) → atributos (× em HP, ATQ e DEF)
+ * → multiplicadores finais (fome).
  */
 import { critStats } from '../combat';
 import { HERO_STAT_IDS, HERO_STAT_NAMES, type HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
-import { heroStatBreakdown, LEVEL_SOURCE, potentialScore, type Hero } from '../heroes';
+import { ATTRIBUTE_SOURCE, heroStatBreakdown, LEVEL_SOURCE, potentialScore, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
 import type { StatBreakdown, StatLine } from '../stats';
@@ -21,6 +22,7 @@ export const STAT_SHEET_SOURCES = [
   'talentos',
   'itens',
   'reliquias',
+  'atributos',
   'efeitos',
 ] as const;
 export type StatSheetSource = (typeof STAT_SHEET_SOURCES)[number];
@@ -33,6 +35,7 @@ const SOURCE_NAMES: Record<StatSheetSource, string> = {
   talentos: 'Talentos',
   itens: 'Itens equipados',
   reliquias: 'Relíquias',
+  atributos: 'Atributos',
   efeitos: 'Fome e efeitos',
 };
 
@@ -74,6 +77,7 @@ export interface HeroSheetView {
 function groupOf(source: string): StatSheetSource {
   if (source === LEVEL_SOURCE) return 'nivel';
   if (source === TALENT_SOURCE) return 'talentos';
+  if (source === ATTRIBUTE_SOURCE) return 'atributos';
   if (source.startsWith('equip')) return 'itens';
   if (source.startsWith('relíquia') || source.startsWith('reliquia')) return 'reliquias';
   return 'efeitos';

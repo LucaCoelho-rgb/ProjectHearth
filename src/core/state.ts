@@ -52,8 +52,9 @@ import { RELICS } from '../data/relics';
  * v21 (v0.3.9): upgrade Despensa (estoque cresce 4 slots por nível).
  * v22 (v0.3.10): equipamento nos heróis (Arma, Armadura, Acessório).
  * v23 (v0.3.11): chefes derrotados nas estatísticas da run (pontuação).
+ * v30 (v0.3.26): Potencial dos heróis em Força e Constituição (HP, ATQ e DEF saem deles).
  */
-export const SCHEMA_VERSION = 29 as const;
+export const SCHEMA_VERSION = 30 as const;
 export type SchemaVersion = typeof SCHEMA_VERSION;
 
 /** Recursos numéricos. Ingredientes agora vivem no estoque (`inventory`). */

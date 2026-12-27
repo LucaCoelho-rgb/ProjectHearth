@@ -7,6 +7,8 @@ import type { HeroConfig, LevelingConfig, PotentialConfig } from '../../core/her
  */
 export const HEROES: HeroConfig = {
   relicStatPercent: 0,
+  // Luca, 2026-12-26: atributo 100 = ×1 (Luca: atributos ×10 para ficarem inteiros); a DEF cresce com 66% do ganho da Constituição.
+  attributes: { reference: 100, defenseShare: 0.66 },
   firstArrivalSeconds: 15,
   arrivalSeconds: 20,
   arrivalChance: 0.5,
@@ -24,20 +26,20 @@ export const HEROES: HeroConfig = {
 /**
  * Nível dos heróis na run (Fase 3, Bloco 1, aprovado pelo Luca em 2026-12-13; números finais
  * no rebalanceamento do Bloco 6 da Fase 3). XP por inimigo fica em src/data/enemies.ts.
- * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% de HP, ATQ, DEF e Agilidade
- * até o nível 20 e +4% depois (rendimento decrescente, Bloco 6, Luca em 2026-12-26).
+ * Nível L → L+1 custa 20 × L de XP; cada nível acima do 1 dá +8% em Força, Constituição e
+ * Agilidade até o nível 20 e +4% depois (Bloco 6, Luca em 2026-12-26).
  */
 export const LEVELING: LevelingConfig = {
   xpPerLevel: 20,
   statPercentPerLevel: 0.08,
   fullBonusUntil: 20,
   statPercentAfter: 0.04,
-  stats: ['hp', 'attack', 'defense', 'agility'],
+  stats: ['strength', 'constitution', 'agility'],
   xpMultiplier: 1,
 };
 
 /**
- * Potencial sorteado por stat (HP, ATQ, DEF) quando o herói aparece (Fase 3, Bloco 1, aprovado
+ * Potencial sorteado por atributo (e velocidade) quando o herói aparece (Fase 3, Bloco 1, aprovado
  * pelo Luca em 2026-12-13). Metade das vezes negativo, uniforme até −45%; na outra metade,
  * positivo = 45% × sorteio³: passa de +20% em ~12% dos stats e de +40% em ~2%.
  */

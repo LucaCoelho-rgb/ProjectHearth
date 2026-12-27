@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.25",
-    "tag": "v0.3.25",
+    "current": "0.3.26",
+    "tag": "v0.3.26",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-26",
@@ -364,8 +364,14 @@
     {
       "id": "phase3-block6-hero-growth",
       "title": "Fase 3, Bloco 6: crescimento do herói: Agilidade (Bárbaro 6, Druida 4, Sacerdote 2, Paladino 2; cresce com Potencial, raridade, nível e Estandarte), crítico 5% + 0,5%/Agi e dano 150% + 1%/Agi em ataques e habilidades de dano (inimigos ainda sem), nível +8% até o 20 e +4% depois, velocidade no Potencial (±15%), ficha com Agilidade e crítico, registro marca o crítico; save v29 (v0.3.25)",
-      "status": "in_review",
+      "status": "done",
       "pr": 56
+    },
+    {
+      "id": "phase3-block6-attributes",
+      "title": "Fase 3, Bloco 6: Força e Constituição (inteiros, ×10): HP = base × Constituição ÷ 100, ATQ = base × Força ÷ 100, DEF com 66% do ganho da Constituição; Potencial, raridade, nível e Estandarte sobem só os atributos (Força, Constituição, Agilidade); classes 100/60, 70/80, 40/60, 60/100 (Força/Constituição) e Agilidade 60/40/20/20, herói nível 1 neutro igual ao de antes; Armadura +10 Constituição, Amuleto +10 Agilidade +5 Constituição, Espada segue com ATQ; inimigos com regras próprias (Potencial e raridade direto em HP/ATQ/DEF, atributos fixos em 100, mudados só pelos itens); crítico +0,5% de chance e +1% de dano a cada 10 de Agilidade; ficha com linha Atributos e ícones de Força e Constituição; debug com Potencial de FOR/CON/AGI/VEL; save v30 (v0.3.26)",
+      "status": "in_review",
+      "pr": 57
     }
   ],
   "pullRequests": [
@@ -702,8 +708,14 @@
     {
       "number": 56,
       "title": "v0.3.25: Agilidade, crítico e nível com rendimento menor",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/56"
+    },
+    {
+      "number": 57,
+      "title": "v0.3.26: Força e Constituição",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/57"
     }
   ],
   "decisions": [
@@ -1098,6 +1110,10 @@
     {
       "id": "block6-hero-growth",
       "decision": "Luca em 2026-12-26 (entrevista do PR 3): Agilidade base Bárbaro 6, Druida 4, Sacerdote 2, Paladino 2, crescendo com Potencial, raridade, nível, Estandarte e itens; crítico só em ataques e habilidades de dano (não cura, sangramento nem dano na taverna); inimigos ainda sem Agilidade nem crítico, mas devem ganhar depois para heróis e inimigos serem tratados igual; ficha mostra Agilidade (ícone novo) com chance e dano de crítico e o registro marca o golpe crítico; a propriedade \"crítico\" de arma vira +Agilidade. Direção dos atributos: com o tempo, nível, Potencial e raridade deixam de mexer direto em ATQ/DEF/HP e sobem atributos (Força: dano; Constituição: HP e um pouco de DEF; Agilidade: crítico, depois velocidade de ataque, dano à distância e esquiva); ATQ direto só por itens. Intelecto, Espírito e Carisma só quando houver conteúdo para eles."
+    },
+    {
+      "id": "block6-attributes",
+      "decision": "Luca em 2026-12-26 (entrevista do PR 4): Força multiplica o ATQ (atributo 100 = ×1, +X% de Força = +X% de ATQ), Constituição multiplica o HP e dá 66% do ganho na DEF; atributos ×10 para ficarem inteiros, sem mudar o efeito; nível, Potencial, raridade e Estandarte só nos atributos; itens passam a dar atributos (Armadura +1→+10 Constituição, Amuleto +10 Agilidade +5 Constituição), exceto o dano da Espada; propriedades de item poderão dar HP, ATQ, DEF, chance e dano de crítico direto (B7); talentos de % seguem no stat; inimigos ainda sem atributos próprios; todo atributo novo entra também no Potencial do herói de debug."
     }
   ],
   "outOfScopePhase1": [

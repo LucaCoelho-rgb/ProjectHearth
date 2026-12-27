@@ -26,7 +26,7 @@ export function HeroCard({
           </span>{' '}
           <span
             className="whitespace-nowrap tabular-nums"
-            title="Potencial: média do sorteio de HP, ATQ e DEF (50% = neutro)"
+            title="Potencial: média do sorteio dos atributos e da velocidade (50% = neutro)"
             data-potential
           >
             <Icon name="status/potencial" size={12} /> Potencial {hero.potentialScore}%

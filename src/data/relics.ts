@@ -20,7 +20,7 @@ export type RelicId = (typeof RELIC_IDS)[number];
 export type RelicEffect =
   /** XP dos heróis × (1 + perLevel × nível). */
   | 'xp'
-  /** +perLevel × nível no Σ% de HP, ATQ e DEF dos heróis. */
+  /** +perLevel × nível no Σ% de Força, Constituição e Agilidade dos heróis. */
   | 'heroStats'
   /** Ouro das vendas (clientes e heróis) × (1 + perLevel × nível). */
   | 'saleGold'
@@ -60,7 +60,7 @@ export const RELICS: Record<RelicId, RelicDef> = {
   estandarte_antigo: {
     id: 'estandarte_antigo',
     name: 'Estandarte Antigo',
-    text: '+8% de HP, ATQ e DEF dos heróis',
+    text: '+8% de Força, Constituição e Agilidade dos heróis',
     effect: 'heroStats',
     perLevel: 0.08,
     maxLevel: 5,

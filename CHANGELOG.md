@@ -7,6 +7,17 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.26] - 2026-12-26 — Força e Constituição
+Fase 3, Bloco 6, PR 4 do rebalanceamento (entrevista com o Luca em 2026-12-26).
+- **Atributos:** Força e Constituição entram ao lado da Agilidade, em números inteiros. Força multiplica o ATQ e Constituição multiplica o HP (100 = ×1); a DEF ganha 66% do que a Constituição sobe. Bárbaro 100/60, Druida 70/80, Sacerdote 40/60 e Paladino 60/100 (Força/Constituição); a Agilidade passa a 60/40/20/20.
+- **De onde vem o crescimento:** Potencial, raridade, nível e Estandarte Antigo sobem só os atributos; HP, ATQ e DEF saem deles. O herói nível 1 neutro tem os mesmos números de antes. Como a DEF leva 66%, raridade e nível sobem a DEF um pouco menos que antes.
+- **Itens:** Armadura dá +10 de Constituição e Amuleto dá +10 de Agilidade e +5 de Constituição (antes DEF e HP fixos). A Espada segue dando ATQ.
+- **Crítico:** a mesma conta na escala nova: +0,5% de chance e +1% de dano a cada 10 de Agilidade.
+- **Inimigos:** ainda sem atributos próprios. Potencial e raridade seguem direto em HP, ATQ e DEF; a Armadura e o Amuleto que vestem mudam os atributos, com a mesma conta dos heróis.
+- **Ficha e debug:** blocos de Força e Constituição com ícones novos e a linha "Atributos" no HP, ATQ e DEF; o herói de debug escolhe Potencial de Força, Constituição, Agilidade e Velocidade.
+- Save v30: o Potencial de ATQ vira o de Força e a média do de HP e DEF vira o de Constituição.
+- Registra o merge do #56.
+
 ## [0.3.25] - 2026-12-26 — Agilidade, crítico e nível com rendimento menor
 Fase 3, Bloco 6, PR 3 do rebalanceamento (entrevista com o Luca em 2026-12-26).
 - **Agilidade:** stat novo. Bárbaro começa com 6, Druida com 4, Sacerdote e Paladino com 2. Cresce com Potencial, raridade, nível e Estandarte Antigo, como HP, ATQ e DEF.

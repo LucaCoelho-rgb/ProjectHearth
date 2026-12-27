@@ -243,6 +243,7 @@ export type CombatTables = Pick<
   | 'items'
   | 'inventory'
   | 'statRules'
+  | 'enemyStatRules'
   | 'leveling'
   | 'talents'
   | 'gear'
