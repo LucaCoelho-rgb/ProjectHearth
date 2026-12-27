@@ -41,6 +41,10 @@ export function enemyPotentialConfig(night: number, combat: Pick<CombatConfig, '
   };
 }
 
+// HP, ATQ e DEF fixos dos itens (Espada) somam depois da escala da noite (B2).
+const itemFlat = (m: StatModifier) =>
+  m.source.startsWith('equip') && (m.stat === 'hp' || m.stat === 'attack' || m.stat === 'defense');
+
 /**
  * Stats do inimigo: Potencial + base + raridade (mesma tabela dos heróis) + itens vestidos + escala da noite.
  * Força e Constituição dos inimigos ficam em 100 (×1); só os itens vestidos as mudam, com a mesma conta dos heróis.
@@ -53,10 +57,10 @@ export function enemyStats(
   potential?: StatPotential,
   gearMods: readonly StatModifier[] = [],
 ): HeroStats {
-  const scale = tables.combat.scalingPerNight * Math.max(0, night - 1);
+  const scale = nightScale(night, tables.combat);
   const mods: StatModifier[] = [
     ...rarityModifiers(rarity, { heroRarities: tables.heroRarities, statRules: tables.enemyStatRules }),
-    ...gearMods,
+    ...gearMods.filter((m) => !itemFlat(m)),
   ];
   if (scale > 0) {
     mods.push({ source: 'noite', stat: 'hp', percent: scale }, { source: 'noite', stat: 'attack', percent: scale });
@@ -64,7 +68,17 @@ export function enemyStats(
   const input: StatInput = { base: tables.enemies[enemyId].base, potential, modifiers: mods };
   const attr = (s: 'strength' | 'constitution') => statBreakdown(s, input, tables.enemyStatRules).final;
   const attrMods = attributeModifiers(attr('strength'), attr('constitution'), tables.heroes);
-  return computeStatsStaged({ ...input, modifiers: [...attrMods, ...mods] }, tables.enemyStatRules);
+  const stats = computeStatsStaged({ ...input, modifiers: [...attrMods, ...mods] }, tables.enemyStatRules);
+  // shortcut: o fixo do item fica fora também dos talentos de vilão que multiplicam stats; rever se algum item precisar.
+  for (const m of gearMods) if (itemFlat(m)) stats[m.stat] += Math.round(m.flat ?? 0);
+  return stats;
+}
+
+/** Σ% da noite: `scalingPerNight` por noite até `lateScaling.fromNight`, depois `lateScaling.perNight`. */
+export function nightScale(night: number, combat: Pick<CombatConfig, 'scalingPerNight' | 'lateScaling'>): number {
+  const { fromNight, perNight } = combat.lateScaling;
+  const early = Math.max(0, Math.min(night, fromNight) - 1);
+  return combat.scalingPerNight * early + perNight * Math.max(0, night - fromNight);
 }
 
 /** Segundos entre a entrada de um inimigo e a do próximo naquela noite (encolhe com as noites). */
@@ -93,6 +107,7 @@ export function rollWave(night: number, tables: Pick<CombatTables, 'enemies' | '
   const { waveBudget } = tables.combat;
   const defs = ENEMY_IDS.map((id) => tables.enemies[id]);
   let budget = waveBudget.base + waveBudget.perNight * night;
+  if (night > 1 && isBossNight(night - 1, tables.combat)) budget = Math.floor(budget * (1 - waveBudget.afterBossCut));
   const wave: WaveEntry[] = [];
   for (let guard = 0; ; guard++) {
     const options = defs.filter((d) => !d.boss && d.unlockNight <= night && d.cost > 0 && d.cost <= budget);

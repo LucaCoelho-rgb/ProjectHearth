@@ -7,6 +7,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.27] - 2026-12-27 — Curva da noite
+Fase 3, Bloco 6, PR 5 do rebalanceamento (B2; Luca escolheu depois de testes locais do bot em 2026-12-27).
+- **Escala dos inimigos:** +7% de HP e ATQ por noite até a noite 45 e +12% por noite depois (antes, +7% sem mudança).
+- **Noite leve depois do chefe:** a onda da noite seguinte a um chefe tem 25% a menos de orçamento.
+- **Itens dos inimigos:** o HP, ATQ e DEF fixos dos itens (hoje, a Espada) somam depois da escala da noite, em vez de serem multiplicados por ela. A Armadura e o Amuleto, que dão atributos, ficam como estão.
+- Registra o merge do #57.
+
 ## [0.3.26] - 2026-12-26 — Força e Constituição
 Fase 3, Bloco 6, PR 4 do rebalanceamento (entrevista com o Luca em 2026-12-26).
 - **Atributos:** Força e Constituição entram ao lado da Agilidade, em números inteiros. Força multiplica o ATQ e Constituição multiplica o HP (100 = ×1); a DEF ganha 66% do que a Constituição sobe. Bárbaro 100/60, Druida 70/80, Sacerdote 40/60 e Paladino 60/100 (Força/Constituição); a Agilidade passa a 60/40/20/20.

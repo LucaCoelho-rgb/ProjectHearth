@@ -12,6 +12,7 @@ import {
   makeEnemy,
   endCombat,
   enemyStats,
+  nightScale,
   mitigate,
   nextCombatEvent,
   resolveCombatEvent,
@@ -107,6 +108,19 @@ describe('ondas', () => {
     expect(wave.at(-1)).toEqual({ enemyId: 'lich', rarity: 'epico' });
     expect(rollWave(boss - 1, SIMULATION, fixedRng(0.5)).some((w) => w.enemyId === 'lich')).toBe(false);
     expect(rollWave(5, SIMULATION, fixedRng(0.5)).some((w) => w.enemyId === 'lich')).toBe(false);
+  });
+
+  it('a noite depois do chefe tem 25% a menos de orçamento', () => {
+    const after = C.firstBossNight + 1;
+    const cost = rollWave(after, SIMULATION, fixedRng(0.5)).reduce((n, w) => n + SIMULATION.enemies[w.enemyId].cost, 0);
+    expect(cost).toBe(Math.floor((C.waveBudget.base + C.waveBudget.perNight * after) * 0.75));
+  });
+
+  it('escala da noite: 7% por noite até a 45 e 12% depois', () => {
+    expect(nightScale(1, C)).toBe(0);
+    expect(nightScale(45, C)).toBeCloseTo(0.07 * 44);
+    expect(nightScale(46, C)).toBeCloseTo(0.07 * 44 + 0.12);
+    expect(nightScale(100, C)).toBeCloseTo(0.07 * 44 + 0.12 * 55);
   });
 
   it('chefe na noite da última receita e depois a cada bossEvery noites', () => {
@@ -251,7 +265,7 @@ describe('Potencial dos inimigos', () => {
 });
 
 describe('equipamento dos inimigos', () => {
-  it('o item vestido soma nos stats e é multiplicado pela noite; invocado não veste', () => {
+  it('o item vestido soma nos stats, com o fixo fora da escala da noite; invocado não veste', () => {
     const w: WaveEntry = { enemyId: 'esqueleto', rarity: 'comum' };
     // Sem talentos de vilão, para isolar o item.
     const cfg = { ...SIMULATION, combat: { ...SIMULATION.combat, villainTalents: { nights: [], bossFromNight: 999 } } };
@@ -261,8 +275,8 @@ describe('equipamento dos inimigos', () => {
     const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
-    // Espada +5 (nível 16) × a escala da noite 50.
-    expect(e.attack).toBe(Math.round((5 + 5) * (1 + C.scalingPerNight * 49)));
+    // ATQ 5 × a escala da noite 50 (7% × 44 + 12% × 5); a Espada +5 (nível 16) soma depois.
+    expect(e.attack).toBe(Math.round(5 * (1 + 0.07 * 44 + 0.12 * 5)) + 5);
     // Armadura +25 e Amuleto +12,5 de Constituição (nível 16): 100 → 138 (arredonda), HP × 1,38.
     expect(e.maxHp / plain.hp).toBeCloseTo(1.38, 1);
     const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(...neutral, 0, 0, 0));
