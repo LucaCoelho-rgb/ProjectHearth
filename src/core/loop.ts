@@ -25,6 +25,7 @@ import type { EnemyDef, EnemyId } from '../data/enemies';
 import type { UpgradeDef, UpgradeId } from '../data/upgrades';
 import { effectiveConfig, type TavernUpgradeConfig } from './upgrades';
 import { relicConfig } from './relics';
+import type { ReputationConfig } from './reputation';
 import type { CustomerConfig, MenuConfig } from './tavern';
 import type { StaffConfig } from './service';
 import type { PrestigeConfig, ScoreConfig } from './score';
@@ -47,6 +48,7 @@ export interface SimulationConfig extends Omit<HeroTables, 'rarities' | 'recipes
   recipes: Record<RecipeId, RecipeDef>;
   menu: MenuConfig;
   customers: CustomerConfig;
+  reputation: ReputationConfig;
   cooking: CookingConfig;
   scarcity: ScarcityConfig;
   combat: CombatConfig;

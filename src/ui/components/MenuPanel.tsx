@@ -87,7 +87,10 @@ export function MenuPanel({ menu, onSetSlot, onSetPrice }: Props) {
                     );
                   })}
                   <div className={`text-xs ${slot.inStock === 0 ? 'text-red-700' : 'opacity-70'}`}>
-                    Prontos no estoque: {slot.inStock}
+                    Prontos no estoque: {slot.inStock} ·{' '}
+                    <span data-demand title="Cada venda do prato no dia tira 3%; volta a 100% no amanhecer">
+                      demanda hoje {Math.round(slot.demand * 100)}%
+                    </span>
                   </div>
                 </div>
               )}

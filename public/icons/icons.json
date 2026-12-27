@@ -99,7 +99,8 @@
     "relatorio",
     "velocidade",
     "equipamento",
-    "prestigio"
+    "prestigio",
+    "reputacao"
   ],
   "habilidades": [
     "golpe_brutal",

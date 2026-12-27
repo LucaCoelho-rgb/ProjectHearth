@@ -5,7 +5,8 @@ import { countItem } from '../inventory';
 import { dishRarities } from '../kitchen';
 import type { SimulationConfig } from '../loop';
 import type { GameSnapshot } from '../state';
-import { clampPrice, dishPrice, entryChance } from '../tavern';
+import { demandFor, reputationLevel } from '../reputation';
+import { clampPrice, dishPrice, entryChance, recommendedPrice } from '../tavern';
 import type { KitchenQueueId } from '../kitchen';
 import { penalizedPrice } from '../upgrades';
 import { attendants, capacity, occupancy, servingTickets, waiterCost } from '../service';
@@ -34,6 +35,8 @@ export interface MenuSlotView {
   prices: MenuPriceView[];
   /** Unidades prontas no estoque (todas as raridades). */
   inStock: number;
+  /** Demanda do prato hoje (1 = cheia; cada venda do dia tira 3%). */
+  demand: number;
 }
 
 export interface MenuView {
@@ -47,20 +50,23 @@ export interface MenuView {
 
 export function selectMenu(state: GameSnapshot, config: SimulationConfig, section: KitchenQueueId = 'dish'): MenuView {
   const menu = section === 'drink' ? state.drinkMenu : state.menu;
+  const level = reputationLevel(state.reputation.points, config.reputation);
+  const bonus = level * config.reputation.entryChancePerLevel;
   return {
     section,
     slots: menu.map((entry, index) => {
       if (!entry) {
-        return { index, recipeId: null, name: null, prices: [], inStock: 0 };
+        return { index, recipeId: null, name: null, prices: [], inStock: 0, demand: 1 };
       }
       const recipe = config.recipes[entry.recipeId];
       return {
         index,
         recipeId: entry.recipeId,
         name: recipe.name,
+        demand: demandFor(state.reputation, recipe.dishId, config.reputation),
         prices: dishRarities(recipe).map((rarity) => {
-          const price = dishPrice(recipe, rarity, entry);
-          const recommended = recipe.recommendedPrice[rarity]!;
+          const recommended = recommendedPrice(recipe, rarity, level, config.reputation);
+          const price = dishPrice(rarity, entry, recommended);
           const { amount, fromPrice } = config.menu.bigStep;
           return {
             rarity,
@@ -71,7 +77,12 @@ export function selectMenu(state: GameSnapshot, config: SimulationConfig, sectio
             max: clampPrice(Infinity, recommended, config.menu),
             steps: recommended >= fromPrice ? [-amount, -1, 1, amount] : [-1, 1],
             received: penalizedPrice(price, state.defense, config.tavern),
-            entryChance: entryChance(price / recommended, config.customers),
+            entryChance: entryChance(
+              price / recommended,
+              config.customers,
+              bonus,
+              demandFor(state.reputation, recipe.dishId, config.reputation),
+            ),
           };
         }),
         inStock: countItem(state.inventory, recipe.dishId),

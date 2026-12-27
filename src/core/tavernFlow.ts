@@ -57,8 +57,12 @@ export function resolveDinerEvent(s: GameState, index: number, config: Simulatio
     ...s,
     resources: { ...s.resources, gold: roundGold(s.resources.gold + paid) },
     tavern: { ...s.tavern, diners: s.tavern.diners.filter((_, i) => i !== index) },
-    // Cada item vendido (prato ou bebida) conta 1 de reputação.
-    reputation: recordSales(s.reputation, diner.items.length),
+    // Cada item vendido (prato ou bebida) soma reputação e conta na demanda do dia.
+    reputation: recordSales(
+      s.reputation,
+      diner.items.map((it) => it.itemId),
+      config.reputation,
+    ),
     stats: {
       ...s.stats,
       customersServed: s.stats.customersServed + 1,
@@ -79,7 +83,7 @@ export function customerArrives(s: GameState, config: SimulationConfig, rng: Rng
       stats: { ...s.stats, customersPassed: passed, customersTurnedAway: s.stats.customersTurnedAway + 1 },
     };
   }
-  const arrival = resolveArrival(s.inventory, s.menu, s.drinkMenu, config, rng);
+  const arrival = resolveArrival(s.inventory, s.menu, s.drinkMenu, config, rng, s.reputation);
   return {
     ...s,
     inventory: arrival.inventory,

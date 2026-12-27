@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CUSTOMERS } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
-import { RECIPES } from '../data/recipes';
 import { addItem, countItem, createInventory } from './inventory';
 import { clampPrice, dishPrice, entryChance, resolveArrival, type Menu } from './tavern';
 import { fixedRng } from './test-utils';
@@ -30,9 +29,9 @@ describe('chance de entrar', () => {
   });
 
   it('preço cobrado = o escolhido para a raridade; sem escolha, o recomendado', () => {
-    expect(dishPrice(RECIPES.bife_temperado, 'comum', { prices: {} })).toBe(6);
-    expect(dishPrice(RECIPES.file_especiarias, 'epico', { prices: { epico: 45 } })).toBe(45);
-    expect(dishPrice(RECIPES.file_especiarias, 'raro', { prices: { epico: 45 } })).toBe(25);
+    expect(dishPrice('comum', { prices: {} }, 6)).toBe(6);
+    expect(dishPrice('epico', { prices: { epico: 45 } }, 40)).toBe(45);
+    expect(dishPrice('raro', { prices: { epico: 45 } }, 25)).toBe(25);
   });
 
   it('preço fica entre metade e o dobro do recomendado, em ouro inteiro', () => {

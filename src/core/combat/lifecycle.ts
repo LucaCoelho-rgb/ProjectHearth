@@ -1,4 +1,5 @@
 /** Começo e fim da noite: monta o combate, fecha o relatório e calcula custos de reviver. */
+import { recordTavernHits } from '../reputation';
 import type { RarityId } from '../../data/rarities';
 import { gainXp, heroStats, xpGained, type Hero } from '../heroes';
 import type { SimulationConfig } from '../loop';
@@ -125,6 +126,8 @@ export function endCombat(s: GameState, config: SimulationConfig, rng: Rng): Gam
     stats: { ...s.stats, totalGold: s.stats.totalGold + bonus },
     knownRecipes: [...s.knownRecipes, ...unlocked],
     heroes: { ...s.heroes, team },
+    // Cada sobrevivente que bate na taverna no amanhecer é um golpe direto (−reputação).
+    reputation: recordTavernHits(s.reputation, dawn.damage > 0 ? dawn.survivors : 0, config.reputation),
     defense: {
       ...s.defense,
       tavernHp,

@@ -115,7 +115,7 @@ describe('save', () => {
     delete v10.state.reputation;
     const r = migrate(v10);
     if (!r.ok) throw new Error(r.error);
-    expect(r.save.state.reputation).toEqual({ sales: 12 });
+    expect(r.save.state.reputation).toEqual({ sales: 12, points: 12, salesToday: {} });
   });
 
   it('salva e carrega heróis com modificadores', () => {
@@ -369,6 +369,20 @@ describe('save', () => {
     const expected = { strength: -0.2, constitution: expect.closeTo(0.2), speed: 0.05, agility: 0.4 };
     expect(r.save.state.heroes.team[0]!.potential).toEqual(expected);
     expect(r.save.state.heroes.visitors[0]!.hero.potential).toEqual(expected);
+  });
+
+  it('migra do schema 30: pontos de reputação a partir das vendas (até o teto) e demanda cheia', () => {
+    const st = createInitialState(5);
+    const old = (sales: number) => ({
+      schemaVersion: 30,
+      savedAt: 1,
+      state: { ...st, schemaVersion: 30, reputation: { sales } },
+    });
+    const r = migrate(old(40));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.save.state.reputation).toEqual({ sales: 40, points: 40, salesToday: {} });
+    const big = migrate(old(900));
+    expect(big.ok && big.save.state.reputation.points).toBe(275);
   });
 
   it('migra do schema 14: meta vazio (prestígio 0, sem relíquias, recordes zerados)', () => {

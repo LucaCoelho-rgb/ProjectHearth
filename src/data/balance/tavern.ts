@@ -1,5 +1,6 @@
 /** Taverna: cardápio, clientes, cozinha, upgrades/reparo e atendimento. Apenas dados. */
 import type { CookingConfig } from '../../core/kitchen';
+import type { ReputationConfig } from '../../core/reputation';
 import type { StaffConfig } from '../../core/service';
 import type { CustomerConfig, MenuConfig } from '../../core/tavern';
 import type { TavernUpgradeConfig } from '../../core/upgrades';
@@ -71,3 +72,30 @@ export const STAFF: StaffConfig = {
   baseAttendants: 1,
   waiter: { name: 'Garçom', baseCost: 20, costMultiplier: 1.5 },
 };
+
+/**
+ * Reputação em níveis (B3, Luca em 2026-12-27): venda +1, golpe direto na taverna −2 (cliente que
+ * vai embora não tira, por enquanto); L → L+1 = 5 × (L + 1) pontos, até o nível 10 (275 pontos);
+ * cada nível dá +3 p.p. na chance de entrar e +2% no preço recomendado. Demanda ×0,97 por venda
+ * do prato no dia.
+ */
+export const REPUTATION: ReputationConfig = {
+  pointsPerSale: 1,
+  pointsPerTavernHit: 2,
+  levelCost: 5,
+  maxLevel: 10,
+  entryChancePerLevel: 0.03,
+  pricePerLevel: 0.02,
+  demandPerSale: 0.97,
+};
+
+/**
+ * Preço recomendado calculado (B3, Luca em 2026-12-27): ingredientes por raridade × margem da
+ * raridade do prato; bebidas com margem 1. Bife 6g, Carne Fina 12g, Filé 25/40g e Cerveja 4g
+ * ficam iguais; a Salada passa de 5/10g para 6/12g.
+ */
+export const RECIPE_PRICING = {
+  ingredientValue: { comum: 2, incomum: 4, raro: 8, epico: 13 },
+  margin: { comum: 1.5, incomum: 1.5, raro: 1.6, epico: 1.55 },
+  drinkMargin: 1,
+} as const;

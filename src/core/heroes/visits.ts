@@ -7,7 +7,7 @@ import type { SimulationConfig } from '../loop';
 import type { Rng } from '../rng';
 import type { GameState } from '../state';
 import { penalizedPrice, roundGold } from '../upgrades';
-import { recordSale } from '../reputation';
+import { recordSales, reputationLevel } from '../reputation';
 import { capacity, occupancy } from '../service';
 
 /**
@@ -87,7 +87,7 @@ function payMeal(s: GameState, v: HeroVisitor, config: SimulationConfig): GameSt
   return {
     ...s,
     resources: { ...s.resources, gold: roundGold(s.resources.gold + paid) },
-    reputation: recordSale(s.reputation),
+    reputation: recordSales(s.reputation, v.dishId ? [v.dishId] : [], config.reputation),
     stats: {
       ...s.stats,
       goldEarned: roundGold(s.stats.goldEarned + paid),
@@ -136,6 +136,7 @@ export function seatHeroes(s: GameState, config: SimulationConfig): GameState {
     config,
     s.tavern.nextTicket,
     config.customers.serviceSeconds,
+    reputationLevel(s.reputation.points, config.reputation),
   );
   return r.heroes === s.heroes
     ? s

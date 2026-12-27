@@ -6,7 +6,7 @@ import { STARTING_AREA } from '../../data/areas';
 import { COMBAT, CUSTOMERS, HEROES, MENU, STARTING_RECIPES } from '../../data/balance';
 import { ENEMIES } from '../../data/enemies';
 import { createDefense, rollWave } from '../combat';
-import { potentialToAttributes } from './attributePotential';
+import { potentialToAttributes, reputationLevels } from './block6';
 import { createHeroes, neutralPotential } from '../heroes';
 import { HERO_STAT_RULES } from '../../data/heroes';
 import { createKitchen } from '../kitchen';
@@ -402,6 +402,7 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   // v0.3.25: combatentes de uma noite em andamento ganham o crítico (sem chance até a próxima noite).
   28: (data) => patchCombatants(data, 29, { critChance: 0, critDamage: 1.5 }),
   29: potentialToAttributes, // v0.3.26: Potencial de HP/ATQ/DEF vira Força e Constituição.
+  30: reputationLevels, // v0.3.28: pontos de reputação a partir das vendas; demanda cheia.
 };
 
 /** Converte um save de qualquer versão conhecida para a atual. */

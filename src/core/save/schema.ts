@@ -279,7 +279,11 @@ const gameState = z
     heroes,
     defense,
     upgrades,
-    reputation: z.object({ sales: nonNegativeInt }),
+    reputation: z.object({
+      sales: nonNegativeInt,
+      points: z.number().min(0),
+      salesToday: z.partialRecord(z.string(), nonNegativeInt),
+    }),
     clock: z.object({ phase: z.enum(PHASE_IDS), phaseRemaining: nonNegative, dayNumber: z.int().min(1) }),
     isPaused: z.boolean(),
     rngSeed: nonNegativeInt.max(0xffffffff),

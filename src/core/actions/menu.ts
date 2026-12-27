@@ -1,6 +1,7 @@
 /** Ações do cardápio: escolher a receita do slot e ajustar o preço. */
+import { reputationLevel } from '../reputation';
 import { countItem } from '../inventory';
-import { clampPrice } from '../tavern';
+import { clampPrice, recommendedPrice } from '../tavern';
 import type { ActionHandlers } from './types';
 
 export const menuActions = {
@@ -35,10 +36,12 @@ export const menuActions = {
     const key = action.section === 'drink' ? 'drinkMenu' : 'menu';
     const entry = state[key][action.slotIndex];
     if (!entry) return { ok: false, error: 'invalid-menu-slot', state };
-    const recommended = config.recipes[entry.recipeId].recommendedPrice[action.rarity];
-    if (recommended === undefined || !Number.isFinite(action.price)) {
+    const recipe = config.recipes[entry.recipeId];
+    if (recipe.recommendedPrice[action.rarity] === undefined || !Number.isFinite(action.price)) {
       return { ok: false, error: 'invalid-price', state };
     }
+    const level = reputationLevel(state.reputation.points, config.reputation);
+    const recommended = recommendedPrice(recipe, action.rarity, level, config.reputation);
     const menu = state[key].slice();
     const price = clampPrice(action.price, recommended, config.menu);
     const prices = { ...entry.prices, [action.rarity]: price };
