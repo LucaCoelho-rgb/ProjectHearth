@@ -12,9 +12,10 @@ export interface UpgradeDef {
   name: string;
   /** Texto do efeito por nível, para a UI. */
   text: string;
+  /** Infinity = sem teto (B7: Muralhas, Reforço, Fogão e Despensa). */
   maxLevel: number;
   baseCost: number;
-  /** Tamanho do efeito por nível (HP, fração ou slots, conforme o upgrade). */
+  /** Efeito por nível: HP ou slots somados; em Reforço e Fogão, multiplicador por nível. */
   perLevel: number;
 }
 
@@ -23,17 +24,17 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
     id: 'muralhas',
     name: 'Muralhas',
     text: '+100 HP máximo da taverna (e cura esses 100)',
-    maxLevel: 5,
+    maxLevel: Infinity,
     baseCost: 40,
     perLevel: 100,
   },
   reforco: {
     id: 'reforco',
     name: 'Reforço',
-    text: '−10% do dano que chega à taverna',
-    maxLevel: 5,
+    text: 'Dano que chega à taverna ×0,9',
+    maxLevel: Infinity,
     baseCost: 50,
-    perLevel: 0.1,
+    perLevel: 0.9,
   },
   cardapio: {
     id: 'cardapio',
@@ -46,10 +47,10 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
   fogao: {
     id: 'fogao',
     name: 'Fogão',
-    text: '−15% no tempo de preparo dos pratos',
-    maxLevel: 4,
+    text: 'Tempo de preparo dos pratos ×0,85',
+    maxLevel: Infinity,
     baseCost: 35,
-    perLevel: 0.15,
+    perLevel: 0.85,
   },
   linhas: {
     id: 'linhas',
@@ -72,7 +73,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
     id: 'despensa',
     name: 'Despensa',
     text: '+4 slots no estoque',
-    maxLevel: 3,
+    maxLevel: Infinity,
     baseCost: 40,
     perLevel: 4,
   },

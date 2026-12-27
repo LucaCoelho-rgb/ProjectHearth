@@ -100,7 +100,8 @@
     "velocidade",
     "equipamento",
     "prestigio",
-    "reputacao"
+    "reputacao",
+    "melhorar_item"
   ],
   "habilidades": [
     "golpe_brutal",

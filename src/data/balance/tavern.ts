@@ -60,7 +60,7 @@ export const COOKING: CookingConfig = {
  * passo (o primeiro): "Reparar tudo" soma os passos.
  */
 export const TAVERN: TavernUpgradeConfig = {
-  costGrowth: 1.6,
+  costGrowth: 1.5,
   repair: { costPerHp: 0.15, steps: [0.25, 1] },
   maxPenalty: 0.5,
   saleMultiplier: 1,

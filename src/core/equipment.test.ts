@@ -42,10 +42,14 @@ describe('equipamentos: dados e bônus', () => {
 
   it('o drop tem a raridade do inimigo e o nível da curva da noite', () => {
     expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'comum', 4, fixedRng(0.5), SIMULATION)).toBeNull();
-    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'raro', 50, fixedRng(0.01, 0), SIMULATION)).toEqual({
+    expect(rollGearDrop(SIMULATION.enemies.esqueleto, 'raro', 50, fixedRng(0.01, 0), SIMULATION)).toMatchObject({
       itemId: 'espada',
       rarity: 'raro',
       level: 16,
+      props: [
+        { stat: 'attack', flat: 1 },
+        { stat: 'critChance', flat: 0.01 },
+      ],
     });
   });
 
@@ -97,6 +101,8 @@ describe('equipamentos no estoque', () => {
       slotName: 'Armadura',
       level: 3,
       bonuses: [{ stat: 'constitution', name: 'Constituição', value: 18 }],
+      upgradeCost: 34,
+      canUpgrade: false,
     });
     const r = applyAction(s, { type: 'discardSlot', slotIndex: 0 }, SIMULATION);
     expect(r.ok && r.state.inventory[0]).toBeNull();
@@ -132,11 +138,11 @@ describe('drop no combate', () => {
 });
 
 describe('Despensa (+4 slots no estoque)', () => {
-  it('cada nível aumenta o estoque em 4 slots vazios, até o nível máximo', () => {
+  it('cada nível aumenta o estoque em 4 slots vazios, sem teto', () => {
     let s: GameState = { ...createInitialState(), resources: { gold: 10_000 } };
     const base = s.inventory.length;
     s.inventory = addItem(s.inventory, 'carne', 'comum', 3, SIMULATION.inventory).inventory;
-    for (let level = 1; level <= SIMULATION.upgrades.despensa.maxLevel; level++) {
+    for (let level = 1; level <= 5; level++) {
       const r = applyAction(s, { type: 'buyUpgrade', upgradeId: 'despensa' }, SIMULATION);
       if (!r.ok) throw new Error(r.error);
       s = r.state;
@@ -144,8 +150,6 @@ describe('Despensa (+4 slots no estoque)', () => {
       expect(selectInventory(s, SIMULATION).capacity).toBe(base + 4 * level);
     }
     expect(s.inventory[0]).toEqual({ itemId: 'carne', rarity: 'comum', quantity: 3 });
-    const max = applyAction(s, { type: 'buyUpgrade', upgradeId: 'despensa' }, SIMULATION);
-    expect(max.ok === false && max.error).toBe('max-level');
     // O estoque maior sobrevive a salvar e carregar.
     const loaded = deserialize(serialize(s, 1));
     expect(loaded.ok && loaded.save.state.inventory).toHaveLength(s.inventory.length);
@@ -274,7 +278,7 @@ describe('propriedades do item (B4)', () => {
     });
     const s = createInitialState(1);
     s.heroes.team = [makeHero(1, 'barbaro', 'comum', fixedRng(0.1), SIMULATION)];
-    s.inventory = addGear(s.inventory, 'espada', 'raro', 3, props).inventory;
+    s.inventory = addGear(s.inventory, 'espada', 'raro', 3, { props }).inventory;
     s.inventory = addGear(s.inventory, 'espada', 'comum', 1).inventory;
     const on = applyAction(s, { type: 'equipItem', heroId: 1, slotIndex: 0 }, SIMULATION);
     if (!on.ok) throw new Error(on.error);

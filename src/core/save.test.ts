@@ -496,12 +496,12 @@ describe('save antigo depois de um rebalanceamento', () => {
       ...s,
       menu: [null, null, entry],
       drinkMenu: [],
-      upgrades: { ...s.upgrades, muralhas: 99 },
+      upgrades: { ...s.upgrades, salao: 99 },
       meta: { ...s.meta, relics: { tomo_veterano: 99 } },
     });
     expect(loaded.menu).toEqual([null, { ...entry, prices: { comum: 12 } }]);
     expect(loaded.drinkMenu).toEqual(s.drinkMenu);
-    expect(loaded.upgrades.muralhas).toBe(SIMULATION.upgrades.muralhas.maxLevel);
+    expect(loaded.upgrades.salao).toBe(SIMULATION.upgrades.salao.maxLevel);
     expect(loaded.meta.relics).toEqual({ tomo_veterano: SIMULATION.relics.tomo_veterano.maxLevel });
   });
 });

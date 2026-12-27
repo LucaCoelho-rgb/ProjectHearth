@@ -8,9 +8,11 @@ interface Props {
   inventory: InventoryView;
   /** Sem `quantity`, descarta a pilha inteira. */
   onDiscard: (slotIndex: number, quantity?: number) => void;
+  /** Sobe 1 nível do equipamento do slot. */
+  onUpgradeGear: (slotIndex: number) => void;
 }
 
-export function InventoryPanel({ inventory, onDiscard }: Props) {
+export function InventoryPanel({ inventory, onDiscard, onUpgradeGear }: Props) {
   // Guarda o item, não só o slot: se outro item ocupar o lugar, a confirmação não vale para ele.
   const [confirm, setConfirm] = useState<string | null>(null);
   const full = inventory.used >= inventory.capacity;
@@ -56,6 +58,16 @@ export function InventoryPanel({ inventory, onDiscard }: Props) {
                         +{formatNumber(b.value)} {b.name}
                       </div>
                     ))}
+                    <button
+                      type="button"
+                      disabled={!slot.gear.canUpgrade}
+                      onClick={() => onUpgradeGear(slot.index)}
+                      title="Sobe 1 nível do item (só de Dia)"
+                      className="mt-1 rounded border border-neutral-500 px-1 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                      data-upgrade-gear={slot.index}
+                    >
+                      <Icon name="basicos/melhorar_item" size={12} /> Melhorar ({formatNumber(slot.gear.upgradeCost)}g)
+                    </button>
                   </div>
                 )}
               </div>

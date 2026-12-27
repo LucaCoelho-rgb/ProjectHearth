@@ -251,4 +251,5 @@ export type CombatTables = Pick<
   | 'talents'
   | 'gear'
   | 'gearRules'
+  | 'gearProperties'
 >;

@@ -7,6 +7,15 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.29] - 2026-12-27 — Nível de itens e melhorias
+Fase 3, Bloco 6, PR 7 do rebalanceamento (B7; entrevista com o Luca em 2026-12-27).
+- **Melhorar item:** de Dia, o botão "Melhorar" sobe 1 nível de um equipamento, no estoque ou vestido num herói, por 10g × raridade (Comum 1, Incomum 1,5, Raro 2, Épico 3) × 1,5^(nível − 1). Sem teto. Cada nível dá +10% no bônus do item, como já era.
+- **Propriedades sorteadas:** equipamentos que caem ganham 0/1/2/3 propriedades por raridade, sem repetir, do pool do slot: Arma ATQ, chance de crítico, dano de crítico ou velocidade; Armadura DEF ou HP; Acessório qualquer um. No nível 1: ATQ +1, DEF +1, HP +8, crítico +1%, dano de crítico +3%, velocidade +0,02, × raridade e +10% por nível do item. Inimigos não têm propriedades.
+- **Encantamentos:** itens épicos já sorteiam um encantamento padrão do slot quando houver algum na lista (fogo, queimadura, congelamento...); a lista começa vazia.
+- **Melhorias da taverna:** Muralhas, Reforço, Fogão e Despensa ficam sem teto; o Reforço passa a multiplicar o dano por 0,9 a cada nível e o Fogão o tempo de preparo por 0,85 (antes −10% e −15% somados). Cardápio, Linhas e Salão mantêm o teto. O custo de cada nível cresce ×1,5 (era ×1,6).
+- **Tela:** botão "Melhorar (Xg)" com ícone novo (`basicos/melhorar_item`) no estoque e nos equipamentos do herói; propriedades aparecem no texto do item; melhorias sem teto mostram só o nível.
+- Registra o merge do #59.
+
 ## [0.3.28] - 2026-12-27 — Reputação, demanda e preço calculado
 Fase 3, Bloco 6, PR 6 do rebalanceamento (B3; entrevista com o Luca em 2026-12-27).
 - **Reputação em níveis:** cada prato ou bebida vendido dá 1 ponto; cada golpe direto na taverna (inimigo sem herói de pé, ou sobrevivente no amanhecer) tira 2. Do nível L para o L+1 custa 5 × (L + 1) pontos, até o nível 10 (275 pontos); os pontos vão até 325, com 50 de folga no nível 10, e o nível cai se eles caírem abaixo do necessário. Zera a cada run.

@@ -4,6 +4,7 @@
  * raridade → nível, talentos, itens, relíquias e efeitos (Σ fixos e Σ%) → atributos (× em HP, ATQ e DEF)
  * → multiplicadores finais (fome).
  */
+import { equipmentCrit } from '../equipment';
 import { critStats } from '../combat';
 import { HERO_STAT_IDS, HERO_STAT_NAMES, type HeroStatId } from '../../data/heroes';
 import type { RarityId } from '../../data/rarities';
@@ -136,7 +137,7 @@ function sheet(hero: Hero, config: SimulationConfig): HeroSheetView {
     hungry: hero.hungry,
     hungryAttackPercent: config.heroes.hungryAttackPercent,
     crit: (({ critChance, critDamage }) => ({ chance: critChance, damage: critDamage }))(
-      critStats(breakdown.agility.final, config.combat.crit),
+      critStats(breakdown.agility.final, config.combat.crit, equipmentCrit(hero.equipment, config)),
     ),
     rows: HERO_STAT_IDS.map((stat) => ({
       stat,

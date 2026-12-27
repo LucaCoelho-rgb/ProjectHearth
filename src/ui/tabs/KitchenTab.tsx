@@ -44,6 +44,7 @@ export function KitchenTab({ snapshot, dispatch }: TabProps) {
       <InventoryPanel
         inventory={selectInventory(snapshot, config)}
         onDiscard={(slotIndex, quantity) => dispatch({ type: 'discardSlot', slotIndex, quantity })}
+        onUpgradeGear={(slotIndex) => dispatch({ type: 'upgradeGear', target: { slotIndex } })}
       />
     </>
   );

@@ -45,12 +45,12 @@ export function upgradeCost(def: UpgradeDef, level: number, config: TavernUpgrad
 
 /** Fração do dano que chega à taverna (Reforço). */
 export function tavernDamageFactor(levels: UpgradeLevels, tables: Pick<UpgradeTables, 'upgrades'>): number {
-  return Math.max(0, 1 - tables.upgrades.reforco.perLevel * levels.reforco);
+  return tables.upgrades.reforco.perLevel ** levels.reforco;
 }
 
 /** Multiplicador do tempo de preparo (Fogão). */
 export function kitchenTimeMultiplier(levels: UpgradeLevels, tables: Pick<UpgradeTables, 'upgrades'>): number {
-  return Math.max(0.1, 1 - tables.upgrades.fogao.perLevel * levels.fogao);
+  return tables.upgrades.fogao.perLevel ** levels.fogao;
 }
 
 /** Fator sobre vendas e chance de herói: 1 com a taverna inteira, 1 − maxPenalty em 0 HP. */
