@@ -6,11 +6,11 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.29",
-    "tag": "v0.3.29",
+    "current": "0.3.30",
+    "tag": "v0.3.30",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-30",
   "currentPhase": {
     "id": 3,
     "name": "Roguelike, Meta-Progressão e Offline",
@@ -388,8 +388,14 @@
     {
       "id": "phase3-block6-item-levels",
       "title": "Fase 3, Bloco 6: nível de itens e melhorias (B7): \"Melhorar\" de Dia sobe 1 nível do equipamento (estoque ou vestido) por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1); propriedades sorteadas por slot (arma ATQ/crítico/dano crítico/velocidade, armadura DEF/HP, acessório qualquer; 0/1/2/3 por raridade, sem repetir) que escalam com raridade e +10% por nível; espaço para encantamentos do slot nos épicos; inimigos sem propriedades; Muralhas, Reforço (×0,9/nível), Fogão (×0,85/nível) e Despensa sem teto; custo das melhorias ×1,5 por nível; ícone novo (v0.3.29)",
-      "status": "in_review",
+      "status": "done",
       "pr": 60
+    },
+    {
+      "id": "phase3-block6-final-check",
+      "title": "Fase 3, Bloco 6: conferência final do rebalanceamento com o bot: Muralhas e Reforço voltam ao teto 5 (Fogão e Despensa seguem sem teto) e a escala dos inimigos sobe 18% por noite depois da 45 (era 12%); sem relíquias os otimizados ficam em 57/58 noites e, com tudo no máximo, 30%/25% chegam à noite 100 (v0.3.30)",
+      "status": "in_review",
+      "pr": 61
     }
   ],
   "pullRequests": [
@@ -750,8 +756,14 @@
     {
       "number": 60,
       "title": "v0.3.29: nível de itens e melhorias",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/60"
+    },
+    {
+      "number": 61,
+      "title": "v0.3.30: conferência final do rebalanceamento",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/61"
     }
   ],
   "decisions": [
@@ -1162,6 +1174,10 @@
     {
       "id": "block6-item-levels",
       "decision": "Luca em 2026-12-27 (entrevista do PR 7, I1–I7): botão Melhorar de Dia, +1 nível por 10g × raridade (1/1,5/2/3) × 1,5^(nível − 1), no estoque ou no item vestido; propriedades por slot (arma ATQ/chance de crítico/dano de crítico/velocidade; armadura DEF/HP; acessório qualquer), sem repetir, com espaço para encantamentos padrão por slot em itens épicos (fogo, queimadura, congelamento; lista vazia por ora); valores no nível 1 ATQ +0,25, DEF +0,25, HP +2, crítico +0,25%, dano crítico +0,75%, velocidade +0,005 (um quarto da proposta, escolhido depois do bot), × raridade e +10% por nível do item; inimigos sem propriedades; Muralhas, Reforço, Fogão e Despensa sem teto (Reforço ×0,9 e Fogão ×0,85 por nível); Cardápio, Linhas e Salão com teto; custo das melhorias ×1,5 por nível (era 1,6)."
+    },
+    {
+      "id": "block6-final-check",
+      "decision": "Luca em 2026-12-30, depois do bot (playtests/testes-locais-reliquias.md): Muralhas e Reforço voltam ao teto 5, porque a taverna sem teto segurava o topo; Fogão e Despensa seguem sem teto; escala dos inimigos +18% por noite depois da noite 45 (era 12%). Metas batidas: sem relíquias quem joga bem cai entre as noites 40 e 60 (otimizados 57/58); com tudo no máximo ~1 em 3 chega à 100 (30%/25%)."
     }
   ],
   "outOfScopePhase1": [

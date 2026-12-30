@@ -7,6 +7,13 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.30] - 2026-12-30 — Conferência final do rebalanceamento
+Fase 3, Bloco 6, fecha o rebalanceamento (Luca escolheu depois dos testes do bot; tabela em playtests/testes-locais-reliquias.md).
+- **Muralhas e Reforço** voltam a ter teto de 5 níveis: com eles sem teto, a taverna quase não caía e quase toda run com relíquias no máximo chegava à noite 100. Fogão e Despensa continuam sem teto.
+- **Curva da noite:** depois da noite 45, os inimigos ganham +18% de HP e ATQ por noite (era +12%).
+- **Resultado no bot:** sem relíquias, os otimizados ficam em 57/58 noites (meta 40–60); com tudo no máximo, 30%/25% das runs chegam à noite 100 (meta ~1 em 3).
+- Registra o merge do #60.
+
 ## [0.3.29] - 2026-12-27 — Nível de itens e melhorias
 Fase 3, Bloco 6, PR 7 do rebalanceamento (B7; entrevista com o Luca em 2026-12-27).
 - **Melhorar item:** de Dia, o botão "Melhorar" sobe 1 nível de um equipamento, no estoque ou vestido num herói, por 10g × raridade (Comum 1, Incomum 1,5, Raro 2, Épico 3) × 1,5^(nível − 1). Sem teto. Cada nível dá +10% no bônus do item, como já era.

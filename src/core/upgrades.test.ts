@@ -13,14 +13,14 @@ const rich = (gold = 1000): GameState => ({ ...createInitialState(3), resources:
 const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => applyAction(s, a, SIMULATION);
 
 describe('upgrades', () => {
-  it('custo = base × 1,5^nível; null no máximo; Muralhas, Reforço, Fogão e Despensa sem teto', () => {
-    const def = SIMULATION.upgrades.muralhas;
+  it('custo = base × 1,5^nível; null no máximo; Muralhas e Reforço até 5, Fogão e Despensa sem teto', () => {
+    const def = SIMULATION.upgrades.despensa;
     expect([0, 1, 2, 30].map((l) => upgradeCost(def, l, SIMULATION.tavern))).toEqual([40, 60, 90, 7670042]);
     const cardapio = SIMULATION.upgrades.cardapio;
     expect(upgradeCost(cardapio, cardapio.maxLevel, SIMULATION.tavern)).toBeNull();
     expect(
       (['muralhas', 'reforco', 'fogao', 'despensa'] as const).map((id) => SIMULATION.upgrades[id].maxLevel),
-    ).toEqual([Infinity, Infinity, Infinity, Infinity]);
+    ).toEqual([5, 5, Infinity, Infinity]);
   });
 
   it('Muralhas: +100 HP máximo e cura 100; só de Dia; Cardápio para no nível máximo', () => {
