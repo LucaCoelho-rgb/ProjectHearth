@@ -118,13 +118,13 @@ describe('ferramentas de teste (debug)', () => {
   it('Balcão: cada classe mostra os pratos de que gosta (conhecido? no cardápio?)', () => {
     const s = createInitialState(); // só o Bife (terroso) conhecido
     const odds = selectHeroes(s, SIMULATION).classOdds;
-    const druida = odds.find((o) => o.className === 'Druída')!;
+    const druida = odds.find((o) => o.className === 'Druida')!;
     expect(druida.likedDishes).toEqual([{ name: 'Bife Temperado', known: true, onMenu: false }]);
     const withMenu = {
       ...s,
       menu: s.menu.map((e, i) => (i === 0 ? { recipeId: 'bife_temperado' as const, prices: {} } : e)),
     };
-    const after = selectHeroes(withMenu, SIMULATION).classOdds.find((o) => o.className === 'Druída')!;
+    const after = selectHeroes(withMenu, SIMULATION).classOdds.find((o) => o.className === 'Druida')!;
     expect(after.likedDishes[0]!.onMenu).toBe(true);
     const sacerdote = odds.find((o) => o.className === 'Sacerdote')!;
     expect(sacerdote.likedDishes.every((d) => !d.known)).toBe(true);

@@ -138,7 +138,7 @@ describe('quem aparece', () => {
     ).toBe(0);
   });
 
-  it('a primeira chance da partida traz o Druída comum garantido, que espera até a noite', () => {
+  it('a primeira chance da partida traz o Druida comum garantido, que espera até a noite', () => {
     const r = rollHeroArrival(createHeroes(HEROES), [], [null, null], 45, SIMULATION, fixedRng(0.99));
     expect(r.guaranteedDone).toBe(true);
     expect(r.visitors).toHaveLength(1);
@@ -147,6 +147,28 @@ describe('quem aparece', () => {
       timeLeft: 45,
       hero: { classId: 'druida', rarity: 'comum' },
     });
+  });
+
+  it('nome sorteado só entre os livres na equipe e nos visitantes; com todos em uso, repete', () => {
+    const all = SIMULATION.heroNames.f;
+    const named = (name: string, i: number) => ({ ...makeHero(i, 'barbaro', 'comum', fixedRng(0), SIMULATION), name });
+    const arrive = (team: string[], visitors: string[]) => {
+      const base: HeroesState = { ...createHeroes(HEROES), guaranteedDone: true, team: team.map(named) };
+      const guests = visitors.map((n, i) => ({
+        hero: named(n, 50 + i),
+        status: 'waiting' as const,
+        timeLeft: 9,
+        price: 0,
+        dishId: null,
+        ticket: 0,
+        overnight: false,
+      }));
+      const r = rollHeroArrival({ ...base, visitors: guests }, [], [], 40, SIMULATION, fixedRng(0.1, 0, 0, 0.7, 0));
+      return r.visitors.at(-1)!.hero.name;
+    };
+    expect(arrive([], [])).toBe(all[0]);
+    expect(arrive([all[0]!], [all[1]!])).toBe(all[2]);
+    expect(arrive([...all], [])).toBe(all[0]);
   });
 
   it('depois, 50% de chance; classe e raridade sorteadas', () => {
@@ -293,7 +315,7 @@ describe('recrutamento', () => {
     s = act(s, { type: 'moveHero', heroId: 3, direction: -1 });
     s = act(s, { type: 'moveHero', heroId: 3, direction: -1 });
     expect(s.heroes.team.map((h) => h.id)).toEqual([3, 1, 2]);
-    expect(tank(s)).toBe(3); // Druída na frente do Paladino
+    expect(tank(s)).toBe(3); // Druida na frente do Paladino
     const view = selectHeroes(s, SIMULATION).team;
     expect(view[0]).toMatchObject({ canMoveUp: false, canMoveDown: true });
     expect(view[2]).toMatchObject({ canMoveUp: true, canMoveDown: false });

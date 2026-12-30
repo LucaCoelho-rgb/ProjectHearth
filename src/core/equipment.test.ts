@@ -247,8 +247,16 @@ describe('equipar heróis', () => {
     };
     const refused = applyAction(full, { type: 'dismissHero', heroId: 1 }, SIMULATION);
     expect(refused).toEqual({ ok: false, error: 'inventory-full', state: full });
-    expect(selectHeroes(full, SIMULATION).team[0]!.canDismiss).toBe(false);
-    expect(selectHeroes(r.state, SIMULATION).team[0]!.canDismiss).toBe(true);
+    expect(selectHeroes(full, SIMULATION).team[0]!.dismissBlocker).toBe('space');
+    expect(selectHeroes(r.state, SIMULATION).team[0]!.dismissBlocker).toBeNull();
+  });
+
+  it('dispensar só de Dia, como tirar os itens', () => {
+    const s = withHeroAndGear();
+    const night: GameState = { ...s, clock: { ...s.clock, phase: 'night' } };
+    const refused = applyAction(night, { type: 'dismissHero', heroId: 1 }, SIMULATION);
+    expect(refused).toEqual({ ok: false, error: 'not-day', state: night });
+    expect(selectHeroes(night, SIMULATION).team[0]!.dismissBlocker).toBe('night');
   });
 
   it('o painel mostra os slots e os itens do estoque que servem em cada um', () => {

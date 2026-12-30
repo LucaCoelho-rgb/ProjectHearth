@@ -61,7 +61,7 @@ function brutalStrike(ctx: Ctx, u: Combatant, target: Combatant, special: Specia
   }
 }
 
-/** Druída troca de forma sozinho antes de agir (ver `druidForm`). */
+/** Druida troca de forma sozinho antes de agir (ver `druidForm`). */
 function updateDruidForm(ctx: Ctx, u: Combatant) {
   const form = druidForm(u, ctx.c.heroes, ctx.tables);
   if (form === u.form) return;
@@ -69,7 +69,7 @@ function updateDruidForm(ctx: Ctx, u: Combatant) {
   log(ctx, { kind: 'form', actor: u.name, ability: form === 'urso' ? 'Urso' : 'Tigre' });
 }
 
-/** Regeneração (Druída Urso): renova a duração, sem acumular. */
+/** Regeneração (Druida Urso): renova a duração, sem acumular. */
 function regenerate(ctx: Ctx, u: Combatant, special: SpecialOf<'forma'>): boolean {
   const { name, perSecond: fraction, seconds } = special.bear;
   const perSecond = u.maxHp * fraction * roll(ctx);
@@ -78,7 +78,7 @@ function regenerate(ctx: Ctx, u: Combatant, special: SpecialOf<'forma'>): boolea
   return true;
 }
 
-/** Garras (Druída Tigre): ataque que deixa sangramento; soma com o que ainda falta sangrar. */
+/** Garras (Druida Tigre): ataque que deixa sangramento; soma com o que ainda falta sangrar. */
 function claws(ctx: Ctx, u: Combatant, target: Combatant, special: SpecialOf<'forma'>): boolean {
   const { name, bleed, seconds } = special.tiger;
   const dmg = hitEnemy(ctx, u, target, effectiveStats(u, ctx.tables).attack, name);

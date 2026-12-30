@@ -27,7 +27,7 @@ export function InventoryPanel({ inventory, onDiscard, onUpgradeGear }: Props) {
           {inventory.itemsLost > 0 && <> · {inventory.itemsLost} perdidos</>}
         </span>
       </div>
-      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2">
         {inventory.slots.map((slot, i) => {
           if (!slot)
             return <li key={i} data-slot={i} className="min-h-20 rounded border border-dashed border-neutral-300" />;

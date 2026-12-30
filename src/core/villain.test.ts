@@ -204,6 +204,21 @@ describe('inimigos novos', () => {
     expect(killed.defense.combat!.heroes[0]!.weaken).toEqual({ reduction: 0.15, left: 5 });
   });
 
+  it('a perda de ATQ mais forte vale: Lamento não apaga Definhar, mas Definhar substitui Lamento', () => {
+    const under = (weaken: Combatant['weaken'], foe: Combatant, hero: Partial<Combatant> = {}) => {
+      const s = heroes(fight(['barbaro'], [foe]), () => ({ weaken, ...hero }));
+      return resolveCombatEvent(s, SIMULATION, fixedRng(0.9)).defense.combat!.heroes[0]!.weaken;
+    };
+    const definhar = { reduction: 0.2, left: 3 };
+    const espectro = enemy('espectro', { hp: 1 });
+    const strike = { bar: 1, attack: 999 };
+    expect(under(definhar, espectro, strike)).toEqual(definhar);
+    // A mesma maldição de novo renova o prazo.
+    expect(under({ reduction: 0.15, left: 1 }, espectro, strike)).toEqual({ reduction: 0.15, left: 5 });
+    const lich = enemy('lich', { bar: 1, charge: 3 });
+    expect(under({ reduction: 0.15, left: 5 }, lich)).toEqual({ reduction: 0.2, left: 6 });
+  });
+
   it('Aura de Terror: os outros inimigos têm +15% de DEF enquanto o Cavaleiro vive', () => {
     const sk = enemy('esqueleto', { uid: 1, defense: 20, hp: 500, maxHp: 500, talents: [] });
     const run = (withKnight: boolean) => {

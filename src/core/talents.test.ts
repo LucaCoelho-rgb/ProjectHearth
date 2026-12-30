@@ -64,12 +64,12 @@ describe('talentos na tela e na escolha do tank', () => {
     return s;
   };
 
-  it('Druída com Espírito do Tigre não ocupa a vaga de tank do Paladino', () => {
+  it('Druida com Espírito do Tigre não ocupa a vaga de tank do Paladino', () => {
     const s = team(hero('druida', 15, ['espirito_do_tigre']), hero('paladino'));
     const c = startCombat(s, SIMULATION).defense.combat!;
     expect(c.heroes.map((h) => isTaunting(h, c.heroes, SIMULATION))).toEqual([false, true]);
     expect(selectHeroes(s, SIMULATION).team.map((h) => h.isMainTank)).toEqual([false, true]);
-    // Sem o talento, o Druída acima continua sendo o tank.
+    // Sem o talento, o Druida acima continua sendo o tank.
     const normal = team(hero('druida'), hero('paladino'));
     expect(selectHeroes(normal, SIMULATION).team.map((h) => h.isMainTank)).toEqual([true, false]);
   });

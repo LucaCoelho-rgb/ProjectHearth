@@ -33,20 +33,28 @@ export function classWeights(tags: ReadonlySet<TagId>, tables: Pick<HeroTables, 
   }));
 }
 
-/** Cria um herói novo (classe e raridade dadas), com Potencial neutro. */
+/** Nomes em uso na equipe e entre os visitantes. */
+export function namesInUse({ team, visitors }: Pick<HeroesState, 'team' | 'visitors'>): Set<string> {
+  return new Set([...team, ...visitors.map((v) => v.hero)].map((h) => h.name));
+}
+
+/** Cria um herói novo (classe e raridade dadas), com Potencial neutro e um nome que não esteja em `taken`. */
 export function makeHero(
   id: number,
   classId: HeroClassId,
   rarity: RarityId,
   rng: Rng,
   tables: Pick<HeroTables, 'heroNames' | 'statRules'>,
+  taken?: ReadonlySet<string>,
 ): Hero {
   const gender: Gender = rng() < 0.5 ? 'm' : 'f';
+  const names = tables.heroNames[gender];
+  const free = names.filter((n) => !taken?.has(n));
   return {
     id,
     classId,
     gender,
-    name: pickUniform(rng, tables.heroNames[gender]),
+    name: pickUniform(rng, free.length > 0 ? free : names),
     rarity,
     potential: neutralPotential(tables.statRules),
     level: 1,
@@ -66,8 +74,9 @@ export function makeRecruitableHero(
   rarity: RarityId,
   rng: Rng,
   tables: Pick<HeroTables, 'heroNames' | 'statRules' | 'potential'>,
+  taken?: ReadonlySet<string>,
 ): Hero {
-  const hero = makeHero(id, classId, rarity, rng, tables);
+  const hero = makeHero(id, classId, rarity, rng, tables, taken);
   return { ...hero, potential: rollPotential(rng, tables.statRules, tables.potential) };
 }
 
@@ -86,8 +95,9 @@ export function rollHeroArrival(
 ): HeroesState {
   const cfg = tables.heroes;
   const next = { ...heroes, nextHeroIn: cfg.arrivalSeconds };
+  const taken = namesInUse(heroes);
   if (!heroes.guaranteedDone) {
-    const hero = makeRecruitableHero(heroes.nextId, cfg.guaranteed.classId, cfg.guaranteed.rarity, rng, tables);
+    const hero = makeRecruitableHero(heroes.nextId, cfg.guaranteed.classId, cfg.guaranteed.rarity, rng, tables, taken);
     return {
       ...next,
       nextId: heroes.nextId + 1,
@@ -104,7 +114,7 @@ export function rollHeroArrival(
     rng,
     RARITY_IDS.map((r) => ({ value: r, weight: tables.rarities[r].dropWeight })),
   );
-  const hero = makeRecruitableHero(heroes.nextId, classId, rarity, rng, tables);
+  const hero = makeRecruitableHero(heroes.nextId, classId, rarity, rng, tables, taken);
   return {
     ...next,
     nextId: heroes.nextId + 1,

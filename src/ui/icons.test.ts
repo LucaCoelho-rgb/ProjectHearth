@@ -53,7 +53,7 @@ describe('ícones embutidos', () => {
       ...ENEMY_IDS.map((id) => icon.enemy(id)),
       ...ENEMY_IDS.flatMap((id) => (ENEMIES[id].special ? [icon.special(ENEMIES[id].special.id)] : [])),
       ...HERO_CLASS_IDS.map((id) => icon.heroClass(id)),
-      // A Druída usa Regeneração (Urso) ou Garras (Tigre) no lugar de "forma" (ver selectors/defense.ts).
+      // A Druida usa Regeneração (Urso) ou Garras (Tigre) no lugar de "forma" (ver selectors/defense.ts).
       ...HERO_CLASS_IDS.map((id) => HERO_CLASSES[id].special.id)
         .filter((id) => id !== 'forma')
         .map((id) => icon.special(id)),

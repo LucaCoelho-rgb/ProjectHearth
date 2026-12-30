@@ -16,7 +16,7 @@ interface Props<T extends string> {
 /** Barra de abas (Taverna, Cozinha, Balcão, Melhorias). */
 export function TabBar<T extends string>({ tabs, active, onSelect }: Props<T>) {
   return (
-    <nav role="tablist" className="flex gap-1 border-b-2 border-neutral-400">
+    <nav role="tablist" className="flex flex-wrap gap-1 border-b-2 border-neutral-400">
       {tabs.map((tab) => {
         const selected = tab.id === active;
         return (

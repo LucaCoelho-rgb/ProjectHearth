@@ -10,7 +10,7 @@ import { tavernDamageFactor } from '../upgrades';
 import { critFactor, log, roll, type Ctx } from './context';
 import type { Combatant } from './types';
 import type { EnemyId } from '../../data/enemies';
-import { alive, bonusesOf, effectiveStats, makeEnemy, mitigate } from './units';
+import { alive, applyWeaken, bonusesOf, effectiveStats, makeEnemy, mitigate } from './units';
 import { auraBonus, pierceOf, villainEffect } from './villain';
 import { enemyRarity } from './wave';
 
@@ -159,7 +159,7 @@ export function hitEnemy(ctx: Ctx, attacker: Combatant, target: Combatant, attac
       const hurt = mostHurt(ctx);
       if (hurt) healHero(hurt, dmg * b.drain);
     }
-    if (b.weaken && alive(target)) target.weaken = { reduction: b.weaken.reduction, left: b.weaken.seconds };
+    if (b.weaken && alive(target)) applyWeaken(target, b.weaken);
   }
   if (!alive(target)) killEnemy(ctx, target, 'down');
   return dmg;
@@ -190,7 +190,7 @@ function onEnemyDeath(ctx: Ctx, target: Combatant) {
   const curse = villainEffect(target, 'deathCurse', ctx.tables);
   if (curse) {
     const { reduction, seconds } = curse.effect;
-    for (const h of ctx.c.heroes) if (alive(h)) h.weaken = { reduction, left: seconds };
+    for (const h of ctx.c.heroes) if (alive(h)) applyWeaken(h, curse.effect);
     log(ctx, { kind: 'curse', actor: target.name, amount: Math.round(reduction * 100), ability: curse.name, seconds });
   }
   const spawn = target.enemyId === null ? undefined : ctx.tables.enemies[target.enemyId].onDeathSummon;

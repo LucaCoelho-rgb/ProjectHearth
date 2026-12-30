@@ -5,13 +5,13 @@
 import { HERO_STAT_IDS } from '../../data/heroes';
 import { RECIPES, type RecipeId } from '../../data/recipes';
 import { rollWave } from '../combat/wave';
-import { makeHero } from '../heroes';
+import { makeHero, namesInUse } from '../heroes';
 import { addGear } from '../inventory';
 import { createSeededRng } from '../rng';
 import type { ActionHandlers } from './types';
 
 export const debugActions = {
-  /** Soma ouro (também conta no ouro total da partida). */
+  /** Soma ouro (não conta no ouro total da partida). */
   debugAddGold: (state, action) => {
     const amount = Math.max(0, Math.floor(action.amount));
     return {
@@ -75,7 +75,7 @@ export const debugActions = {
       ]),
     );
     const hero = {
-      ...makeHero(state.heroes.nextId, action.classId, action.rarity, rng.next, config),
+      ...makeHero(state.heroes.nextId, action.classId, action.rarity, rng.next, config, namesInUse(state.heroes)),
       potential,
       mealCredit: true,
     };

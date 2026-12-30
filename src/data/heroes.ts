@@ -98,7 +98,7 @@ export interface HeroClassDef {
  * - escudo: escudo em todos os heróis de pé, igual a `power` × HP máximo de quem usa.
  * - cura: revive um aliado caído com `revive` do HP máximo; senão cura `power` do HP máximo
  *   de quem estiver abaixo de `below` da vida. Sem ninguém para cuidar, ataca e guarda a carga.
- * - forma: Druída troca sozinho entre Urso e Tigre a cada ação. A habilidade (a cada
+ * - forma: Druida troca sozinho entre Urso e Tigre a cada ação. A habilidade (a cada
  *   `every` ações) depende da forma: Urso = Regeneração (`bear.perSecond` do HP máximo por
  *   segundo durante `bear.seconds`, renova sem acumular); Tigre = Garras (ataque que deixa
  *   sangramento de `tiger.bleed` × dano ao longo de `tiger.seconds`, soma com o restante).
@@ -129,7 +129,7 @@ export const HERO_CLASSES: Record<HeroClassId, HeroClassDef> = {
   druida: {
     id: 'druida',
     tags: ['selvagem'],
-    names: { m: 'Druída', f: 'Druída' },
+    names: { m: 'Druida', f: 'Druida' },
     roleText: 'Urso (tanque) / Tigre (dano)',
     likes: ['terroso'],
     base: { hp: 125, attack: 14.29, defense: 9.22, speed: 1, strength: 70, constitution: 80, agility: 40 },

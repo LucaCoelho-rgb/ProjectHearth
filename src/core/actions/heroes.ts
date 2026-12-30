@@ -34,6 +34,7 @@ export const heroActions = {
   dismissHero: (state, action) => {
     const hero = state.heroes.team.find((h) => h.id === action.heroId);
     if (!hero) return { ok: false, error: 'unknown-hero', state };
+    if (state.clock.phase !== 'day') return { ok: false, error: 'not-day', state };
     // Os itens equipados voltam para o estoque; sem espaço para todos, o herói não é dispensado.
     let inventory = state.inventory;
     for (const slot of GEAR_SLOT_IDS) {

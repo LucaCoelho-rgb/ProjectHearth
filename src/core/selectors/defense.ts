@@ -22,7 +22,7 @@ export interface CombatantView {
   /** Barra de ação de 0 a 1. */
   bar: number;
   alive: boolean;
-  /** Forma do Druída ("Urso"/"Tigre"). */
+  /** Forma do Druida ("Urso"/"Tigre"). */
   form: string | null;
   attack: number;
   /** Faixa de dano de um golpe normal (ATQ ±15%), arredondada. */
@@ -36,7 +36,7 @@ export interface CombatantView {
   potential: number | null;
   /** Itens que o inimigo veste (0 a 3); o registro mostra só o ícone. */
   gear: number;
-  /** Forma do Druída por id ("urso"/"tigre"). */
+  /** Forma do Druida por id ("urso"/"tigre"). */
   formId: 'urso' | 'tigre' | null;
   /** Segundos restantes de Regeneração (null sem efeito). */
   regenSeconds: number | null;
@@ -186,14 +186,17 @@ export function selectDefense(state: GameSnapshot, config: SimulationConfig): De
   const c = d.combat;
   const r = d.lastReport;
   const isDay = state.clock.phase === 'day';
+  const tavernHp = Math.ceil(d.tavernHp - 1e-9);
   return {
-    tavernHp: Math.ceil(d.tavernHp - 1e-9),
+    tavernHp,
     tavernMaxHp: d.tavernMaxHp,
+    // O HP oferecido parte do HP já arredondado, para nunca prometer mais do que a barra mostra que falta.
     repair: config.tavern.repair.steps.map((fraction) => {
       const amount = repairAmount(d, fraction);
       const cost = repairCost(d, amount, config.tavern);
-      const blocker = !(amount > 1e-9) ? 'full' : !isDay ? 'night' : state.resources.gold < cost ? 'gold' : null;
-      return { fraction, amount: Math.ceil(amount - 1e-9), cost, canRepair: blocker === null, blocker };
+      const shown = Math.min(Math.ceil(amount - 1e-9), d.tavernMaxHp - tavernHp);
+      const blocker = !(shown > 0) ? 'full' : !isDay ? 'night' : state.resources.gold < cost ? 'gold' : null;
+      return { fraction, amount: shown, cost, canRepair: blocker === null, blocker };
     }),
     penalty: 1 - damagePenalty(d, config.tavern),
     damageReduction: 1 - tavernDamageFactor(state.upgrades, config),
