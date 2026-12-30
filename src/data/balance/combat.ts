@@ -33,9 +33,10 @@ export const COMBAT: CombatConfig = {
     negativeFadeStart: 40,
     negativeFadeEnd: 80,
   },
-  // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24); 7% até a noite 45 e 12% depois (B2, Luca em 2026-12-26).
+  // 8% até a v0.3.14; 10% no Bloco 5 (Luca, 2026-12-24); 7% até a noite 45 e 12% depois (B2, Luca em 2026-12-26);
+  // 18% depois da 45 na conferência final (Luca, 2026-12-30).
   scalingPerNight: 0.07,
-  lateScaling: { fromNight: 45, perNight: 0.12 },
+  lateScaling: { fromNight: 45, perNight: 0.18 },
   // Mesma noite que libera a última receita (recipeUnlocks). Antes: chefe nas noites 5, 10, 15.
   // Talentos de vilão: 1º, 2º e 3º talento nessas noites; chefes contam aparições desde bossFromNight.
   villainTalents: { nights: [15, 30, 45], bossFromNight: 15 },

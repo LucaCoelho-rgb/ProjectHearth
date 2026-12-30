@@ -119,8 +119,8 @@ describe('ondas', () => {
   it('escala da noite: 7% por noite até a 45 e 12% depois', () => {
     expect(nightScale(1, C)).toBe(0);
     expect(nightScale(45, C)).toBeCloseTo(0.07 * 44);
-    expect(nightScale(46, C)).toBeCloseTo(0.07 * 44 + 0.12);
-    expect(nightScale(100, C)).toBeCloseTo(0.07 * 44 + 0.12 * 55);
+    expect(nightScale(46, C)).toBeCloseTo(0.07 * 44 + 0.18);
+    expect(nightScale(100, C)).toBeCloseTo(0.07 * 44 + 0.18 * 55);
   });
 
   it('chefe na noite da última receita e depois a cada bossEvery noites', () => {
@@ -279,7 +279,7 @@ describe('equipamento dos inimigos', () => {
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
     // ATQ 5 × a escala da noite 50 (7% × 44 + 12% × 5); a Espada +5 (nível 16) soma depois.
-    expect(e.attack).toBe(Math.round(5 * (1 + 0.07 * 44 + 0.12 * 5)) + 5);
+    expect(e.attack).toBe(Math.round(5 * (1 + 0.07 * 44 + 0.18 * 5)) + 5);
     // Armadura +25 e Amuleto +12,5 de Constituição (nível 16): 100 → 138 (arredonda), HP × 1,38.
     expect(e.maxHp / plain.hp).toBeCloseTo(1.38, 1);
     const summon = makeEnemy(2, w, 50, true, cfg, fixedRng(...neutral, 0, 0, 0));
