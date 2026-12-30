@@ -116,7 +116,7 @@ describe('ondas', () => {
     expect(cost).toBe(Math.floor((C.waveBudget.base + C.waveBudget.perNight * after) * 0.75));
   });
 
-  it('escala da noite: 7% por noite até a 45 e 12% depois', () => {
+  it('escala da noite: 7% por noite até a 45 e 18% depois', () => {
     expect(nightScale(1, C)).toBe(0);
     expect(nightScale(45, C)).toBeCloseTo(0.07 * 44);
     expect(nightScale(46, C)).toBeCloseTo(0.07 * 44 + 0.18);
@@ -278,7 +278,7 @@ describe('equipamento dos inimigos', () => {
     const e = makeEnemy(1, w, 50, false, cfg, rng);
     const plain = enemyStats('esqueleto', 'comum', 50, SIMULATION);
     expect(e.gear).toBe(3);
-    // ATQ 5 × a escala da noite 50 (7% × 44 + 12% × 5); a Espada +5 (nível 16) soma depois.
+    // ATQ 5 × a escala da noite 50 (7% × 44 + 18% × 5); a Espada +5 (nível 16) soma depois.
     expect(e.attack).toBe(Math.round(5 * (1 + 0.07 * 44 + 0.18 * 5)) + 5);
     // Armadura +25 e Amuleto +12,5 de Constituição (nível 16): 100 → 138 (arredonda), HP × 1,38.
     expect(e.maxHp / plain.hp).toBeCloseTo(1.38, 1);
