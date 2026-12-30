@@ -36,8 +36,8 @@ export interface TeamHeroView extends HeroCardView {
   talentPoints: number;
   /** Itens equipados (0–3). */
   equippedCount: number;
-  /** Pode ser dispensado: o estoque tem espaço para os itens equipados. */
-  canDismiss: boolean;
+  /** O que impede a dispensa: é Noite, ou o estoque não tem espaço para os itens equipados. */
+  dismissBlocker: 'night' | 'space' | null;
   hungry: boolean;
   /** Recém-recrutado: a 1ª noite já está paga pela refeição da visita. */
   mealCredit: boolean;
@@ -50,7 +50,7 @@ export interface TeamHeroView extends HeroCardView {
   /** Dá para subir/descer o herói na ordem agora (só de Dia). */
   canMoveUp: boolean;
   canMoveDown: boolean;
-  /** É o tank principal da próxima noite (1º Paladino ou Druída de pé na ordem). */
+  /** É o tank principal da próxima noite (1º Paladino ou Druida de pé na ordem). */
   isMainTank: boolean;
 }
 
@@ -77,6 +77,7 @@ export interface LikedDishView {
 }
 
 export interface HeroesView {
+  isDay: boolean;
   team: TeamHeroView[];
   teamLimit: number;
   /** Quanto a fome tira do ataque final (−0,5 = metade). */
@@ -138,7 +139,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
         ...heroCard(h, config),
         talentPoints: talentPointsFree(h, config.talents),
         equippedCount,
-        canDismiss: equippedCount <= freeSlots,
+        dismissBlocker: !day ? 'night' : equippedCount > freeSlots ? 'space' : null,
         hungry: h.hungry,
         mealCredit: h.mealCredit,
         goldUpkeep: config.heroRarities[h.rarity].goldUpkeep,
@@ -150,6 +151,7 @@ export function selectHeroes(state: GameSnapshot, config: SimulationConfig): Her
         isMainTank: h.id === tankId,
       };
     }),
+    isDay: day,
     teamLimit: config.heroes.teamLimit,
     hungryAttackPercent: config.heroes.hungryAttackPercent,
     visitors: visitors.map((v) => {

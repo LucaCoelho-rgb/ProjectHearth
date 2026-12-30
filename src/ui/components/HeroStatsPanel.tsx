@@ -92,7 +92,7 @@ export function HeroStatsPanel({ sheet, onClose }: Props) {
           <Icon name={icon.heroClass(sheet.classId)} size={20} className={RARITY_TEXT[sheet.rarity]} />{' '}
           <b>{sheet.name}</b> · {sheet.className}{' '}
           <span className={RARITY_TEXT[sheet.rarity]}>({sheet.rarityName})</span>
-          <span className="ml-2 text-sm whitespace-nowrap">
+          <span className="ml-2 text-sm sm:whitespace-nowrap">
             <Icon name="status/nivel" size={12} /> Nv. {sheet.level} · <Icon name="status/potencial" size={12} />{' '}
             Potencial {sheet.potentialScore}%
           </span>

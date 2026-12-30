@@ -18,6 +18,11 @@ interface Props {
   onEquip: (heroId: number) => void;
 }
 
+const DISMISS_BLOCKERS = {
+  night: { label: 'Dispensar (só de Dia)', title: 'À Noite, o herói fica na equipe até o amanhecer' },
+  space: { label: 'Dispensar (sem espaço)', title: 'Libere espaço no estoque para os itens equipados' },
+} as const;
+
 export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTalents, onEquip }: Props) {
   const [confirm, setConfirm] = useState<number | null>(null);
   return (
@@ -39,7 +44,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
       )}
       {heroes.team.length > 1 && (
         <p className="mb-2 text-xs opacity-70">
-          A ordem define o tank: o 1º Paladino ou Druída de pé atrai os ataques (menos o Druída com Espírito do Tigre).
+          A ordem define o tank: o 1º Paladino ou Druida de pé atrai os ataques (menos o Druida com Espírito do Tigre).
           Sem tank, os inimigos batem em quem está mais acima. Reordene de Dia com ↑ e ↓.
         </p>
       )}
@@ -84,7 +89,7 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                       {formatNumber(h.xp)}/{formatNumber(h.xpToNext)} XP
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between gap-2">
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
                     <span>
                       {h.dead ? (
                         <b className="text-red-700">Caído em combate: não luta até ser revivido</b>
@@ -94,6 +99,8 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                         </b>
                       ) : h.mealCredit ? (
                         'Comeu na visita: a 1ª noite já está paga'
+                      ) : heroes.isDay ? (
+                        'Precisa de 1 prato à noite'
                       ) : (
                         'Alimentado'
                       )}
@@ -140,13 +147,17 @@ export function TeamPanel({ heroes, onDismiss, onRevive, onMove, onInspect, onTa
                     )}
                     <button
                       type="button"
-                      disabled={!h.canDismiss}
-                      title={h.canDismiss ? undefined : 'Libere espaço no estoque para os itens equipados'}
+                      disabled={h.dismissBlocker !== null}
+                      title={h.dismissBlocker ? DISMISS_BLOCKERS[h.dismissBlocker].title : undefined}
                       onClick={() => (confirm === h.id ? (onDismiss(h.id), setConfirm(null)) : setConfirm(h.id))}
                       onBlur={() => setConfirm(null)}
                       className="rounded border border-red-500 px-2 py-0.5 text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      {!h.canDismiss ? 'Dispensar (sem espaço)' : confirm === h.id ? 'Confirmar?' : 'Dispensar'}
+                      {h.dismissBlocker
+                        ? DISMISS_BLOCKERS[h.dismissBlocker].label
+                        : confirm === h.id
+                          ? 'Confirmar?'
+                          : 'Dispensar'}
                     </button>
                   </div>
                 </HeroCard>

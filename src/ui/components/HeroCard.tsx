@@ -32,7 +32,7 @@ export function HeroCard({
             <Icon name="status/potencial" size={12} /> Potencial {hero.potentialScore}%
           </span>
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap">
           <span className="opacity-70">{hero.roleText}</span>
           {onInspect && (
             <button

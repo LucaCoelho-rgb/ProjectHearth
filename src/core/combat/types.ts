@@ -66,7 +66,7 @@ export interface CombatConfig {
   victoryGold: { base: number; perNight: number };
   /** Linhas guardadas do registro de combate. */
   logSize: number;
-  /** Formas do Druída: percentuais aplicados sobre os stats da noite. */
+  /** Formas do Druida: percentuais aplicados sobre os stats da noite. */
   forms: {
     urso: { defense: number };
     tigre: { attack: number; speed: number };
@@ -107,9 +107,9 @@ export interface Combatant {
   form: DruidForm | null;
   /** Invocado por outro inimigo: não dá ouro nem drop. */
   summoned: boolean;
-  /** Cura contínua (Regeneração do Druída Urso): HP por segundo e segundos restantes. */
+  /** Cura contínua (Regeneração do Druida Urso): HP por segundo e segundos restantes. */
   regen: TimedEffect | null;
-  /** Dano contínuo (sangramento das Garras do Druída Tigre). */
+  /** Dano contínuo (sangramento das Garras do Druida Tigre). */
   bleed: TimedEffect | null;
   /** Provocação do Zumbi: fração de dano reduzida e segundos restantes. */
   taunt: TauntEffect | null;

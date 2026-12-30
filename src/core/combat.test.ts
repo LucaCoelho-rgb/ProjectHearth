@@ -353,7 +353,7 @@ describe('ritmo e amanhecer', () => {
 });
 
 describe('noite completa', () => {
-  it('o Druída vence a Noite 1: ouro, relatório, receita nova e próxima onda', () => {
+  it('o Druida vence a Noite 1: ouro, relatório, receita nova e próxima onda', () => {
     let s = night(setup([['druida', 'comum']], skeletons(2)));
     expect(s.defense.combat!.heroes[0]!.form).toBe('urso');
     const gold = s.resources.gold;
@@ -563,7 +563,7 @@ describe('habilidades', () => {
     expect(s.defense.combat!.heroes[0]!.hp).toBe(Math.round(90 * 0.35) + Math.round(90 * 0.3));
   });
 
-  it('Druída: Tigre com outro tanque de pé, Urso sozinho ou com pouca vida', () => {
+  it('Druida: Tigre com outro tanque de pé, Urso sozinho ou com pouca vida', () => {
     let s = arena(
       [
         ['paladino', 'comum'],
@@ -578,8 +578,8 @@ describe('habilidades', () => {
     expect(s.defense.combat!.log.some((e) => e.kind === 'form' && e.ability === 'Urso')).toBe(true);
   });
 
-  it('Druídas: só o primeiro vira Urso tanque; Urso defensivo abaixo de 40% não puxa ataques', () => {
-    // Sem Paladino: o 1º Druída é o Urso tanque, o 2º fica Tigre.
+  it('Druidas: só o primeiro vira Urso tanque; Urso defensivo abaixo de 40% não puxa ataques', () => {
+    // Sem Paladino: o 1º Druida é o Urso tanque, o 2º fica Tigre.
     let s = arena(
       [
         ['druida', 'comum'],
@@ -591,7 +591,7 @@ describe('habilidades', () => {
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[0]!.name });
 
-    // Paladino na frente: Druída ferido vira Urso só pela defesa; o Paladino segue sendo o alvo.
+    // Paladino na frente: Druida ferido vira Urso só pela defesa; o Paladino segue sendo o alvo.
     s = arena(
       [
         ['paladino', 'comum'],
@@ -609,7 +609,7 @@ describe('habilidades', () => {
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
 
-    // Urso tanque caiu: o próximo Druída assume na próxima ação.
+    // Urso tanque caiu: o próximo Druida assume na próxima ação.
     s = arena(
       [
         ['druida', 'comum'],
@@ -623,7 +623,7 @@ describe('habilidades', () => {
     expect(s.defense.combat!.heroes[1]!.form).toBe('urso');
   });
 
-  it('a ordem da equipe define o tank: Druída à frente do Paladino vira Urso tanque e atrai os ataques', () => {
+  it('a ordem da equipe define o tank: Druida à frente do Paladino vira Urso tanque e atrai os ataques', () => {
     let s = arena(
       [
         ['druida', 'comum'],
@@ -636,7 +636,7 @@ describe('habilidades', () => {
     const c = s.defense.combat!;
     expect(c.log.at(-1)).toMatchObject({ kind: 'hit', target: c.heroes[0]!.name });
 
-    // O Druída caiu: o Paladino, próximo da lista, assume e atrai os ataques.
+    // O Druida caiu: o Paladino, próximo da lista, assume e atrai os ataques.
     s = withHero(s, 0, { hp: 0 });
     const c2 = s.defense.combat!;
     s = { ...s, defense: { ...s.defense, combat: { ...c2, enemies: [{ ...c2.enemies[0]!, bar: 1 }] } } };
@@ -657,7 +657,7 @@ describe('habilidades', () => {
     expect(s.defense.combat!.log.at(-1)).toMatchObject({ kind: 'hit', target: s.defense.combat!.heroes[1]!.name });
   });
 
-  it('Druída Urso: Regeneração cura 1% do HP máximo por segundo por 10s, renovando sem acumular', () => {
+  it('Druida Urso: Regeneração cura 1% do HP máximo por segundo por 10s, renovando sem acumular', () => {
     let s = arena([['druida', 'comum']], [unit({ uid: 9, maxHp: 500, hp: 500, speed: 0.001 })]);
     s = withHero(s, 0, { bar: 1, charge: 3, hp: 50 });
     s = resolveCombatEvent(s, SIMULATION, fixedRng(0.5));
@@ -671,7 +671,7 @@ describe('habilidades', () => {
     expect(end.heroes[0]!.regen).toBeNull();
   });
 
-  it('Druída Tigre: Garras deixam sangramento de 50% do dano em 5s; quem sangra até cair dá ouro', () => {
+  it('Druida Tigre: Garras deixam sangramento de 50% do dano em 5s; quem sangra até cair dá ouro', () => {
     let s = arena(
       [
         ['paladino', 'comum'],

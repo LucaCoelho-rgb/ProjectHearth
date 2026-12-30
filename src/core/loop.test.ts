@@ -362,7 +362,7 @@ describe('clientes', () => {
     s = act(s, { type: 'setMenuPrice', slotIndex: 0, rarity: 'comum', price: 3 }); // 95% de chance
     // O 1º cliente também chega aos 15s e levaria o único Bife: aqui ele atrasa.
     s.tavern = { ...s.tavern, nextCustomerIn: 1000 };
-    // O herói garantido (Druída, gosta de terroso) chega aos 15s e come o Bife.
+    // O herói garantido (Druida, gosta de terroso) chega aos 15s e come o Bife.
     let guard = 0;
     while (!s.heroes.visitors.some((v) => v.status === 'ready') && guard++ < 60) s = step(s, 1, SIMULATION);
     const ready = s.heroes.visitors.find((v) => v.status === 'ready')!;

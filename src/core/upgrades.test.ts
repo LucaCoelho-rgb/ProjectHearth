@@ -81,6 +81,17 @@ describe('upgrades', () => {
 });
 
 describe('reparo e penalidade', () => {
+  it('o HP oferecido é o que falta na barra, com o HP já arredondado', () => {
+    const offer = (hp: number) => {
+      const s = rich(1000);
+      s.defense.tavernHp = hp;
+      const v = selectDefense(s, SIMULATION);
+      return [v.tavernHp, v.repair.at(-1)!.amount, v.repair.at(-1)!.blocker];
+    };
+    expect(offer(382.4)).toEqual([383, 17, null]);
+    expect(offer(399.5)).toEqual([400, 0, 'full']);
+  });
+
   it('preço por HP sobe com o estrago; 25% e tudo', () => {
     const s = rich(100);
     s.defense.tavernHp = 300;

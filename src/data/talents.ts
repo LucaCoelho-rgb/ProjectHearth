@@ -21,7 +21,7 @@ export type TalentEffect =
       bearPerSecond?: number;
       tigerBleed?: number;
     }
-  /** Troca o bônus das formas do Druída. */
+  /** Troca o bônus das formas do Druida. */
   | { kind: 'form'; bearDefense?: number; tigerSpeed?: number }
   /** Fica sempre numa forma. */
   | { kind: 'fixedForm'; form: 'urso' | 'tigre' }
@@ -182,7 +182,7 @@ const LIST: TalentDef[] = [
       seconds: 3,
     },
   ),
-  // Druída: Urso
+  // Druida: Urso
   t('couro_de_urso', 'druida', 'urso', 1, 'Couro de Urso', '+15% HP', { kind: 'stat', stat: 'hp', percent: 0.15 }),
   t('regeneracao_forte', 'druida', 'urso', 1, 'Regeneração Forte', 'Regeneração de 1% para 1,5% do HP por segundo', {
     kind: 'special',
@@ -205,7 +205,7 @@ const LIST: TalentDef[] = [
     { kind: 'fixedForm', form: 'urso' },
     { kind: 'special', every: 3 },
   ),
-  // Druída: Tigre
+  // Druida: Tigre
   t('garras_afiadas', 'druida', 'tigre', 1, 'Garras Afiadas', '+10% ATQ', {
     kind: 'stat',
     stat: 'attack',

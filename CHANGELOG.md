@@ -7,6 +7,17 @@ Cada versão tem uma tag `vX.Y.Z` no GitHub, criada automaticamente quando o PR 
 - Status: Fase 2 concluída (aceite validado por Luca na v0.2.12); registra o merge do #25. Balanceamento fica para a Fase 3 (#26).
 - Docs: configuração das skills do Matt Pocock em `CLAUDE.md` e `docs/agents/` (#46). Registra o merge do #47.
 
+## [0.3.31] - 2026-12-30 — Achados 3 a 9 da auditoria semanal
+Correções da auditoria da v0.3.21, conferidas de novo na v0.3.30.
+- **Celular (achado 3):** entre 360 e 430 px a página não vaza mais para o lado: abas, botões da equipe e estoque quebram linha.
+- **Nomes (4):** herói novo recebe um nome que ninguém da equipe nem dos visitantes está usando. Nomes já repetidos em partidas salvas continuam.
+- **Alimentado (5):** de Dia, o herói que ainda vai comer mostra "Precisa de 1 prato à noite"; "Alimentado" só aparece à Noite.
+- **Maldições (6):** a perda de ATQ mais forte vale; o Lamento do Espectro (−15%) não apaga mais o Definhar do Lich (−20%).
+- **Reparo (7):** o HP oferecido é exatamente o que falta na barra. Se falta menos de 1 HP (a barra já mostra cheia), o botão fica desligado.
+- **Grafia (8):** "Druída" vira "Druida" no jogo.
+- **Dispensar (9):** só de Dia, como tirar os itens (decisão do Luca).
+- Registra o merge do #61.
+
 ## [0.3.30] - 2026-12-30 — Conferência final do rebalanceamento
 Fase 3, Bloco 6, fecha o rebalanceamento (Luca escolheu depois dos testes do bot; tabela em playtests/testes-locais-reliquias.md).
 - **Muralhas e Reforço** voltam a ter teto de 5 níveis: com eles sem teto, a taverna quase não caía e quase toda run com relíquias no máximo chegava à noite 100. Fogão e Despensa continuam sem teto.

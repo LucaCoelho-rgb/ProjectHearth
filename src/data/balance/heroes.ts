@@ -3,7 +3,7 @@ import type { HeroConfig, LevelingConfig, PotentialConfig } from '../../core/her
 
 /**
  * Heróis (Bloco 3). Chances de herói a cada 20s de Dia (15s, 35s, 55s), 50% de aparecer.
- * O primeiro é garantido: Druída comum, que gosta de terroso (Bife Temperado) e espera até a noite.
+ * O primeiro é garantido: Druida comum, que gosta de terroso (Bife Temperado) e espera até a noite.
  */
 export const HEROES: HeroConfig = {
   relicStatPercent: 0,

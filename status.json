@@ -6,8 +6,8 @@
   "repository": "https://github.com/LucaCoelho-rgb/ProjectHearth",
   "defaultBranch": "main",
   "version": {
-    "current": "0.3.30",
-    "tag": "v0.3.30",
+    "current": "0.3.31",
+    "tag": "v0.3.31",
     "scheme": "0.FASE.PASSO (ver CLAUDE.md#versionamento e CHANGELOG.md)"
   },
   "updatedAt": "2026-12-30",
@@ -17,7 +17,7 @@
     "goal": "Leveling, Potencial, tela de stats e talentos (Bloco 1); drops, equipamentos e estoque (Bloco 2); runs, prestígio e relíquias (Bloco 3); progresso offline (Bloco 4); rework dos vilões (Bloco 5); rebalanceamento geral (Bloco 6). Spec em PHASE_3_SPEC.md (arquivos do projeto).",
     "status": "in_progress",
     "nextStep": "phase3-block6",
-    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47). Bloco 6 (rebalanceamento) iniciado em 2026-12-26 após entrevista com o Luca, em 7 PRs: relíquias (v0.3.23, #54); estrutura B1/B4/B5 (v0.3.24, #55); crescimento do herói (B6, v0.3.25, #56); curva da noite (B2); reputação, demanda e preço calculado (B3); nível de itens e melhorias (B7); conferência final com o bot. Conteúdo novo só depois desses PRs.",
+    "note": "Blocos 1 (v0.3.5), 2 (v0.3.10) e 3 (v0.3.14) concluídos. Bloco 4 (offline) adiado: Luca pediu o Bloco 5 (vilões) antes do rebalanceamento e do conteúdo novo. Bloco 5 aprovado por Luca em 2026-12-24, em 5 PRs: v0.3.15 regras de base (#45); v0.3.17 Potencial dos inimigos (#48); v0.3.18 equipamentos dos inimigos (#49); v0.3.19 talentos de vilão (#50); v0.3.20 inimigos novos (#51), com escala 7%/noite escolhida pelo Luca após testes locais. Bloco 5 concluído em 2026-12-25; v0.3.21 corrige achados das auditorias (#52) e v0.3.22 corrige os achados 1 e 2 da auditoria semanal (#53) (a v0.3.16 é dos ajustes da auditoria, #47). Bloco 6 (rebalanceamento) iniciado em 2026-12-26 após entrevista com o Luca, em 7 PRs: relíquias (v0.3.23, #54); estrutura B1/B4/B5 (v0.3.24, #55); crescimento do herói (B6, v0.3.25, #56); curva da noite (B2); reputação, demanda e preço calculado (B3); nível de itens e melhorias (B7); conferência final com o bot. Conteúdo novo só depois desses PRs. A v0.3.31 corrige os achados 3 a 9 da auditoria semanal (#62).",
     "blocks": [
       {
         "id": 1,
@@ -394,8 +394,14 @@
     {
       "id": "phase3-block6-final-check",
       "title": "Fase 3, Bloco 6: conferência final do rebalanceamento com o bot: Muralhas e Reforço voltam ao teto 5 (Fogão e Despensa seguem sem teto) e a escala dos inimigos sobe 18% por noite depois da 45 (era 12%); sem relíquias os otimizados ficam em 57/58 noites e, com tudo no máximo, 30%/25% chegam à noite 100 (v0.3.30)",
-      "status": "in_review",
+      "status": "done",
       "pr": 61
+    },
+    {
+      "id": "phase3-audit-fixes-v0331",
+      "title": "Correções da auditoria semanal da v0.3.21 (achados 3 a 9): tela sem vazar no celular, nomes de heróis sem repetir, \"Precisa de 1 prato à noite\" de Dia, maldição mais forte vale, HP do reparo igual ao que falta na barra, grafia \"Druida\" e dispensar herói só de Dia (v0.3.31)",
+      "status": "in_review",
+      "pr": 62
     }
   ],
   "pullRequests": [
@@ -762,8 +768,14 @@
     {
       "number": 61,
       "title": "v0.3.30: conferência final do rebalanceamento",
-      "state": "open",
+      "state": "merged",
       "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/61"
+    },
+    {
+      "number": 62,
+      "title": "v0.3.31: achados 3 a 9 da auditoria",
+      "state": "open",
+      "url": "https://github.com/LucaCoelho-rgb/ProjectHearth/pull/62"
     }
   ],
   "decisions": [
@@ -1178,6 +1190,10 @@
     {
       "id": "block6-final-check",
       "decision": "Luca em 2026-12-30, depois do bot (playtests/testes-locais-reliquias.md): Muralhas e Reforço voltam ao teto 5, porque a taverna sem teto segurava o topo; Fogão e Despensa seguem sem teto; escala dos inimigos +18% por noite depois da noite 45 (era 12%). Metas batidas: sem relíquias quem joga bem cai entre as noites 40 e 60 (otimizados 57/58); com tudo no máximo ~1 em 3 chega à 100 (30%/25%)."
+    },
+    {
+      "id": "audit-v0321-fixes-3-9",
+      "decision": "Luca em 2026-12-30 (achados 3 a 9 da auditoria da v0.3.21, num PR só, com as sugestões do Claude): dispensar herói só de Dia; entre duas perdas de ATQ vale a maior; nomes sorteados só entre os livres; ajuste do celular feito agora, sem esperar a Fase 5."
     }
   ],
   "outOfScopePhase1": [

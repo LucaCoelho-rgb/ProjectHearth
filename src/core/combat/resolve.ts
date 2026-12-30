@@ -8,7 +8,7 @@ import { EPS } from '../guards';
 import { log, roll, type Ctx } from './context';
 import { heroAct } from './heroActs';
 import { directTavernHit, hitHero, killEnemy, mostHurt, summonFor } from './hits';
-import { alive, effectiveStats, isTaunting, makeEnemy } from './units';
+import { alive, applyWeaken, effectiveStats, isTaunting, makeEnemy } from './units';
 import { legionBonus, specialEvery, villainEffect } from './villain';
 
 /** Faixa de dano de um ataque, como mostrada na UI (ex.: ATQ 14 → 12–16). */
@@ -44,7 +44,7 @@ function novaEffects(
   const curse = villainEffect(u, 'specialWeaken', ctx.tables);
   if (!curse) return;
   const { reduction, seconds } = curse.effect;
-  for (const h of hit) if (alive(h)) h.weaken = { reduction, left: seconds };
+  for (const h of hit) if (alive(h)) applyWeaken(h, curse.effect);
   log(ctx, { kind: 'curse', actor: u.name, amount: Math.round(reduction * 100), ability: curse.name, seconds });
 }
 

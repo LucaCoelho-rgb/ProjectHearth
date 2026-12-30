@@ -3,7 +3,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { applyAction, createEngine, createInitialState, type GameEngine, type GameState } from '../core';
+import { makeHero } from '../core/heroes';
 import { createMemoryStorage, SAVE_STORAGE_KEY, serialize } from '../core/save';
+import { fixedRng } from '../core/test-utils';
 import { LOOP } from '../data/balance';
 import { SIMULATION } from '../data/simulation';
 import { App } from './App';
@@ -105,4 +107,22 @@ it('recarregar na derrota: abrir as relíquias soma os PP uma vez e abre a loja'
   click('Prestígio e relíquias'); // fecha
   click('Prestígio e relíquias'); // reabre
   expect(engine.getSnapshot().meta.prestigePoints).toBe(expected);
+});
+
+it('Equipe: de Dia o herói precisa de prato e pode ser dispensado; à Noite, nem um nem outro', () => {
+  const day = playing(50);
+  const hero = makeHero(1, 'druida', 'comum', fixedRng(0), SIMULATION);
+  const s = { ...day, isPaused: true, heroes: { ...day.heroes, team: [hero] } };
+  const showTeam = (state: GameState) => {
+    open(state);
+    click('Continuar');
+    click('Balcão');
+    return document.querySelector('[data-team]')!.textContent;
+  };
+  expect(showTeam(s)).toContain('Precisa de 1 prato à noite');
+  expect(button('Dispensar').disabled).toBe(false);
+  act(() => root.unmount());
+  document.body.innerHTML = '';
+  expect(showTeam({ ...s, clock: { ...s.clock, phase: 'night', phaseRemaining: 30 } })).toContain('Alimentado');
+  expect(button('Dispensar (só de Dia)').disabled).toBe(true);
 });
